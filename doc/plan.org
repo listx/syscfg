@@ -30,6 +30,31 @@ other sections as needed.
 :ID:       968c9179-b363-4b02-9562-490e1f186167
 :END:
 
+** TODO Upgrade NixOS to 26.11
+:PROPERTIES:
+:ID:       e82284cc-6e34-4725-859f-66aa967c5303
+:END:
+
+Our NixOS hosts run 26.05 from root's ~nixos~ channel. Upgrading to 26.11 also
+brings newer packages that other TODOs wait on, such as the newer fzf in
+[[id:bfbb84fa-eecc-4e64-8190-13f98c6f00dd][Run fzf in a tmux floating pane instead of a popup]].
+
+When to do it: after NixOS 26.11 is released.
+
+*** Steps
+
+  1) Read the 26.11 release notes for removed or renamed options that our
+     [[id:82cbef73-61b9-43e7-9df6-7b2771000733][Nix]] config uses, and update the config for them.
+
+  2) On each NixOS host, point root's ~nixos~ channel at ~nixos-26.11~ with
+     ~sudo nix-channel --add https://nixos.org/channels/nixos-26.11 nixos~,
+     then rebuild with ~sudo nixos-rebuild switch --upgrade~.
+
+  3) Leave ~system.stateVersion~ at ~"26.05"~. It records the release the
+     host's stateful data was first set up with, not the release it runs.
+
+  4) Revisit the TODOs that were waiting on this upgrade.
+
 ** TODO Run fzf in a tmux floating pane instead of a popup
 :PROPERTIES:
 :ID:       bfbb84fa-eecc-4e64-8190-13f98c6f00dd
@@ -60,7 +85,7 @@ There are two catches.
     newer key bindings still do that, or whether ~fzf-tmux -p~ uses a floating
     pane.
 
-When to do it: after the NixOS 26.11 upgrade, which should bring a newer fzf.
+When to do it: after the [[id:e82284cc-6e34-4725-859f-66aa967c5303][NixOS 26.11 upgrade]], which should bring a newer fzf.
 Check that fzf is 0.74.0 or later (preferably 0.74.5 or later together with
 tmux 3.8), then try ~d~ and two spaces and see whether ~C-M-h~ and ~C-M-l~ work
 while ~fzf~ is open. If the key bindings still go through ~fzf-tmux~ and get a
