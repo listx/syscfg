@@ -30,6 +30,43 @@ other sections as needed.
 :ID:       968c9179-b363-4b02-9562-490e1f186167
 :END:
 
+** TODO Run fzf in a tmux floating pane instead of a popup
+:PROPERTIES:
+:ID:       bfbb84fa-eecc-4e64-8190-13f98c6f00dd
+:END:
+
+Typing ~d~ and two spaces in [[id:9b76d360-8483-4449-b3a5-6c3678defc58][zsh]] runs ~fzf-file-and-enter-widget~, which opens
+~fzf~ in a tmux popup (~FZF_TMUX_OPTS=" -p 90%,90% "~). A popup is modal:
+while it is open, tmux sends every key to the program in it without checking
+the key tables. So our [[id:9170fae9-85de-4fd8-96fb-f3d3d2215f94][tmux]] bindings, such as ~C-M-h~ and ~C-M-l~ for
+switching windows, don't work until we close ~fzf~. ~display-popup~ has no
+option to let keys through to tmux.
+
+tmux 3.7 added floating panes (~new-pane~ with no split flags), which belong to
+a window and are not modal. fzf 0.74.0 uses them: on tmux 3.7 or above,
+~--popup~ (alias ~--tmux~) starts ~fzf~ in a floating pane instead of a popup.
+It still falls back to a popup when an explicit ~--border~ style is given,
+because a floating pane's native border can't be removed. We have tmux 3.7b but
+fzf 0.72.0, so we still get the modal popup.
+
+There are two catches.
+
+  - tmux 3.7b crashes when a floating pane is created over a zoomed window, so
+    fzf unzooms the window first. fzf 0.74.5 skips the unzoom on tmux 3.8,
+    which can float a pane over a zoomed window.
+
+  - fzf 0.72.0's =key-bindings.zsh= runs the old ~fzf-tmux~ script (not
+    ~fzf --tmux~) whenever ~FZF_TMUX_OPTS~ is set. We haven't checked whether
+    newer key bindings still do that, or whether ~fzf-tmux -p~ uses a floating
+    pane.
+
+When to do it: after the NixOS 26.11 upgrade, which should bring a newer fzf.
+Check that fzf is 0.74.0 or later (preferably 0.74.5 or later together with
+tmux 3.8), then try ~d~ and two spaces and see whether ~C-M-h~ and ~C-M-l~ work
+while ~fzf~ is open. If the key bindings still go through ~fzf-tmux~ and get a
+popup, replace ~FZF_TMUX_OPTS~ with something like ~--tmux 90%,90%~ in the
+relevant ~FZF_*_OPTS~.
+
 ** DONE Remove the doom-themes pin from =packages.el=
 :PROPERTIES:
 :ID:       d971e461-4cca-4997-8c33-2f81526f3d27
