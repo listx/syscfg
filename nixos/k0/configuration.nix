@@ -38,8 +38,13 @@
     # This enables wireless support via /etc/wpa_supplicant/imperative.conf.
     wireless.allowAuxiliaryImperativeNetworks = true;
     wireless.interfaces = [
-      "wlp0s20u6"
+      "wifi0"
     ];
+  };
+
+  systemd.network.links."10-wifi0" = {
+    matchConfig.PermanentMACAddress = "00:c0:ca:b0:20:5b";
+    linkConfig.Name = "wifi0";
   };
 
   systemd.user.services.notmuch-sync = {

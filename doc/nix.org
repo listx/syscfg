@@ -649,9 +649,11 @@ mkDerivation {
     # This enables wireless support via /etc/wpa_supplicant/imperative.conf.
     wireless.allowAuxiliaryImperativeNetworks = true;
     wireless.interfaces = [
-      "wlp0s20u6"
+      "wifi0"
     ];
   };
+
+  <<nixos/k0/configuration.nix-wifi-name>>
 
   <<id:4fe79951-cd00-4b34-bd52-0e27347a5449::nix:cron-mail-sync>>
 
@@ -680,6 +682,27 @@ mkDerivation {
   nix.settings.trusted-public-keys = [ "hydra.iohk.io:f/Ea+s+dFdN+3Y/G+FDgSq+a5NEWhJGzdjvKNGv0/EQ=" ];
   nix.settings.substituters = [ "https://cache.iog.io" ];
 }
+#+end_src
+
+*** Wifi interface name
+
+The Wifi adapter is a USB device, and udev's default name for it (such as
+~wlp0s20u4~) encodes the USB port path. That path has changed across boots,
+which silently broke ~wireless.interfaces~ in [[nixos/k0/configuration.nix]]
+because ~wpa_supplicant~ was waiting on an interface that no longer existed. So we
+match the adapter by its MAC address and give it a fixed name instead. We pick
+~wifi0~ rather than ~wlan0~ because the kernel hands out ~wlanN~ names itself,
+and renaming into that namespace can collide with them.
+
+The ~.link~ file is applied by udev, so it works without ~systemd-networkd~.
+If the adapter is ever replaced, update the MAC address here.
+
+#+name: nixos/k0/configuration.nix-wifi-name
+#+begin_src nix
+systemd.network.links."10-wifi0" = {
+  matchConfig.PermanentMACAddress = "00:c0:ca:b0:20:5b";
+  linkConfig.Name = "wifi0";
+};
 #+end_src
 
 *** X server
