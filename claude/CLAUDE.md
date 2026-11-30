@@ -33,3 +33,13 @@ user.
 When you own a repo and get a request from another session, handle it under
 this repo's own rules (CLAUDE.md, tests, and so on). Check with the user before
 anything hard to undo, such as commits, pushes, deletions, or history rewrites.
+
+# Jujutsu repos
+
+If a repo has a `.jj` directory, use `jj`, not `git`, for anything that writes
+to the repo: committing (`jj commit`, `jj describe`, `jj squash`), rebasing,
+moving bookmarks, and pushing (`jj git push`). Running `git commit` or another
+writing Git command in a colocated jj repo leaves a duplicate commit behind in
+`jj log`. Read-only Git commands such as `git status`, `git log`, and
+`git diff` are fine. A detached `HEAD` (Git reports the current branch as
+`HEAD`) is a sign that the repo is a jj repo.

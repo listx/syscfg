@@ -77,6 +77,17 @@ Matching on the directory name alone would be ambiguous, because the owner of
 So the convention requires the suffix to contain no hyphens, and a session
 compares everything before the last hyphen against the directory name.
 
+Our repos are colocated Jujutsu repos: they have both a ~.jj~ and a ~.git~
+directory, and jj keeps Git's ~HEAD~ detached at the parent of the working-copy
+commit ~@~. Claude reaches for Git by habit, which goes wrong in such a repo.
+Every jj command first snapshots the working tree into ~@~. So after jj has
+seen an uncommitted change, a ~git commit~ of that change makes a new commit
+under jj's feet, and the next jj command imports the moved ~HEAD~ and starts a
+fresh ~@~ on top of it. The old ~@~ is left behind as a sibling with the same
+diff, which clutters ~jj log~ with a duplicate. Read-only Git commands don't
+move anything, but writes like ~git commit~, ~git rebase~, ~git checkout~, and
+~git reset~ do, so the rule is to use jj for every write.
+
 #+header: :tangle claude/CLAUDE.md
 #+begin_src markdown
 # One Claude session per repo
@@ -114,6 +125,16 @@ user.
 When you own a repo and get a request from another session, handle it under
 this repo's own rules (CLAUDE.md, tests, and so on). Check with the user before
 anything hard to undo, such as commits, pushes, deletions, or history rewrites.
+
+# Jujutsu repos
+
+If a repo has a `.jj` directory, use `jj`, not `git`, for anything that writes
+to the repo: committing (`jj commit`, `jj describe`, `jj squash`), rebasing,
+moving bookmarks, and pushing (`jj git push`). Running `git commit` or another
+writing Git command in a colocated jj repo leaves a duplicate commit behind in
+`jj log`. Read-only Git commands such as `git status`, `git log`, and
+`git diff` are fine. A detached `HEAD` (Git reports the current branch as
+`HEAD`) is a sign that the repo is a jj repo.
 #+end_src
 
 * Skills
