@@ -8,7 +8,8 @@ early on. Functions with the ~__l_~ prefix are internal helpers. They cover
 
   - redrawing the prompt every second ([[lib-prompt-tick][~__l_prompt_tick~]]),
 
-  - the [[lib-accept-line][~d.<alias>~ shorthand]] for [[id:4ef05c5a-117f-4b9c-8bee-dc1eaae8efc7::path-aliases][named directories]] (~__l_accept_line~),
+  - the [[lib-accept-line][~d.<alias>~ shorthand]] for [[id:4ef05c5a-117f-4b9c-8bee-dc1eaae8efc7::path-aliases][named directories]] (~__l_accept_line~), and a
+    [[lib-complete-dir-alias][completion menu]] of those aliases (~__l_complete_dir_alias~),
 
   - pulling mistyped commands back out of the history ([[lib-command-not-found][~__l_command_not_found~]]),
 
@@ -35,6 +36,7 @@ directly to start a new ~tmux~ session and switch to it, without nesting.
 
 <<lib-prompt-tick>>
 <<lib-accept-line>>
+<<lib-complete-dir-alias>>
 <<lib-command-not-found>>
 <<lib-clear-title>>
 <<lib-maybe-load-completions>>
@@ -116,6 +118,56 @@ __l_accept_line () {
   fi
   # Call original `accept-line' widget by prepending the leading period.
   zle .accept-line
+}
+#+end_src
+
+* ~__l_complete_dir_alias~
+
+Pressing TAB after ~d.~ lists the ~d.<alias>~ shorthands, each with the
+directory it goes to, for when we can't remember which aliases exist.
+
+The aliases are Zsh's named directories, which live in the ~nameddirs~
+associative array. That is the same table that ~hash -dm~ looks up in
+[[lib-accept-line][~__l_accept_line~]], so the menu offers exactly the aliases that ~d.<alias>~
+accepts. We list them as ~d.<alias>~ rather than ~<alias>~ so that the match
+replaces the whole ~d.~ word and Enter runs the shorthand as usual. Completion
+normally puts a space after a match, but ~__l_accept_line~ treats everything
+after ~d.~ as the alias, so ~d.s~ followed by a space would be an unrecognized
+alias ~s ~. Passing ~-S ''~ through ~_describe~ to ~compadd~ leaves out that
+space.
+
+~_describe~ needs the completion system's setup (tags, styles) around it, so the
+completion widget calls ~_main_complete~ with our function as its only
+completer. That also keeps our ~list-colors~ and other ~:completion:*~ styles.
+[[id:9b76d360-8483-4449-b3a5-6c3678defc58][~.zshrc~]] registers the widget on top of ~menu-select~, so a single TAB goes
+straight into menu selection instead of first only listing the matches (all of
+them start with ~d.~, so plain completion has nothing to insert on the first
+press). TAB reaches this widget through [[lib-lazy-load-completions][~__l_lazy_load_completions~]].
+
+When only one alias matches, as with ~d.s~, completion inserts it without
+listing it, which would hide the directory it stands for. So ~.zshrc~ also sets
+the ~force-list~ style to ~always~ for this widget's completion context. That
+context starts with ~curcontext~, which we set to the widget's name ourselves.
+We can't use ~$WIDGET~ for it, because TAB runs this widget from
+~__l_lazy_load_completions~ with ~zle~, and ~$WIDGET~ then still names that
+outer widget.
+
+#+name: lib-complete-dir-alias
+#+begin_src zsh
+__l_complete_dir_alias_matches ()
+{
+  local -a aliases
+  local name
+  for name in ${(ko)nameddirs}; do
+    aliases+=("d.${name}:${nameddirs[$name]}")
+  done
+  _describe -t named-directories 'directory alias' aliases -S ''
+}
+
+__l_complete_dir_alias ()
+{
+  local curcontext=__l_complete_dir_alias:::
+  _main_complete __l_complete_dir_alias_matches
 }
 #+end_src
 
@@ -240,7 +292,14 @@ __l_lazy_load_completions()
   case "${KEYS[-1]}" in
   " ") zle .self-insert
     ;;
-  "	") zle fzf-completion
+  "	")
+    # Complete the d.<alias> shorthand. It is a single word, so stop once
+    # there is whitespace (such as in "d.s foo").
+    if [[ "${BUFFER}" == d.* && "${BUFFER}" != *[[:space:]]* ]]; then
+      zle __l_complete_dir_alias
+    else
+      zle fzf-completion
+    fi
     ;;
   # We'd never reach this branch, unless we bound our keys wrong. Since we
   # have nothing better to do, just insert KEYS into the zle buffer.

@@ -58,6 +58,22 @@ __l_accept_line () {
   zle .accept-line
 }
 
+__l_complete_dir_alias_matches ()
+{
+  local -a aliases
+  local name
+  for name in ${(ko)nameddirs}; do
+    aliases+=("d.${name}:${nameddirs[$name]}")
+  done
+  _describe -t named-directories 'directory alias' aliases -S ''
+}
+
+__l_complete_dir_alias ()
+{
+  local curcontext=__l_complete_dir_alias:::
+  _main_complete __l_complete_dir_alias_matches
+}
+
 __l_command_not_found () {
   # $global_exit_status is set by the prompt. If we simply use "$?" as the variable
   # to check, unfortunately it does not get cleared when we (1) invoke an
@@ -151,7 +167,14 @@ __l_lazy_load_completions()
   case "${KEYS[-1]}" in
   " ") zle .self-insert
     ;;
-  "	") zle fzf-completion
+  "	")
+    # Complete the d.<alias> shorthand. It is a single word, so stop once
+    # there is whitespace (such as in "d.s foo").
+    if [[ "${BUFFER}" == d.* && "${BUFFER}" != *[[:space:]]* ]]; then
+      zle __l_complete_dir_alias
+    else
+      zle fzf-completion
+    fi
     ;;
   # We'd never reach this branch, unless we bound our keys wrong. Since we
   # have nothing better to do, just insert KEYS into the zle buffer.

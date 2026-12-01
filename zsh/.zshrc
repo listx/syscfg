@@ -391,6 +391,12 @@ zmodload zsh/complist # for the 'menuselect' keymap
 #   keys to the old widgets by putting a `.' in front of the widget name, e.g.
 #   `.expand-or-complete'.
 bindkey -M menuselect '' .accept-line
+# Complete the d.<alias> shorthand with a menu of directory aliases. The
+# menu-select widget comes from zsh/complist, so this must come after the
+# zmodload above.
+zle -C __l_complete_dir_alias menu-select __l_complete_dir_alias
+# Show the alias's directory even when only one alias matches.
+zstyle ':completion:__l_complete_dir_alias:*' force-list always
 
 # Use the kody theme.
 autoload -Uz add-zsh-hook
