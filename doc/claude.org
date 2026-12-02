@@ -296,14 +296,22 @@ The point of the format is explanation. When adding or changing code:
 
 1. Write the prose first, saying what problem this piece solves and why it's
    shaped this way, then the block.
-2. Introduce code top-down. Put a high-level block with `<<child>>` references
+2. Explain code in the prose, not in comments written in the code's language.
+   Prose can link to blocks, lines, headings, other documents, and the web (see
+   "Cross-linking" above), and Lilac checks those links; a code comment is plain
+   text that can't link anywhere and goes stale silently. If you're about to
+   write a comment, write that sentence in the prose next to the block instead.
+   Keep a comment only where the code needs one, such as a `ref:` label, a
+   pragma or directive, or a license header. Don't move existing comments out of
+   code you aren't otherwise changing.
+3. Introduce code top-down. Put a high-level block with `<<child>>` references
    in it, then explain each child where the reader needs it, rather than dumping
    a file in file order.
-3. Keep blocks small enough that one short passage of prose can justify them.
-4. Follow the project's block-naming convention. Lilac's own docs use prefixes
+4. Keep blocks small enough that one short passage of prose can justify them.
+5. Follow the project's block-naming convention. Lilac's own docs use prefixes
    such as `f:` (function), `data:`, `t:` (test), `module:`, `make:`; copy
    whatever prefixes the project already uses rather than introducing new ones.
-5. Use the glossary, figures, tables, and citations features in the style the
+6. Use the glossary, figures, tables, and citations features in the style the
    surrounding documents already use.
 
 ## Workflow checklist for a change
