@@ -226,7 +226,9 @@ Rules that differ from vanilla Org (this is where agents usually go wrong):
   inherited by every line of the expanded block, and any non-space prefix on
   that line works the same way. Consecutive references on separate lines get a
   blank line inserted between them; references embedded mid-line (like
-  `a1 <<b>>,`) do not.
+  `a1 <<b>>,`) do not. So write consecutive references on adjacent lines, with
+  no blank line between them; one added by hand is redundant, because the
+  tangled output has a single blank line either way.
 - **Cross-file references** use `<<id:DOC-OR-HEADING-UUID::block-name>>`. The
   target file must also be compiled into the archive. Cycles are errors.
 - **Optional headers**: `#+header: :shebang #!/usr/bin/env bash` prepends a
