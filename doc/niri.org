@@ -131,8 +131,19 @@ which pull the focused window into the column beside it. We'd like to
 #+begin_src kdl
 layout {
     default-column-width { proportion 1.0; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
 }
 #+end_src
+
+~preset-column-widths~ lists the widths that [[bind-sizing][~Mod+T~]] cycles
+through. niri's default list is a third, a half, and two thirds, so once ~Mod+T~
+moved a column off full width, it couldn't cycle back to it. We keep niri's
+three and add full width at the end.
 
 ** Bindings
 
@@ -242,9 +253,8 @@ Mod+Shift+P { move-column-to-workspace-up; }
 
 *** Sizing columns
 
-~Mod+T~ cycles the focused column through niri's preset widths (a third, a half,
-and two thirds of the screen), much as ~hypr+t~ cycles through layouts in
-XMonad. ~Mod+M~ maximizes the column; XMonad uses ~M~ to change the number of
+~Mod+T~ cycles the focused column through our [[layout][preset widths]], much
+as ~hypr+t~ cycles through layouts in XMonad. ~Mod+M~ maximizes the column; XMonad uses ~M~ to change the number of
 windows in the master area, which niri doesn't have. ~Mod+Shift+[~ and
 ~Mod+Shift+]~ shrink and grow the column, as they shrink and grow the master
 area in XMonad.

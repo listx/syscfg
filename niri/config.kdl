@@ -21,6 +21,12 @@ output "LG Electronics LG SDQHD 401NTSU9M622" {
 
 layout {
     default-column-width { proportion 1.0; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
 }
 
 hotkey-overlay {
