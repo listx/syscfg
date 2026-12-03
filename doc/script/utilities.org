@@ -339,7 +339,7 @@ fi
 
 ** ~yodel.sh~
 
-Read YouTube links or video IDs from standard input, download their audio, and normalize its loudness with ~r128gain~.
+Read YouTube links or video IDs from standard input, download their audio, and normalize its loudness with ~rsgain~. Its custom mode only scans files unless ~--tagmode=i~ tells it to write the ReplayGain tags.
 
 #+name: yodel
 #+header: :shebang #!/usr/bin/env bash
@@ -360,7 +360,7 @@ while IFS= read -r link; do
 
 	f="$(youtube-dl --get-filename -o '%(title)s-%(id)s' "$link")"
 	youtube-dl --extract-audio "$link"
-	r128gain "${f}"*
+	rsgain custom --tagmode=i "${f}"*
 done
 #+end_src
 

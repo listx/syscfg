@@ -14,5 +14,5 @@ while IFS= read -r link; do
 
 	f="$(youtube-dl --get-filename -o '%(title)s-%(id)s' "$link")"
 	youtube-dl --extract-audio "$link"
-	r128gain "${f}"*
+	rsgain custom --tagmode=i "${f}"*
 done

@@ -117,7 +117,7 @@ in
     flac
     mpc
     mpd
-    r128gain
+    rsgain
     pavucontrol
     pulseaudio
 
