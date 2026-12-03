@@ -21,6 +21,7 @@ of the session.
 #+begin_src kdl
 <<keyboard>>
 <<outputs>>
+<<layout>>
 <<hotkey-overlay>>
 
 binds {
@@ -113,6 +114,25 @@ Dell is 1050 pixels wide and 1680 tall, so the LG starts at 1050. The LG is
 ~2880 / 1.25 = 2304~ tall, so the Dell starts ~(2304 - 1680) / 2 = 312~ pixels
 down, to center it vertically against the LG, as the X configuration does with
 its 600 pixel offset.
+
+** Layout
+
+niri opens each new window in a column of its own, half as wide as the monitor
+by default. That suits a landscape monitor, but both of k0's monitors stand
+upright, so two half-width columns side by side are tall and very narrow. We'd
+rather split them the other way, with windows stacked on top of each other.
+niri can't open a window straight into an existing column (its FAQ explains
+why), so the closest we can get is to open every column at the monitor's full
+width, and stack windows ourselves with [[bind-sizing][~Mod+[~ and ~Mod+]~]],
+which pull the focused window into the column beside it. We'd like to
+[[id:9f9273ca-406a-44af-8387-7a4191ab1db3][stack new windows automatically]] eventually.
+
+#+name: layout
+#+begin_src kdl
+layout {
+    default-column-width { proportion 1.0; }
+}
+#+end_src
 
 ** Bindings
 
