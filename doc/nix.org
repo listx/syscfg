@@ -627,7 +627,6 @@ mkDerivation {
   boot.initrd.luks.devices = {
     luksroot = {
       device = "/dev/disk/by-id/nvme-SAMSUNG_MZVKW512HMJP-000H1_S34CNA0J100907-part2";
-      preLVM = true;
     };
   };
 
@@ -821,7 +820,6 @@ also makes the kernel reluctant to use swap.
   boot.initrd.luks.devices = {
     luksroot = {
       device = "/dev/disk/by-id/ata-KINGSTON_SVP100S296G_X0NA40R9K0KK-part2";
-      preLVM = true;
     };
   };
 

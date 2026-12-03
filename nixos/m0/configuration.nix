@@ -10,7 +10,6 @@
   boot.initrd.luks.devices = {
     luksroot = {
       device = "/dev/disk/by-id/ata-KINGSTON_SVP100S296G_X0NA40R9K0KK-part2";
-      preLVM = true;
     };
   };
 
