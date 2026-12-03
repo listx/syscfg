@@ -116,7 +116,6 @@ in
     mpv
     flac
     mpc
-    vimpc
     mpd
     r128gain
     pavucontrol

@@ -231,8 +231,6 @@ tmux:
 	ln -fs ${C}/tmux/.tmux.conf ${H}/.tmux.conf
 	ln -fns ${C}/tmux ${H}/.tmux
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-uim>>
-vimpc:
-	ln -fs ${C}/vimpc/.vimpcrc ${H}
 xmonad:
 	ln -fns ${C}/xmonad ${H}/.xmonad
 	# xsession is relied on by NixOS hosts that use xmonad (basically the
@@ -271,7 +269,6 @@ zathura:
 	tmux \
 	uim \
 	vim \
-	vimpc \
 	xmonad \
 	xorg \
 	zathura \

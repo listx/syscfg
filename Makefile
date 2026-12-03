@@ -134,8 +134,6 @@ vim:
 	ln -fns ${C}/vim ${H}/.vim
 	ln -fs ${C}/vim/cfg ${H}/.vimrc
 	ln -fs ${C}/vim/cfg ${H}/.gvimrc
-vimpc:
-	ln -fs ${C}/vimpc/.vimpcrc ${H}
 xmonad:
 	ln -fns ${C}/xmonad ${H}/.xmonad
 	# xsession is relied on by NixOS hosts that use xmonad (basically the
@@ -187,7 +185,6 @@ zsh:
 	tmux \
 	uim \
 	vim \
-	vimpc \
 	xmonad \
 	xorg \
 	zathura \
