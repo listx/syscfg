@@ -21,6 +21,7 @@ of the session.
 #+begin_src kdl
 <<keyboard>>
 <<outputs>>
+<<hotkey-overlay>>
 
 binds {
     <<bind-help>>
@@ -28,7 +29,6 @@ binds {
     <<bind-close>>
     <<bind-columns>>
     <<bind-windows-and-workspaces>>
-    <<bind-monitors>>
     <<bind-sizing>>
     <<bind-floating>>
     <<bind-overview>>
@@ -121,9 +121,8 @@ Our bindings follow two guides. First, when niri starts, it shows a popup of
 ~(not bound)~. That list is a good minimum: help, quit, close a window, move
 focus and columns left and right, switch workspaces and move columns between
 them, cycle column widths, maximize a column, consume or expel windows, toggle
-floating, and the overview. We bind every action on it. (The popup only counts
-these exact actions, so a combined action such as ~focus-column-or-monitor-left~
-would still show ~focus-column-left~ as unbound.)
+floating, and the overview. We bind every action on it, except where we
+[[bind-columns][use a combined action]] instead.
 
 Second, where an action has a counterpart in our [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]] configuration, we use the
 same key, so that switching between the two sessions doesn't need new muscle
@@ -138,6 +137,17 @@ default config.
 #+name: bind-help
 #+begin_src kdl
 Mod+Shift+Slash { show-hotkey-overlay; }
+#+end_src
+
+The popup only counts the exact actions on its list as bound, so for an action
+we've replaced with a combined one, it would still show a ~(not bound)~ line.
+~hide-not-bound~ drops those lines.
+
+#+name: hotkey-overlay
+#+begin_src kdl
+hotkey-overlay {
+    hide-not-bound
+}
 #+end_src
 
 ~Mod+Alt+Shift+Q~ quits niri, after a confirmation dialog. Without a quit
@@ -168,13 +178,25 @@ workspaces. Shift moves the focused column or window instead of the focus,
 which matches XMonad, where Shift moves a window in the same direction that the
 plain key moves focus.
 
+In XMonad, ~hypr+h~ and ~hypr+l~ switch between monitors. In niri they move
+between columns, but past the first or last column on a monitor, they go on to
+the next monitor, so they still switch monitors once we reach the edge. This
+also means monitors don't need keys of their own. niri's default config moves
+columns to other monitors with ~Mod+Shift+Ctrl~, but we don't bind anything to
+~Mod+Ctrl~: on our split ergonomic keyboard, those keys are on the same side,
+which makes the chord hard to press.
+
 #+name: bind-columns
 #+begin_src kdl
-Mod+H { focus-column-left; }
-Mod+L { focus-column-right; }
-Mod+Shift+H { move-column-left; }
-Mod+Shift+L { move-column-right; }
+Mod+H hotkey-overlay-title="Focus Column or Monitor to the Left" { focus-column-or-monitor-left; }
+Mod+L hotkey-overlay-title="Focus Column or Monitor to the Right" { focus-column-or-monitor-right; }
+Mod+Shift+H hotkey-overlay-title="Move Column Left or to Monitor" { move-column-left-or-to-monitor-left; }
+Mod+Shift+L hotkey-overlay-title="Move Column Right or to Monitor" { move-column-right-or-to-monitor-right; }
 #+end_src
+
+The ~hotkey-overlay-title~ properties add these combined actions to the
+[[hotkey-overlay][hotkey popup]], in place of the plain column actions it would
+otherwise list.
 
 In XMonad, ~hypr+j~ and ~hypr+k~ focus the next or previous window, and go on
 to the next workspace once there are no more windows. niri has actions that do
@@ -196,18 +218,6 @@ Mod+N { focus-workspace-down; }
 Mod+P { focus-workspace-up; }
 Mod+Shift+N { move-column-to-workspace-down; }
 Mod+Shift+P { move-column-to-workspace-up; }
-#+end_src
-
-In XMonad, ~hypr+h~ and ~hypr+l~ switch between monitors, but niri needs those
-keys for columns, which it has many more of. So monitors get Ctrl, which neither
-XMonad nor our other niri bindings use.
-
-#+name: bind-monitors
-#+begin_src kdl
-Mod+Ctrl+H { focus-monitor-left; }
-Mod+Ctrl+L { focus-monitor-right; }
-Mod+Ctrl+Shift+H { move-column-to-monitor-left; }
-Mod+Ctrl+Shift+L { move-column-to-monitor-right; }
 #+end_src
 
 *** Sizing columns

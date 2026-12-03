@@ -19,6 +19,10 @@ output "LG Electronics LG SDQHD 401NTSU9M622" {
     position x=1050 y=0
 }
 
+hotkey-overlay {
+    hide-not-bound
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
@@ -26,10 +30,10 @@ binds {
 
     Mod+Shift+Q { close-window; }
 
-    Mod+H { focus-column-left; }
-    Mod+L { focus-column-right; }
-    Mod+Shift+H { move-column-left; }
-    Mod+Shift+L { move-column-right; }
+    Mod+H hotkey-overlay-title="Focus Column or Monitor to the Left" { focus-column-or-monitor-left; }
+    Mod+L hotkey-overlay-title="Focus Column or Monitor to the Right" { focus-column-or-monitor-right; }
+    Mod+Shift+H hotkey-overlay-title="Move Column Left or to Monitor" { move-column-left-or-to-monitor-left; }
+    Mod+Shift+L hotkey-overlay-title="Move Column Right or to Monitor" { move-column-right-or-to-monitor-right; }
 
     Mod+J { focus-window-or-workspace-down; }
     Mod+K { focus-window-or-workspace-up; }
@@ -39,11 +43,6 @@ binds {
     Mod+P { focus-workspace-up; }
     Mod+Shift+N { move-column-to-workspace-down; }
     Mod+Shift+P { move-column-to-workspace-up; }
-
-    Mod+Ctrl+H { focus-monitor-left; }
-    Mod+Ctrl+L { focus-monitor-right; }
-    Mod+Ctrl+Shift+H { move-column-to-monitor-left; }
-    Mod+Ctrl+Shift+L { move-column-to-monitor-right; }
 
     Mod+T { switch-preset-column-width; }
     Mod+M { maximize-column; }
