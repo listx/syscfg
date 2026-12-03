@@ -324,6 +324,10 @@ The point of the format is explanation. When adding or changing code:
    whatever prefixes the project already uses rather than introducing new ones.
 6. Use the glossary, figures, tables, and citations features in the style the
    surrounding documents already use.
+7. If an Org file needs overview or summary text at the top, put it under its
+   own "Introduction" or "Overview" heading, not as loose text before the first
+   heading, so that it has a place in the document's outline like every other
+   section.
 
 ## Workflow checklist for a change
 
