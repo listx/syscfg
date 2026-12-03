@@ -30,7 +30,7 @@ other sections as needed.
 :ID:       968c9179-b363-4b02-9562-490e1f186167
 :END:
 
-** TODO Upgrade NixOS to 26.11
+** DONE Upgrade NixOS to 26.11
 :PROPERTIES:
 :ID:       e82284cc-6e34-4725-859f-66aa967c5303
 :END:
