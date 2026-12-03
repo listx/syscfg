@@ -137,6 +137,7 @@ layout {
         proportion 0.66667
         proportion 1.0
     }
+    <<layout-borders>>
 }
 #+end_src
 
@@ -144,6 +145,29 @@ layout {
 through. niri's default list is a third, a half, and two thirds, so once ~Mod+T~
 moved a column off full width, it couldn't cycle back to it. We keep niri's
 three and add full width at the end.
+
+niri leaves 16 pixels between windows and around the edges of the screen, and
+marks the focused window with a 4 pixel focus ring drawn in that gap. We don't
+use a wallpaper, so the gaps only waste room. Instead we copy the
+look of our [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]] configuration: no gaps, and a 2 pixel border around every window,
+black normally and green on the focused one.
+
+#+name: layout-borders
+#+begin_src kdl
+gaps 0
+focus-ring {
+    off
+}
+border {
+    width 2
+    active-color "#00ff00"
+    inactive-color "#000000"
+}
+#+end_src
+
+Unlike the focus ring, niri's border takes its room from the window, as
+XMonad's does, so with no gaps it never spills onto the neighboring window or
+off the screen.
 
 ** Bindings
 
