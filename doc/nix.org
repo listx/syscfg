@@ -226,17 +226,8 @@ in
     firefox
     qutebrowser
 
-    # X server utils
-    xmodmap
-    xev
-    xdotool
-    xdpyinfo
-    xkill
-    xclip
-    xwininfo
-    xcompmgr
-    xsel
-    xscreensaver
+    # Wayland
+    wl-clipboard
 
     # Cryptography
     openssl
@@ -294,34 +285,6 @@ in
       package = pkgs.nix-direnv;
     };
   };
-
-  services.displayManager = {
-    defaultSession = "l_xmonad";
-    autoLogin.enable = true;
-    autoLogin.user = "l";
-  };
-
-  services.xserver = {
-    enable = true;
-    xkb.layout = "us";
-    xkb.variant = "altgr-intl";
-    xkb.options = "terminate:ctrl_alt_bksp";
-    # See https://unix.stackexchange.com/questions/597358/nixos-how-to-configure-custom-desktop-session/597359#597359.
-    displayManager.session = [
-      {
-        manage = "desktop";
-        name = "l_xmonad";
-        start = "exec $HOME/.xsession";
-      }
-    ];
-    # We rely on ~/.xsession to start XMonad, instead of NixOS automagically
-    # doing it for us. This way, we can use our xmonad binary compiled by Stack.
-    windowManager.xmonad.enable = false;
-    windowManager.xmonad.enableContribAndExtras = false;
-  };
-
-  # Enable X screen saver (xscreensaver).
-  services.xscreensaver.enable = true;
 
   <<nixos/extra.nix-default-browser>>
 
@@ -677,12 +640,7 @@ mkDerivation {
 
   <<id:4fe79951-cd00-4b34-bd52-0e27347a5449::nix:cron-mail-sync>>
 
-  services.xserver = {
-    videoDrivers = [ "nvidia" ];
-    # export finalized xorg.conf to /etc/X11/xorg.conf
-    exportConfiguration = true;
-    config = pkgs.lib.mkOverride 50 (builtins.readFile ./xorg.conf);
-  };
+  services.xserver.videoDrivers = [ "nvidia" ]; # (ref:k0-video-drivers)
 
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config.nvidia.acceptLicense = true;
@@ -691,6 +649,8 @@ mkDerivation {
   hardware.nvidia.open = false; # (ref:k0-nvidia-open)
 
   programs.niri.enable = true; # (ref:k0-niri)
+
+  <<nixos/k0/configuration.nix-niri-only>>
 
   # Audio
   services.pipewire.pulse.enable = true;
@@ -710,17 +670,44 @@ broke our X setup. 470 eventually stopped working for us in two ways. Its
 lacks the GBM support that Wayland compositors such as [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]] need, which
 NVIDIA added in 495. So we now [[(k0-nvidia-driver)][use]] the 580 legacy
 branch, the last one that supports Maxwell. Its ~nvidia-settings~ uses gtk3, so
-we get the GUI back. XMonad runs fine on it under X, so the breakage that kept us
-on 470 is gone.
+we get the GUI back. XMonad also ran fine on it under X, before we
+[[(k0-niri)][moved to niri]], so the breakage that kept us on 470 was gone.
 
 From 560 on, NixOS makes us choose between NVIDIA's open kernel modules and the
 proprietary ones. The open modules only support Turing and newer GPUs, so we
 [[(k0-nvidia-open)][choose]] the proprietary ones.
 
-We [[(k0-niri)][install]] niri as a second session next to XMonad. Its NixOS
-module would make niri the default session, but [[nixos/extra.nix]] sets
-~l_xmonad~ as the default at normal priority, which wins. So autologin still
-starts XMonad, and we pick niri from the login screen after logging out.
+We [[(k0-niri)][install]] niri, which replaces XMonad and the X server on k0.
+Without X, we can't use LightDM, whose login screen is an X program, so we log
+in with [[https://sr.ht/~kennylevinsen/greetd/][greetd]], a small login daemon that needs no X server.
+~initial_session~ logs us in to niri once at boot. After we quit niri, greetd
+falls back to ~default_session~, which runs [[https://github.com/apognu/tuigreet][tuigreet]], a login screen in the
+terminal, set up to start niri again.
+
+#+name: nixos/k0/configuration.nix-niri-only
+#+begin_src nix
+services.greetd = {
+  enable = true;
+  settings = {
+    initial_session = {
+      command = "${config.programs.niri.package}/bin/niri-session";
+      user = "l";
+    };
+    default_session.command =
+      "${pkgs.tuigreet}/bin/tuigreet --time --cmd ${config.programs.niri.package}/bin/niri-session";
+  };
+};
+#+end_src
+
+~niri-session~ is what niri's own session file runs: it starts niri as a
+systemd user service, so that services tied to the graphical session start and
+stop with it. We give its full path, because greetd doesn't run the command from
+a login shell, so our ~PATH~ isn't set up yet.
+
+Despite its name, [[(k0-video-drivers)][~services.xserver.videoDrivers~]] is
+also how NixOS decides which GPU driver to load, with or without X. NixOS turns
+on the NVIDIA driver whenever the list includes ~nvidia~, and niri needs that
+driver too.
 
 *** Wifi interface name
 
@@ -741,92 +728,6 @@ systemd.network.links."10-wifi0" = {
   matchConfig.PermanentMACAddress = "00:c0:ca:b0:20:5b";
   linkConfig.Name = "wifi0";
 };
-#+end_src
-
-*** X server
-
-This started as a file that ~nvidia-settings~ generated, but we've dropped its
-~Files~ section. That section listed Nix store paths for the driver's X modules,
-so it still pointed at the 470 driver after a driver change. NixOS writes its own
-~Files~ section ahead of this file, with the paths for the current driver.
-
-#+name: nixos/k0/xorg.conf
-#+header: :tangle nixos/k0/xorg.conf
-#+begin_src txt
-# nvidia-settings: X configuration file generated by nvidia-settings
-# nvidia-settings:  version 470.256.02
-
-Section "ServerLayout"
-    # the same as `xset dpms force off' after 60 minutes of inactivity, which
-    # makes the screens display nothing but a black image, but does not
-    # actually turn the monitors off.
-    #
-    # Also, suspending seems to do the same thing as stand by, so we disable it.
-    # We also disable OffTime because it does not work properly on our hardware
-    # (screen turns off only momentarily before coming back on). We need to set
-    # these unused values to 0, because otherwise they are set to "10" (minutes)
-    # by default. See `xset q' under the DPMS section for details.
-    #
-    # See https://wiki.archlinux.org/index.php/Display_Power_Management_Signaling
-    Identifier     "Layout0"
-    Screen      0  "Screen0" 0 0
-    InputDevice    "Keyboard0" "CoreKeyboard"
-    InputDevice    "Mouse0" "CorePointer"
-    Option         "Xinerama" "0"
-    # Set up monitor poweroff settings.
-    Option         "BlankTime" "0"
-    Option         "StandbyTime" "0"
-    Option         "SuspendTime" "0"
-    Option         "OffTime" "0"
-EndSection
-
-Section "InputDevice"
-    Identifier     "Keyboard0"
-    Driver         "kbd"
-EndSection
-
-Section "InputDevice"
-    Identifier     "Mouse0"
-    Driver         "mouse"
-    Option         "Protocol" "auto"
-    Option         "Device" "/dev/input/mice"
-    Option         "Emulate3Buttons" "no"
-    Option         "ZAxisMapping" "4 5"
-EndSection
-
-Section "Monitor"
-    Identifier     "Monitor0"
-    VendorName     "Unknown"
-    ModelName      "LG Electronics LG SDQHD"
-    HorizSync       30.0 - 178.0
-    VertRefresh     59.0 - 61.0
-    Option         "DPMS"
-EndSection
-
-Section "Device"
-    Identifier     "Device0"
-    Driver         "nvidia"
-    VendorName     "NVIDIA Corporation"
-    BoardName      "Quadro K1200"
-    Option         "UseEdidDpi" "False"
-    Option         "DPI" "108 x 108"
-EndSection
-
-Section "Screen"
-    Identifier     "Screen0"
-    Device         "Device0"
-    Monitor        "Monitor0"
-    DefaultDepth    24
-    Option         "Stereo" "0"
-    Option         "nvidiaXineramaInfoOrder" "DFP-5"
-    Option         "metamodes" "DP-6: 2560x2880 +1050+0, DP-5: nvidia-auto-select +0+600 {rotation=left}; DP-6: 1024x768_60 +0+0, DP-5: nvidia-auto-select +1024+0; DP-6: 800x600 +0+0, DP-5: nvidia-auto-select +800+0; DP-6: 640x480 +0+0, DP-5: nvidia-auto-select +640+0"
-    Option         "SLI" "Off"
-    Option         "MultiGPU" "Off"
-    Option         "BaseMosaic" "off"
-    SubSection     "Display"
-        Depth       24
-    EndSubSection
-EndSection
 #+end_src
 
 ** ~m0~ machine

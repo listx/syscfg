@@ -65,12 +65,7 @@
     };
   };
 
-  services.xserver = {
-    videoDrivers = [ "nvidia" ];
-    # export finalized xorg.conf to /etc/X11/xorg.conf
-    exportConfiguration = true;
-    config = pkgs.lib.mkOverride 50 (builtins.readFile ./xorg.conf);
-  };
+  services.xserver.videoDrivers = [ "nvidia" ]; #
 
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config.nvidia.acceptLicense = true;
@@ -79,6 +74,18 @@
   hardware.nvidia.open = false; #
 
   programs.niri.enable = true; #
+
+  services.greetd = {
+    enable = true;
+    settings = {
+      initial_session = {
+        command = "${config.programs.niri.package}/bin/niri-session";
+        user = "l";
+      };
+      default_session.command =
+        "${pkgs.tuigreet}/bin/tuigreet --time --cmd ${config.programs.niri.package}/bin/niri-session";
+    };
+  };
 
   # Audio
   services.pipewire.pulse.enable = true;

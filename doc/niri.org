@@ -7,7 +7,7 @@
 
 [[https://github.com/YaLTeR/niri][niri]] is a scrollable-tiling Wayland compositor. We're trying it out on k0 as an
 alternative to [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]], so this is a deliberately small configuration. k0
-[[id:7a4cb949-a16d-48ab-9a33-43a659c93dd4][installs]] it as a second session, which we pick from the login screen.
+[[id:7a4cb949-a16d-48ab-9a33-43a659c93dd4][makes it the only session]], so it starts at login in place of XMonad.
 
 * Configuration
 
@@ -56,8 +56,7 @@ niri:
 
 ** Keyboard
 
-niri doesn't read the X server's keyboard settings, so we repeat the layout from
-[[id:82cbef73-61b9-43e7-9df6-7b2771000733::nixos/extra.nix][our NixOS configuration]].
+We use the same layout that we used under X.
 
 Under XMonad, our modifier key is Caps Lock, which we [[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][turn into Hyper]] with
 ~xmodmap~. ~xmodmap~ only works on X, but XKB can do something similar:
@@ -101,10 +100,9 @@ mouse {
 ** Monitors
 
 k0 has two monitors side by side: a Dell P2210 on the left, turned on its side,
-and an LG DualUp on the right. Under X, the [[id:82cbef73-61b9-43e7-9df6-7b2771000733::nixos/k0/xorg.conf][X server configuration]] rotates the
-Dell with ~rotation=left~, but niri doesn't read it, so we rotate it here too.
-niri's ~transform~ turns the picture counter-clockwise, as X's ~left~ does, so
-~"90"~ is the same rotation.
+and an LG DualUp on the right. Under X, our ~xorg.conf~ rotated the Dell with
+~rotation=left~, so we rotate it the same way here. niri's ~transform~ turns the
+picture counter-clockwise, as X's ~left~ does, so ~"90"~ is the same rotation.
 
 We name each monitor by its make, model, and serial number, as ~niri msg
 outputs~ prints them, rather than by its connector, such as ~DP-2~, because
@@ -138,7 +136,7 @@ to niri's guesses in a later release doesn't change our sizes.
 The positions are in logical pixels, after rotation and scaling. The rotated
 Dell is 1050 pixels wide and 1680 tall, so the LG starts at 1050. The LG is
 ~2880 / 1.25 = 2304~ tall, so the Dell starts ~(2304 - 1680) / 2 = 312~ pixels
-down, to center it vertically against the LG, as the X configuration does with
+down, to center it vertically against the LG, as our X configuration did with
 its 600 pixel offset.
 
 ** Layout

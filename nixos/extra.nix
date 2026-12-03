@@ -77,17 +77,8 @@ in
     firefox
     qutebrowser
 
-    # X server utils
-    xmodmap
-    xev
-    xdotool
-    xdpyinfo
-    xkill
-    xclip
-    xwininfo
-    xcompmgr
-    xsel
-    xscreensaver
+    # Wayland
+    wl-clipboard
 
     # Cryptography
     openssl
@@ -145,34 +136,6 @@ in
       package = pkgs.nix-direnv;
     };
   };
-
-  services.displayManager = {
-    defaultSession = "l_xmonad";
-    autoLogin.enable = true;
-    autoLogin.user = "l";
-  };
-
-  services.xserver = {
-    enable = true;
-    xkb.layout = "us";
-    xkb.variant = "altgr-intl";
-    xkb.options = "terminate:ctrl_alt_bksp";
-    # See https://unix.stackexchange.com/questions/597358/nixos-how-to-configure-custom-desktop-session/597359#597359.
-    displayManager.session = [
-      {
-        manage = "desktop";
-        name = "l_xmonad";
-        start = "exec $HOME/.xsession";
-      }
-    ];
-    # We rely on ~/.xsession to start XMonad, instead of NixOS automagically
-    # doing it for us. This way, we can use our xmonad binary compiled by Stack.
-    windowManager.xmonad.enable = false;
-    windowManager.xmonad.enableContribAndExtras = false;
-  };
-
-  # Enable X screen saver (xscreensaver).
-  services.xscreensaver.enable = true;
 
   xdg.mime.defaultApplications = {
     "text/html" = "firefox.desktop";
