@@ -5,6 +5,8 @@ input {
             variant "altgr-intl"
             options "caps:super"
         }
+        repeat-delay 250
+        repeat-rate 80
     }
 }
 

@@ -69,9 +69,16 @@ input {
             variant "altgr-intl"
             options "caps:super"
         }
+        repeat-delay 250
+        repeat-rate 80
     }
 }
 #+end_src
+
+Key repeat is another X setting: [[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][xenv.sh]] runs ~xset r rate 250 80~, so a
+held key starts repeating after 250 ms and then repeats 80 times a second.
+niri's defaults are 600 ms and 25 a second, which feel sluggish next to that,
+so we copy the X values.
 
 ** Monitors
 
