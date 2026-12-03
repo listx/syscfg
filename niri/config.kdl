@@ -8,6 +8,11 @@ input {
         repeat-delay 250
         repeat-rate 80
     }
+
+    mouse {
+        left-handed
+        accel-profile "flat"
+    }
 }
 
 output "Dell Inc. DELL P2210 0VW5M1AQD5AM" {

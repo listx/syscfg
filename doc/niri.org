@@ -19,7 +19,11 @@ of the session.
 
 #+header: :tangle niri/config.kdl
 #+begin_src kdl
-<<keyboard>>
+input {
+    <<keyboard>>
+    <<mouse>>
+}
+
 <<outputs>>
 <<layout>>
 <<prefer-no-csd>>
@@ -62,16 +66,14 @@ stands for. So our niri bindings use the same key as our XMonad ones.
 
 #+name: keyboard
 #+begin_src kdl
-input {
-    keyboard {
-        xkb {
-            layout "us"
-            variant "altgr-intl"
-            options "caps:super"
-        }
-        repeat-delay 250
-        repeat-rate 80
+keyboard {
+    xkb {
+        layout "us"
+        variant "altgr-intl"
+        options "caps:super"
     }
+    repeat-delay 250
+    repeat-rate 80
 }
 #+end_src
 
@@ -79,6 +81,22 @@ Key repeat is another X setting: [[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv
 held key starts repeating after 250 ms and then repeats 80 times a second.
 niri's defaults are 600 ms and 25 a second, which feel sluggish next to that,
 so we copy the X values.
+
+** Mouse
+
+[[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][xenv.sh]] also sets up the mouse under X, in two ways that niri doesn't see. It
+swaps the left and right buttons with ~xmodmap -e "pointer = 3 2 1"~, and turns
+off pointer acceleration with ~xset m 0 0~, so the pointer moves the same
+distance for a given hand movement however fast it is. ~left-handed~ and the
+~flat~ acceleration profile do the same in niri.
+
+#+name: mouse
+#+begin_src kdl
+mouse {
+    left-handed
+    accel-profile "flat"
+}
+#+end_src
 
 ** Monitors
 
