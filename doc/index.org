@@ -785,6 +785,27 @@ max_line_length = 72
 * Plan
 ** TODO add CI (publish step)
 ** TODO pre-commit: add spellchecker (cspell) to linter
+** TODO spelling: replace aspell with enchant and jinx
+
+NixOS 26.11 removed aspell's ~en-computers~ dictionary, so aspell now flags many
+programming words as misspelled. Rather than keep patching around aspell, move
+[[id:100011e3-ba36-4078-975e-6136d25e60cc][Emacs]] to jinx, which checks spelling through enchant. Enchant can use hunspell,
+nuspell, or aspell as its backend, so we're no longer tied to aspell's
+dictionaries.
+
+  1) Replace aspell with enchant and jinx. Emacs uses aspell through Doom's
+     ~(spell +aspell +everywhere)~ with spell-fu. Our pinned Doom has no jinx
+     support (its ~+enchant~ flag only points ispell at ~enchant-2~), so drop
+     the ~spell~ module, add jinx as a package, and install enchant with a
+     backend and an English dictionary from our [[id:82cbef73-61b9-43e7-9df6-7b2771000733][Nix]] config.
+
+  2) Migrate our custom aspell dictionary to enchant's equivalent, a personal
+     word list (=~/.config/enchant/en_US.dic=), which jinx adds words to. The
+     aspell one is =~/lo/custom-dict.txt= (an aspell personal word list, which
+     Emacs reads as ~ispell-personal-dictionary~). Enchant wants one word per
+     line, so drop the ~personal_ws-1.1~ header line. No enchant backend has a
+     dictionary of computing terms, so this list has to carry them.
+
 ** TODO pre-commit: add formatter linter for emacs lisp
 ** TODO pre-commit: add ormolu formatter for Haskell
 ** TODO pre-commit: add nixfmt formatter to linter
