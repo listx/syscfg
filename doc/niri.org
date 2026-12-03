@@ -346,12 +346,16 @@ Print { screenshot; }
 
 *** Launching applications
 
-~Mod+E~ opens a Ghostty terminal, as ~hypr+e~ does in XMonad. The font size
-matches what XMonad passes to Ghostty on k0.
+~Mod+E~ opens a Ghostty terminal, as ~hypr+e~ does in XMonad. Its font size is
+smaller than the 12 that XMonad passes to Ghostty on k0, because niri scales the
+LG by 1.25, so the same size draws larger here. At 10, a full-width Ghostty on
+the LG is 254 columns wide, enough for Emacs to show three 80-column windows side
+by side, with room for the dividers between them. Ghostty rounds its cell width
+to whole pixels, so 10.5 and 11 both drop to 231 columns, which isn't enough.
 
 #+name: bind-terminal
 #+begin_src kdl
-Mod+E { spawn "ghostty" "--font-size=12"; }
+Mod+E { spawn "ghostty" "--font-size=10"; }
 #+end_src
 
 ~Mod+I~ opens qutebrowser and ~Mod+U~ opens Emacs, also as in XMonad. Under

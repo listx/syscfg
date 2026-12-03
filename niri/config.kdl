@@ -79,7 +79,7 @@ binds {
 
     Print { screenshot; }
 
-    Mod+E { spawn "ghostty" "--font-size=12"; }
+    Mod+E { spawn "ghostty" "--font-size=10"; }
 
     Mod+I { spawn "qutebrowser"; }
     Mod+U { spawn "emacsclient" "-c" "-a" ""; }
