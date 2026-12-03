@@ -358,13 +358,15 @@ to whole pixels, so 10.5 and 11 both drop to 231 columns, which isn't enough.
 Mod+E { spawn "ghostty" "--font-size=10"; }
 #+end_src
 
-~Mod+I~ opens qutebrowser and ~Mod+U~ opens Emacs, also as in XMonad. Under
-XMonad, the Emacs daemon starts with the session, but nothing starts it under
+~Mod+I~ opens a browser and ~Mod+U~ opens Emacs, also as in XMonad. XMonad's
+~hypr+i~ offers a menu of qutebrowser, Firefox, and Chromium, but niri has no
+such menu, so ~Mod+I~ opens Firefox directly. Under XMonad, the
+Emacs daemon starts with the session, but nothing starts it under
 niri. So we pass ~-a ""~ to ~emacsclient~, which starts the daemon if it isn't
 running, and ~-c~ to open a new graphical frame.
 
 #+name: bind-apps
 #+begin_src kdl
-Mod+I { spawn "qutebrowser"; }
+Mod+I { spawn "firefox"; }
 Mod+U { spawn "emacsclient" "-c" "-a" ""; }
 #+end_src
