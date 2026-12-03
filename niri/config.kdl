@@ -38,6 +38,8 @@ layout {
     }
 }
 
+prefer-no-csd
+
 hotkey-overlay {
     hide-not-bound
 }

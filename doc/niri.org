@@ -22,6 +22,7 @@ of the session.
 <<keyboard>>
 <<outputs>>
 <<layout>>
+<<prefer-no-csd>>
 <<hotkey-overlay>>
 
 binds {
@@ -168,6 +169,16 @@ border {
 Unlike the focus ring, niri's border takes its room from the window, as
 XMonad's does, so with no gaps it never spills onto the neighboring window or
 off the screen.
+
+Applications such as Ghostty and Firefox draw their own title bars, with
+rounded corners, unless the compositor asks them not to. ~prefer-no-csd~ asks
+them to leave decorations to niri, which draws plain square borders and no
+title bar, as under XMonad.
+
+#+name: prefer-no-csd
+#+begin_src kdl
+prefer-no-csd
+#+end_src
 
 ** Bindings
 
