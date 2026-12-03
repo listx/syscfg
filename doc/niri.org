@@ -22,8 +22,18 @@ of the session.
 <<keyboard>>
 
 binds {
-    <<bind-terminal>>
+    <<bind-help>>
     <<bind-quit>>
+    <<bind-close>>
+    <<bind-columns>>
+    <<bind-windows-and-workspaces>>
+    <<bind-monitors>>
+    <<bind-sizing>>
+    <<bind-floating>>
+    <<bind-overview>>
+    <<bind-screenshot>>
+    <<bind-terminal>>
+    <<bind-apps>>
 }
 #+end_src
 
@@ -62,12 +72,28 @@ input {
 
 ** Bindings
 
-~Mod+E~ opens a Ghostty terminal, as ~hypr+e~ does in XMonad. The font size
-matches what XMonad passes to Ghostty on k0.
+Our bindings follow two guides. First, when niri starts, it shows a popup of
+"important hotkeys", and it marks any of them that we haven't bound as
+~(not bound)~. That list is a good minimum: help, quit, close a window, move
+focus and columns left and right, switch workspaces and move columns between
+them, cycle column widths, maximize a column, consume or expel windows, toggle
+floating, and the overview. We bind every action on it. (The popup only counts
+these exact actions, so a combined action such as ~focus-column-or-monitor-left~
+would still show ~focus-column-left~ as unbound.)
 
-#+name: bind-terminal
+Second, where an action has a counterpart in our [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]] configuration, we use the
+same key, so that switching between the two sessions doesn't need new muscle
+memory. Where niri's own default config has a binding for something XMonad
+doesn't do, and the key is free, we take niri's.
+
+*** Help and quitting
+
+~Mod+Shift+Slash~ (that is, ~Mod+?~) brings the hotkey popup back, as in niri's
+default config.
+
+#+name: bind-help
 #+begin_src kdl
-Mod+E { spawn "ghostty" "--font-size=12"; }
+Mod+Shift+Slash { show-hotkey-overlay; }
 #+end_src
 
 ~Mod+Alt+Shift+Q~ quits niri, after a confirmation dialog. Without a quit
@@ -79,4 +105,143 @@ to hit by accident.
 #+name: bind-quit
 #+begin_src kdl
 Mod+Alt+Shift+Q { quit; }
+#+end_src
+
+~Mod+Shift+Q~ closes the focused window, as ~hypr+shift+q~ does in XMonad.
+
+#+name: bind-close
+#+begin_src kdl
+Mod+Shift+Q { close-window; }
+#+end_src
+
+*** Moving around
+
+niri lays out each workspace as a strip of columns that scrolls horizontally.
+Each column holds one or more windows stacked vertically, and each monitor has
+its own list of workspaces stacked vertically. So ~H~ and ~L~ move along the
+columns, and ~J~ and ~K~ move up and down within a column and between
+workspaces. Shift moves the focused column or window instead of the focus,
+which matches XMonad, where Shift moves a window in the same direction that the
+plain key moves focus.
+
+#+name: bind-columns
+#+begin_src kdl
+Mod+H { focus-column-left; }
+Mod+L { focus-column-right; }
+Mod+Shift+H { move-column-left; }
+Mod+Shift+L { move-column-right; }
+#+end_src
+
+In XMonad, ~hypr+j~ and ~hypr+k~ focus the next or previous window, and go on
+to the next workspace once there are no more windows. niri has actions that do
+the same: ~focus-window-or-workspace-down~ moves focus down the column, and past
+its last window, to the workspace below. Their move counterparts take the
+window along.
+
+~Mod+N~ and ~Mod+P~ go straight to the next or previous workspace, as they cycle
+through the workspaces stacked on the same spot in XMonad. With Shift, they take
+the focused column along, and focus follows it there, as it does in XMonad.
+
+#+name: bind-windows-and-workspaces
+#+begin_src kdl
+Mod+J { focus-window-or-workspace-down; }
+Mod+K { focus-window-or-workspace-up; }
+Mod+Shift+J { move-window-down-or-to-workspace-down; }
+Mod+Shift+K { move-window-up-or-to-workspace-up; }
+Mod+N { focus-workspace-down; }
+Mod+P { focus-workspace-up; }
+Mod+Shift+N { move-column-to-workspace-down; }
+Mod+Shift+P { move-column-to-workspace-up; }
+#+end_src
+
+In XMonad, ~hypr+h~ and ~hypr+l~ switch between monitors, but niri needs those
+keys for columns, which it has many more of. So monitors get Ctrl, which neither
+XMonad nor our other niri bindings use.
+
+#+name: bind-monitors
+#+begin_src kdl
+Mod+Ctrl+H { focus-monitor-left; }
+Mod+Ctrl+L { focus-monitor-right; }
+Mod+Ctrl+Shift+H { move-column-to-monitor-left; }
+Mod+Ctrl+Shift+L { move-column-to-monitor-right; }
+#+end_src
+
+*** Sizing columns
+
+~Mod+T~ cycles the focused column through niri's preset widths (a third, a half,
+and two thirds of the screen), much as ~hypr+t~ cycles through layouts in
+XMonad. ~Mod+M~ maximizes the column; XMonad uses ~M~ to change the number of
+windows in the master area, which niri doesn't have. ~Mod+Shift+[~ and
+~Mod+Shift+]~ shrink and grow the column, as they shrink and grow the master
+area in XMonad.
+
+~Mod+[~ and ~Mod+]~ are niri's defaults for moving the focused window into the
+column to its left or right, or out into a column of its own if it is already
+in a column with other windows. XMonad doesn't use them.
+
+#+name: bind-sizing
+#+begin_src kdl
+Mod+T { switch-preset-column-width; }
+Mod+M { maximize-column; }
+Mod+Shift+BracketLeft { set-column-width "-10%"; }
+Mod+Shift+BracketRight { set-column-width "+10%"; }
+Mod+BracketLeft { consume-or-expel-window-left; }
+Mod+BracketRight { consume-or-expel-window-right; }
+#+end_src
+
+*** Floating windows
+
+XMonad uses ~hypr+f~ to tile a window and ~hypr+shift+f~ to float it. niri has a
+single action that toggles between the two, so it takes ~Mod+F~. With Shift, we
+switch focus between the floating windows and the tiled ones instead, because
+niri's floating windows sit above the columns and can't otherwise be reached by
+moving left or right.
+
+#+name: bind-floating
+#+begin_src kdl
+Mod+F { toggle-window-floating; }
+Mod+Shift+F { switch-focus-between-floating-and-tiling; }
+#+end_src
+
+*** Overview and screenshots
+
+The overview zooms out to show every workspace on a monitor, and we can pick a
+window from it. It takes ~Mod+G~, which in XMonad opens a grid for picking a
+window. niri's default ~Mod+O~ is taken by XMonad's "go to an empty workspace".
+
+#+name: bind-overview
+#+begin_src kdl
+Mod+G repeat=false { toggle-overview; }
+#+end_src
+
+~repeat=false~ keeps a held key from opening and closing the overview over and
+over.
+
+~Print~ opens niri's built-in screenshot tool, as in niri's default config, so
+we don't need a separate one.
+
+#+name: bind-screenshot
+#+begin_src kdl
+Print { screenshot; }
+#+end_src
+
+*** Launching applications
+
+~Mod+E~ opens a Ghostty terminal, as ~hypr+e~ does in XMonad. The font size
+matches what XMonad passes to Ghostty on k0.
+
+#+name: bind-terminal
+#+begin_src kdl
+Mod+E { spawn "ghostty" "--font-size=12"; }
+#+end_src
+
+~Mod+I~ opens qutebrowser and ~Mod+U~ opens Emacs, also as in XMonad. Under
+XMonad, the Emacs daemon starts with the session, but nothing starts it under
+niri. So we pass ~-a ""~ to ~emacsclient~, which starts the daemon if it isn't
+running, and ~-c~ to open a new graphical frame.
+
+#+name: bind-apps
+#+begin_src kdl
+Mod+I { spawn "qutebrowser"; }
+Mod+U { spawn "emacsclient" "-c" "-a" ""; }
 #+end_src

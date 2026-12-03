@@ -9,7 +9,47 @@ input {
 }
 
 binds {
-    Mod+E { spawn "ghostty" "--font-size=12"; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
 
     Mod+Alt+Shift+Q { quit; }
+
+    Mod+Shift+Q { close-window; }
+
+    Mod+H { focus-column-left; }
+    Mod+L { focus-column-right; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+
+    Mod+J { focus-window-or-workspace-down; }
+    Mod+K { focus-window-or-workspace-up; }
+    Mod+Shift+J { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K { move-window-up-or-to-workspace-up; }
+    Mod+N { focus-workspace-down; }
+    Mod+P { focus-workspace-up; }
+    Mod+Shift+N { move-column-to-workspace-down; }
+    Mod+Shift+P { move-column-to-workspace-up; }
+
+    Mod+Ctrl+H { focus-monitor-left; }
+    Mod+Ctrl+L { focus-monitor-right; }
+    Mod+Ctrl+Shift+H { move-column-to-monitor-left; }
+    Mod+Ctrl+Shift+L { move-column-to-monitor-right; }
+
+    Mod+T { switch-preset-column-width; }
+    Mod+M { maximize-column; }
+    Mod+Shift+BracketLeft { set-column-width "-10%"; }
+    Mod+Shift+BracketRight { set-column-width "+10%"; }
+    Mod+BracketLeft { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+
+    Mod+F { toggle-window-floating; }
+    Mod+Shift+F { switch-focus-between-floating-and-tiling; }
+
+    Mod+G repeat=false { toggle-overview; }
+
+    Print { screenshot; }
+
+    Mod+E { spawn "ghostty" "--font-size=12"; }
+
+    Mod+I { spawn "qutebrowser"; }
+    Mod+U { spawn "emacsclient" "-c" "-a" ""; }
 }
