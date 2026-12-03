@@ -8,6 +8,17 @@ input {
     }
 }
 
+output "Dell Inc. DELL P2210 0VW5M1AQD5AM" {
+    transform "90"
+    scale 1
+    position x=0 y=312
+}
+
+output "LG Electronics LG SDQHD 401NTSU9M622" {
+    scale 1.25
+    position x=1050 y=0
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 

@@ -20,6 +20,7 @@ of the session.
 #+header: :tangle niri/config.kdl
 #+begin_src kdl
 <<keyboard>>
+<<outputs>>
 
 binds {
     <<bind-help>>
@@ -69,6 +70,49 @@ input {
     }
 }
 #+end_src
+
+** Monitors
+
+k0 has two monitors side by side: a Dell P2210 on the left, turned on its side,
+and an LG DualUp on the right. Under X, the [[id:82cbef73-61b9-43e7-9df6-7b2771000733::nixos/k0/xorg.conf][X server configuration]] rotates the
+Dell with ~rotation=left~, but niri doesn't read it, so we rotate it here too.
+niri's ~transform~ turns the picture counter-clockwise, as X's ~left~ does, so
+~"90"~ is the same rotation.
+
+We name each monitor by its make, model, and serial number, as ~niri msg
+outputs~ prints them, rather than by its connector, such as ~DP-2~, because
+connector names can change between boots and driver versions.
+
+#+name: outputs
+#+begin_src kdl
+output "Dell Inc. DELL P2210 0VW5M1AQD5AM" {
+    transform "90"
+    scale 1
+    position x=0 y=312
+}
+
+output "LG Electronics LG SDQHD 401NTSU9M622" {
+    scale 1.25
+    position x=1050 y=0
+}
+#+end_src
+
+The LG packs 2880 pixels into its 520 mm height, or about 5.5 pixels per
+millimeter, while the Dell has 1680 pixels along its 470 mm long side, or about
+3.6. niri gives the LG a scale of 1.25, so it draws about 4.4 logical pixels per
+millimeter there, and the Dell a scale of 1, so text on the Dell is about a
+quarter larger. A Dell scale of 0.8 (~3.6 / 4.4~) would even this out, but we
+tried 0.8 and 0.85, and both made text on the Dell blurry. Applications don't
+draw at a scale below 1, so they draw at 1 and niri shrinks the result. So we
+keep the Dell at 1 and live with the difference, as we already do under X,
+which uses one DPI for both monitors. We write both scales out, so that a change
+to niri's guesses in a later release doesn't change our sizes.
+
+The positions are in logical pixels, after rotation and scaling. The rotated
+Dell is 1050 pixels wide and 1680 tall, so the LG starts at 1050. The LG is
+~2880 / 1.25 = 2304~ tall, so the Dell starts ~(2304 - 1680) / 2 = 312~ pixels
+down, to center it vertically against the LG, as the X configuration does with
+its 600 pixel offset.
 
 ** Bindings
 
