@@ -296,8 +296,12 @@ removing a target breaks the build instead of silently leaving the prose stale.
 
 The point of the format is explanation. When adding or changing code:
 
-1. Write the prose first, saying what problem this piece solves and why it's
-   shaped this way, then the block.
+1. Introduce a block with brief prose before it, saying what problem it solves.
+   Put detailed prose that names the block's functions, variables, or other
+   identifiers *after* the block, so the reader has already seen the code being
+   referred to. Prose that describes an algorithm or design without naming any
+   of the code can go before the block too, since it doesn't depend on the
+   reader having seen it.
 2. Explain code in the prose, not in comments written in the code's language.
    Prose can link to blocks, lines, headings, other documents, and the web (see
    "Cross-linking" above), and Lilac checks those links; a code comment is plain
