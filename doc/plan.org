@@ -60,16 +60,19 @@ When to do it: after NixOS 26.11 is released.
 :ID:       dda78d95-dd55-4139-ac4c-3c2b5d2ebf7a
 :END:
 
-The 26.11 upgrade forced us to
-[[id:82cbef73-61b9-43e7-9df6-7b2771000733::(k0-no-nvidia-settings)][turn off ~nvidia-settings~ on k0]],
-because its 470 build needs gtk2, which nixpkgs now marks as broken. That GUI
-was how we checked the GPU's temperature and fan speed, so k0 has no GPU thermal
-monitoring now.
+The 26.11 upgrade forced us to turn off ~nvidia-settings~ on k0, because its
+470 build needs gtk2, which nixpkgs now marks as broken. That GUI was how we
+checked the GPU's temperature and fan speed, so k0 lost GPU thermal monitoring.
 
 [[https://github.com/ilya-zlobintsev/LACT][LACT]] is a GTK 4 GPU monitoring and
 control tool that also supports NVIDIA cards, so it could take over that job.
 Before switching, check that it works with the legacy 470 driver, and see
 whether nixpkgs has a NixOS module for its daemon or only the package.
+
+Since then, k0 has [[id:82cbef73-61b9-43e7-9df6-7b2771000733::(k0-nvidia-driver)][moved to the 580 driver]] to try out niri, and that driver's
+~nvidia-settings~ uses gtk3, so the GUI is back, and it reports the GPU's
+temperature again. So this TODO is only worth doing if LACT turns out to be
+better than ~nvidia-settings~.
 
 ** TODO Run fzf in a tmux floating pane instead of a popup
 :PROPERTIES:

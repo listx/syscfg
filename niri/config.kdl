@@ -1,0 +1,15 @@
+input {
+    keyboard {
+        xkb {
+            layout "us"
+            variant "altgr-intl"
+            options "caps:super"
+        }
+    }
+}
+
+binds {
+    Mod+E { spawn "ghostty" "--font-size=12"; }
+
+    Mod+Alt+Shift+Q { quit; }
+}

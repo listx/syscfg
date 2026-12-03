@@ -74,6 +74,10 @@ else
 	ln -fs mpv.linux.conf mpv/mpv.conf
 endif
 
+niri:
+	mkdir -p ${H}/.config/niri
+	ln -fs ${C}/niri/config.kdl ${H}/.config/niri/config.kdl
+
 nix:
 	ln -fns ${C}/nix ${H}/.config/nix
 nixos:
@@ -171,6 +175,7 @@ zsh:
 	melby \
 	mpd \
 	mpv \
+	niri \
 	nix \
 	nixos \
 	nixpkgs \

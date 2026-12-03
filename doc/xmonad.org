@@ -1712,9 +1712,21 @@ it.
 #+header: :tangle xmonad/.xsession
 #+begin_src bash
 
+if (( $# )); then
+    exec "$@" # (ref:xsession-passthrough)
+fi
+
 export PATH=~/.xmonad:$PATH
 exec xmonad
 #+end_src
+
+On NixOS, the display manager's session wrapper runs ~\~/.xsession~ for every
+session the user picks at the login screen, if the file is executable. It
+passes the chosen session's command as arguments, so the
+[[(xsession-passthrough)][passthrough]] runs that command instead. Without it,
+picking a Wayland session such as Niri would start XMonad with no X server, and
+XMonad would exit immediately, ending the session. Our own ~l_xmonad~ session
+calls ~\~/.xsession~ with no arguments, so it still gets XMonad.
 
 #+name: restart.sh
 #+header: :shebang #!/bin/sh

@@ -16,6 +16,7 @@ jj.org
 keybindings.org
 misc.org
 mpv.org
+niri.org
 nix.org
 notmuch.org
 plan.org
@@ -196,6 +197,7 @@ karabiner:
 mpd:
 	ln -fns ${C}/mpd ${H}/.config/mpd
 <<id:fc99f714-9086-48fe-826b-24a27e996713::Makefile-mpv>>
+<<id:37c5992b-68a4-4f5d-9ca8-9297913e52e2::Makefile-niri>>
 <<id:82cbef73-61b9-43e7-9df6-7b2771000733::Makefile-nix>>
 nixos:
 ifeq ('${T}','w0')
@@ -255,6 +257,7 @@ zathura:
 	melby \
 	mpd \
 	mpv \
+	niri \
 	nix \
 	nixos \
 	nixpkgs \

@@ -1,0 +1,82 @@
+:PROPERTIES:
+:ID:       37c5992b-68a4-4f5d-9ca8-9297913e52e2
+:END:
+#+title: niri
+
+* Overview
+
+[[https://github.com/YaLTeR/niri][niri]] is a scrollable-tiling Wayland compositor. We're trying it out on k0 as an
+alternative to [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]], so this is a deliberately small configuration. k0
+[[id:7a4cb949-a16d-48ab-9a33-43a659c93dd4][installs]] it as a second session, which we pick from the login screen.
+
+* Configuration
+
+niri reads ~\~/.config/niri/config.kdl~, written in [[https://kdl.dev][KDL]]. When that file
+exists, niri uses only the settings in it, falling back to its built-in defaults
+for any section we leave out. That's true for most sections, but not for key
+bindings: niri has none beyond the ones we define, so we need to define a way out
+of the session.
+
+#+header: :tangle niri/config.kdl
+#+begin_src kdl
+<<keyboard>>
+
+binds {
+    <<bind-terminal>>
+    <<bind-quit>>
+}
+#+end_src
+
+The ~niri~ [[Makefile-niri][Makefile rule]] links only the ~config.kdl~ file, as the
+~ghostty~ rule does for Ghostty.
+
+#+name: Makefile-niri
+#+begin_src makefile
+niri:
+	mkdir -p ${H}/.config/niri
+	ln -fs ${C}/niri/config.kdl ${H}/.config/niri/config.kdl
+#+end_src
+
+** Keyboard
+
+niri doesn't read the X server's keyboard settings, so we repeat the layout from
+[[id:82cbef73-61b9-43e7-9df6-7b2771000733::nixos/extra.nix][our NixOS configuration]].
+
+Under XMonad, our modifier key is Caps Lock, which we [[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][turn into Hyper]] with
+~xmodmap~. ~xmodmap~ only works on X, but XKB can do something similar:
+~caps:super~ makes Caps Lock act as Super, which is the key that niri's ~Mod~
+stands for. So our niri bindings use the same key as our XMonad ones.
+
+#+name: keyboard
+#+begin_src kdl
+input {
+    keyboard {
+        xkb {
+            layout "us"
+            variant "altgr-intl"
+            options "caps:super"
+        }
+    }
+}
+#+end_src
+
+** Bindings
+
+~Mod+E~ opens a Ghostty terminal, as ~hypr+e~ does in XMonad. The font size
+matches what XMonad passes to Ghostty on k0.
+
+#+name: bind-terminal
+#+begin_src kdl
+Mod+E { spawn "ghostty" "--font-size=12"; }
+#+end_src
+
+~Mod+Alt+Shift+Q~ quits niri, after a confirmation dialog. Without a quit
+binding, the only way out of the session would be to switch to another virtual
+terminal. niri's default binding for this is ~Mod+Shift+E~, but that's one key
+away from our [[bind-terminal][terminal binding]], so we use a chord that's hard
+to hit by accident.
+
+#+name: bind-quit
+#+begin_src kdl
+Mod+Alt+Shift+Q { quit; }
+#+end_src

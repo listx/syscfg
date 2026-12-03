@@ -665,14 +665,10 @@ mkDerivation {
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config.nvidia.acceptLicense = true;
 
-  # Unfortunately, upgrading to nixos 21.11 led to us getting the new 495.44
-  # driver, which breaks our configuration (boo NVIDIA). So, we are forced to
-  # use the older version (which works perfectly!). The configuration here is
-  # taken from this commit
-  # https://github.com/NixOS/nixpkgs/commit/f8d38db8d7c995e0e20ab6b4e48cac26c2ef0dfa.
-  # The instructions at https://nixos.wiki/wiki/Nvidia led me to this commit.
-  hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_470;
-  hardware.nvidia.nvidiaSettings = false; # (ref:k0-no-nvidia-settings)
+  hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580; # (ref:k0-nvidia-driver)
+  hardware.nvidia.open = false; # (ref:k0-nvidia-open)
+
+  programs.niri.enable = true; # (ref:k0-niri)
 
   # Audio
   services.pipewire.pulse.enable = true;
@@ -683,12 +679,26 @@ mkDerivation {
 }
 #+end_src
 
-We [[(k0-no-nvidia-settings)][leave out]] the ~nvidia-settings~ GUI. Its 470
-build still links against gtk2, which NixOS 26.11 marks as broken (see
-[[https://github.com/NixOS/nixpkgs/issues/410814][nixpkgs#410814]]). That
-refuses evaluation of the whole system. We don't need the tool at runtime anyway,
-because the X configuration it once generated is checked in as
-[[nixos/k0/xorg.conf]].
+k0's GPU is a Quadro K1200 (Maxwell). From NixOS 21.11 until 26.11 we
+[[https://github.com/NixOS/nixpkgs/commit/f8d38db8d7c995e0e20ab6b4e48cac26c2ef0dfa][pinned]]
+it to the 470 legacy driver, because the 495.44 driver that 21.11 brought in
+broke our X setup. 470 eventually stopped working for us in two ways. Its
+~nvidia-settings~ GUI links against gtk2, which NixOS 26.11 marks as broken (see
+[[https://github.com/NixOS/nixpkgs/issues/410814][nixpkgs#410814]]), and it
+lacks the GBM support that Wayland compositors such as [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]] need, which
+NVIDIA added in 495. So we now [[(k0-nvidia-driver)][use]] the 580 legacy
+branch, the last one that supports Maxwell. Its ~nvidia-settings~ uses gtk3, so
+we get the GUI back. XMonad runs fine on it under X, so the breakage that kept us
+on 470 is gone.
+
+From 560 on, NixOS makes us choose between NVIDIA's open kernel modules and the
+proprietary ones. The open modules only support Turing and newer GPUs, so we
+[[(k0-nvidia-open)][choose]] the proprietary ones.
+
+We [[(k0-niri)][install]] niri as a second session next to XMonad. Its NixOS
+module would make niri the default session, but [[nixos/extra.nix]] sets
+~l_xmonad~ as the default at normal priority, which wins. So autologin still
+starts XMonad, and we pick niri from the login screen after logging out.
 
 *** Wifi interface name
 
@@ -712,6 +722,11 @@ systemd.network.links."10-wifi0" = {
 #+end_src
 
 *** X server
+
+This started as a file that ~nvidia-settings~ generated, but we've dropped its
+~Files~ section. That section listed Nix store paths for the driver's X modules,
+so it still pointed at the 470 driver after a driver change. NixOS writes its own
+~Files~ section ahead of this file, with the paths for the current driver.
 
 #+name: nixos/k0/xorg.conf
 #+header: :tangle nixos/k0/xorg.conf
@@ -741,21 +756,6 @@ Section "ServerLayout"
     Option         "StandbyTime" "0"
     Option         "SuspendTime" "0"
     Option         "OffTime" "0"
-EndSection
-
-Section "Files"
-    ModulePath      "/nix/store/hc3m68zn6k1w7dr0dpy61lxv1n6q8pyd-nvidia-x11-470.256.02-6.12.67-bin/lib/xorg/modules"
-    ModulePath      "/nix/store/rplqyp07sd2plsa0jvp0yns32xvfyz5w-xorg-server-21.1.20/lib/xorg/modules"
-    ModulePath      "/nix/store/4p0k0xv9yprzd3dbspyydvp0c21vavgq-xf86-input-evdev-2.11.0/lib/xorg/modules"
-    ModulePath      "/nix/store/21cm4jhfmnqa7jdy3zkiiswpjkmri9hk-xf86-input-libinput-1.5.0/lib/xorg/modules"
-    FontPath        "/nix/store/1mpczv0zzhv79l75vdyw40x2hskmj85k-terminus-font-4.49.1/share/fonts/terminus"
-    FontPath        "/nix/store/dp0r75hg8lxm0is2i191sf2mbqrv6pr4-font-cursor-misc-1.0.4/share/fonts/X11/misc"
-    FontPath        "/nix/store/vnlxybwsdpvk64gnp4y4pxk38nlz8q4c-font-misc-misc-1.1.3/share/fonts/X11/misc"
-    FontPath        "/nix/store/1jrlrrggvwiibj5a5jncii3qym81mwf4-unifont-16.0.03/share/fonts"
-    FontPath        "/nix/store/62x3lp93j9q6phnl6s1fphscddkvcqx1-ghostscript-with-X-10.06.0-fonts/share/fonts"
-    FontPath        "/nix/store/0n8vg6chibwm829hnh597q9jx2a0s8if-font-adobe-100dpi-1.0.4/share/fonts/X11/100dpi"
-    FontPath        "/nix/store/i5b8zhswl3lm14ni5zjkk8a8zd0gr5zz-font-adobe-75dpi-1.0.4/share/fonts/X11/75dpi"
-    FontPath        "/nix/store/a5jx22l6xywhfqnszml7wz1fhq67x7yd-X11-fonts/share/X11/fonts"
 EndSection
 
 Section "InputDevice"

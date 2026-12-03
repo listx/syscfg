@@ -75,14 +75,10 @@
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config.nvidia.acceptLicense = true;
 
-  # Unfortunately, upgrading to nixos 21.11 led to us getting the new 495.44
-  # driver, which breaks our configuration (boo NVIDIA). So, we are forced to
-  # use the older version (which works perfectly!). The configuration here is
-  # taken from this commit
-  # https://github.com/NixOS/nixpkgs/commit/f8d38db8d7c995e0e20ab6b4e48cac26c2ef0dfa.
-  # The instructions at https://nixos.wiki/wiki/Nvidia led me to this commit.
-  hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_470;
-  hardware.nvidia.nvidiaSettings = false; #
+  hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580; #
+  hardware.nvidia.open = false; #
+
+  programs.niri.enable = true; #
 
   # Audio
   services.pipewire.pulse.enable = true;
