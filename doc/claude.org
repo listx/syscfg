@@ -88,6 +88,13 @@ diff, which clutters ~jj log~ with a duplicate. Read-only Git commands don't
 move anything, but writes like ~git commit~, ~git rebase~, ~git checkout~, and
 ~git reset~ do, so the rule is to use jj for every write.
 
+Claude Code's Bash tool starts its shell from our profile, so it gets our
+[[id:9b76d360-8483-4449-b3a5-6c3678defc58][zsh]] aliases, including the ones that make ~cp~, ~mv~, and ~rm~ ask before
+overwriting or deleting (~cp -ivr~, ~mv -iv~, ~rm -Iv~). Those prompts wait for
+an answer on standard input, which Claude can't give, so the command hangs
+until the tool times out. A backslash in front of a command name skips alias
+expansion, so Claude should write ~\cp~, ~\mv~, and ~\rm~.
+
 #+header: :tangle claude/CLAUDE.md
 #+begin_src markdown
 # One Claude session per repo
@@ -135,6 +142,14 @@ writing Git command in a colocated jj repo leaves a duplicate commit behind in
 `jj log`. Read-only Git commands such as `git status`, `git log`, and
 `git diff` are fine. A detached `HEAD` (Git reports the current branch as
 `HEAD`) is a sign that the repo is a jj repo.
+
+# Shell aliases
+
+The shell that the Bash tool runs has interactive aliases for `cp`, `mv`, and
+`rm` (`cp -ivr`, `mv -iv`, `rm -Iv`). They ask for confirmation before
+overwriting or deleting, and the prompt hangs the command until it times out.
+Write `\cp`, `\mv`, and `\rm` instead, to skip the aliases. Add `-r` where you
+need it, because plain `\cp` doesn't copy directories recursively.
 #+end_src
 
 * Skills

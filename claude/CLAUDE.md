@@ -43,3 +43,11 @@ writing Git command in a colocated jj repo leaves a duplicate commit behind in
 `jj log`. Read-only Git commands such as `git status`, `git log`, and
 `git diff` are fine. A detached `HEAD` (Git reports the current branch as
 `HEAD`) is a sign that the repo is a jj repo.
+
+# Shell aliases
+
+The shell that the Bash tool runs has interactive aliases for `cp`, `mv`, and
+`rm` (`cp -ivr`, `mv -iv`, `rm -Iv`). They ask for confirmation before
+overwriting or deleting, and the prompt hangs the command until it times out.
+Write `\cp`, `\mv`, and `\rm` instead, to skip the aliases. Add `-r` where you
+need it, because plain `\cp` doesn't copy directories recursively.
