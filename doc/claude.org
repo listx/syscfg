@@ -314,6 +314,11 @@ The point of the format is explanation. When adding or changing code:
    in it, then explain each child where the reader needs it, rather than dumping
    a file in file order.
 4. Keep blocks small enough that one short passage of prose can justify them.
+   Avoid long blocks: a long stretch of code is hard to read, so break it up
+   into named children where you can. Long blocks are fine when the code is
+   repetitive or mechanical, such as a top-level module that only lists all of
+   its functions or exports, or a test file that lists every test case in
+   order.
 5. Follow the project's block-naming convention. Lilac's own docs use prefixes
    such as `f:` (function), `data:`, `t:` (test), `module:`, `make:`; copy
    whatever prefixes the project already uses rather than introducing new ones.
