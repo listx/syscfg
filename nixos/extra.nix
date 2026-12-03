@@ -174,6 +174,12 @@ in
   # Enable X screen saver (xscreensaver).
   services.xscreensaver.enable = true;
 
+  xdg.mime.defaultApplications = {
+    "text/html" = "firefox.desktop";
+    "x-scheme-handler/http" = "firefox.desktop";
+    "x-scheme-handler/https" = "firefox.desktop";
+  };
+
   systemd.user.services.melby = {
     description = "melby service";
     after = [ "network.target" ];

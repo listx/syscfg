@@ -323,6 +323,8 @@ in
   # Enable X screen saver (xscreensaver).
   services.xscreensaver.enable = true;
 
+  <<nixos/extra.nix-default-browser>>
+
   <<nix:melby-service>>
 
   virtualisation.virtualbox.host.enable = true;
@@ -340,6 +342,26 @@ in
   ];
 }
 #+end_src
+
+*** Default browser
+
+Programs that open a link, such as Claude Code's ~/login~, hand it to
+~xdg-open~, which looks up the default application for the link's type in
+~mimeapps.list~ files. We make Firefox the default for web pages.
+
+#+name: nixos/extra.nix-default-browser
+#+begin_src nix
+xdg.mime.defaultApplications = {
+  "text/html" = "firefox.desktop";
+  "x-scheme-handler/http" = "firefox.desktop";
+  "x-scheme-handler/https" = "firefox.desktop";
+};
+#+end_src
+
+This writes ~/etc/xdg/mimeapps.list~. A user's own ~\~/.config/mimeapps.list~
+takes precedence over it, and some applications write their own choices there.
+So if a link opens in the wrong browser, look for the types above in that file
+and remove them.
 
 *** Melby daemon
 
