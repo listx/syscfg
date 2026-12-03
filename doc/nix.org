@@ -672,6 +672,7 @@ mkDerivation {
   # https://github.com/NixOS/nixpkgs/commit/f8d38db8d7c995e0e20ab6b4e48cac26c2ef0dfa.
   # The instructions at https://nixos.wiki/wiki/Nvidia led me to this commit.
   hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_470;
+  hardware.nvidia.nvidiaSettings = false; # (ref:k0-no-nvidia-settings)
 
   # Audio
   services.pipewire.pulse.enable = true;
@@ -681,6 +682,13 @@ mkDerivation {
   nix.settings.substituters = [ "https://cache.iog.io" ];
 }
 #+end_src
+
+We [[(k0-no-nvidia-settings)][leave out]] the ~nvidia-settings~ GUI. Its 470
+build still links against gtk2, which NixOS 26.11 marks as broken (see
+[[https://github.com/NixOS/nixpkgs/issues/410814][nixpkgs#410814]]). That
+refuses evaluation of the whole system. We don't need the tool at runtime anyway,
+because the X configuration it once generated is checked in as
+[[nixos/k0/xorg.conf]].
 
 *** Wifi interface name
 

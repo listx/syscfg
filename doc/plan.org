@@ -55,6 +55,22 @@ When to do it: after NixOS 26.11 is released.
 
   4) Revisit the TODOs that were waiting on this upgrade.
 
+** TODO Monitor k0's GPU temperature with LACT
+:PROPERTIES:
+:ID:       dda78d95-dd55-4139-ac4c-3c2b5d2ebf7a
+:END:
+
+The 26.11 upgrade forced us to
+[[id:82cbef73-61b9-43e7-9df6-7b2771000733::(k0-no-nvidia-settings)][turn off ~nvidia-settings~ on k0]],
+because its 470 build needs gtk2, which nixpkgs now marks as broken. That GUI
+was how we checked the GPU's temperature and fan speed, so k0 has no GPU thermal
+monitoring now.
+
+[[https://github.com/ilya-zlobintsev/LACT][LACT]] is a GTK 4 GPU monitoring and
+control tool that also supports NVIDIA cards, so it could take over that job.
+Before switching, check that it works with the legacy 470 driver, and see
+whether nixpkgs has a NixOS module for its daemon or only the package.
+
 ** TODO Run fzf in a tmux floating pane instead of a popup
 :PROPERTIES:
 :ID:       bfbb84fa-eecc-4e64-8190-13f98c6f00dd

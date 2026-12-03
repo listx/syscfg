@@ -82,6 +82,7 @@
   # https://github.com/NixOS/nixpkgs/commit/f8d38db8d7c995e0e20ab6b4e48cac26c2ef0dfa.
   # The instructions at https://nixos.wiki/wiki/Nvidia led me to this commit.
   hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_470;
+  hardware.nvidia.nvidiaSettings = false; #
 
   # Audio
   services.pipewire.pulse.enable = true;
