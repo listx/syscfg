@@ -134,6 +134,56 @@ Two ways to get there:
     of its own and then jump, and the script would need to skip floating
     windows and the first window on an empty workspace.
 
+** TODO Open Emacs GUI frames under niri
+:PROPERTIES:
+:ID:       4f6abfa1-d724-4e0f-8240-d1db9834a82a
+:END:
+
+k0 no longer runs X, and niri runs without Xwayland, so only native Wayland
+apps can open windows. Our ~emacs~ package in [[id:82cbef73-61b9-43e7-9df6-7b2771000733::pkgs:essentials][~pkgs:essentials~]] is a build that
+draws its windows through X, so the ~emacsclient -c~ that ~Mod+U~ runs in
+[[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2::bind-apps][~bind-apps~]] can't open a frame. Emacs in a terminal still works.
+
+Switch to ~emacs-pgtk~, which draws through GTK and runs on Wayland natively.
+Check that Doom and our packages still build, and that the daemon keeps working
+from tmux. If we'd rather keep the X build, niri can instead start
+~xwayland-satellite~ by itself when it's on ~PATH~, but that brings X back.
+
+** TODO Replace uim with an input method that supports Wayland
+:PROPERTIES:
+:ID:       8ec19b0f-e9b4-44db-8bf3-6174112f3246
+:END:
+
+[[id:82cbef73-61b9-43e7-9df6-7b2771000733::nix:language-region][~nix:language-region~]] turns on uim as the input method, which we use for
+Hangul with our [[id:adcc2f40-1a86-47f4-a22b-73968a118745::uim][custom ~byeoru~ layout]]. uim talks to apps through XIM and its
+GTK and Qt modules, and it doesn't support Wayland's input method protocols, so
+it probably can't type Hangul in Ghostty or Firefox under niri.
+
+Check whether Hangul input still works under niri. If it doesn't, move to fcitx5
+with its Hangul engine, which niri supports, and see whether it can take over
+the custom layout.
+
+** TODO Retire the XMonad and X.Org configs
+:PROPERTIES:
+:ID:       14b2bb94-f8c5-47b3-9c36-b5dc89056eb1
+:END:
+
+No NixOS host runs X any more, but these still set it up:
+
+  - [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][xmonad]], and the ~xmonad~ rule in the [[id:bbe0ff18-1b29-4f04-b2a6-5f3d7b003eb5::Makefile][Makefile]], which still links
+    ~\~/.xmonad~ and ~\~/.xsession~;
+
+  - [[id:d7bd66f6-91ac-4c93-a8cf-2f2dd023b117][X.Org]], and its ~xorg~ entry in the Makefile's ~.PHONY~ list; and
+
+  - [[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][xenv.sh]], which sets up the keyboard and mouse with ~setxkbmap~,
+    ~xmodmap~, and ~xset~.
+
+Remove them once we're sure we won't go back to X. [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]] links to
+[[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][xenv.sh]] to explain where its keyboard and mouse settings came from, and the
+[[id:9c459df2-d228-40cb-a5d9-16c6d7b473c3][Ghostty]] prose says that XMonad manages its windows and leaves Super free. Reword
+those to stand on their own. Then delete the old ~\~/.xmonad~ and ~\~/.xsession~
+links.
+
 ** DONE Remove the doom-themes pin from =packages.el=
 :PROPERTIES:
 :ID:       d971e461-4cca-4997-8c33-2f81526f3d27
