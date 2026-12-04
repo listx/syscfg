@@ -15,6 +15,11 @@ input {
     }
 }
 
+cursor {
+    hide-when-typing
+    hide-after-inactive-ms 5000
+}
+
 output "Dell Inc. DELL P2210 0VW5M1AQD5AM" {
     transform "90"
     scale 1

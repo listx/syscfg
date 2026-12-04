@@ -24,6 +24,7 @@ input {
     <<mouse>>
 }
 
+<<cursor>>
 <<outputs>>
 <<layout>>
 <<prefer-no-csd>>
@@ -98,6 +99,22 @@ distance for a given hand movement however fast it is. ~left-handed~ and the
 mouse {
     left-handed
     accel-profile "flat"
+}
+#+end_src
+
+** Cursor
+
+When the focus moves to the other monitor, such as with ~Mod+H~ or ~Mod+L~, niri
+moves the pointer to the middle of that monitor, where it covers whatever we're
+reading. niri has no setting to stop that, so instead we hide the pointer
+whenever we type, and also five seconds after it stops moving. Moving the mouse
+brings it back.
+
+#+name: cursor
+#+begin_src kdl
+cursor {
+    hide-when-typing
+    hide-after-inactive-ms 5000
 }
 #+end_src
 
