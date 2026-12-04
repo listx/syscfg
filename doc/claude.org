@@ -387,8 +387,8 @@ directory. Those are the [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instruc
 skills.
 
 We link =skills= as a whole directory, so anything Claude Code writes to
-=~/.claude/skills= lands in this repo. That includes its own =synced= folder, so
-we ignore it.
+=~/.claude/skills= lands in this repo. That includes its own =synced= folder, and
+the =.trash= folder where it moves skills that it removes, so we ignore both.
 
 We also ignore ~.claude/settings.local.json~ in this repo. Claude Code writes
 the permissions we approve to it as we work, so it differs from machine to
@@ -406,6 +406,7 @@ claude:
 #+name: gitignore-claude
 #+begin_src gitignore
 claude/skills/synced/
+claude/skills/.trash/
 .claude/settings.local.json
 #+end_src
 
