@@ -1,10 +1,11 @@
 ---
 name: commit-messages
-description: Rules for writing commit messages. Use this whenever writing or
-  rewording a commit message or change description, with either Git (`git
-  commit`, `git commit --amend`) or Jujutsu (`jj commit`, `jj describe`, `jj
-  squash -m`), even if the user just says "commit this" or "describe this
-  change".
+description: Rules for writing commit messages and splitting work into small
+  commits. Use this whenever writing or rewording a commit message or change
+  description, with either Git (`git commit`, `git commit --amend`) or Jujutsu
+  (`jj commit`, `jj describe`, `jj squash -m`), or when deciding how to split a
+  change into commits, even if the user just says "commit this" or "describe
+  this change".
 ---
 
 # Commit messages
@@ -12,6 +13,32 @@ description: Rules for writing commit messages. Use this whenever writing or
 These rules apply to both Git and Jujutsu. If a repo documents its own commit
 conventions, follow those instead, but still apply the `Co-Authored-by` rule
 under "Trailers".
+
+## Splitting work into commits
+
+Make each commit one small step that passes the repo's checks on its own.
+Commit each step as soon as it's done, instead of saving them all up for the
+end.
+
+- Separate a refactor from the change in behavior it prepares for. For example,
+  moving code into a new function is one commit, and fixing a bug in it is the
+  next.
+- Separate independent changes, even ones made for the same request. A new
+  hotkey and a new idle timeout that run the same action are two commits.
+- Keep a change together with its own tests and documentation, and in a
+  literate program, the Org change together with its regenerated tangled files.
+- Don't split off a step that breaks the build, or one too small to explain on
+  its own, such as a typo fix in code that the same series adds.
+- Run the repo's checks (build, lint, tests) before each commit, not just
+  before the last.
+
+In Jujutsu, run `jj commit -m` after each step, which leaves a new empty
+working-copy change for the next one. Don't use interactive commands, such as
+`jj split` without paths, `jj commit -i`, or `jj squash -i`. If a finished
+change needs splitting after all, `jj split -m <message> <paths>` splits it at
+file boundaries without a prompt. To fix an earlier unpushed step in the same
+series, make the fix in the working copy and move it there with
+`jj squash --into <change> <paths>`.
 
 ## Title
 
