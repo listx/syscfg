@@ -79,6 +79,8 @@ in
     qutebrowser
 
     # Wayland
+    libnotify # notify-send
+    mako
     wl-clipboard
 
     # Cryptography

@@ -51,6 +51,9 @@ hotkey-overlay {
     hide-not-bound
 }
 
+spawn-at-startup "mako"
+spawn-sh-at-startup "~/syscfg/script/niri_overlay.bb"
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 

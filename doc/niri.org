@@ -28,6 +28,7 @@ input {
 <<layout>>
 <<prefer-no-csd>>
 <<hotkey-overlay>>
+<<startup>>
 
 binds {
     <<bind-help>>
@@ -45,13 +46,16 @@ binds {
 #+end_src
 
 The ~niri~ [[Makefile-niri][Makefile rule]] links only the ~config.kdl~ file, as the
-~ghostty~ rule does for Ghostty.
+~ghostty~ rule does for Ghostty. It also links the config for mako, which shows
+our [[id:da6d0373-cd52-47b3-b3d7-c107b8780a38][hidden window popup]].
 
 #+name: Makefile-niri
 #+begin_src makefile
 niri:
 	mkdir -p ${H}/.config/niri
 	ln -fs ${C}/niri/config.kdl ${H}/.config/niri/config.kdl
+	mkdir -p ${H}/.config/mako
+	ln -fs ${C}/niri/mako-config ${H}/.config/mako/config
 #+end_src
 
 ** Keyboard
@@ -392,4 +396,276 @@ running, and ~-c~ to open a new graphical frame.
 #+begin_src kdl
 Mod+I { spawn "firefox"; }
 Mod+U { spawn "emacsclient" "-c" "-a" ""; }
+#+end_src
+
+* Hidden window popup
+:PROPERTIES:
+:ID:       da6d0373-cd52-47b3-b3d7-c107b8780a38
+:END:
+
+XMonad flashed a number for a moment whenever we moved to another workspace:
+how many other workspaces on that screen still had windows. With every window
+full screen, it was a reminder that there was still work out of sight.
+
+niri hides windows in more ways, so our popup counts three things, and it shows
+up whenever the focus moves to another window or workspace:
+
+  - ~◀2~ and ~1▶~: the columns to the left and right of the focused one, on the
+    same workspace. Our columns [[layout][open at full width]], so these are
+    usually off the screen.
+
+  - ~↕1~: the other windows stacked in the focused column.
+
+  - ~ws+1~: the other workspaces on the same monitor that have windows, as in
+    XMonad.
+
+It leaves out counts of zero, and shows nothing at all if nothing is hidden. On
+an empty workspace it always shows the workspace count, even ~ws+0~, as XMonad
+did, so we know whether anything is left anywhere.
+
+niri can't draw a popup like this itself. Instead, a Babashka script follows
+niri's events and sends the text as a desktop notification, and mako, a
+notification daemon for Wayland, shows it in the middle of the screen. niri
+starts both. [[id:82cbef73-61b9-43e7-9df6-7b2771000733::nixos/extra.nix][Nix]] installs mako, and ~libnotify~ for ~notify-send~.
+
+#+name: startup
+#+begin_src kdl
+spawn-at-startup "mako"
+spawn-sh-at-startup "~/syscfg/script/niri_overlay.bb"
+#+end_src
+
+~spawn-sh-at-startup~ runs its command through ~sh~, which expands the ~\~~.
+
+** The script
+
+#+name: hidden-window-popup
+#+header: :tangle script/niri_overlay.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(ns niri-overlay
+  (:require [babashka.process :refer [process shell]]
+            [cheshire.core :as json]
+            [clojure.java.io :as io]
+            [clojure.string :as str]))
+<<f:hidden-counts>>
+<<f:overlay-text>>
+<<f:niri-json>>
+<<f:show-overlay>>
+<<f:dismiss-overlay>>
+<<f:niri-overlay-main>>
+#+end_src
+
+[[f:hidden-counts][~hidden-counts~]] works out the three counts from the lists of windows and
+workspaces that ~niri msg --json windows~ and ~niri msg --json workspaces~
+print. A tiled window's ~pos_in_scrolling_layout~ is its column and its row in
+that column, both counting from 1. Floating windows have none, so they don't
+count as columns. If the focused window is floating, or there isn't one, there
+is no focused column, so only the workspace count applies.
+
+#+name: f:hidden-counts
+#+begin_src clojure
+(defn hidden-counts
+  "Count what the focused workspace and its monitor hide from view."
+  [windows workspaces]
+  (let [ws (first (filter :is_focused workspaces))
+        on-ws (filter #(= (:id ws) (:workspace_id %)) windows)
+        positions (keep #(get-in % [:layout :pos_in_scrolling_layout]) on-ws)
+        [col _] (some #(when (:is_focused %)
+                         (get-in % [:layout :pos_in_scrolling_layout]))
+                      on-ws)
+        cols (set (map first positions))
+        busy (set (map :workspace_id windows))]
+    {:left (if col (count (filter #(< % col) cols)) 0)
+     :right (if col (count (filter #(> % col) cols)) 0)
+     :stacked (if col (dec (count (filter #(= col (first %)) positions))) 0)
+     :workspaces (count (filter #(and (= (:output ws) (:output %))
+                                      (not= (:id ws) (:id %))
+                                      (busy (:id %)))
+                                workspaces))
+     :empty? (empty? on-ws)}))
+#+end_src
+
+[[f:overlay-text][~overlay-text~]] turns the counts into the popup's text, or ~nil~ when there's
+nothing to show.
+
+#+name: f:overlay-text
+#+begin_src clojure
+(defn overlay-text
+  "Describe the hidden windows, or return nil if nothing is hidden."
+  [{:keys [left right stacked workspaces empty?]}]
+  (let [parts (cond-> []
+                (pos? left) (conj (str "◀" left))
+                (pos? right) (conj (str right "▶"))
+                (pos? stacked) (conj (str "↕" stacked))
+                (or (pos? workspaces) empty?) (conj (str "ws+" workspaces)))]
+    (when (seq parts)
+      (str/join "  " parts))))
+#+end_src
+
+#+name: f:niri-json
+#+begin_src clojure
+(defn niri-json
+  "Ask niri for its list of WHAT, such as \"windows\"."
+  [what]
+  (-> (shell {:out :string} "niri" "msg" "--json" what)
+      :out
+      (json/parse-string true)))
+#+end_src
+
+[[f:show-overlay][~show-overlay~]] sends the notification with ~notify-send~. Each popup replaces
+the one before it on the same monitor, instead of piling up below it, so it
+passes the previous popup's ID with ~--replace-id~ and returns the new one,
+which ~--print-id~ prints. ~--transient~ keeps the popups out of mako's history.
+
+mako would otherwise put a new popup on whichever monitor has the focus when it
+draws it, and a replaced popup stays where it was. So if we moved between
+monitors quickly, the popup could show up on the monitor we just left. Instead,
+we name the popup's monitor in its ~--category~, and the [[mako-config][mako config]] puts it
+there.
+
+#+name: f:show-overlay
+#+begin_src clojure
+(defn show-overlay
+  "Show TEXT on OUTPUT in place of the popup with ID, and return the new popup's
+  ID."
+  [text output id]
+  (-> (apply shell {:out :string}
+             "notify-send" "--app-name=niri-overlay" "--expire-time=600"
+             "--transient" "--print-id" (str "--category=" output)
+             (concat (when id [(str "--replace-id=" id)]) [text]))
+      :out
+      str/trim))
+#+end_src
+
+When the focus moves to the other monitor, [[f:dismiss-overlay][~dismiss-overlay~]] closes the popup
+still showing on the monitor we left, because it no longer describes where we
+are. If that popup has already expired, ~makoctl~ does nothing. We ignore its
+exit code anyway, so that a failure there can't stop the script.
+
+#+name: f:dismiss-overlay
+#+begin_src clojure
+(defn dismiss-overlay
+  "Close the popup with ID, if it's still showing."
+  [id]
+  (shell {:continue true :out :string :err :string}
+         "makoctl" "dismiss" "-n" id))
+#+end_src
+
+[[f:niri-overlay-main][~-main~]] reads ~niri msg --json event-stream~, which prints one JSON object per
+line, each with a single key naming the event. When niri starts, it first prints
+the current state, such as ~WorkspacesChanged~ and ~WindowsChanged~, but no focus
+event, so the popup doesn't flash at startup. After that, ~WindowFocusChanged~
+comes whenever the focus moves to another window, including when the focused
+window closes, and ~WorkspaceActivated~ whenever we switch workspaces. On either
+one, we ask niri for the current windows and workspaces, rather than keeping
+track of every event ourselves. ~ids~ maps each monitor to the ID of the last
+popup we showed on it.
+
+#+name: f:niri-overlay-main
+#+begin_src clojure
+(def trigger-events #{:WindowFocusChanged :WorkspaceActivated})
+
+(defn -main []
+  (let [events (process ["niri" "msg" "--json" "event-stream"] {:err :inherit})]
+    (loop [lines (line-seq (io/reader (:out events)))
+           ids {}]
+      (when-let [[line & more] (seq lines)]
+        (if (trigger-events (key (first (json/parse-string line true))))
+          (let [windows (niri-json "windows")
+                workspaces (niri-json "workspaces")
+                output (:output (first (filter :is_focused workspaces)))
+                text (overlay-text (hidden-counts windows workspaces))]
+            (doseq [[o id] ids :when (not= o output)]
+              (dismiss-overlay id))
+            (recur more (if text
+                          {output (show-overlay text output (ids output))}
+                          (select-keys ids [output]))))
+          (recur more ids))))))
+
+(when (= *file* (System/getProperty "babashka.file"))
+  (-main))
+#+end_src
+
+** Tests
+
+Run these with ~bb test~ in ~script/~, as for our [[id:9170fae9-85de-4fd8-96fb-f3d3d2215f94::get_window_format.bb][tmux scripts]].
+
+#+name: t:niri-overlay
+#+header: :tangle script/niri_overlay_test.clj
+#+begin_src clojure
+(ns niri-overlay-test
+  (:require [clojure.test :refer [deftest is]]
+            [niri-overlay :as sut]))
+
+(defn- win [id ws col row & {:keys [focused]}]
+  {:id id
+   :workspace_id ws
+   :is_focused (boolean focused)
+   :layout {:pos_in_scrolling_layout (when col [col row])}})
+
+(def workspaces
+  [{:id 1 :output "DP-3" :is_focused true}
+   {:id 2 :output "DP-3" :is_focused false}
+   {:id 3 :output "DP-3" :is_focused false}
+   {:id 4 :output "DP-2" :is_focused false}])
+
+(deftest hidden-counts
+  (is (= {:left 1 :right 2 :stacked 1 :workspaces 1 :empty? false}
+         (sut/hidden-counts
+          [(win 10 1 1 1)
+           (win 11 1 2 1 :focused true)
+           (win 12 1 2 2)
+           (win 13 1 3 1)
+           (win 14 1 4 1)
+           (win 20 2 1 1)
+           (win 40 4 1 1)]
+          workspaces)))
+  (is (= {:left 0 :right 0 :stacked 0 :workspaces 0 :empty? false}
+         (sut/hidden-counts [(win 10 1 nil nil :focused true) (win 11 1 1 1)]
+                            workspaces)))
+  (is (= {:left 0 :right 0 :stacked 0 :workspaces 1 :empty? true}
+         (sut/hidden-counts [(win 20 2 1 1)] workspaces))))
+
+(deftest overlay-text
+  (is (= "◀1  2▶  ↕1  ws+1"
+         (sut/overlay-text {:left 1 :right 2 :stacked 1 :workspaces 1
+                            :empty? false})))
+  (is (= "2▶"
+         (sut/overlay-text {:left 0 :right 2 :stacked 0 :workspaces 0
+                            :empty? false})))
+  (is (nil? (sut/overlay-text {:left 0 :right 0 :stacked 0 :workspaces 0
+                               :empty? false})))
+  (is (= "ws+0"
+         (sut/overlay-text {:left 0 :right 0 :stacked 0 :workspaces 0
+                            :empty? true}))))
+#+end_src
+
+** mako
+
+mako puts our popup in the middle of the screen, in our terminal font, and
+matches our [[layout-borders][window borders]]. The ~[app-name=niri-overlay]~ section applies only to
+the popups that [[f:show-overlay][~show-overlay~]] sends. Other apps' notifications keep mako's
+defaults, in the top right corner.
+
+The other two sections put each popup on the monitor named in its category.
+They name k0's monitors by connector, ~DP-2~ for the Dell and ~DP-3~ for the LG,
+as ~niri msg outputs~ reports them, because mako can't take the name from the
+popup itself. If a connector name changes, the popup still shows up, but on the
+focused monitor, as before.
+
+#+name: mako-config
+#+header: :tangle niri/mako-config
+#+begin_src conf
+[app-name=niri-overlay]
+anchor=center
+font=CommitMono 28
+text-alignment=center
+border-size=2
+border-color=#00ff00
+
+[app-name=niri-overlay category=DP-2]
+output=DP-2
+
+[app-name=niri-overlay category=DP-3]
+output=DP-3
 #+end_src

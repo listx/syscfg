@@ -78,6 +78,8 @@ endif
 niri:
 	mkdir -p ${H}/.config/niri
 	ln -fs ${C}/niri/config.kdl ${H}/.config/niri/config.kdl
+	mkdir -p ${H}/.config/mako
+	ln -fs ${C}/niri/mako-config ${H}/.config/mako/config
 
 nix:
 	ln -fns ${C}/nix ${H}/.config/nix
