@@ -30,6 +30,7 @@ input {
 <<prefer-no-csd>>
 <<hotkey-overlay>>
 <<startup>>
+<<idle>>
 
 binds {
     <<bind-help>>
@@ -43,6 +44,7 @@ binds {
     <<bind-screenshot>>
     <<bind-terminal>>
     <<bind-apps>>
+    <<bind-power-off-monitors>>
 }
 #+end_src
 
@@ -413,6 +415,32 @@ running, and ~-c~ to open a new graphical frame.
 #+begin_src kdl
 Mod+I { spawn "firefox"; }
 Mod+U { spawn "emacsclient" "-c" "-a" ""; }
+#+end_src
+
+*** Turning the monitors off
+
+~Mod+Escape~ turns the monitors off. It takes the key of XMonad's ~hypr+Escape~,
+which locks the screen there, because we use it the same way: to blank the
+screens when we step away. We don't need a lock screen, so niri's own
+~power-off-monitors~ action is enough. The monitors turn back on at the next key
+press or mouse movement. niri's default config binds this action to
+~Mod+Shift+P~, but that key [[bind-windows-and-workspaces][moves a column]] here.
+
+#+name: bind-power-off-monitors
+#+begin_src kdl
+Mod+Escape { power-off-monitors; }
+#+end_src
+
+** Idle
+
+niri has no idle timer of its own. It reports when we're idle to other programs,
+and [[https://github.com/swaywm/swayidle][swayidle]] runs commands when that happens. After 25 minutes without input,
+it turns the monitors off with the same action as [[bind-power-off-monitors][~Mod+Escape~]].
+[[id:82cbef73-61b9-43e7-9df6-7b2771000733::nixos/extra.nix][Nix]] installs swayidle.
+
+#+name: idle
+#+begin_src kdl
+spawn-at-startup "swayidle" "timeout" "1500" "niri msg action power-off-monitors"
 #+end_src
 
 * Hidden window popup

@@ -81,6 +81,7 @@ in
     # Wayland
     libnotify # notify-send
     mako
+    swayidle
     wl-clipboard
 
     # Cryptography

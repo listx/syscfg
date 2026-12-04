@@ -59,6 +59,8 @@ hotkey-overlay {
 spawn-at-startup "mako"
 spawn-sh-at-startup "~/syscfg/script/niri_overlay.bb"
 
+spawn-at-startup "swayidle" "timeout" "1500" "niri msg action power-off-monitors"
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
@@ -98,4 +100,6 @@ binds {
 
     Mod+I { spawn "firefox"; }
     Mod+U { spawn "emacsclient" "-c" "-a" ""; }
+
+    Mod+Escape { power-off-monitors; }
 }
