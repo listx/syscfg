@@ -74,7 +74,7 @@ Since then, k0 has [[id:82cbef73-61b9-43e7-9df6-7b2771000733::(k0-nvidia-driver)
 temperature again. So this TODO is only worth doing if LACT turns out to be
 better than ~nvidia-settings~.
 
-** TODO Run fzf in a tmux floating pane instead of a popup
+** DONE Run fzf in a tmux floating pane instead of a popup
 :PROPERTIES:
 :ID:       bfbb84fa-eecc-4e64-8190-13f98c6f00dd
 :END:
@@ -110,6 +110,10 @@ tmux 3.8), then try ~d~ and two spaces and see whether ~C-M-h~ and ~C-M-l~ work
 while ~fzf~ is open. If the key bindings still go through ~fzf-tmux~ and get a
 popup, replace ~FZF_TMUX_OPTS~ with something like ~--tmux 90%,90%~ in the
 relevant ~FZF_*_OPTS~.
+
+After the upgrade we had fzf 0.75.0 and tmux 3.8. fzf's key bindings still ran
+~fzf-tmux~ while ~FZF_TMUX_OPTS~ was set, and ~fzf-tmux -p~ still opened a popup,
+so we [[id:c78d8fa0-dc06-44e4-8a8f-e9d3be98b7e5][passed ~--tmux~ to the key bindings]] instead.
 
 ** TODO Stack new niri windows automatically
 :PROPERTIES:

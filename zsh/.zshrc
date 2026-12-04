@@ -390,7 +390,8 @@ zmodload zsh/complist # for the 'menuselect' keymap
 #   Should you need to use the original completion commands, you can still bind
 #   keys to the old widgets by putting a `.' in front of the widget name, e.g.
 #   `.expand-or-complete'.
-bindkey -M menuselect '' .accept-line
+bindkey -M menuselect '
+' .accept-line
 # Complete the d.<alias> shorthand with a menu of directory aliases. The
 # menu-select widget comes from zsh/complist, so this must come after the
 # zmodload above.
@@ -429,16 +430,16 @@ add-zsh-hook precmd __l_clear_title
 
 # Load fzf bindings (upstream) to ZSH.
 if [[ -n "${commands[fzf-share]}" ]]; then
-  # Use a tmux popup instead of a pane.
-  FZF_TMUX_OPTS=" -p 90%,90% "
-  export FZF_TMUX_OPTS
+  unset FZF_TMUX_OPTS
+  __l_fzf_tmux="--tmux 90%,90%"
+  export FZF_COMPLETION_OPTS="${__l_fzf_tmux}"
 
   source "$(fzf-share)/completion.zsh"
   source "$(fzf-share)/key-bindings.zsh"
 
   # Use exact matches (except for space characters; i.e., you can type "world
   # hello" and it will match a "hello world" string).
-  FZF_CTRL_R_OPTS=" --exact"
+  FZF_CTRL_R_OPTS="${__l_fzf_tmux} --exact"
   # Sort entries. This essentially just groups together similarly-named
   # commands to be together (that is, search hits that share the same prefix
   # will be shown together, instead of being shown separately if they were not
@@ -460,7 +461,7 @@ if [[ -n "${commands[fzf-share]}" ]]; then
   export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 
   # Enable preview window for files.
-  FZF_CTRL_T_OPTS=" --preview '(cat {} || tree -C {}) 2> /dev/null | head -1000'"
+  FZF_CTRL_T_OPTS="${__l_fzf_tmux} --preview '(cat {} || tree -C {}) 2> /dev/null | head -1000'"
   FZF_CTRL_T_OPTS+=" --select-1 --exit-0"
   # Faster preview navigation.
   FZF_CTRL_T_OPTS+=" --bind=page-up:preview-half-page-up,page-down:preview-half-page-down"
@@ -484,7 +485,7 @@ if [[ -n "${commands[fzf-share]}" ]]; then
   export FZF_ALT_C_COMMAND='rg --files --hidden --glob "!.git" --null | xargs -0 dirname | sort -u'
 
   # Preview directory entries.
-  FZF_ALT_C_OPTS="--preview 'tree -C {} | head -200'"
+  FZF_ALT_C_OPTS="${__l_fzf_tmux} --preview 'tree -C {} | head -200'"
   FZF_ALT_C_OPTS+=" --select-1 --exit-0"
   export FZF_ALT_C_OPTS
 fi
