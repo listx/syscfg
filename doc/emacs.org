@@ -59,8 +59,12 @@ emacs:
 	ln -fns ${C}/emacs/doom-cfg ${H}/.doom.d
 	# Bring 'doom' script into $$PATH.
 	cd ${C}/script && ln -fs ../emacs/doom-upstream/bin/doom
-	ln -sf ${H}/lo/custom-dict.txt ${C}/emacs/spell-fu
+	mkdir -p ${H}/.config/enchant
+	ln -sf ${H}/lo/en_US.dic ${H}/.config/enchant/en_US.dic
 #+end_src
+
+The last two lines link our [[spelling][personal word list]] for spell checking into place.
+We keep the list itself in ~\~/lo~, outside this repo.
 
 * How DOOM loads configs
 
@@ -116,7 +120,6 @@ DOOM requires 3 configuration files in the =$DOOMDIR=:
 
        :checkers
        syntax
-       (spell +aspell +everywhere)
 
        :tools
        direnv
@@ -206,6 +209,7 @@ still type a ~,~ to access the leader key after typing ~, u~).
 
 * =$DOOMDIR/packages.el=
 
+#+name: packages.el
 #+header: :tangle emacs/doom-cfg/packages.el
 #+begin_src elisp
 ;; -*- no-byte-compile: t; -*-
@@ -260,6 +264,7 @@ still type a ~,~ to access the leader key after typing ~, u~).
 (package! auto-dim-other-buffers)
 (package! citeproc)
 (package! git-gutter)
+(package! jinx :built-in t)
 (package! org-appear)
 (package! org-fancy-priorities)
 ;; Workaround for [1], as suggested in [2].
@@ -3784,58 +3789,40 @@ the contents of the entire buffer to the clipboard (but doesn't paste).
 
 ** Spelling
 
+We check spelling with [[https://github.com/minad/jinx][jinx]], which goes through the enchant library, instead
+of Doom's ~spell~ module, which uses aspell. NixOS 26.11 dropped aspell's
+~en-computers~ dictionary, so aspell started flagging many programming words.
+Enchant can use other spell checkers, such as hunspell, so we're no longer tied
+to aspell's dictionaries.
+
 #+name: spelling
 #+begin_src elisp
-(setq
- spell-fu-directory "~/syscfg/emacs/spell-fu"
- ispell-library-directory "~/syscfg/emacs/spell-fu"
- ispell-dictionary "en"
- ispell-personal-dictionary "~/syscfg/emacs/spell-fu/custom-dict.txt")
-<<spell-ignore-addtional-faces>>
+(use-package! jinx
+  :hook (doom-first-buffer . global-jinx-mode)
+  :config
+  (setq jinx-languages "en_US en_AU")
+  (push 'org-table (alist-get 'org-mode jinx-exclude-faces))
+  (map! [remap ispell-word] #'jinx-correct))
 #+end_src
 
-Interestingly, setting =ispell-dictionary= to ="en"= appears to bring in
-Australian English on top of American English. Compare it against the "default"
-one that gets created automatically with
+jinx has a C module that links against enchant, so [[id:82cbef73-61b9-43e7-9df6-7b2771000733::pkgs:essentials][Nix]] builds it into our Emacs
+together with the hunspell dictionaries. ~:built-in t~ in [[packages.el][~packages.el~]] tells Doom
+not to install jinx itself.
 
-#+begin_src bash
-cd ~/syscfg/emacs/spell-fu
-diff -u words_spell-fu-ispell-words-default.txt \
-    words_spell-fu-ispell-words-en.txt
-#+end_src
+~global-jinx-mode~ checks the spelling in text, and in comments and strings in
+code, as Doom's ~spell~ module did with ~+everywhere~. We accept both American
+and Australian spellings, as aspell's ~en~ dictionary did. Text inside Org
+tables is excluded, on top of the code, links, and other Org syntax that jinx
+already excludes.
 
-Also, although we set =ispell-personal-dictionary= to a custom file path (and
-doing ~z g~ (=+spell/add-word=) indeed inserts the new word into this file), on
-Emacs startup the contents of that file appears to get merged into
+~jinx-correct~ takes over ~ispell-word~'s keys, such as ~z =~ in Evil's normal
+state. It lists suggestions for the word at point, or for the nearest
+misspelled word. To add the word to our personal word list instead, type ~@~
+followed by the word.
 
-#+begin_example
-~/syscfg/emacs/spell-fu/words_spell-fu-ispell-personal-default.txt
-#+end_example
-
-and it's not clear if that's a bug or if everything is WAI. Either way, for our
-use case we just keep track of =custom-dict.txt= in version control as the other
-files are generated automatically.
-
-*** Ignore additional faces
-
-#+name: spell-ignore-addtional-faces
-#+begin_src elisp
-;; Extra faces we want to avoid spellchecking for, grouped by major mode.
-(setq l/spell-excluded-faces-alist
-  '(;; This mode is empty, but it's good to have it still to make it easier to
-    ;; see the shape of the data.
-    (latex-mode
-     . ())
-    (org-mode
-     . (
-        ;; Disable spellchecking for text inside tables.
-        org-table))))
-
-(after! spell-fu
-  (dolist (major-mode '(latex-mode org-mode))
-    (dolist (face (alist-get major-mode l/spell-excluded-faces-alist))
-      (cl-pushnew face (alist-get major-mode +spell-excluded-faces-alist)))))
-#+end_src
+The personal word list is enchant's, ~\~/.config/enchant/en_US.dic~, which has
+one word per line. Most of its words are computing terms, since no hunspell
+dictionary has them. The [[Makefile-emacs][Makefile]] links it to ~\~/lo/en_US.dic~.
 
 * Scripts
 

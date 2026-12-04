@@ -50,6 +50,7 @@
 (package! auto-dim-other-buffers)
 (package! citeproc)
 (package! git-gutter)
+(package! jinx :built-in t)
 (package! org-appear)
 (package! org-fancy-priorities)
 ;; Workaround for [1], as suggested in [2].

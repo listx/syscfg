@@ -34,7 +34,6 @@
 
        :checkers
        syntax
-       (spell +aspell +everywhere)
 
        :tools
        direnv

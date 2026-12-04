@@ -788,7 +788,7 @@ max_line_length = 72
 * Plan
 ** TODO add CI (publish step)
 ** TODO pre-commit: add spellchecker (cspell) to linter
-** TODO spelling: replace aspell with enchant and jinx
+** DONE spelling: replace aspell with enchant and jinx
 
 NixOS 26.11 removed aspell's ~en-computers~ dictionary, so aspell now flags many
 programming words as misspelled. Rather than keep patching around aspell, move
@@ -808,6 +808,9 @@ dictionaries.
      Emacs reads as ~ispell-personal-dictionary~). Enchant wants one word per
      line, so drop the ~personal_ws-1.1~ header line. No enchant backend has a
      dictionary of computing terms, so this list has to carry them.
+
+Done in [[id:100011e3-ba36-4078-975e-6136d25e60cc::spelling][Emacs]], with hunspell as enchant's backend and a word list that
+keeps the old one's 397 words, in ~\~/lo/en_US.dic~.
 
 ** TODO pre-commit: add formatter linter for emacs lisp
 ** TODO pre-commit: add ormolu formatter for Haskell

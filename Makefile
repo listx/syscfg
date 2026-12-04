@@ -31,7 +31,8 @@ emacs:
 	ln -fns ${C}/emacs/doom-cfg ${H}/.doom.d
 	# Bring 'doom' script into $$PATH.
 	cd ${C}/script && ln -fs ../emacs/doom-upstream/bin/doom
-	ln -sf ${H}/lo/custom-dict.txt ${C}/emacs/spell-fu
+	mkdir -p ${H}/.config/enchant
+	ln -sf ${H}/lo/en_US.dic ${H}/.config/enchant/en_US.dic
 
 ghostty:
 	mkdir -p ${H}/.config/ghostty

@@ -10,7 +10,6 @@ in {
 
   # List packages installed in system profile.
   environment.systemPackages = with pkgs; [
-    (aspellWithDicts (dicts: with dicts; [ en ]))
     babashka
     binutils
     bmon
@@ -21,7 +20,7 @@ in {
     difftastic
     dos2unix
     editorconfig-core-c
-    emacs
+    ((emacsPackagesFor emacs).emacsWithPackages (epkgs: [ epkgs.jinx ]))
     fd
     fzf
     gcal
@@ -29,6 +28,8 @@ in {
     git-filter-repo
     gnumake
     htop
+    hunspellDicts.en_AU
+    hunspellDicts.en_US
     jjui
     jless
     jq

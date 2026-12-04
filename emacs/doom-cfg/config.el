@@ -1920,26 +1920,12 @@ Also add the number of windows in the window configuration."
 ;; Broken. See README.org for discussion.
 ;; (tty--set-output-buffer-size (* 128 1024))
 
-(setq
- spell-fu-directory "~/syscfg/emacs/spell-fu"
- ispell-library-directory "~/syscfg/emacs/spell-fu"
- ispell-dictionary "en"
- ispell-personal-dictionary "~/syscfg/emacs/spell-fu/custom-dict.txt")
-;; Extra faces we want to avoid spellchecking for, grouped by major mode.
-(setq l/spell-excluded-faces-alist
-  '(;; This mode is empty, but it's good to have it still to make it easier to
-    ;; see the shape of the data.
-    (latex-mode
-     . ())
-    (org-mode
-     . (
-        ;; Disable spellchecking for text inside tables.
-        org-table))))
-
-(after! spell-fu
-  (dolist (major-mode '(latex-mode org-mode))
-    (dolist (face (alist-get major-mode l/spell-excluded-faces-alist))
-      (cl-pushnew face (alist-get major-mode +spell-excluded-faces-alist)))))
+(use-package! jinx
+  :hook (doom-first-buffer . global-jinx-mode)
+  :config
+  (setq jinx-languages "en_US en_AU")
+  (push 'org-table (alist-get 'org-mode jinx-exclude-faces))
+  (map! [remap ispell-word] #'jinx-correct))
 
 ;; Here are some additional functions/macros that could help you configure Doom:
 ;;
