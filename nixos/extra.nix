@@ -123,7 +123,6 @@ in
 
     # Containerization
     docker
-    kubectl
   ];
 
   nixpkgs.overlays = [ (import ./overlay.nix) ];

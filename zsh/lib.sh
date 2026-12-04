@@ -120,35 +120,6 @@ __l_maybe_load_completions_and_autocorrect()
       __l_run_fzf=1
     fi
     ;;
-  kl|kubectl)
-    # The first word could be either "kl " or "kubectl". For "kl", expand it out
-    # to "kubectl" because it's more explicit and better for copy-pasting to
-    # others who may not use the same abbreviations as us.  Preserve any leading
-    # whitespace and trailing words.
-    if [[ "${cmd_first_word}" == "kl" ]]; then
-      BUFFER="${leading_whitespace=}kubectl${cmd_remaining_words=}"
-      # Move to the end of the line because our cursor is at the end of "l" in
-      # "kl" and we just put in the longer "kubectl".
-      zle end-of-line
-    fi
-
-    # For the "kubectl" case, we'll see this case if we are doing
-    # C-r and going back through history where we typed in "kl" but it was
-    # replaced (by us) with "kubectl" when we pressed TAB or space after "kl"
-    # earlier, but in another shell process (history is saved across
-    # processes). There is nothing extra to do because "kubectl" is already what
-    # we want.
-
-    if (( "${__l_already_loaded_kl_comps:-0}" )); then
-      return
-    fi
-
-    source <(command kubectl completion zsh)
-    __l_already_loaded_kl_comps=1
-    ;;
-  "watch kl")
-    BUFFER="${leading_whitespace}watch kubectl"
-    ;;
   *)
     ;;
   esac

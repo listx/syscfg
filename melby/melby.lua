@@ -17,8 +17,6 @@
 -- overwrite it with the FILEPATH argument (move this FILEPATH argument to an
 -- optional, not required, flag).
 local Git = require "Git"
-local KubeCurrent = require "KubeCurrent"
-local Kube = require "Kube"
 
 Config = {}
 Config["render_options"] = {
@@ -37,10 +35,6 @@ Config.view_params_types = {
   env={
     HOME                      = {"required", "path"},
     HOST                      = {"required", "string"},
-    -- "paths" means 1 or more colon-separated paths (no colons if only 1 path).
-    -- We don't need to bother with a real file on disk because we will never
-    -- actually read this path; for validation
-    KUBECONFIG                = {"required", "paths"},
     MELBY_DIR                  = {"required", "path"},
     MELBY_LAST_CMD_EXIT_STATUS = {"required", "int"},
     -- 0 if no command ran (C-c, or an empty Enter).
@@ -76,7 +70,6 @@ Config.view_tests = {
   {env={
     HOME                      = "/home/alice",
     HOST                      = "laptop",
-    KUBECONFIG                = "/home/alice/.kube/config",
     -- We don't actually need to have a real /home/alice/.melby folder with other
     -- Lua files in it, because by the time this entire config is read, we
     -- already parsed in all the Lua files we need. So this MELBY_DIR is really
@@ -88,13 +81,6 @@ Config.view_tests = {
     -- point to a temporary filename which has the contents here.
     MELBY_PATH_ALIASES_FILE    =
         [[
-            # Kubernetes.
-            hash -d   ki=${HOME}/go/src/github.com/kubernetes/k8s.io
-            hash -d   kk=${HOME}/go/src/k8s.io/kubernetes
-            hash -d   kr=${HOME}/go/src/k8s.io/release
-            hash -d   kt=${HOME}/go/src/k8s.io/test-infra
-            hash -d  cip=${HOME}/go/src/sigs.k8s.io/k8s-container-image-promoter
-
             # Notes and dotfiles.
             hash -d    l=${HOME}/lo
             hash -d    s=${HOME}/syscfg
@@ -107,7 +93,7 @@ Config.view_tests = {
    },
   -- FIXME: move shell_pid to an env_var to unify all inputs into env_vars.
   shell_pid                   = "54311",
-  expected_substrings={"K8s...", "Git...", "1m23s"}},
+  expected_substrings={"Git...", "1m23s"}},
 }
 
 function Config.view (env, shell_pid)
@@ -215,46 +201,6 @@ function Config.view (env, shell_pid)
   pwd_pretty = {str=pwd_pretty_str, fg="cyan", styles={"bold"}}
   table.insert(widgets_ps1_line1, pwd_pretty)
 
-  -- FIXME: Run Kube.read() for every Kubernetes context found in the set of
-  -- MELBY_KUBE_CONTEXTS.
-  --
-  -- get_kube_contexts(env["MELBY_KUBE_CONTEXTS"])
-  -- example: "ctx1,ctx2,ctx3"
-  --
-  -- FIXME: Need to loop this around multiple context:namespace combos, probably
-  -- encoded in MELBY_KUBE_CONTEXTS
-  --
-  --local kube_standard_resource = Kube:read("kind-kind-prow-integration",
-  --"default", env["MELBY_DIR"])
-  --
-  --local kube_widgets = Kube.view(kube_standard_resource)
-  --for _, w in ipairs(kube_widgets) do
-  --  table.insert(widgets_ps1_line2, w)
-  --end
-
-  local kubecurrent_standard_resource = KubeCurrent:read(env,
-                                                         {"KUBECONFIG", "HOME"})
-  local health_resource = {}
-  local health_resource_status = ""
-  local health_widgets = {}
-  local health_str = ""
-  if kubecurrent_standard_resource.status ==
-       "STANDARD_RESOURCE_STATUS_LOADED" then
-    health_resource = Kube:read(kubecurrent_standard_resource.kvs.context,
-                                kubecurrent_standard_resource.kvs.namespace,
-                                env["MELBY_DIR"])
-    health_resource_status = health_resource.status
-    health_widgets = Kube.view(health_resource)
-    health_str = melbyd.render(health_widgets, {str=" "})
-  end
-
-  local kubecurrent_widgets = KubeCurrent.view(kubecurrent_standard_resource,
-                                               health_resource.status,
-                                               health_str)
-  for _, w in ipairs(kubecurrent_widgets) do
-    table.insert(widgets_ps1_line2, w)
-  end
-
   -- Note that because Git:read() returns very quickly (we designed the backend
   -- to be asynchronous), we don't need to worry about parallelism at the Lua
   -- configuration level.
@@ -281,15 +227,12 @@ function Config.view (env, shell_pid)
   -- Git SRS will start first and we'll miss its first broadcast (how long the
   -- initial read took).
   local messages = melbyd.get_shell_messages(shell_pid,
-                                            {Git, KubeCurrent},
-                                            {PWD=env["PWD"],
-                                             KUBECONFIG=(env["KUBECONFIG"] or "")})
+                                            {Git},
+                                            {PWD=env["PWD"]})
   local message_strs = {}
   for _, message in ipairs(messages) do
     if message["topic"] == "srs_Git" then
       message_str = Git.message_to_string(message, pwd_pretty_options)
-    elseif message["topic"] == "srs_KubeCurrent" then
-      message_str = KubeCurrent.message_to_string(message)
     end
     table.insert(message_strs, message_str .. "\n")
   end
@@ -308,4 +251,4 @@ end
 
 -- This line is to force evaluation of these loaded modules by Luerl, such that
 -- they show up in the loaded vm state.
-return {g = Git, kc = KubeCurrent, k = Kube}
+return {g = Git}

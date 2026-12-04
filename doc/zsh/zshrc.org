@@ -136,8 +136,6 @@ export GCC_COLORS=1
 # path to local nixpkgs git repo
 export NIXPKGS=~/prog/nixpkgs
 
-export KUBECONFIG=~/.kube/config
-
 # Add Golang binaries to the PATH.
 __l_prepend_path ~/go/bin
 
@@ -580,13 +578,9 @@ fi
 
 source <(COMPLETE=zsh jj)
 
-# Instead of using "qoomon/zsh-lazyload", we simply examine the letters that are
-# already inserted into the zle buffer. If it is "kl" and we press either the
-# Space or Tab key, we invoke our custom widget which loads completions for
-# kubectl, but only if it is both installed and if the completions have not been
-# sourced already. This is an improvement over
-# https://github.com/kubernetes/kubernetes/issues/59078#issuecomment-363384825
-# because even the initially-attempted invocation will get completions.
+# When we press either the Space or Tab key, our custom widget examines the
+# letters that are already inserted into the zle buffer (such as "d " or "d.")
+# before doing the usual Space or Tab action.
 bindkey -M viins " " __l_lazy_load_completions
 bindkey -M viins "^I" __l_lazy_load_completions # ^I is the TAB key
 zle -N __l_lazy_load_completions
