@@ -469,8 +469,15 @@ spawn-sh-at-startup "~/syscfg/script/niri_overlay.bb"
 <<f:niri-json>>
 <<f:show-overlay>>
 <<f:dismiss-overlay>>
+<<trigger-events>>
 <<f:niri-overlay-main>>
+
+(when (= *file* (System/getProperty "babashka.file"))
+  (-main))
 #+end_src
+
+The ~when~ at the end runs [[f:niri-overlay-main][~-main~]] only when Babashka runs this file as a
+script, and not when the [[t:niri-overlay][tests]] load it.
 
 [[f:hidden-counts][~hidden-counts~]] works out the three counts from the lists of windows and
 workspaces that ~niri msg --json windows~ and ~niri msg --json workspaces~
@@ -568,20 +575,25 @@ exit code anyway, so that a failure there can't stop the script.
          "makoctl" "dismiss" "-n" id))
 #+end_src
 
-[[f:niri-overlay-main][~-main~]] reads ~niri msg --json event-stream~, which prints one JSON object per
-line, each with a single key naming the event. When niri starts, it first prints
-the current state, such as ~WorkspacesChanged~ and ~WindowsChanged~, but no focus
-event, so the popup doesn't flash at startup. After that, ~WindowFocusChanged~
-comes whenever the focus moves to another window, including when the focused
-window closes, and ~WorkspaceActivated~ whenever we switch workspaces. On either
-one, we ask niri for the current windows and workspaces, rather than keeping
-track of every event ourselves. ~ids~ maps each monitor to the ID of the last
-popup we showed on it.
+~niri msg --json event-stream~ prints one JSON object per line, each with a
+single key naming the event. When niri starts, it first prints the current
+state, such as ~WorkspacesChanged~ and ~WindowsChanged~, but no focus event, so
+the popup doesn't flash at startup. After that, ~WindowFocusChanged~ comes
+whenever the focus moves to another window, including when the focused window
+closes, and ~WorkspaceActivated~ whenever we switch workspaces. These are the
+[[trigger-events][events that show the popup]].
+
+#+name: trigger-events
+#+begin_src clojure
+(def trigger-events #{:WindowFocusChanged :WorkspaceActivated})
+#+end_src
+
+[[f:niri-overlay-main][~-main~]] reads the event stream. On each trigger event, it asks niri for the
+current windows and workspaces, rather than keeping track of every event
+itself. ~ids~ maps each monitor to the ID of the last popup we showed on it.
 
 #+name: f:niri-overlay-main
 #+begin_src clojure
-(def trigger-events #{:WindowFocusChanged :WorkspaceActivated})
-
 (defn -main []
   (let [events (process ["niri" "msg" "--json" "event-stream"] {:err :inherit})]
     (loop [lines (line-seq (io/reader (:out events)))
@@ -598,9 +610,6 @@ popup we showed on it.
                           {output (show-overlay text output (ids output))}
                           (select-keys ids [output]))))
           (recur more ids))))))
-
-(when (= *file* (System/getProperty "babashka.file"))
-  (-main))
 #+end_src
 
 ** Tests
@@ -613,19 +622,43 @@ Run these with ~bb test~ in ~script/~, as for our [[id:9170fae9-85de-4fd8-96fb-f
 (ns niri-overlay-test
   (:require [clojure.test :refer [deftest is]]
             [niri-overlay :as sut]))
+<<t:win>>
+<<t:workspaces>>
+<<t:hidden-counts>>
+<<t:overlay-text>>
+#+end_src
 
+[[t:win][~win~]] builds a window as ~niri msg --json windows~ describes it, with only the
+fields that [[f:hidden-counts][~hidden-counts~]] reads. A ~nil~ column makes a floating window.
+
+#+name: t:win
+#+begin_src clojure
 (defn- win [id ws col row & {:keys [focused]}]
   {:id id
    :workspace_id ws
    :is_focused (boolean focused)
    :layout {:pos_in_scrolling_layout (when col [col row])}})
+#+end_src
 
+[[t:workspaces][~workspaces~]] has three workspaces on the LG, with the first one focused, and
+one on the Dell.
+
+#+name: t:workspaces
+#+begin_src clojure
 (def workspaces
   [{:id 1 :output "DP-3" :is_focused true}
    {:id 2 :output "DP-3" :is_focused false}
    {:id 3 :output "DP-3" :is_focused false}
    {:id 4 :output "DP-2" :is_focused false}])
+#+end_src
 
+The first case focuses the upper window in the second of four columns, with one
+other busy workspace on the LG and one on the Dell, which doesn't count. The
+second focuses a floating window, so no column is focused. The third has no
+windows on the focused workspace.
+
+#+name: t:hidden-counts
+#+begin_src clojure
 (deftest hidden-counts
   (is (= {:left 1 :right 2 :stacked 1 :workspaces 1 :empty? false}
          (sut/hidden-counts
@@ -642,7 +675,13 @@ Run these with ~bb test~ in ~script/~, as for our [[id:9170fae9-85de-4fd8-96fb-f
                             workspaces)))
   (is (= {:left 0 :right 0 :stacked 0 :workspaces 1 :empty? true}
          (sut/hidden-counts [(win 20 2 1 1)] workspaces))))
+#+end_src
 
+[[f:overlay-text][~overlay-text~]] shows every nonzero count, leaves out the zeros, shows nothing
+when all are zero, and shows ~ws+0~ on an empty workspace.
+
+#+name: t:overlay-text
+#+begin_src clojure
 (deftest overlay-text
   (is (= "◀1  2▶  ↕1  ws+1"
          (sut/overlay-text {:left 1 :right 2 :stacked 1 :workspaces 1

@@ -1,7 +1,6 @@
 (ns niri-overlay-test
   (:require [clojure.test :refer [deftest is]]
             [niri-overlay :as sut]))
-
 (defn- win [id ws col row & {:keys [focused]}]
   {:id id
    :workspace_id ws
