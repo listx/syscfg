@@ -52,8 +52,8 @@ tangled file (for example "fix this rule in `Makefile`").
 :END:
 
 Claude loads ~\~/.claude/CLAUDE.md~ in every session, whatever the repo, so it
-holds the rules that are about how sessions work together rather than about any
-one repo.
+holds the rules that apply to every repo, such as how sessions work together and
+how we commit.
 
 We often run several Claude sessions at once, one per repo. If two of them edit
 the same repo, they trip over each other's uncommitted changes, and neither one
@@ -94,6 +94,21 @@ overwriting or deleting (~cp -ivr~, ~mv -iv~, ~rm -Iv~). Those prompts wait for
 an answer on standard input, which Claude can't give, so the command hangs
 until the tool times out. A backslash in front of a command name skips alias
 expansion, so Claude should write ~\cp~, ~\mv~, and ~\rm~.
+
+We want many small commits rather than a few large ones. A small commit is easy
+to review, and if it turns out to be wrong, it's easy to find with a bisect and
+to revert without losing the work around it. Claude's own default is the
+opposite: it commits only when asked, and by then the whole task sits in one
+lump. So the rule tells Claude to commit each step as it finishes it, without
+asking. This is safe because the commits stay local until we push them, which
+still needs our approval. A commit made for another session's request still
+needs our approval too, as the rule for such requests says.
+
+The rule lives here, and not only in the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]], because it
+changes how Claude works from the start, not just how it writes a message at
+the end. A skill loads only when Claude is about to commit, which is too late to
+plan the steps. Splitting a finished change afterwards is also clumsy in jj,
+whose ~jj split~ is interactive unless the split falls between whole files.
 
 #+header: :tangle claude/CLAUDE.md
 #+begin_src markdown
@@ -150,6 +165,23 @@ The shell that the Bash tool runs has interactive aliases for `cp`, `mv`, and
 overwriting or deleting, and the prompt hangs the command until it times out.
 Write `\cp`, `\mv`, and `\rm` instead, to skip the aliases. Add `-r` where you
 need it, because plain `\cp` doesn't copy directories recursively.
+
+# Small commits
+
+Commit each step of a change as soon as it's done, without asking first. This
+covers the work the user asks for in this session. For a request from another
+session, still check with the user before committing. Never push without
+asking.
+
+- Plan the work as a series of small steps before starting, so that it comes
+  out in that order, instead of splitting a finished change afterwards.
+- Keep each step to one thing: a refactor apart from the change in behavior it
+  prepares for, and each independent fix or feature apart from the others. Keep
+  a change together with its own tests and documentation.
+- Every commit must pass the repo's checks (build, lint, tests) on its own. Run
+  them before each commit. If a step can't pass alone, combine it with the
+  next one.
+- Follow the `commit-messages` skill for each commit.
 #+end_src
 
 * Skills
@@ -411,6 +443,9 @@ claude/skills/.trash/
 #+end_src
 
 ** Commit messages
+:PROPERTIES:
+:ID:       f5f2d974-f806-430e-a0a1-6890cbacd8d3
+:END:
 
 Below are some rules for commit messages, which we want Claude to follow. We
 symlink the whole =skills= directory into =~/.claude=, so these apply to every

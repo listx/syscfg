@@ -51,3 +51,20 @@ The shell that the Bash tool runs has interactive aliases for `cp`, `mv`, and
 overwriting or deleting, and the prompt hangs the command until it times out.
 Write `\cp`, `\mv`, and `\rm` instead, to skip the aliases. Add `-r` where you
 need it, because plain `\cp` doesn't copy directories recursively.
+
+# Small commits
+
+Commit each step of a change as soon as it's done, without asking first. This
+covers the work the user asks for in this session. For a request from another
+session, still check with the user before committing. Never push without
+asking.
+
+- Plan the work as a series of small steps before starting, so that it comes
+  out in that order, instead of splitting a finished change afterwards.
+- Keep each step to one thing: a refactor apart from the change in behavior it
+  prepares for, and each independent fix or feature apart from the others. Keep
+  a change together with its own tests and documentation.
+- Every commit must pass the repo's checks (build, lint, tests) on its own. Run
+  them before each commit. If a step can't pass alone, combine it with the
+  next one.
+- Follow the `commit-messages` skill for each commit.
