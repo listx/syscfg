@@ -470,6 +470,7 @@ spawn-sh-at-startup "~/syscfg/script/niri_overlay.bb"
 <<f:show-overlay>>
 <<f:dismiss-overlay>>
 <<trigger-events>>
+<<f:update-overlay>>
 <<f:niri-overlay-main>>
 
 (when (= *file* (System/getProperty "babashka.file"))
@@ -588,29 +589,56 @@ closes, and ~WorkspaceActivated~ whenever we switch workspaces. These are the
 (def trigger-events #{:WindowFocusChanged :WorkspaceActivated})
 #+end_src
 
-[[f:niri-overlay-main][~-main~]] reads the event stream. On each trigger event, it asks niri for the
-current windows and workspaces, rather than keeping track of every event
-itself. ~ids~ maps each monitor to the ID of the last popup we showed on it.
+[[f:update-overlay][~update-overlay~]] brings the popups up to date. It asks niri for the current
+windows and workspaces, rather than keeping track of every event itself. ~ids~
+maps each monitor to the ID of the last popup we showed on it, and
+~update-overlay~ returns the new map.
+
+#+name: f:update-overlay
+#+begin_src clojure
+(defn update-overlay
+  "Show the popup for where the focus is now, and return the new IDS."
+  [ids]
+  (let [windows (niri-json "windows")
+        workspaces (niri-json "workspaces")
+        output (:output (first (filter :is_focused workspaces)))
+        text (overlay-text (hidden-counts windows workspaces))]
+    (doseq [[o id] ids :when (not= o output)]
+      (dismiss-overlay id))
+    (if text
+      {output (show-overlay text output (ids output))}
+      (select-keys ids [output]))))
+#+end_src
+
+One move can send more than one trigger event. When the focus moves to the
+other monitor, niri sends ~WorkspaceActivated~ and then ~WindowFocusChanged~,
+both at once. If we updated the popup for each of them, it would flash twice.
+So [[f:niri-overlay-main][~-main~]] waits until it has read every event that niri has sent so far,
+and then updates the popup once if any of them was a trigger event.
 
 #+name: f:niri-overlay-main
 #+begin_src clojure
 (defn -main []
-  (let [events (process ["niri" "msg" "--json" "event-stream"] {:err :inherit})]
-    (loop [lines (line-seq (io/reader (:out events)))
-           ids {}]
-      (when-let [[line & more] (seq lines)]
-        (if (trigger-events (key (first (json/parse-string line true))))
-          (let [windows (niri-json "windows")
-                workspaces (niri-json "workspaces")
-                output (:output (first (filter :is_focused workspaces)))
-                text (overlay-text (hidden-counts windows workspaces))]
-            (doseq [[o id] ids :when (not= o output)]
-              (dismiss-overlay id))
-            (recur more (if text
-                          {output (show-overlay text output (ids output))}
-                          (select-keys ids [output]))))
-          (recur more ids))))))
+  (let [events (process ["niri" "msg" "--json" "event-stream"] {:err :inherit})
+        reader (io/reader (:out events))]
+    (loop [ids {}
+           pending? false]
+      (when-let [line (.readLine reader)]
+        (let [pending? (or pending?
+                           (boolean (trigger-events
+                                     (key (first (json/parse-string line true))))))]
+          (if (and pending? (not (.ready reader)))
+            (recur (update-overlay ids) false)
+            (recur ids pending?)))))))
 #+end_src
+
+~pending?~ says whether a trigger event has come in since the last update.
+~.ready~ is true while the reader has more input waiting, so the update waits
+for the last line of each burst. The burst can end with an event that isn't a
+trigger. For example, niri sends ~WindowFocusTimestampChanged~ right after
+~WindowFocusChanged~, so ~pending?~ carries the trigger forward to the end of the
+burst. We call ~.readLine~ on the reader ourselves, instead of using
+~line-seq~, so that the reader is there to ask with ~.ready~.
 
 ** Tests
 

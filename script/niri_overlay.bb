@@ -61,22 +61,31 @@
 
 (def trigger-events #{:WindowFocusChanged :WorkspaceActivated})
 
+(defn update-overlay
+  "Show the popup for where the focus is now, and return the new IDS."
+  [ids]
+  (let [windows (niri-json "windows")
+        workspaces (niri-json "workspaces")
+        output (:output (first (filter :is_focused workspaces)))
+        text (overlay-text (hidden-counts windows workspaces))]
+    (doseq [[o id] ids :when (not= o output)]
+      (dismiss-overlay id))
+    (if text
+      {output (show-overlay text output (ids output))}
+      (select-keys ids [output]))))
+
 (defn -main []
-  (let [events (process ["niri" "msg" "--json" "event-stream"] {:err :inherit})]
-    (loop [lines (line-seq (io/reader (:out events)))
-           ids {}]
-      (when-let [[line & more] (seq lines)]
-        (if (trigger-events (key (first (json/parse-string line true))))
-          (let [windows (niri-json "windows")
-                workspaces (niri-json "workspaces")
-                output (:output (first (filter :is_focused workspaces)))
-                text (overlay-text (hidden-counts windows workspaces))]
-            (doseq [[o id] ids :when (not= o output)]
-              (dismiss-overlay id))
-            (recur more (if text
-                          {output (show-overlay text output (ids output))}
-                          (select-keys ids [output]))))
-          (recur more ids))))))
+  (let [events (process ["niri" "msg" "--json" "event-stream"] {:err :inherit})
+        reader (io/reader (:out events))]
+    (loop [ids {}
+           pending? false]
+      (when-let [line (.readLine reader)]
+        (let [pending? (or pending?
+                           (boolean (trigger-events
+                                     (key (first (json/parse-string line true))))))]
+          (if (and pending? (not (.ready reader)))
+            (recur (update-overlay ids) false)
+            (recur ids pending?)))))))
 
 (when (= *file* (System/getProperty "babashka.file"))
   (-main))
