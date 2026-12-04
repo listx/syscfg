@@ -328,18 +328,24 @@ The point of the format is explanation. When adding or changing code:
 3. Introduce code top-down. Put a high-level block with `<<child>>` references
    in it, then explain each child where the reader needs it, rather than dumping
    a file in file order.
-4. Keep blocks small enough that one short passage of prose can justify them.
+4. Put one thing in each block: one function, one type or struct, one
+   constant, one test, or one section of a config file. Give each its own
+   named block, even when two are small or closely related, so that each has
+   its own name to link to and its own prose. A parent block that holds only
+   the `<<child>>` references assembling a file, plus the boilerplate around
+   them (such as a module header or imports), is still one thing.
+5. Keep blocks small enough that one short passage of prose can justify them.
    Avoid long blocks: a long stretch of code is hard to read, so break it up
    into named children where you can. Long blocks are fine when the code is
    repetitive or mechanical, such as a top-level module that only lists all of
    its functions or exports, or a test file that lists every test case in
    order.
-5. Follow the project's block-naming convention. Lilac's own docs use prefixes
+6. Follow the project's block-naming convention. Lilac's own docs use prefixes
    such as `f:` (function), `data:`, `t:` (test), `module:`, `make:`; copy
    whatever prefixes the project already uses rather than introducing new ones.
-6. Use the glossary, figures, tables, and citations features in the style the
+7. Use the glossary, figures, tables, and citations features in the style the
    surrounding documents already use.
-7. If an Org file needs overview or summary text at the top, put it under its
+8. If an Org file needs overview or summary text at the top, put it under its
    own "Introduction" or "Overview" heading, not as loose text before the first
    heading, so that it has a place in the document's outline like every other
    section.
