@@ -16,7 +16,7 @@ copy_prefer_tmux()
 copy_clipboard()
 {
 	case "$(uname)" in
-	Linux) xsel --clipboard ;;
+	Linux) wl-copy ;;
 	Darwin) pbcopy ;;
 	esac
 }
