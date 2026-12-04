@@ -55,7 +55,7 @@ When to do it: after NixOS 26.11 is released.
 
   4) Revisit the TODOs that were waiting on this upgrade.
 
-** TODO Monitor k0's GPU temperature with LACT
+** CANCELED Monitor k0's GPU temperature with LACT
 :PROPERTIES:
 :ID:       dda78d95-dd55-4139-ac4c-3c2b5d2ebf7a
 :END:
@@ -73,6 +73,9 @@ Since then, k0 has [[id:82cbef73-61b9-43e7-9df6-7b2771000733::(k0-nvidia-driver)
 ~nvidia-settings~ uses gtk3, so the GUI is back, and it reports the GPU's
 temperature again. So this TODO is only worth doing if LACT turns out to be
 better than ~nvidia-settings~.
+
+We checked ~nvidia-settings~ under niri, and it still shows what we need, so we
+don't need LACT.
 
 ** DONE Run fzf in a tmux floating pane instead of a popup
 :PROPERTIES:
