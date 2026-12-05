@@ -164,24 +164,31 @@ The point of the format is explanation. When adding or changing code:
 3. Introduce code top-down. Put a high-level block with `<<child>>` references
    in it, then explain each child where the reader needs it, rather than dumping
    a file in file order.
-4. Put one thing in each block: one function, one type or struct, one
+4. Put tests next to the code they test, not all together at the end of the
+   document. A test that shows what a function does can come right after the
+   function, as part of its explanation. Put further tests for that area under
+   a "Tests" subheading at the end of the area's own section. Only the overall
+   test setup, such as the test runner, shared fixtures, and the root block
+   that assembles the test file from the individual tests, goes at the end of
+   the document.
+5. Put one thing in each block: one function, one type or struct, one
    constant, one test, or one section of a config file. Give each its own
    named block, even when two are small or closely related, so that each has
    its own name to link to and its own prose. A parent block that holds only
    the `<<child>>` references assembling a file, plus the boilerplate around
    them (such as a module header or imports), is still one thing.
-5. Keep blocks small enough that one short passage of prose can justify them.
+6. Keep blocks small enough that one short passage of prose can justify them.
    Avoid long blocks: a long stretch of code is hard to read, so break it up
    into named children where you can. Long blocks are fine when the code is
    repetitive or mechanical, such as a top-level module that only lists all of
    its functions or exports, or a test file that lists every test case in
    order.
-6. Follow the project's block-naming convention. Lilac's own docs use prefixes
+7. Follow the project's block-naming convention. Lilac's own docs use prefixes
    such as `f:` (function), `data:`, `t:` (test), `module:`, `make:`; copy
    whatever prefixes the project already uses rather than introducing new ones.
-7. Use the glossary, figures, tables, and citations features in the style the
+8. Use the glossary, figures, tables, and citations features in the style the
    surrounding documents already use.
-8. If an Org file needs overview or summary text at the top, put it under its
+9. If an Org file needs overview or summary text at the top, put it under its
    own "Introduction" or "Overview" heading, not as loose text before the first
    heading, so that it has a place in the document's outline like every other
    section.
