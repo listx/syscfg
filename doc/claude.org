@@ -382,6 +382,10 @@ The point of the format is explanation. When adding or changing code:
 7. Follow the project's block-naming convention. Lilac's own docs use prefixes
    such as `f:` (function), `data:`, `t:` (test), `module:`, `make:`; copy
    whatever prefixes the project already uses rather than introducing new ones.
+   For tests, name a block that calls the code under test (a test case or
+   assertion) `t:...`, and a block that only holds a test's input data (a
+   fixture, sample input, or expected output) `ti:...`, so that the two kinds
+   are easy to tell apart and link to.
 8. Use the glossary, figures, tables, and citations features in the style the
    surrounding documents already use.
 9. If an Org file needs overview or summary text at the top, put it under its
