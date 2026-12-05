@@ -655,6 +655,8 @@ mkDerivation {
   hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580; # (ref:k0-nvidia-driver)
   hardware.nvidia.open = false; # (ref:k0-nvidia-open)
 
+  services.lact.enable = true; # (ref:k0-lact)
+
   programs.niri.enable = true; # (ref:k0-niri)
 
   <<nixos/k0/configuration.nix-niri-only>>
@@ -683,6 +685,13 @@ we get the GUI back. XMonad also ran fine on it under X, before we
 From 560 on, NixOS makes us choose between NVIDIA's open kernel modules and the
 proprietary ones. The open modules only support Turing and newer GPUs, so we
 [[(k0-nvidia-open)][choose]] the proprietary ones.
+
+We also [[(k0-lact)][run]] [[https://github.com/ilya-zlobintsev/LACT][LACT]], a GTK 4 tool for monitoring and tuning GPUs, as
+an alternative to ~nvidia-settings~ for checking the GPU's temperature and fan
+speed. NixOS's module installs the ~lact~ GUI and runs its ~lactd~ daemon,
+which talks to the card through NVIDIA's NVML library. We leave
+~services.lact.settings~ unset, so that the GUI can still write the daemon's
+config in ~/etc/lact/config.yaml~.
 
 We [[(k0-niri)][install]] niri, which replaces XMonad and the X server on k0.
 Without X, we can't use LightDM, whose login screen is an X program, so we log

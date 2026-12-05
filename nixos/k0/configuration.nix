@@ -73,6 +73,8 @@
   hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580; #
   hardware.nvidia.open = false; #
 
+  services.lact.enable = true; #
+
   programs.niri.enable = true; #
 
   services.greetd = {
