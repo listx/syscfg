@@ -1,0 +1,147 @@
+---
+name: ddx-series
+description: >-
+  Publish a ddx series that explains a task's commits step by step. Use this at
+  the end of every task in which you made commits, after the last commit, and
+  again whenever you rewrite those commits (amend, rebase, squash, or add more),
+  to publish the next version of the same series. Also use it when the user
+  mentions ddx, a series, a layout, or a cover letter.
+---
+
+# Explaining commits with ddx
+
+ddx reviews Git patch series. Each commit in a series has a *layout*: its hunks
+in the order a reader should see them, with prose entries between them. At the
+end of every task in which you made commits, publish those commits as a ddx
+series whose layouts explain them, hunk by hunk.
+
+If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
+
+## One series per task
+
+- Publish one series per task, not one per commit. The task's commits are one
+  version of the series.
+- When you rewrite the commits later (amend, rebase, squash, or add more),
+  publish the next version of the same series with `--series <id>`. Don't start
+  a new series.
+- Write a cover letter (`--cover-letter <file>`) when the task has more than one
+  commit, saying what the series does as a whole and how its commits build on
+  each other. For a single commit, leave it out.
+
+## Publish as Claude
+
+Run every ddx command that writes (`publish`, `comment`, `reply`, `resolve`,
+`answered`) as Claude, not as the user, by overriding Git's identity in the
+environment:
+
+    GIT_CONFIG_COUNT=2 \
+    GIT_CONFIG_KEY_0=user.email GIT_CONFIG_VALUE_0=noreply@anthropic.com \
+    GIT_CONFIG_KEY_1=user.name GIT_CONFIG_VALUE_1=Claude \
+    ddx publish <base> <tip> ...
+
+ddx takes its actor from `user.email` and `user.name`. The user reviews your
+series as its maintainer, and ddx ignores a series author's verdicts on their
+own series, so the author must be Claude. Use the same identity for every later
+version (`--series <id>`), because ddx lets only the series author publish
+them. Don't change the user's Git config to do this.
+
+## Explain every hunk
+
+The emphasis is on thorough explanation. A reader should understand each commit
+from its layout alone, without reaching for the diff.
+
+- Group the hunks that belong together, and order the groups to match the order
+  of the steps that the commit message gives in the imperative mood.
+- Put a prose entry before each group, saying what the group does and why.
+- Don't leave any hunk unexplained, including small ones such as regenerated
+  output or a renamed reference; say what produced them.
+- Write the explanation as layout prose, not as `ddx comment` threads. Threads
+  are for reviewers.
+- Write prose precise enough to be questioned line by line. Reviewers can
+  comment on a single line of a prose entry, so make each claim specific and
+  checkable rather than general.
+- Wrap each prose entry's text at 72 columns, with newlines in the `"text"`
+  string, and wrap the cover letter the same way. The TUI doesn't wrap long
+  lines: it cuts them off at the pane's edge with `›`. Short lines also give
+  reviewers precise lines to comment on.
+- When two parts of one hunk belong to different steps, split the hunk: copy
+  its piece once per part, and set `old_lines` and `new_lines` on each copy so
+  that together they cover every changed line of the hunk exactly once. Each
+  piece then shows only its own lines. Keep a hunk whole when all of it belongs
+  to one step.
+
+## Links
+
+Link prose and cover letters to what they explain, so that a reader can jump
+there. In the TUI, links are underlined and Enter follows them.
+
+- `[patch K]`: commit K of the version, counting from 1.
+- `[patch K:PATH]`: a file in commit K.
+- `[patch K:PATH:A]` or `[patch K:PATH:A-B]`: lines of that file's new side, as
+  an editor numbers them.
+- `[COMMIT:PATH]` or `[COMMIT:PATH:A-B]`: a file or lines at any commit. COMMIT
+  is lowercase hex, at least 7 digits, and the path is required. To point at
+  lines that a commit removed, link to them at its parent.
+
+Anything else in brackets, such as `[sic]`, stays plain text. Publishing expands
+abbreviated commit IDs to full ones. After the series ID, it prints a
+`warning: ...` line for each link to a commit that doesn't exist in the repo, or
+that isn't in the version's history (readers may not have it). Fix links that
+get the first warning. The second is fine for a deliberate reference to another
+branch, but prefer commits in the series' history.
+
+## Workflow
+
+1. Find the base and tip as Git commit IDs. In a jj repo, use
+   `jj log --no-graph -r <rev> -T commit_id`, because ddx can't parse jj change
+   IDs. In a colocated repo, `HEAD~` and `HEAD` also work.
+
+2. Print the default layouts:
+
+       ddx layout <base> <tip> > layout.json
+
+   This prints `[{"commit": <id>, "layout": [<entry>...]}]`, with one entry per
+   hunk:
+
+       {"kind": "piece",
+        "old": {"path": ..., "blob": ...}, "new": {"path": ..., "blob": ...},
+        "old_lines": {"start": ..., "count": ...},
+        "new_lines": {"start": ..., "count": ...}}
+
+   A side with no lines, such as `old_lines` for a pure addition, is left out.
+
+3. Reorder the pieces and insert prose entries,
+   `{"kind": "prose", "text": "..."}`, before each group. Split pieces here
+   too, where a hunk spans two steps. `jq` works well for
+   this. Write the files in your scratchpad directory, not in the repo.
+
+4. Publish as Claude (see "Publish as Claude" above), and fix any link
+   warnings it prints:
+
+       ddx publish <base> <tip> --layout layout.json [--cover-letter cover.txt] [--series <id>]
+
+   It prints `<series-id> v<N>`. Keep the ID for later versions.
+
+5. Check the result with `ddx read <series-id>`, and fix any group whose prose
+   no longer matches its hunks.
+
+`publish` refuses a layout that leaves out a hunk or overlaps one ("has N
+unplaced changes..."), so a layout can't drop changes silently. Fix the layout
+instead of working around the error.
+
+## Asking for review
+
+When you publish a series or a new version of one, end your reply to the user
+with a call to action to review it. Give the series ID and version, say how many
+commits it covers, and tell them how to open it, for example:
+
+    Please review series <series-id> v<N> (3 commits): run `ddx` in <repo> to
+    open it in the TUI, or `ddx read <series-id>` to read it in the terminal.
+
+Put this at the end of the reply, on its own, so that it isn't lost among the
+other details of the task.
+
+## Sharing
+
+Publishing is local and needs no `ddx init`. Never run `ddx push` without
+asking the user.
