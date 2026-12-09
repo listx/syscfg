@@ -28,6 +28,20 @@ If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
   commit, saying what the series does as a whole and how its commits build on
   each other. For a single commit, leave it out.
 
+## Base each series on `main`
+
+- Start each new task's commits from `main` (in jj, `jj new main`), and publish
+  the series with `main`'s commit as its base. Don't build on another unmerged
+  series, or on whatever the working copy happens to be on.
+- Stack a series on another unmerged one only when the new work truly can't be
+  written without it. Then say so in the cover letter: name the series it
+  depends on, and say that it can't be merged before that one.
+- Later versions of a series keep their own base, unless the user asks for a
+  rebase onto a newer `main`.
+
+The user merges series into `main` one at a time, so series based on `main` can
+be reviewed and merged in any order.
+
 ## Publish as Claude
 
 Run every ddx command that writes (`publish`, `comment`, `reply`, `resolve`,
@@ -92,7 +106,8 @@ branch, but prefer commits in the series' history.
 
 ## Workflow
 
-1. Find the base and tip as Git commit IDs. In a jj repo, use
+1. Find the base (normally `main`'s commit; see "Base each series on `main`")
+   and the tip as Git commit IDs. In a jj repo, use
    `jj log --no-graph -r <rev> -T commit_id`, because ddx can't parse jj change
    IDs. In a colocated repo, `HEAD~` and `HEAD` also work.
 
