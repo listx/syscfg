@@ -42,6 +42,20 @@ If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
 The user merges series into `main` one at a time, so series based on `main` can
 be reviewed and merged in any order.
 
+## Merge a series; don't rebase it
+
+When asked to merge a series into its target branch (`main`, or an integration
+branch such as `next`):
+
+- Make a merge commit of the series' tip as reviewed. In jj, run
+  `jj new <target> <series-tip>`, describe it, and move the target's bookmark
+  to it. Don't rebase the series onto the target to keep history linear.
+- Resolve any conflicts in the merge commit, not by rewriting the series'
+  commits, so that the commits merged are the ones reviewed.
+- Rebase only when a series is far behind its target, for example when its base
+  is very old or the merge would be large. Then say so in the cover letter of
+  the new version.
+
 ## Publish as Claude
 
 Run every ddx command that writes (`publish`, `comment`, `reply`, `resolve`,
