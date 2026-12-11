@@ -996,15 +996,21 @@ commit that jj keeps under ~refs/jj/keep~. We leave out empty commits, such as
 jj's working-copy commit between tasks. Elsewhere, we take the commits on
 ~HEAD~ that aren't on ~main~.
 
+Either way, we leave out merge commits. The [[id:cae3bffb-5b01-4db7-9ca4-e1af3562699a][ddx-series skill]] has Claude merge
+approved series into ~next~, which makes them, but ddx can't put a merge in a
+series: ~ddx layout~ and ~ddx publish~ refuse a range that contains one. A merge
+that resolves a conflict isn't empty, so without this, the hook would block on
+it with no way for Claude to satisfy it.
+
 #+name: ddx-check:candidates
 #+begin_src clojure
 (def candidates
   (if (.exists (io/file repo ".jj"))
     (some-> (run "jj" "log" "--no-graph" "--ignore-working-copy"
-                 "-r" "::visible_heads() ~ ::main ~ empty()"
+                 "-r" "::visible_heads() ~ ::main ~ empty() ~ merges()"
                  "-T" "commit_id ++ \"\\n\"")
             str/split-lines)
-    (some-> (run "git" "rev-list" "main..HEAD") str/split-lines)))
+    (some-> (run "git" "rev-list" "--no-merges" "main..HEAD") str/split-lines)))
 #+end_src
 
 Of those, we keep the ones that Claude made in this session: committed since

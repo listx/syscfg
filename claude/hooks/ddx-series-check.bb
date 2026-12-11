@@ -41,10 +41,10 @@
 (def candidates
   (if (.exists (io/file repo ".jj"))
     (some-> (run "jj" "log" "--no-graph" "--ignore-working-copy"
-                 "-r" "::visible_heads() ~ ::main ~ empty()"
+                 "-r" "::visible_heads() ~ ::main ~ empty() ~ merges()"
                  "-T" "commit_id ++ \"\\n\"")
             str/split-lines)
-    (some-> (run "git" "rev-list" "main..HEAD") str/split-lines)))
+    (some-> (run "git" "rev-list" "--no-merges" "main..HEAD") str/split-lines)))
 
 (def mine
   (for [id (remove str/blank? candidates)
