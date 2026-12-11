@@ -426,8 +426,8 @@ initial setup".
 
 Claude Code keeps its own state (credentials, history, sessions, and so on) in
 =~/.claude=, so we only symlink the parts we manage here instead of the whole
-directory. Those are the [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]] in ~claude/CLAUDE.md~ and the
-skills.
+directory. Those are the [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]] in ~claude/CLAUDE.md~, the
+skills, and the hooks.
 
 We link =skills= as a whole directory, so anything Claude Code writes to
 =~/.claude/skills= lands in this repo. That includes its own =synced= folder, and
@@ -444,6 +444,7 @@ claude:
 	mkdir -p ${H}/.claude
 	ln -fns ${C}/claude/CLAUDE.md ${H}/.claude/CLAUDE.md
 	ln -fns ${C}/claude/skills ${H}/.claude/skills
+	ln -fns ${C}/claude/hooks ${H}/.claude/hooks
 #+end_src
 
 #+name: gitignore-claude
@@ -857,4 +858,180 @@ other details of the task.
 
 Publishing is local and needs no `ddx init`. Never run `ddx push` without
 asking the user.
+#+end_src
+
+*** Checking that commits are in a series
+
+A skill only loads when Claude decides that it applies, and at the end of a
+long task, Claude can forget to publish its commits. So a Claude Code /Stop
+hook/ enforces the [[id:cae3bffb-5b01-4db7-9ca4-e1af3562699a][ddx-series skill]]. Claude Code runs the hook just before
+Claude ends a turn. If the hook finds commits that Claude made in this session
+and that no ddx series covers yet, it blocks the stop and lists them, so Claude
+goes on to publish them.
+
+The hook lives in ~\~/.claude/settings.json~, which this repo doesn't manage, as
+the command ~\~/.claude/hooks/ddx-series-check.bb~. We [[Makefile-claude][link]] the whole ~hooks~
+directory into ~\~/.claude~, as we do the skills, so that path reaches the
+script below.
+
+#+name: ddx-series-check.bb
+#+header: :tangle claude/hooks/ddx-series-check.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(require '[babashka.process :refer [shell]]
+         '[cheshire.core :as json]
+         '[clojure.java.io :as io]
+         '[clojure.string :as str])
+
+<<ddx-check:input>>
+<<ddx-check:run>>
+<<ddx-check:guards>>
+<<ddx-check:ddx>>
+<<ddx-check:since>>
+<<ddx-check:candidates>>
+<<ddx-check:mine>>
+<<ddx-check:covered>>
+<<ddx-check:block>>
+#+end_src
+
+Claude Code passes the hook a JSON object on standard input. We use its ~cwd~
+(the repository Claude is working in), ~transcript_path~, and
+~stop_hook_active~.
+
+#+name: ddx-check:input
+#+begin_src clojure
+(def input (json/parse-string (slurp *in*) true))
+(def repo (or (:cwd input) "."))
+#+end_src
+
+~run~ runs a command in the repository and returns its output, or ~nil~ if it
+failed, so that each check below can treat a failure as "nothing to do". ~done~
+lets the stop through: a hook that exits 0 without printing a decision doesn't
+block anything.
+
+#+name: ddx-check:run
+#+begin_src clojure
+(defn run [& args]
+  (let [r (apply shell {:dir repo :out :string :err :string :continue true} args)]
+    (when (zero? (:exit r)) (:out r))))
+
+(defn done [] (System/exit 0))
+#+end_src
+
+The hook only acts in a Git repository that already has ddx data (refs under
+~refs/ddx~) and a ~main~ branch, because the skill bases every series on
+~main~. Claude Code sets ~stop_hook_active~ when Claude is trying to stop again
+after a hook blocked it. We let that second try through, so that the hook can
+never keep Claude going in a loop.
+
+#+name: ddx-check:guards
+#+begin_src clojure
+(when (:stop_hook_active input) (done))
+(when-not (run "git" "rev-parse" "--git-dir") (done))
+(when (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx")) (done))
+(when-not (run "git" "rev-parse" "--verify" "--quiet" "refs/heads/main") (done))
+#+end_src
+
+ddx isn't on ~PATH~ yet, so, like the skill, we fall back to the binary built in
+its repository. Without either, there's nothing to check against.
+
+#+name: ddx-check:ddx
+#+begin_src clojure
+(def ddx
+  (or (some-> (run "sh" "-c" "command -v ddx") str/trim not-empty)
+      (let [f (io/file (System/getProperty "user.home") "prog/ddx/target/release/ddx")]
+        (when (.canExecute f) (str f)))))
+(when-not ddx (done))
+#+end_src
+
+Only commits made since the session started count, so that old unpublished
+commits from earlier sessions don't block this one. Claude Code doesn't pass
+the session's start time, so we take the first timestamp in its transcript,
+which is a JSON Lines file. If that can't be read, we fall back to a day ago.
+
+#+name: ddx-check:since
+#+begin_src clojure
+(def since
+  (or (some->> (:transcript_path input)
+               io/file
+               (#(when (.exists %) %))
+               io/reader
+               line-seq
+               (take 50)
+               (keep #(re-find #"\"timestamp\":\"([^\"]+)\"" %))
+               first
+               second
+               java.time.Instant/parse
+               .getEpochSecond)
+      (- (quot (System/currentTimeMillis) 1000) 86400)))
+#+end_src
+
+The candidates are the commits on top of ~main~. In a jj repository, we ask jj
+for its visible commits, because Git also sees the rewritten copies of every
+commit that jj keeps under ~refs/jj/keep~. We leave out empty commits, such as
+jj's working-copy commit between tasks. Elsewhere, we take the commits on
+~HEAD~ that aren't on ~main~.
+
+#+name: ddx-check:candidates
+#+begin_src clojure
+(def candidates
+  (if (.exists (io/file repo ".jj"))
+    (some-> (run "jj" "log" "--no-graph" "--ignore-working-copy"
+                 "-r" "::visible_heads() ~ ::main ~ empty()"
+                 "-T" "commit_id ++ \"\\n\"")
+            str/split-lines)
+    (some-> (run "git" "rev-list" "main..HEAD") str/split-lines)))
+#+end_src
+
+Of those, we keep the ones that Claude made in this session: committed since
+[[ddx-check:since][~since~]], with the ~Co-Authored-by: Claude~ trailer that the
+[[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]] adds. Other people's commits don't count.
+
+#+name: ddx-check:mine
+#+begin_src clojure
+(def mine
+  (for [id (remove str/blank? candidates)
+        :let [out (run "git" "log" "-1" "--format=%ct%n%s%n%B" id)
+              [time subject & body] (some-> out str/split-lines)]
+        :when (and time
+                   (>= (parse-long time) since)
+                   (some #(re-find #"(?i)^co-authored-by: claude" %) body))]
+    {:id id :subject subject}))
+(when (empty? mine) (done))
+#+end_src
+
+A commit is covered if any version of any series lists it, including series
+that the user has hidden. ~ddx show~ lists a version's commits as lines of a
+number and a short commit ID, so we collect those IDs and compare the first 7
+digits of each candidate against them.
+
+#+name: ddx-check:covered
+#+begin_src clojure
+(def covered
+  (set (for [series (some->> (run ddx "list" "--all") str/split-lines
+                             (map #(first (str/split % #"\s+"))))
+             :let [shown (run ddx "show" series)]
+             :when shown
+             line (str/split-lines shown)
+             :let [[_ short] (re-find #"^\s+\d+ ([0-9a-f]{7,})$" line)]
+             :when short]
+         short)))
+#+end_src
+
+If any of Claude's commits are left over, the hook prints a ~block~ decision.
+Claude Code shows its ~reason~ to Claude, which then has to publish them
+before it can finish.
+
+#+name: ddx-check:block
+#+begin_src clojure
+(def missing (remove #(covered (subs (:id %) 0 7)) mine))
+(when (empty? missing) (done))
+
+(println
+ (json/generate-string
+  {:decision "block"
+   :reason (str "These commits you made this session aren't in any ddx series yet:\n"
+                (str/join "\n" (map #(str "  " (subs (:id %) 0 8) " " (:subject %)) missing))
+                "\nFollow the ddx-series skill: publish them as a series, or as the next "
+                "version of the series they belong to, before you finish.")}))
 #+end_src

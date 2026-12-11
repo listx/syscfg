@@ -22,6 +22,7 @@ claude:
 	mkdir -p ${H}/.claude
 	ln -fns ${C}/claude/CLAUDE.md ${H}/.claude/CLAUDE.md
 	ln -fns ${C}/claude/skills ${H}/.claude/skills
+	ln -fns ${C}/claude/hooks ${H}/.claude/hooks
 
 emacs:
 	git -C ${C} submodule update --init --recursive ${C}/emacs/doom-upstream
