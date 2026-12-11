@@ -39,13 +39,14 @@ If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
 - Later versions of a series keep their own base, unless the user asks for a
   rebase onto a newer `main`.
 
-The user merges series into `main` one at a time, so series based on `main` can
+The user merges series into `next` one at a time, so series based on `main` can
 be reviewed and merged in any order.
 
 ## Merge a series; don't rebase it
 
-When asked to merge a series into its target branch (`main`, or an integration
-branch such as `next`):
+When asked to merge a series, or to merge the series the user approved, merge
+it into `next` unless the user names another branch. A series is approved when
+the user has given a good verdict on its message and on every piece.
 
 - Make a merge commit of the series' tip as reviewed. In jj, run
   `jj new <target> <series-tip>`, describe it, and move the target's bookmark

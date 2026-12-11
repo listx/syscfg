@@ -679,10 +679,11 @@ explains instead of only naming it. Reviewers can also comment on single lines
 of the prose, so the skill asks for prose precise enough to be questioned that
 way.
 
-We act as maintainer and merge series into ~main~ one at a time. A series
-based on ~main~ can be reviewed and merged in any order, while one stacked on
-another unmerged series has to wait for it. So the skill has Claude start each
-task from ~main~ and stack only when the work can't be written otherwise.
+We act as maintainer and merge the series we approve into ~next~ one at a time.
+A series based on ~main~ can be reviewed and merged in any order, while one
+stacked on another unmerged series has to wait for it. So the skill has Claude
+start each task from ~main~ and stack only when the work can't be written
+otherwise.
 
 When we merge a series, we want the commits that land to be the ones we
 reviewed. Rebasing a series onto its target to keep history linear rewrites
@@ -745,13 +746,14 @@ If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
 - Later versions of a series keep their own base, unless the user asks for a
   rebase onto a newer `main`.
 
-The user merges series into `main` one at a time, so series based on `main` can
+The user merges series into `next` one at a time, so series based on `main` can
 be reviewed and merged in any order.
 
 ## Merge a series; don't rebase it
 
-When asked to merge a series into its target branch (`main`, or an integration
-branch such as `next`):
+When asked to merge a series, or to merge the series the user approved, merge
+it into `next` unless the user names another branch. A series is approved when
+the user has given a good verdict on its message and on every piece.
 
 - Make a merge commit of the series' tip as reviewed. In jj, run
   `jj new <target> <series-tip>`, describe it, and move the target's bookmark
