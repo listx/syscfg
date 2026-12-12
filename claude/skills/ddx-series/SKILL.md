@@ -5,7 +5,7 @@ description: >-
   the end of every task in which you made commits, after the last commit, and
   again whenever you rewrite those commits (amend, rebase, squash, or add more),
   to publish the next version of the same series. Also use it when the user
-  mentions ddx, a series, a layout, or a cover letter.
+  mentions ddx, a series, a layout, a cover letter, or review comments.
 ---
 
 # Explaining commits with ddx
@@ -23,7 +23,8 @@ If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
   version of the series.
 - When you rewrite the commits later (amend, rebase, squash, or add more),
   publish the next version of the same series with `--series <id>`. Don't start
-  a new series.
+  a new series. For changes that reviewers asked for in threads, wait until
+  their discussion ends (see "Answering review comments").
 - Write a cover letter (`--cover-letter <file>`) when the task has more than one
   commit, saying what the series does as a whole and how its commits build on
   each other. For a single commit, leave it out.
@@ -159,6 +160,28 @@ branch, but prefer commits in the series' history.
 unplaced changes..."), so a layout can't drop changes silently. Fix the layout
 instead of working around the error.
 
+## Answering review comments
+
+When the user comments on a version and asks you to act on the comments,
+answer them in that version's threads. Don't publish a new version or a new
+series for them yet.
+
+- Find the open threads with `ddx show <series-id>`, and read them in context
+  with `ddx read <series-id> --version <N>`.
+- Reply to each thread as Claude, with `ddx reply <series-id> <comment-id>`.
+  Answer questions directly. Where a comment asks for a change, say exactly
+  how you'll make it, quoting the new code or prose when it's short, so that
+  the user can question it in the same thread.
+- Once you've replied to a thread, mark it with
+  `ddx answered <series-id> <thread-id>`, so that the user can see which
+  threads wait on them.
+- Don't rewrite the commits while the discussion goes on. The threads discuss
+  the commits that the version shows.
+- Publish the next version only when the discussion on this one has ended:
+  the user has resolved every thread, or tells you to go ahead. Then make all
+  the agreed changes, and publish them together as one new version with
+  `--series <id>`.
+
 ## Asking for review
 
 When you publish a series or a new version of one, end your reply to the user
@@ -169,7 +192,9 @@ commits it covers, and tell them how to open it, for example:
     open it in the TUI, or `ddx read <series-id>` to read it in the terminal.
 
 Put this at the end of the reply, on its own, so that it isn't lost among the
-other details of the task.
+other details of the task. After answering threads, end the reply the same
+way, asking the user to read your replies and saying how many threads you
+answered.
 
 ## Sharing
 
