@@ -77,11 +77,21 @@ them. Don't change the user's Git config to do this.
 ## Explain every hunk
 
 The emphasis is on thorough explanation. A reader should understand each commit
-from its layout alone, without reaching for the diff.
+from its message and layout together, without reaching for anything else.
 
 - Group the hunks that belong together, and order the groups to match the order
   of the steps that the commit message gives in the imperative mood.
 - Put a prose entry before each group, saying what the group does and why.
+- Don't repeat what the reader already has. The commit message is shown with
+  the layout, and in a literate program the Org prose inside the hunks already
+  explains the code beside it. A prose entry adds only what those leave out.
+- Use the prose to point out what the reader can't see in the diff in front
+  of them: code outside the hunks that the change relies on or affects, a
+  caller or test that keeps working because of it, a subtle line whose effect
+  is easy to miss, how hunks in different files connect, or what produced a
+  hunk. When the message or the hunk's own prose already explains a group and
+  nothing else is worth pointing out, keep its entry to a line that names the
+  step, and link to the explanation instead of restating it.
 - Don't leave any hunk unexplained, including small ones such as regenerated
   output or a renamed reference; say what produced them.
 - Write the explanation as layout prose, not as `ddx comment` threads. Threads
