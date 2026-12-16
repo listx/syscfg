@@ -285,7 +285,12 @@ them.
   message, because `jj describe -m` and `jj commit -m` skip the description
   template.
 
-## Example
+## Examples
+
+These are real commits, lightly edited to follow the rules above. Each one
+shows a different shape.
+
+A small fix, which quotes the warning that prompted it:
 
 ```
 nix-darwin: add "l" to trusted users
@@ -301,4 +306,83 @@ Add "l" to the trusted users in the nix-darwin configuration, so that Nix
 accepts this substituter for that user.
 
 Signed-off-by: <name> <email>
+```
+
+Something new, which starts from the need and ends by placing the commit in its
+series:
+
+```
+parser: support rich blocks
+
+Previously, all blocks could only have raw text or Noweb links. While
+this works well for pure source code, sometimes we want to have blocks
+that are not about source code, but regular prose.
+
+Add support for rich blocks, which can contain other cells, just like
+list items. We can use rich blocks for so-called admonitions or
+callouts, such as a "NOTE" or "WARNING" box, to set text apart from the
+main prose discussion.
+
+The tricky part was tweaking the existing parsers, so that we could
+surface the error messages that we added. If we left the existing
+parsers as is, they would greedily parse too much and present their own
+misleading error messages.
+
+We will handle weaving in the next commit.
+```
+
+A fix that starts from the history behind the bug, and mentions the alternative
+that lost:
+
+```
+archive subcommand: check for cycles
+
+176ac46 (Lilac.Tangle: remove cycle detection, 2025-07-14) claimed that
+1be6d2e (compiler: add cycle detection for Archives, 2025-07-10) added
+cycle detection for archives, and so deleted cycle detection checks from
+the "tangle" subcommand. However, 1be6d2e only added the detection logic
+to the archive module and its tests; it never ran it inside mkArchive.
+
+Add cycle detection to the "archive" subcommand. We first thought of
+adding it to mkArchive directly, but that broke tests, because the
+checkCycles test helper creates an archive first and then runs cycle
+detection against it. So instead we leave it outside of mkArchive, and
+call findCycles just after calling mkArchive.
+```
+
+A subtle bug, in the order of symptom, cause, fix, history, and a way to
+reproduce it:
+
+```
+object-file: fix mmap() leak in odb_source_loose_read_object_stream()
+
+We mmap() a loose object file and store the result in the local variable
+"mapped", which we eventually assign into our stream struct as
+"st.mapped". If we hit an error, we jump to an error label that does:
+
+    munmap(st.mapped, st.mapsize);
+
+to clean up. But this is wrong; we don't assign st.mapped until the end
+of the function, after all of the "goto error" jumps. So this munmap()
+is never cleaning up anything (st.mapped is always NULL, because we
+initialize the struct with calloc).
+
+Instead, we should feed the local variable to munmap().
+
+This leak is due to 595296e124 (streaming: allocate stream inside the
+backend-specific logic, 2025-11-23), which introduced the local
+variable. Before that, we assigned the mmap result directly into
+st.mapped. It was probably switched there so that we do not have to
+allocate/free the struct when the map operation fails (e.g., because we
+don't have the loose object). Before that commit, the struct was passed
+in from the caller, so there was no allocation at all.
+
+You can see the leak in the test suite by building with:
+
+    make SANITIZE=leak NO_MMAP=1 CC=clang
+
+and running t1060. We need NO_MMAP so that the mmap() is backed by an
+actual malloc(), which allows LSan to detect it. And the leak seems not
+to be detected when compiling with gcc, probably due to some internal
+compiler decisions about how the stack memory is written.
 ```
