@@ -11,8 +11,9 @@ description: >-
 # Explaining commits with ddx
 
 ddx reviews Git patch series. Each commit in a series has a *layout*: its hunks
-in the order a reader should see them, with prose entries between them. At the
-end of every task in which you made commits, publish those commits as a ddx
+in the order a reader should see them, with *hunk messages* between them. Like
+a commit message, a hunk message is written by the author, for the reviewer. At
+the end of every task in which you made commits, publish those commits as a ddx
 series whose layouts explain them, hunk by hunk.
 
 If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
@@ -169,25 +170,25 @@ from its message and layout together, without reaching for anything else.
 
 - Group the hunks that belong together, and order the groups to match the order
   of the steps that the commit message gives in the imperative mood.
-- Put a prose entry before each group, saying what the group does and why.
+- Put a hunk message before each group, saying what the group does and why.
 - Don't repeat what the reader already has. The commit message is shown with
   the layout, and in a literate program the Org prose inside the hunks already
-  explains the code beside it. A prose entry adds only what those leave out.
-- Use the prose to point out what the reader can't see in the diff in front
+  explains the code beside it. A hunk message adds only what those leave out.
+- Use hunk messages to point out what the reader can't see in the diff in front
   of them: code outside the hunks that the change relies on or affects, a
   caller or test that keeps working because of it, a subtle line whose effect
   is easy to miss, how hunks in different files connect, or what produced a
-  hunk. When the message or the hunk's own prose already explains a group and
-  nothing else is worth pointing out, keep its entry to a line that names the
-  step, and link to the explanation instead of restating it.
+  hunk. When the commit message or the hunk's own Org prose already explains a
+  group and nothing else is worth pointing out, keep its hunk message to a line
+  that names the step, and link to the explanation instead of restating it.
 - Don't leave any hunk unexplained, including small ones such as regenerated
   output or a renamed reference; say what produced them.
-- Write the explanation as layout prose, not as `ddx comment` threads. Threads
+- Write the explanation as hunk messages, not as `ddx comment` threads. Threads
   are for reviewers.
-- Write prose precise enough to be questioned line by line. Reviewers can
-  comment on a single line of a prose entry, so make each claim specific and
-  checkable rather than general.
-- Wrap each prose entry's text at 72 columns, with newlines in the `"text"`
+- Write hunk messages precise enough to be questioned line by line. Reviewers
+  can comment on a single line of a hunk message, so make each claim specific
+  and checkable rather than general.
+- Wrap each hunk message's text at 72 columns, with newlines in the `"text"`
   string, and wrap the cover letter the same way. The TUI doesn't wrap long
   lines: it cuts them off at the pane's edge with `›`. Short lines also give
   reviewers precise lines to comment on.
@@ -199,8 +200,8 @@ from its message and layout together, without reaching for anything else.
 
 ## Links
 
-Link prose and cover letters to what they explain, so that a reader can jump
-there. In the TUI, links are underlined and Enter follows them.
+Link hunk messages and cover letters to what they explain, so that a reader can
+jump there. In the TUI, links are underlined and Enter follows them.
 
 - `[patch K]`: commit K of the version, counting from 1.
 - `[patch K:PATH]`: a file in commit K.
@@ -238,10 +239,10 @@ branch, but prefer commits in the series' history.
 
    A side with no lines, such as `old_lines` for a pure addition, is left out.
 
-3. Reorder the pieces and insert prose entries,
-   `{"kind": "prose", "text": "..."}`, before each group. Split pieces here
-   too, where a hunk spans two steps. `jq` works well for
-   this. Write the files in your scratchpad directory, not in the repo.
+3. Reorder the pieces and insert hunk messages, as
+   `{"kind": "prose", "text": "..."}` entries, before each group. Split pieces
+   here too, where a hunk spans two steps. `jq` works well for this. Write the
+   files in your scratchpad directory, not in the repo.
 
 4. Publish as Claude (see "Publish as Claude" above), and fix any link
    warnings it prints:
@@ -250,7 +251,7 @@ branch, but prefer commits in the series' history.
 
    It prints `<series-id> v<N>`. Keep the ID for later versions.
 
-5. Check the result with `ddx read <series-id>`, and fix any group whose prose
+5. Check the result with `ddx read <series-id>`, and fix any hunk message that
    no longer matches its hunks.
 
 `publish` refuses a layout that leaves out a hunk or overlaps one ("has N
