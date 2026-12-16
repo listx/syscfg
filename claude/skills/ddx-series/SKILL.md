@@ -321,7 +321,7 @@ branch, but prefer commits in the series' history.
    A side with no lines, such as `old_lines` for a pure addition, is left out.
 
 3. Reorder the pieces (see "Order the hunks"), and insert a hunk message, as a
-   `{"kind": "prose", "text": "..."}` entry, only where one is needed (see
+   `{"kind": "hunk-msg", "text": "..."}` entry, only where one is needed (see
    "Hunk messages"). Split pieces here too, where a hunk spans two steps. `jq`
    works well for this. Write the files in your scratchpad directory, not in
    the repo.

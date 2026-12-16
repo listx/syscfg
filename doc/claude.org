@@ -931,9 +931,10 @@ list.
 
 We used to call the text between hunks "prose", but nearly all text in a review
 is prose, our comments included. "Hunk message" names it after the commit
-message: the author writes both, for the reviewer, about the change. Where
-"prose" still appears below, it means ordinary text, such as the Org prose
-inside a hunk.
+message: the author writes both, for the reviewer, about the change. ddx uses
+the same name, and its layout JSON calls the entry ~hunk-msg~. It still reads
+the old ~prose~ kind, so older layout files keep working. Where "prose" still
+appears below, it means ordinary text, such as the Org prose inside a hunk.
 
 The skill covers the whole task as one series, because that's the unit we
 review. When Claude rewrites the commits later, it publishes a new version of
@@ -1352,7 +1353,7 @@ branch, but prefer commits in the series' history.
    A side with no lines, such as `old_lines` for a pure addition, is left out.
 
 3. Reorder the pieces (see "Order the hunks"), and insert a hunk message, as a
-   `{"kind": "prose", "text": "..."}` entry, only where one is needed (see
+   `{"kind": "hunk-msg", "text": "..."}` entry, only where one is needed (see
    "Hunk messages"). Split pieces here too, where a hunk spans two steps. `jq`
    works well for this. Write the files in your scratchpad directory, not in
    the repo.
