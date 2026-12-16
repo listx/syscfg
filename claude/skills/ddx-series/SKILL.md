@@ -1,19 +1,22 @@
 ---
 name: ddx-series
 description: >-
-  Publish a ddx series that explains a task's commits step by step. Use this at
-  the end of every task in which you made commits, after the last commit, and
-  again whenever you rewrite those commits (amend, rebase, squash, or add more),
-  to publish the next version of the same series. Also use it when the user
-  mentions ddx, a series, a layout, a cover letter, or review comments.
+  Publish a task's commits as a ddx series for review. Use this at the end of
+  every task in which you made commits, after the last commit, and again
+  whenever you rewrite those commits (amend, rebase, squash, or add more), to
+  publish the next version of the same series. Also use it when the user
+  mentions ddx, a series, a layout, a hunk message, a cover letter, or review
+  comments.
 ---
 
 # Explaining commits with ddx
 
 ddx reviews Git patch series. Each commit in a series has a *layout*: its hunks
-in the order a reader should see them, with prose entries between them. At the
-end of every task in which you made commits, publish those commits as a ddx
-series whose layouts explain them, hunk by hunk.
+in the order a reader should see them, with *hunk messages* between them. Like
+a commit message, a hunk message is written by the author, for the reviewer. At
+the end of every task in which you made commits, publish those commits as a ddx
+series, with each commit's hunks in reading order and hunk messages only where
+the reviewer needs one.
 
 If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
 
@@ -25,9 +28,98 @@ If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
   publish the next version of the same series with `--series <id>`. Don't start
   a new series. For changes that reviewers asked for in threads, wait until
   their discussion ends (see "Answering review comments").
-- Write a cover letter (`--cover-letter <file>`) when the task has more than one
-  commit, saying what the series does as a whole and how its commits build on
-  each other. For a single commit, leave it out.
+- Write a cover letter when the version has more than one commit (see "Cover
+  letter").
+
+## Cover letter
+
+Pass a cover letter with `--cover-letter <file>` when the version has more than
+one commit. For a single commit, leave it out, because the commit message
+already says everything a letter would.
+
+The cover letter is the message for the version as a whole, and reviewers give
+it a verdict like any commit message. A reviewer reads it first, to learn why
+the series exists, how its commits fit together, and where to look hardest.
+Write it in the style that the `commit-messages` skill gives for a message body:
+its voice, sentence rules, and what to keep and cut. But don't repeat the
+commits' own messages.
+
+End the letter with a list of the version's commits, one per line, each as a
+`[patch K]` link followed by the commit's title, indented by 2 spaces. ddx shows
+the commits anyway, but the list lets a reviewer quote a range of lines in a
+comment on the letter and talk about those commits together.
+
+### The first version
+
+Cover these in order, skipping any that don't apply:
+
+1) What prompted the series, such as a bug, a request, or an earlier series.
+   Give the problem at the level of the whole series, and leave the details
+   to the commits.
+2) The goal, and how the commits get there. Name the commit that does the main
+   work, and say what the others are for: "[patch 4] is what this series is
+   for. [patch 3] is the setup that it needs, and [patch 1] and [patch 2] fix
+   bugs that we found along the way."
+3) Where to look hardest: the commit that is risky, a judgment call, or
+   optional. "[patch 2] is the interesting one; [patch 1] is a cleanup that it
+   needs."
+4) What the series leaves out on purpose, and the follow-ups it suggests, one
+   plain sentence each.
+
+In a long series, group the commits by their role and give each group a
+sentence, instead of giving each commit one. Such a note can also go in the
+commit list, indented under the group it describes.
+
+Two or three commits need only a few sentences. A larger series can need 100 to
+300 words. As with a commit message, the length follows how much the reader
+can't get from the commits themselves.
+
+### Later versions
+
+Start with what changed since the previous version, then keep the rest of the
+letter, updated, so that it still stands on its own.
+
+- Introduce the changes with a sentence that says what they answer ("This
+  version answers the review of v1, with small changes:"), then list them, one
+  per item. Say which commit each change is in. Keep each item to a line, and
+  give the details in a hunk message where the change is (see "Hunk
+  messages").
+- Say when a commit was added, dropped, or moved, and why. A dropped commit
+  that might return as its own series says so.
+- If the end result is the same and only the steps changed, say so.
+- If the version is rebased onto a newer `main`, say so.
+
+### Example
+
+Adapted from a cover letter by Jeff King in Git:
+
+```
+CI showed us a failing unit test, but none of its output, because the
+unit-test binary runs under prove, which swallows its TAP output. That
+is a symptom of a bigger problem: unit tests skip the setup that
+test-lib.sh does for every other test.
+
+[patch 5] is what this series is for. It runs the unit-test binary from
+an ordinary test script, and [patch 4] teaches test-lib.sh what that
+needs. Writing them turned up three bugs, which [patch 1] to [patch 3]
+fix.
+
+[patch 6] to [patch 8] are cleanups that the new script makes possible.
+Look hardest at the last two, which drop code that someone might still
+use.
+
+The series leaves alone the test-lib options that unit tests currently
+ignore. Those could go in a follow-up.
+
+  [patch 1] unit-tests: report the correct unexpected argument
+  [patch 2] test-lib: drop unused test_external_has_tap variable
+  [patch 3] test-lib: stop inventing a JUnit testcase for empty suites
+  [patch 4] test-lib: allow an external program to supply TAP output
+  [patch 5] t: run clar unit tests through test-lib.sh
+  [patch 6] t: drop redundant unit-test invocations
+  [patch 7] test-tool: drop the run-command testsuite mode
+  [patch 8] test-lib: drop the shell JUnit XML reporting code
+```
 
 ## Base each series on `main`
 
@@ -75,45 +167,122 @@ own series, so the author must be Claude. Use the same identity for every later
 version (`--series <id>`), because ddx lets only the series author publish
 them. Don't change the user's Git config to do this.
 
-## Explain every hunk
-
-The emphasis is on thorough explanation. A reader should understand each commit
-from its message and layout together, without reaching for anything else.
+## Order the hunks
 
 - Group the hunks that belong together, and order the groups to match the order
   of the steps that the commit message gives in the imperative mood.
-- Put a prose entry before each group, saying what the group does and why.
-- Don't repeat what the reader already has. The commit message is shown with
-  the layout, and in a literate program the Org prose inside the hunks already
-  explains the code beside it. A prose entry adds only what those leave out.
-- Use the prose to point out what the reader can't see in the diff in front
-  of them: code outside the hunks that the change relies on or affects, a
-  caller or test that keeps working because of it, a subtle line whose effect
-  is easy to miss, how hunks in different files connect, or what produced a
-  hunk. When the message or the hunk's own prose already explains a group and
-  nothing else is worth pointing out, keep its entry to a line that names the
-  step, and link to the explanation instead of restating it.
-- Don't leave any hunk unexplained, including small ones such as regenerated
-  output or a renamed reference; say what produced them.
-- Write the explanation as layout prose, not as `ddx comment` threads. Threads
-  are for reviewers.
-- Write prose precise enough to be questioned line by line. Reviewers can
-  comment on a single line of a prose entry, so make each claim specific and
-  checkable rather than general.
-- Wrap each prose entry's text at 72 columns, with newlines in the `"text"`
-  string, and wrap the cover letter the same way. The TUI doesn't wrap long
-  lines: it cuts them off at the pane's edge with `›`. Short lines also give
-  reviewers precise lines to comment on.
+- Put generated hunks, such as files tangled from Org, right after the hunk
+  that produced them.
 - When two parts of one hunk belong to different steps, split the hunk: copy
   its piece once per part, and set `old_lines` and `new_lines` on each copy so
   that together they cover every changed line of the hunk exactly once. Each
   piece then shows only its own lines. Keep a hunk whole when all of it belongs
   to one step.
 
+## Hunk messages
+
+Most hunks need no message. The commit message says what the commit does and
+why, the diff shows how, and in a literate program the Org prose inside the
+hunks explains the code beside it. A hunk message that repeats any of these, or
+only names the step that follows, makes the reviewer read the same thing twice.
+
+Think of a hunk message as the notes that Git contributors write below the
+`---` line of a mailed patch. Those notes take part in the review but stay out
+of the commit message, because they matter only while the change is reviewed.
+For each thing you want to tell the reviewer, ask:
+
+- Would someone reading the history in two years want it? Put it in the commit
+  message.
+- Does it matter only to the reviewer, now? It can be a hunk message.
+- Is it about the series as a whole? Put it in the cover letter.
+
+Write a hunk message only when it says one of these:
+
+1) The diff misleads. Say how to read it: a hunk that seems to drop one branch
+   of a conditional but drops the other, code that moved but shows as removed
+   and added, or a hunk that is mostly whitespace.
+2) The hunk relies on something the diff doesn't show. Point out a context line
+   whose meaning isn't obvious, a line that looks wrong but is safe, or code
+   outside the hunks that keeps working because of the change.
+3) You considered another way to write this spot and rejected it, and a
+   reviewer is likely to suggest it. Say why you didn't take it.
+4) You aren't sure the hunk is right. Say what you checked and what a reviewer
+   should check. Don't invent doubt that you don't have.
+5) You noticed something nearby, such as a bug or a cleanup, and left it alone
+   on purpose. Say whether it's worth a follow-up.
+6) You tested the hunk in a way the commit message doesn't mention, or you
+   couldn't test it.
+7) The hunk changed since the previous version of the commit. Say what changed
+   and why, such as the review comment it answers. Say nothing about hunks that
+   didn't change.
+
+A note about the commit as a whole that doesn't belong in its message, such as
+that it's optional, that it could be squashed into the one before, or that it
+is new in this version, goes in a hunk message before the first hunk. So does
+a change since the previous version that isn't in any one hunk, such as a
+reworded commit message.
+
+Make each hunk message one point, in a few sentences. Write it as the author
+talking to the reviewer: "I" is fine here, and so is a question. Most commits
+need no hunk message at all.
+
+- Write your notes for the reviewer as hunk messages, not as `ddx comment`
+  threads. Threads are for reviewers.
+- Write hunk messages precise enough to be questioned line by line. Reviewers
+  can comment on a single line of a hunk message, so make each claim specific
+  and checkable rather than general.
+- Wrap each hunk message's text at 72 columns, with newlines in the `"text"`
+  string, and wrap the cover letter the same way. The TUI doesn't wrap long
+  lines: it cuts them off at the pane's edge with `›`. Short lines also give
+  reviewers precise lines to comment on.
+
+### Examples
+
+Adapted from notes by Jeff King and René Scharfe in Git. Each sits before the
+hunk it's about.
+
+The diff misleads:
+
+```
+The diff makes it look as if this drops the first branch of the
+if/else. It drops the else branch instead: the loop moved out one
+level, to where the else branch was, and the two looked alike.
+```
+
+A line in the context that looks wrong:
+
+```
+"bad_offset = offset - 1" in the context looks like it could go
+negative, but offset has always advanced at least once by this
+point.
+```
+
+An alternative left out:
+
+```
+This could be shorter, without repeating the usage_with_options()
+call. I kept the if/else cascade because it shows each case on its
+own.
+```
+
+A change since the previous version:
+
+```
+Changed since v1: the duplicate check now runs only when we show the
+usage, as the review of v1 asked, since it costs time on every run.
+```
+
+About the commit as a whole, before its first hunk:
+
+```
+This commit is optional, which is why it comes last. Nothing else in
+the series needs it.
+```
+
 ## Links
 
-Link prose and cover letters to what they explain, so that a reader can jump
-there. In the TUI, links are underlined and Enter follows them.
+Link hunk messages and cover letters to what they explain, so that a reader can
+jump there. In the TUI, links are underlined and Enter follows them.
 
 - `[patch K]`: commit K of the version, counting from 1.
 - `[patch K:PATH]`: a file in commit K.
@@ -151,10 +320,11 @@ branch, but prefer commits in the series' history.
 
    A side with no lines, such as `old_lines` for a pure addition, is left out.
 
-3. Reorder the pieces and insert prose entries,
-   `{"kind": "prose", "text": "..."}`, before each group. Split pieces here
-   too, where a hunk spans two steps. `jq` works well for
-   this. Write the files in your scratchpad directory, not in the repo.
+3. Reorder the pieces (see "Order the hunks"), and insert a hunk message, as a
+   `{"kind": "hunk-msg", "text": "..."}` entry, only where one is needed (see
+   "Hunk messages"). Split pieces here too, where a hunk spans two steps. `jq`
+   works well for this. Write the files in your scratchpad directory, not in
+   the repo.
 
 4. Publish as Claude (see "Publish as Claude" above), and fix any link
    warnings it prints:
@@ -163,7 +333,7 @@ branch, but prefer commits in the series' history.
 
    It prints `<series-id> v<N>`. Keep the ID for later versions.
 
-5. Check the result with `ddx read <series-id>`, and fix any group whose prose
+5. Check the result with `ddx read <series-id>`, and fix any hunk message that
    no longer matches its hunks.
 
 `publish` refuses a layout that leaves out a hunk or overlaps one ("has N
