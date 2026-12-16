@@ -1,11 +1,12 @@
 ---
 name: ddx-series
 description: >-
-  Publish a ddx series that explains a task's commits step by step. Use this at
-  the end of every task in which you made commits, after the last commit, and
-  again whenever you rewrite those commits (amend, rebase, squash, or add more),
-  to publish the next version of the same series. Also use it when the user
-  mentions ddx, a series, a layout, a cover letter, or review comments.
+  Publish a task's commits as a ddx series for review. Use this at the end of
+  every task in which you made commits, after the last commit, and again
+  whenever you rewrite those commits (amend, rebase, squash, or add more), to
+  publish the next version of the same series. Also use it when the user
+  mentions ddx, a series, a layout, a hunk message, a cover letter, or review
+  comments.
 ---
 
 # Explaining commits with ddx
@@ -14,7 +15,8 @@ ddx reviews Git patch series. Each commit in a series has a *layout*: its hunks
 in the order a reader should see them, with *hunk messages* between them. Like
 a commit message, a hunk message is written by the author, for the reviewer. At
 the end of every task in which you made commits, publish those commits as a ddx
-series whose layouts explain them, hunk by hunk.
+series, with each commit's hunks in reading order and hunk messages only where
+the reviewer needs one.
 
 If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
 
@@ -79,7 +81,9 @@ letter, updated, so that it still stands on its own.
 
 - Introduce the changes with a sentence that says what they answer ("This
   version answers the review of v1, with small changes:"), then list them, one
-  per item. Say which commit each change is in.
+  per item. Say which commit each change is in. Keep each item to a line, and
+  give the details in a hunk message where the change is (see "Hunk
+  messages").
 - Say when a commit was added, dropped, or moved, and why. A dropped commit
   that might return as its own series says so.
 - If the end result is the same and only the steps changed, say so.
@@ -163,28 +167,67 @@ own series, so the author must be Claude. Use the same identity for every later
 version (`--series <id>`), because ddx lets only the series author publish
 them. Don't change the user's Git config to do this.
 
-## Explain every hunk
-
-The emphasis is on thorough explanation. A reader should understand each commit
-from its message and layout together, without reaching for anything else.
+## Order the hunks
 
 - Group the hunks that belong together, and order the groups to match the order
   of the steps that the commit message gives in the imperative mood.
-- Put a hunk message before each group, saying what the group does and why.
-- Don't repeat what the reader already has. The commit message is shown with
-  the layout, and in a literate program the Org prose inside the hunks already
-  explains the code beside it. A hunk message adds only what those leave out.
-- Use hunk messages to point out what the reader can't see in the diff in front
-  of them: code outside the hunks that the change relies on or affects, a
-  caller or test that keeps working because of it, a subtle line whose effect
-  is easy to miss, how hunks in different files connect, or what produced a
-  hunk. When the commit message or the hunk's own Org prose already explains a
-  group and nothing else is worth pointing out, keep its hunk message to a line
-  that names the step, and link to the explanation instead of restating it.
-- Don't leave any hunk unexplained, including small ones such as regenerated
-  output or a renamed reference; say what produced them.
-- Write the explanation as hunk messages, not as `ddx comment` threads. Threads
-  are for reviewers.
+- Put generated hunks, such as files tangled from Org, right after the hunk
+  that produced them.
+- When two parts of one hunk belong to different steps, split the hunk: copy
+  its piece once per part, and set `old_lines` and `new_lines` on each copy so
+  that together they cover every changed line of the hunk exactly once. Each
+  piece then shows only its own lines. Keep a hunk whole when all of it belongs
+  to one step.
+
+## Hunk messages
+
+Most hunks need no message. The commit message says what the commit does and
+why, the diff shows how, and in a literate program the Org prose inside the
+hunks explains the code beside it. A hunk message that repeats any of these, or
+only names the step that follows, makes the reviewer read the same thing twice.
+
+Think of a hunk message as the notes that Git contributors write below the
+`---` line of a mailed patch. Those notes take part in the review but stay out
+of the commit message, because they matter only while the change is reviewed.
+For each thing you want to tell the reviewer, ask:
+
+- Would someone reading the history in two years want it? Put it in the commit
+  message.
+- Does it matter only to the reviewer, now? It can be a hunk message.
+- Is it about the series as a whole? Put it in the cover letter.
+
+Write a hunk message only when it says one of these:
+
+1) The diff misleads. Say how to read it: a hunk that seems to drop one branch
+   of a conditional but drops the other, code that moved but shows as removed
+   and added, or a hunk that is mostly whitespace.
+2) The hunk relies on something the diff doesn't show. Point out a context line
+   whose meaning isn't obvious, a line that looks wrong but is safe, or code
+   outside the hunks that keeps working because of the change.
+3) You considered another way to write this spot and rejected it, and a
+   reviewer is likely to suggest it. Say why you didn't take it.
+4) You aren't sure the hunk is right. Say what you checked and what a reviewer
+   should check. Don't invent doubt that you don't have.
+5) You noticed something nearby, such as a bug or a cleanup, and left it alone
+   on purpose. Say whether it's worth a follow-up.
+6) You tested the hunk in a way the commit message doesn't mention, or you
+   couldn't test it.
+7) The hunk changed since the previous version of the commit. Say what changed
+   and why, such as the review comment it answers. Say nothing about hunks that
+   didn't change.
+
+A note about the commit as a whole that doesn't belong in its message, such as
+that it's optional, that it could be squashed into the one before, or that it
+is new in this version, goes in a hunk message before the first hunk. So does
+a change since the previous version that isn't in any one hunk, such as a
+reworded commit message.
+
+Make each hunk message one point, in a few sentences. Write it as the author
+talking to the reviewer: "I" is fine here, and so is a question. Most commits
+need no hunk message at all.
+
+- Write your notes for the reviewer as hunk messages, not as `ddx comment`
+  threads. Threads are for reviewers.
 - Write hunk messages precise enough to be questioned line by line. Reviewers
   can comment on a single line of a hunk message, so make each claim specific
   and checkable rather than general.
@@ -192,11 +235,49 @@ from its message and layout together, without reaching for anything else.
   string, and wrap the cover letter the same way. The TUI doesn't wrap long
   lines: it cuts them off at the pane's edge with `›`. Short lines also give
   reviewers precise lines to comment on.
-- When two parts of one hunk belong to different steps, split the hunk: copy
-  its piece once per part, and set `old_lines` and `new_lines` on each copy so
-  that together they cover every changed line of the hunk exactly once. Each
-  piece then shows only its own lines. Keep a hunk whole when all of it belongs
-  to one step.
+
+### Examples
+
+Adapted from notes by Jeff King and René Scharfe in Git. Each sits before the
+hunk it's about.
+
+The diff misleads:
+
+```
+The diff makes it look as if this drops the first branch of the
+if/else. It drops the else branch instead: the loop moved out one
+level, to where the else branch was, and the two looked alike.
+```
+
+A line in the context that looks wrong:
+
+```
+"bad_offset = offset - 1" in the context looks like it could go
+negative, but offset has always advanced at least once by this
+point.
+```
+
+An alternative left out:
+
+```
+This could be shorter, without repeating the usage_with_options()
+call. I kept the if/else cascade because it shows each case on its
+own.
+```
+
+A change since the previous version:
+
+```
+Changed since v1: the duplicate check now runs only when we show the
+usage, as the review of v1 asked, since it costs time on every run.
+```
+
+About the commit as a whole, before its first hunk:
+
+```
+This commit is optional, which is why it comes last. Nothing else in
+the series needs it.
+```
 
 ## Links
 
@@ -239,10 +320,11 @@ branch, but prefer commits in the series' history.
 
    A side with no lines, such as `old_lines` for a pure addition, is left out.
 
-3. Reorder the pieces and insert hunk messages, as
-   `{"kind": "prose", "text": "..."}` entries, before each group. Split pieces
-   here too, where a hunk spans two steps. `jq` works well for this. Write the
-   files in your scratchpad directory, not in the repo.
+3. Reorder the pieces (see "Order the hunks"), and insert a hunk message, as a
+   `{"kind": "prose", "text": "..."}` entry, only where one is needed (see
+   "Hunk messages"). Split pieces here too, where a hunk spans two steps. `jq`
+   works well for this. Write the files in your scratchpad directory, not in
+   the repo.
 
 4. Publish as Claude (see "Publish as Claude" above), and fix any link
    warnings it prints:
