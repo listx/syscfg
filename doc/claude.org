@@ -983,7 +983,11 @@ through leaves the discussion on threads anchored to the old version while the
 code has moved on, and it costs us a full review for each round of comments.
 So the skill has Claude reply in the threads, saying how it would change
 things, and hold the rewrite until the discussion has ended. Then all the
-agreed changes land in one new version. Holding the rewrite also keeps the
+agreed changes land in one new version. The discussion can end with threads
+still open. Once a thread settles on a change ("OK, will do"), resolving it
+before the change exists would be odd, so it stays open until the next
+version. There Claude replies that the change is done, and we resolve the
+thread once we've checked it, as the reviewer, the one who raised it. Holding the rewrite also keeps the
 [[ddx-series-check.bb][Stop hook]] quiet, because no commit exists yet that a version
 doesn't list.
 
@@ -1394,9 +1398,15 @@ series for them yet.
 - Don't rewrite the commits while the discussion goes on. The threads discuss
   the commits that the version shows.
 - Publish the next version only when the discussion on this one has ended:
-  the user has resolved every thread, or tells you to go ahead. Then make all
-  the agreed changes, and publish them together as one new version with
-  `--series <id>`.
+  every thread is either resolved or settled on a change that you've agreed
+  to make, or the user tells you to go ahead. Then make all the agreed
+  changes, and publish them together as one new version with `--series <id>`.
+- Leave a thread that agrees on a change open until the change is made. Not
+  every thread has to be resolved before the next version.
+- After publishing the next version, reply in each of those threads to say
+  that the change is done and where it is in the new version, linking to it.
+  Don't resolve the thread yourself. The user resolves it once they've
+  checked the change.
 
 ## Asking for review
 
