@@ -18,10 +18,7 @@
 (when (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx")) (done))
 (when-not (run "git" "rev-parse" "--verify" "--quiet" "refs/heads/main") (done))
 
-(def ddx
-  (or (some-> (run "sh" "-c" "command -v ddx") str/trim not-empty)
-      (let [f (io/file (System/getProperty "user.home") "prog/ddx/target/release/ddx")]
-        (when (.canExecute f) (str f)))))
+(def ddx (some-> (run "sh" "-c" "command -v ddx") str/trim not-empty))
 (when-not ddx (done))
 
 (def since

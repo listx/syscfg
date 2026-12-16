@@ -18,7 +18,8 @@ the end of every task in which you made commits, publish those commits as a ddx
 series, with each commit's hunks in reading order and hunk messages only where
 the reviewer needs one.
 
-If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
+Run the `ddx` on `PATH`. Don't run a build in `~/prog/ddx`: it can be ahead
+of the installed ddx and write data that the installed one can't read.
 
 ## One series per task
 

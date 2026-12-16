@@ -1015,8 +1015,11 @@ ignores a series author's verdicts on their own series, so we couldn't give
 verdicts on them. The skill has Claude override its identity through Git's
 environment config, which leaves our own Git config untouched.
 
-ddx isn't installed on ~PATH~ yet, so the skill falls back to the binary built
-in its repo.
+The skill has Claude run the ddx on ~PATH~, which we install with Nix, and
+never the binary built in ~\~/prog/ddx~. That build can be ahead of the
+installed one, with changes that aren't merged yet. Once, a version published
+with such a build stored data that the installed ddx couldn't read, so neither
+our TUI nor the [[ddx-series-check.bb][Stop hook]] could see that version.
 
 A ddx cover letter is the message of the version as a whole, and we give it a
 verdict like any commit message, so the skill has Claude write it in the style
@@ -1050,7 +1053,8 @@ the end of every task in which you made commits, publish those commits as a ddx
 series, with each commit's hunks in reading order and hunk messages only where
 the reviewer needs one.
 
-If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
+Run the `ddx` on `PATH`. Don't run a build in `~/prog/ddx`: it can be ahead
+of the installed ddx and write data that the installed one can't read.
 
 ## One series per task
 
@@ -1486,15 +1490,12 @@ never keep Claude going in a loop.
 (when-not (run "git" "rev-parse" "--verify" "--quiet" "refs/heads/main") (done))
 #+end_src
 
-ddx isn't on ~PATH~ yet, so, like the skill, we fall back to the binary built in
-its repository. Without either, there's nothing to check against.
+Like the skill, we use the ddx on ~PATH~, the one that publishes series. Without
+it, there's nothing to check against.
 
 #+name: ddx-check:ddx
 #+begin_src clojure
-(def ddx
-  (or (some-> (run "sh" "-c" "command -v ddx") str/trim not-empty)
-      (let [f (io/file (System/getProperty "user.home") "prog/ddx/target/release/ddx")]
-        (when (.canExecute f) (str f)))))
+(def ddx (some-> (run "sh" "-c" "command -v ddx") str/trim not-empty))
 (when-not ddx (done))
 #+end_src
 
