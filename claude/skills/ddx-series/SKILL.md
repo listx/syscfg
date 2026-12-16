@@ -359,9 +359,15 @@ series for them yet.
 - Don't rewrite the commits while the discussion goes on. The threads discuss
   the commits that the version shows.
 - Publish the next version only when the discussion on this one has ended:
-  the user has resolved every thread, or tells you to go ahead. Then make all
-  the agreed changes, and publish them together as one new version with
-  `--series <id>`.
+  every thread is either resolved or settled on a change that you've agreed
+  to make, or the user tells you to go ahead. Then make all the agreed
+  changes, and publish them together as one new version with `--series <id>`.
+- Leave a thread that agrees on a change open until the change is made. Not
+  every thread has to be resolved before the next version.
+- After publishing the next version, reply in each of those threads to say
+  that the change is done and where it is in the new version, linking to it.
+  Don't resolve the thread yourself. The user resolves it once they've
+  checked the change.
 
 ## Asking for review
 
