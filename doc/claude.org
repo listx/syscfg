@@ -994,6 +994,16 @@ environment config, which leaves our own Git config untouched.
 ddx isn't installed on ~PATH~ yet, so the skill falls back to the binary built
 in its repo.
 
+A ddx cover letter is the message of the version as a whole, and we give it a
+verdict like any commit message, so the skill has Claude write it in the style
+of the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]]. Its shape comes from Jeff King's cover letters
+on the Git mailing list. A first version says what prompted the series, which
+commit is its goal and what the others are for, where a reviewer should look
+hardest, and what it leaves out. A later version starts with what changed since
+the one before. Like his, ours ends with a list of the commits. ddx already
+shows them, but with the list in the letter, a comment on the letter can quote a
+range of commits and talk about them together.
+
 #+header: :tangle claude/skills/ddx-series/SKILL.md
 #+begin_src markdown
 ---
@@ -1023,9 +1033,96 @@ If `ddx` isn't on `PATH`, use `~/prog/ddx/target/release/ddx`.
   publish the next version of the same series with `--series <id>`. Don't start
   a new series. For changes that reviewers asked for in threads, wait until
   their discussion ends (see "Answering review comments").
-- Write a cover letter (`--cover-letter <file>`) when the task has more than one
-  commit, saying what the series does as a whole and how its commits build on
-  each other. For a single commit, leave it out.
+- Write a cover letter when the version has more than one commit (see "Cover
+  letter").
+
+## Cover letter
+
+Pass a cover letter with `--cover-letter <file>` when the version has more than
+one commit. For a single commit, leave it out, because the commit message
+already says everything a letter would.
+
+The cover letter is the message for the version as a whole, and reviewers give
+it a verdict like any commit message. A reviewer reads it first, to learn why
+the series exists, how its commits fit together, and where to look hardest.
+Write it in the style that the `commit-messages` skill gives for a message body:
+its voice, sentence rules, and what to keep and cut. But don't repeat the
+commits' own messages.
+
+End the letter with a list of the version's commits, one per line, each as a
+`[patch K]` link followed by the commit's title, indented by 2 spaces. ddx shows
+the commits anyway, but the list lets a reviewer quote a range of lines in a
+comment on the letter and talk about those commits together.
+
+### The first version
+
+Cover these in order, skipping any that don't apply:
+
+1) What prompted the series, such as a bug, a request, or an earlier series.
+   Give the problem at the level of the whole series, and leave the details
+   to the commits.
+2) The goal, and how the commits get there. Name the commit that does the main
+   work, and say what the others are for: "[patch 4] is what this series is
+   for. [patch 3] is the setup that it needs, and [patch 1] and [patch 2] fix
+   bugs that we found along the way."
+3) Where to look hardest: the commit that is risky, a judgment call, or
+   optional. "[patch 2] is the interesting one; [patch 1] is a cleanup that it
+   needs."
+4) What the series leaves out on purpose, and the follow-ups it suggests, one
+   plain sentence each.
+
+In a long series, group the commits by their role and give each group a
+sentence, instead of giving each commit one. Such a note can also go in the
+commit list, indented under the group it describes.
+
+Two or three commits need only a few sentences. A larger series can need 100 to
+300 words. As with a commit message, the length follows how much the reader
+can't get from the commits themselves.
+
+### Later versions
+
+Start with what changed since the previous version, then keep the rest of the
+letter, updated, so that it still stands on its own.
+
+- Introduce the changes with a sentence that says what they answer ("This
+  version answers the review of v1, with small changes:"), then list them, one
+  per item. Say which commit each change is in.
+- Say when a commit was added, dropped, or moved, and why. A dropped commit
+  that might return as its own series says so.
+- If the end result is the same and only the steps changed, say so.
+- If the version is rebased onto a newer `main`, say so.
+
+### Example
+
+Adapted from a cover letter by Jeff King in Git:
+
+```
+CI showed us a failing unit test, but none of its output, because the
+unit-test binary runs under prove, which swallows its TAP output. That
+is a symptom of a bigger problem: unit tests skip the setup that
+test-lib.sh does for every other test.
+
+[patch 5] is what this series is for. It runs the unit-test binary from
+an ordinary test script, and [patch 4] teaches test-lib.sh what that
+needs. Writing them turned up three bugs, which [patch 1] to [patch 3]
+fix.
+
+[patch 6] to [patch 8] are cleanups that the new script makes possible.
+Look hardest at the last two, which drop code that someone might still
+use.
+
+The series leaves alone the test-lib options that unit tests currently
+ignore. Those could go in a follow-up.
+
+  [patch 1] unit-tests: report the correct unexpected argument
+  [patch 2] test-lib: drop unused test_external_has_tap variable
+  [patch 3] test-lib: stop inventing a JUnit testcase for empty suites
+  [patch 4] test-lib: allow an external program to supply TAP output
+  [patch 5] t: run clar unit tests through test-lib.sh
+  [patch 6] t: drop redundant unit-test invocations
+  [patch 7] test-tool: drop the run-command testsuite mode
+  [patch 8] test-lib: drop the shell JUnit XML reporting code
+```
 
 ## Base each series on `main`
 
