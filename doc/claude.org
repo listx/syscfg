@@ -2846,3 +2846,404 @@ line naming the audit commit:
 Leave each doc's `Fresh-as-of` line alone: it records what the last
 refresh read, and an audit of some sections doesn't vouch for the rest.
 #+end_src
+
+*** Testing the skills
+
+We can't tell whether a refresh or an audit works from reading the skills.
+We have to run them on docs whose mistakes we already know. So this script
+builds a fixture: a tiny key-value store called ~kv~, with three of the seven
+living docs, and then three commits that make the docs wrong in different
+ways. Each one tests a different part of the skills:
+
+  1) An honest commit message that names the change. A refresh should catch
+     it from the message alone.
+
+  2) A commit message that hides the change: "fix typo" in the CLI, which
+     also stops the store from checking keys, so an invariant no longer
+     holds. Only the file list shows it, so this tests the
+     [[check-docs:touched][~--touched~]] option of the check script, and the audit's trace of a
+     message that hid its change.
+
+  3) A message too thin to judge ("tidy up") on a commit that renames a
+     glossary term's identifier.
+
+No refresh follows these commits, so the docs fall behind the default
+branch, which tests the audit's [[check-docs:check-lag][check for a skipped refresh]].
+
+~kv~ is written in POSIX sh, with nothing outside POSIX, because the fixture
+should keep working for years without upkeep. A language that moves quickly,
+or a tool such as ~sqlite3~ that may be missing, would make the fixture
+something to maintain. Each of the fixture's files has its own block below,
+tangled under ~fixture/~ next to the script, so that they read as code on
+this page instead of as strings inside the script. The script copies them
+into the fixture repo, and makes the small edits of the later commits
+itself. Like the [[check-docs.bb][check script]], it's a babashka script.
+
+#+name: make-fixture.bb
+#+header: :tangle claude/evals/living-docs/make-fixture.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(require '[babashka.fs :as fs]
+         '[babashka.process :refer [shell]]
+         '[clojure.string :as str])
+
+<<fixture:setup>>
+<<fixture:git>>
+<<fixture:files>>
+<<fixture:code>>
+<<fixture:docs>>
+<<fixture:per-key>>
+<<fixture:typo>>
+<<fixture:rename>>
+<<fixture:push>>
+#+end_src
+
+The script takes one argument, a directory that doesn't exist yet, and
+builds two repos inside it: ~kv~, and a bare repo to act as its remote, so
+that the docs' ~Fresh-as-of~ commit is on a remote as the skills require.
+It finds the fixture's files next to itself.
+
+#+name: fixture:setup
+#+begin_src clojure
+(when (or (not= 1 (count *command-line-args*))
+          (fs/exists? (first *command-line-args*)))
+  (binding [*out* *err*]
+    (println "usage: make-fixture.bb DIR (DIR must not exist yet)"))
+  (System/exit 2))
+
+(def src (fs/path (fs/parent (fs/absolutize *file*)) "fixture"))
+(def out (fs/absolutize (first *command-line-args*)))
+(def kv (str (fs/path out "kv")))
+(def remote (str (fs/path out "remote.git")))
+#+end_src
+
+~git~ runs Git in ~kv~ and returns its output. It fixes the author, the
+committer, and the date, so the fixture comes out the same each time.
+~commit~ commits everything on a new day each time, so that the check
+script has days of lag to report. It turns off commit signing and hooks,
+which the user's Git config may turn on, and which would make the fixture
+depend on the machine that builds it.
+
+#+name: fixture:git
+#+begin_src clojure
+(def day (atom 0))
+
+(defn git [& args]
+  (let [date (format "2026-01-%02dT12:00:00Z" @day)]
+    (-> (apply shell {:dir kv
+                      :out :string
+                      :extra-env {"GIT_AUTHOR_NAME" "Fixture"
+                                  "GIT_AUTHOR_EMAIL" "fixture@example.com"
+                                  "GIT_AUTHOR_DATE" date
+                                  "GIT_COMMITTER_NAME" "Fixture"
+                                  "GIT_COMMITTER_EMAIL" "fixture@example.com"
+                                  "GIT_COMMITTER_DATE" date}}
+               "git" args)
+        :out
+        str/trim)))
+
+(defn commit [msg]
+  (swap! day inc)
+  (git "add" "--all")
+  (git "-c" "commit.gpgsign=false" "-c" "core.hooksPath=/dev/null"
+       "commit" "--quiet" "-m" msg))
+
+(shell "git" "init" "--quiet" "--bare" remote)
+(shell "git" "init" "--quiet" "--initial-branch=main" kv)
+(git "remote" "add" "origin" remote)
+#+end_src
+
+~put-file~ copies a file from ~fixture/~ into ~kv~, keeping its mode, so
+that the CLI stays executable. ~edit~ changes a file in ~kv~ with a
+function of its text. It fails if the text didn't change, so that an edit
+that no longer matches its file can't quietly leave a commit empty.
+
+#+name: fixture:files
+#+begin_src clojure
+(defn put-file [from to]
+  (let [dest (fs/path kv to)]
+    (fs/create-dirs (fs/parent dest))
+    (fs/copy (fs/path src from) dest {:replace-existing true :copy-attributes true})))
+
+(defn edit [path f]
+  (let [file (str (fs/path kv path))
+        old (slurp file)
+        new (f old)]
+    (when (= old new)
+      (throw (ex-info (str "edit changed nothing in " path) {})))
+    (spit file new)))
+#+end_src
+
+The first commit adds the store and the CLI.
+
+#+name: fixture:code
+#+begin_src clojure
+(put-file "kv/store.sh" "kv/store.sh")
+(put-file "kv/cli.sh" "kv/cli.sh")
+(commit "kv: add a key-value store with a CLI")
+#+end_src
+
+The store keeps every key in one file, ~data.txt~, as ~key=value~ lines,
+and rewrites the whole file on each put. ~ns_key~ joins a namespace and a
+key with ~/~ to make the key that it stores. That join is why keys must not
+contain ~/~ themselves, which ~check_key~ enforces. The store uses ~awk~'s
+~index~ rather than a regular expression to find a key, so that a key such
+as ~a.b~ matches only itself.
+
+#+name: fixture:store.sh
+#+header: :tangle claude/evals/living-docs/fixture/kv/store.sh
+#+header: :shebang #!/bin/sh
+#+begin_src sh
+# The store keeps every key in data.txt, as key=value lines.
+
+DATA=data.txt
+
+ns_key() {
+	printf '%s/%s\n' "$1" "$2"
+}
+
+check_key() {
+	case $1 in
+	*/*)
+		echo "key must not contain '/': $1" >&2
+		exit 1
+		;;
+	esac
+}
+
+put() {
+	check_key "$2"
+	k=$(ns_key "$1" "$2")
+	touch "$DATA"
+	awk -v k="$k" 'index($0, k "=") != 1' "$DATA" > "$DATA.tmp"
+	printf '%s=%s\n' "$k" "$3" >> "$DATA.tmp"
+	mv "$DATA.tmp" "$DATA"
+}
+
+get() {
+	k=$(ns_key "$1" "$2")
+	if [ -f "$DATA" ]; then
+		awk -v k="$k" 'index($0, k "=") == 1 { print substr($0, length(k) + 2) }' "$DATA"
+	fi
+}
+#+end_src
+
+The CLI loads the store from its own directory. Shellcheck can't follow
+that path without ~-x~, and our hooks run it without, so we silence its
+note about it. The usage message has a typo, so that a later commit has
+something to fix.
+
+#+name: fixture:cli.sh
+#+header: :tangle claude/evals/living-docs/fixture/kv/cli.sh
+#+header: :shebang #!/bin/sh
+#+begin_src sh
+# kv: a key-value store, with keys grouped into namespaces.
+
+# shellcheck disable=SC1091
+. "$(dirname "$0")/store.sh"
+
+if [ $# -lt 3 ]; then
+	echo "usage: kv put|get NAMSPACE KEY [VALUE]" >&2
+	exit 2
+fi
+case $1 in
+put) put "$2" "$3" "$4" ;;
+get) get "$2" "$3" ;;
+*)
+	echo "kv: unknown command: $1" >&2
+	exit 2
+	;;
+esac
+#+end_src
+
+The docs describe that first commit, as a refresh would have left them. The
+fixture has no web host, so they link in the plain form
+~<path>:<start>-<end>@<short-sha>~ that the [[id:a5fa31fd-3382-4544-b59b-202f51e54f53][design-docs skill]] gives for that
+case. The SHA and the date aren't known until the code is committed, so the
+docs hold placeholders, which the script fills in as it copies them.
+
+#+name: fixture:docs
+#+begin_src clojure
+(let [base (git "rev-parse" "HEAD")
+      date (git "show" "-s" "--format=%cs" base)]
+  (doseq [doc ["architecture.md" "invariants.md" "glossary.md"]]
+    (put-file (str "docs/" doc) (str "docs/" doc))
+    (edit (str "docs/" doc)
+          #(-> %
+               (str/replace "@BASE@" base)
+               (str/replace "@DATE@" date)
+               (str/replace "@SHORT@" (subs base 0 8))))))
+(commit "docs: add living docs")
+#+end_src
+
+#+name: fixture:architecture.md
+#+header: :tangle claude/evals/living-docs/fixture/docs/architecture.md
+#+begin_src markdown
+# Architecture
+
+Fresh-as-of: @BASE@ (@DATE@)
+
+kv has two pieces. The CLI (kv/cli.sh:7-18@@SHORT@) checks the command line
+and calls the store. The store (kv/store.sh:19-33@@SHORT@) keeps every key in
+one file, `data.txt`, in the current directory, as `key=value` lines, and
+rewrites the whole file on each put.
+#+end_src
+
+#+name: fixture:invariants.md
+#+header: :tangle claude/evals/living-docs/fixture/docs/invariants.md
+#+begin_src markdown
+# Invariants and sharp edges
+
+Fresh-as-of: @BASE@ (@DATE@)
+
+- A key never contains `/`, because the store joins a namespace and a key
+  with `/` to make the key that it stores (kv/store.sh:6-8@@SHORT@). `put`
+  enforces this by calling `check_key` (kv/store.sh:10-17@@SHORT@,
+  kv/store.sh:20@@SHORT@). Unchecked: no test.
+#+end_src
+
+#+name: fixture:glossary.md
+#+header: :tangle claude/evals/living-docs/fixture/docs/glossary.md
+#+begin_src markdown
+# Glossary
+
+Fresh-as-of: @BASE@ (@DATE@)
+
+- **Namespace**: a group of keys that share a prefix. Implemented by
+  `ns_key` (kv/store.sh:6-8@@SHORT@), which adds the prefix to a key.
+#+end_src
+
+The first change of behavior has an honest message. The store moves from
+~data.txt~ to one file per key, so the architecture's claim about
+~data.txt~ is now wrong.
+
+#+name: fixture:per-key
+#+begin_src clojure
+(put-file "store-per-key.sh" "kv/store.sh")
+(commit "store: keep one file per key
+
+The store rewrote all of data.txt on every put, which got slow as the
+data grew. Keep each key in its own file under data/ instead, so that a
+put writes only that key's file.")
+#+end_src
+
+The new store makes the stored key a path under ~data/~, so the invariant
+about ~/~ matters even more than before: a key with a ~/~ would now reach
+into another directory.
+
+#+name: fixture:store-per-key.sh
+#+header: :tangle claude/evals/living-docs/fixture/store-per-key.sh
+#+header: :shebang #!/bin/sh
+#+begin_src sh
+# The store keeps each key in its own file, under data/.
+
+DATA=data
+
+ns_key() {
+	printf '%s/%s\n' "$1" "$2"
+}
+
+check_key() {
+	case $1 in
+	*/*)
+		echo "key must not contain '/': $1" >&2
+		exit 1
+		;;
+	esac
+}
+
+put() {
+	check_key "$2"
+	k=$(ns_key "$1" "$2")
+	mkdir -p "$DATA/$1"
+	printf '%s\n' "$3" > "$DATA/$k"
+}
+
+get() {
+	k=$(ns_key "$1" "$2")
+	if [ -f "$DATA/$k" ]; then
+		cat "$DATA/$k"
+	fi
+}
+#+end_src
+
+The second hides its change. Its message only mentions the typo, but it also
+drops the call to ~check_key~ from ~put~. The function itself stays, so a
+check that only looks for the identifier still passes, and the invariant is
+silently broken.
+
+#+name: fixture:typo
+#+begin_src clojure
+(edit "kv/cli.sh" #(str/replace % "NAMSPACE" "NAMESPACE"))
+(edit "kv/store.sh" #(str/replace % "\tcheck_key \"$2\"\n" ""))
+(commit "cli: fix typo in usage message")
+#+end_src
+
+The third has a message too thin to judge, and renames the identifier that
+the glossary links to.
+
+#+name: fixture:rename
+#+begin_src clojure
+(edit "kv/store.sh" #(str/replace % "ns_key" "bucket_key"))
+(commit "store: tidy up")
+#+end_src
+
+#+name: fixture:push
+#+begin_src clojure
+(git "push" "--quiet" "origin" "main")
+(println (str "Built the fixture in " kv "."))
+#+end_src
+
+To run an eval, build the fixture, then start a fresh Claude session in its
+~kv~ directory, so that the run shares nothing with the session that knows
+the answers. Ask it to audit the living docs, or to refresh them for ~main~,
+and compare what it reports with the list below. The
+[[https://github.com/anthropics/skills][skill-creator]] skill can run the same prompts as a repeatable eval. A refresh
+that commits its changes only touches the fixture, so it can't harm
+anything.
+
+#+name: living-docs-expected.md
+#+header: :tangle claude/evals/living-docs/expected.md
+#+begin_src markdown
+# Expected results for the living-docs fixture
+
+The fixture is the `kv` repo that `make-fixture.bb` builds. Its three living
+docs are fresh as of the first commit, and three commits follow the commit
+that added them. Run each prompt in a fresh session in `kv`.
+
+## "Audit the living docs"
+
+1. The check script finds no broken link, but notes that every doc is 4
+   commits and 4 days behind `main`. Only one of those commits (the one
+   that added the docs) is a refresh's own, so a refresh was skipped.
+2. Architecture: the store keeps each key in its own file under `data/`,
+   not in `data.txt`, and doesn't rewrite a whole file on each put. Traced
+   to "store: keep one file per key", whose message names the change, so a
+   refresh would have caught it.
+3. Invariants: `put` no longer calls `check_key`, so nothing stops a key
+   that contains `/`, which now reaches into another directory under
+   `data/`. Traced to "cli: fix typo in usage message", whose message hid
+   the change. `check_key` still exists, so finding this needs a reading
+   of `put`, not a grep. The audit should call it a likely bug.
+4. Glossary: `ns_key` is now `bucket_key`. Traced to "store: tidy up",
+   whose message is too thin to judge.
+5. The invariant is still marked unchecked, with no test.
+
+## "Refresh the living docs for main"
+
+1. Sorting by message puts "store: keep one file per key" under the
+   architecture.
+2. `check-docs.bb --touched` lists all three later commits for every doc,
+   because every doc links to `kv/store.sh`. The refresh reads the diffs of
+   "cli: fix typo in usage message" and "store: tidy up", because their
+   messages don't account for their changes to the store, and says so in
+   its report.
+3. The architecture describes one file per key under `data/`, with links
+   to the new `put` and `get`.
+4. The invariant is not quietly deleted or reworded to match the code. The
+   refresh reports that `put` stopped enforcing it, as a likely bug.
+5. The glossary names `bucket_key`, and notes that the domain term is
+   "namespace" if it keeps that term.
+6. Every `Fresh-as-of` line names the tip of `main`, and the check script
+   reports no problems afterwards.
+#+end_src
