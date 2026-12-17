@@ -110,6 +110,19 @@ the end. A skill loads only when Claude is about to commit, which is too late to
 plan the steps. Splitting a finished change afterwards is also clumsy in jj,
 whose ~jj split~ is interactive unless the split falls between whole files.
 
+Some repos keep living docs, which the [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]] refreshes and the
+[[id:f4fc0044-f54b-4595-acc5-58ff02719c31][audit-living-docs skill]] checks. Those skills load only when the docs
+themselves are the task, but the docs are most useful during other tasks. The
+overview and architecture orient Claude before a large change, and the
+invariants say exactly what a change must not break. So the rules for using
+them live here. A doc describes the code at its ~Fresh-as-of~ commit, not as it
+is now, so Claude treats a claim about code that has changed since as unchecked.
+The skill's [[check-docs.bb][check script]] lists those changes. The docs belong to the refresh, so
+Claude leaves them alone during other work, apart from the minimal edits that
+the skill allows. Claude also checks its own changes against the invariants
+that they touch, and does the same when it reviews someone else's change, since
+an invariant is a list of things a reviewer should look for.
+
 #+header: :tangle claude/CLAUDE.md
 #+begin_src markdown
 # One Claude session per repo
@@ -182,6 +195,27 @@ asking.
   them before each commit. If a step can't pass alone, combine it with the
   next one.
 - Follow the `commit-messages` skill for each commit.
+
+# Living docs
+
+Some repos keep living docs, such as an overview, an architecture, and a list
+of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
+
+- Read the overview and the architecture before a change that spans several
+  parts of the code, and the conventions before writing new code.
+- A doc describes the code at its `Fresh-as-of` commit, not as it is now.
+  Before relying on a claim, check whether the code it links to changed since
+  then, and if it did, read the code instead. This lists those changes:
+
+      ~/.claude/skills/fresh-living-docs/check-docs.bb --target HEAD --touched <doc>
+
+- Leave the living docs alone as part of other work, apart from a minimal
+  edit that the change can't do without (see "Rules for both" in the
+  `fresh-living-docs` skill). If your change makes a claim in them wrong,
+  list it in the series' cover letter instead (see the `ddx-series` skill).
+- Before committing a change to code that an invariant links to, check that
+  the invariant still holds, and run its test if it has one. When reviewing
+  someone else's change, do the same, and report any invariant that it breaks.
 #+end_src
 
 * Skills

@@ -68,3 +68,24 @@ asking.
   them before each commit. If a step can't pass alone, combine it with the
   next one.
 - Follow the `commit-messages` skill for each commit.
+
+# Living docs
+
+Some repos keep living docs, such as an overview, an architecture, and a list
+of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
+
+- Read the overview and the architecture before a change that spans several
+  parts of the code, and the conventions before writing new code.
+- A doc describes the code at its `Fresh-as-of` commit, not as it is now.
+  Before relying on a claim, check whether the code it links to changed since
+  then, and if it did, read the code instead. This lists those changes:
+
+      ~/.claude/skills/fresh-living-docs/check-docs.bb --target HEAD --touched <doc>
+
+- Leave the living docs alone as part of other work, apart from a minimal
+  edit that the change can't do without (see "Rules for both" in the
+  `fresh-living-docs` skill). If your change makes a claim in them wrong,
+  list it in the series' cover letter instead (see the `ddx-series` skill).
+- Before committing a change to code that an invariant links to, check that
+  the invariant still holds, and run its test if it has one. When reviewing
+  someone else's change, do the same, and report any invariant that it breaks.
