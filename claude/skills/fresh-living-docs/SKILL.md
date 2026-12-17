@@ -210,10 +210,11 @@ the user each doc before committing it.
 
 10. **Run the check script** on the docs, from the repo's root:
 
-        ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
+        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> <doc>...
 
     It reports each `Fresh-as-of` line that is missing, names a commit that
-    isn't on the remote, or has the wrong date, and each link that isn't
+    isn't on the remote or in the target's history, or has the wrong date,
+    and each link that isn't
     pinned to its doc's SHA, names a missing file, or points past the end of
     one. Fix what it reports. It skips Org `id:` links, which the build
     checks.

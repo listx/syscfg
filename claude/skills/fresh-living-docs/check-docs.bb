@@ -72,22 +72,54 @@
              [[line (str "Fresh-as-of gives the date " date
                          ", but the commit's date is " actual)]])))))))
 
-(defn check-doc [doc]
+(defn plural [n noun]
+  (str n " " noun (when (not= 1 n) "s")))
+
+(defn check-lag [target fresh]
+  (let [{:keys [line sha]} fresh
+        time #(parse-long (str/trim (run "git" "show" "-s" "--format=%ct" %)))]
+    (cond
+      (not (and target fresh (run "git" "cat-file" "-e" (str sha "^{commit}"))))
+      {}
+
+      (not (run "git" "merge-base" "--is-ancestor" sha target))
+      {:problems [[line (str "Fresh-as-of names a commit that isn't in the history of "
+                             target)]]}
+
+      :else
+      (let [commits (parse-long (str/trim (run "git" "rev-list" "--count"
+                                               (str sha ".." target))))
+            days (quot (- (time target) (time sha)) 86400)]
+        (when (pos? commits)
+          {:notes [[line (str "Fresh-as-of is " (plural commits "commit") " and "
+                              (plural days "day") " behind " target)]]})))))
+
+(defn check-doc [target doc]
   (let [lines (str/split-lines (slurp doc))
         fresh (fresh-as-of lines)
+        lag (check-lag target fresh)
         problems (concat
                   (check-fresh-as-of fresh)
+                  (:problems lag)
                   (for [link (links lines)
                         :let [problem (check-link (:sha fresh) link)]
                         :when problem]
                     [(:line link) (str "link to " (:path link) " " problem)]))]
     (doseq [[line problem] problems]
       (println (str doc ":" line ": " problem)))
+    (doseq [[line note] (:notes lag)]
+      (println (str doc ":" line ": note: " note)))
     (count problems)))
 
-(let [docs *command-line-args*]
+(let [[target docs] (if (= "--target" (first *command-line-args*))
+                      [(second *command-line-args*) (drop 2 *command-line-args*)]
+                      [nil *command-line-args*])
+      usage (fn [msg]
+              (binding [*out* *err*]
+                (println msg))
+              (System/exit 2))]
   (when (empty? docs)
-    (binding [*out* *err*]
-      (println "usage: check-docs.bb DOC..."))
-    (System/exit 2))
-  (System/exit (if (pos? (reduce + (map check-doc docs))) 1 0)))
+    (usage "usage: check-docs.bb [--target REV] DOC..."))
+  (when (and target (not (run "git" "rev-parse" "--verify" "--quiet" (str target "^{commit}"))))
+    (usage (str "check-docs.bb: " target " isn't a commit")))
+  (System/exit (if (pos? (reduce + (map #(check-doc target %) docs))) 1 0)))
