@@ -94,7 +94,24 @@
           {:notes [[line (str "Fresh-as-of is " (plural commits "commit") " and "
                               (plural days "day") " behind " target)]]})))))
 
-(defn check-doc [target doc]
+(defn touched [target fresh links]
+  (let [{:keys [sha]} fresh
+        paths (distinct (map :path links))
+        span (str sha ".." target)]
+    (when (and target fresh (seq paths)
+               (run "git" "cat-file" "-e" (str sha "^{commit}"))
+               (run "git" "merge-base" "--is-ancestor" sha target))
+      (for [commit (some-> (apply run "git" "log" "--no-merges" "--reverse" "--format=%H"
+                                  span "--" paths)
+                           str/split-lines)
+            :let [changed (some-> (apply run "git" "diff-tree" "--no-commit-id" "--name-only"
+                                         "-r" commit "--" paths)
+                                  str/split-lines)
+                  reference (str/trim (run "git" "show" "--no-patch" "--format=reference"
+                                           commit))]]
+        [(:line fresh) (str reference " touches " (str/join ", " changed))]))))
+
+(defn check-doc [{:keys [target touched?]} doc]
   (let [lines (str/split-lines (slurp doc))
         fresh (fresh-as-of lines)
         lag (check-lag target fresh)
@@ -104,22 +121,30 @@
                   (for [link (links lines)
                         :let [problem (check-link (:sha fresh) link)]
                         :when problem]
-                    [(:line link) (str "link to " (:path link) " " problem)]))]
+                    [(:line link) (str "link to " (:path link) " " problem)]))
+        notes (concat
+               (:notes lag)
+               (when touched? (touched target fresh (links lines))))]
     (doseq [[line problem] problems]
       (println (str doc ":" line ": " problem)))
-    (doseq [[line note] (:notes lag)]
+    (doseq [[line note] notes]
       (println (str doc ":" line ": note: " note)))
     (count problems)))
 
-(let [[target docs] (if (= "--target" (first *command-line-args*))
-                      [(second *command-line-args*) (drop 2 *command-line-args*)]
-                      [nil *command-line-args*])
-      usage (fn [msg]
+(let [usage (fn [msg]
               (binding [*out* *err*]
                 (println msg))
-              (System/exit 2))]
+              (System/exit 2))
+      [opts docs] (loop [opts {} args *command-line-args*]
+                    (case (first args)
+                      "--target" (recur (assoc opts :target (second args)) (drop 2 args))
+                      "--touched" (recur (assoc opts :touched? true) (rest args))
+                      [opts args]))
+      {:keys [target touched?]} opts]
   (when (empty? docs)
-    (usage "usage: check-docs.bb [--target REV] DOC..."))
+    (usage "usage: check-docs.bb [--target REV] [--touched] DOC..."))
+  (when (and touched? (not target))
+    (usage "check-docs.bb: --touched needs --target"))
   (when (and target (not (run "git" "rev-parse" "--verify" "--quiet" (str target "^{commit}"))))
     (usage (str "check-docs.bb: " target " isn't a commit")))
-  (System/exit (if (pos? (reduce + (map #(check-doc target %) docs))) 1 0)))
+  (System/exit (if (pos? (reduce + (map #(check-doc opts %) docs))) 1 0)))

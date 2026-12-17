@@ -182,6 +182,18 @@ the user each doc before committing it.
    commit could affect. Most commits affect none: a bug fix inside one piece
    rarely changes the architecture.
 
+   Then add to each doc every commit that touched a file it links to,
+   whatever the message says, because the claim behind the link may no
+   longer hold. The check script lists them, from each doc's `Fresh-as-of`
+   commit to the target:
+
+       ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
+
+   It skips Org `id:` links, so in a literate repo, find the commits that
+   changed each linked block yourself:
+
+       git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
+
 4. **Check what the docs say.** For each claim that a sorted commit could
    have made false, read the code at the new commit, and decide whether the
    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
