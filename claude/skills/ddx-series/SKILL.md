@@ -45,6 +45,13 @@ Write it in the style that the `commit-messages` skill gives for a message body:
 its voice, sentence rules, and what to keep and cut. But don't repeat the
 commits' own messages.
 
+Start every cover letter, in every version, with a subject: a one-line summary
+of the whole series, under about 72 characters, in the `<area>: <action>` form
+of a commit title, followed by a blank line. ddx uses that line as the series'
+subject in `ddx bases`, and `ddx merge` uses it to title the merge commit, as
+`git format-patch` does. Keep the same subject across versions unless the
+series' scope changes. Never put "what changed since vN" on the first line.
+
 End the letter with a list of the version's commits, one per line, each as a
 `[patch K]` link followed by the commit's title, indented by 2 spaces. ddx shows
 the commits anyway, but the list lets a reviewer quote a range of lines in a
@@ -77,8 +84,8 @@ can't get from the commits themselves.
 
 ### Later versions
 
-Start with what changed since the previous version, then keep the rest of the
-letter, updated, so that it still stands on its own.
+After the subject, start with what changed since the previous version, then
+keep the rest of the letter, updated, so that it still stands on its own.
 
 - Introduce the changes with a sentence that says what they answer ("This
   version answers the review of v1, with small changes:"), then list them, one
@@ -95,6 +102,8 @@ letter, updated, so that it still stands on its own.
 Adapted from a cover letter by Jeff King in Git:
 
 ```
+t: run unit tests through test-lib.sh
+
 CI showed us a failing unit test, but none of its output, because the
 unit-test binary runs under prove, which swallows its TAP output. That
 is a symptom of a bigger problem: unit tests skip the setup that
