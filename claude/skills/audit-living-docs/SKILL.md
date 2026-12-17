@@ -55,7 +55,11 @@ A large repo won't fit in one context, so don't try to read all of it.
 ## Mechanical checks
 
 Run these first, over every doc. They need no judgment, so script them where
-you can.
+you can. The `fresh-living-docs` skill's check script already does the first
+two, except for Org `id:` links, which the build checks. Run it from the
+repo's root:
+
+    ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
 
 1. Every link resolves: the file exists at the link's SHA, the line range is
    inside it, and in a literate repo, the build passes (Lilac checks `id:`
