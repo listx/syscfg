@@ -392,9 +392,9 @@ commits it covers, and tell them how to open it, for example:
     open it in the TUI, or `ddx read <series-id>` to read it in the terminal.
 
 Put this at the end of the reply, on its own, so that it isn't lost among the
-other details of the task. After answering threads, end the reply the same
-way, asking the user to read your replies and saying how many threads you
-answered.
+other details of the task. After answering threads, don't repeat your replies
+here: the threads are where the user reads them. End the reply with one line
+that says how many threads you answered and how to open the series.
 
 ## Sharing
 
