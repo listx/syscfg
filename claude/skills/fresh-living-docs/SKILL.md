@@ -221,6 +221,13 @@ the user each doc before committing it.
    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
    gone.
 
+   An invariant is different, because it says what the code must do, not
+   only what it does. If the code no longer upholds one, the code may be
+   wrong, not the doc. Leave the invariant as it is, and report it to the
+   user as a likely bug. Change it only if the user says that the code is
+   right, or a commit message says that the invariant was dropped on
+   purpose.
+
 5. **Fix the links.** For each linked file, check whether it changed in the
    range (`git diff --quiet <old> <new> -- <path>`). If it didn't, re-pin the
    link to the new SHA. If it did, find where the linked code is now, and
@@ -276,5 +283,6 @@ message. Then tell the user, briefly:
 - what changed in each doc, at that level,
 - which commits you had to read the diffs of, and why,
 - what you couldn't verify, and why,
+- any invariant that the code no longer upholds (see step 4),
 - any invariant that lost its test, or design doc whose status looks out of
   date. Propose the status change; don't make it.

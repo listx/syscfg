@@ -2044,6 +2044,12 @@ entry is a record of an architectural decision, like a small design doc, so a re
 decision gets a new entry that supersedes the old one. Like design docs'
 statuses, accepting an ADR is our call, so Claude only proposes them.
 
+Invariants are special in another way. Every other doc follows the code, so
+when the two disagree, the doc is wrong. An invariant says what the code must
+do, so when the code stops upholding one, the code is more likely wrong. A
+refresh that rewrote the invariant to match would hide a bug, so it reports
+the bug to us instead.
+
 #+header: :tangle claude/skills/fresh-living-docs/SKILL.md
 #+begin_src markdown
 ---
@@ -2269,6 +2275,13 @@ the user each doc before committing it.
    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
    gone.
 
+   An invariant is different, because it says what the code must do, not
+   only what it does. If the code no longer upholds one, the code may be
+   wrong, not the doc. Leave the invariant as it is, and report it to the
+   user as a likely bug. Change it only if the user says that the code is
+   right, or a commit message says that the invariant was dropped on
+   purpose.
+
 5. **Fix the links.** For each linked file, check whether it changed in the
    range (`git diff --quiet <old> <new> -- <path>`). If it didn't, re-pin the
    link to the new SHA. If it did, find where the linked code is now, and
@@ -2324,6 +2337,7 @@ message. Then tell the user, briefly:
 - what changed in each doc, at that level,
 - which commits you had to read the diffs of, and why,
 - what you couldn't verify, and why,
+- any invariant that the code no longer upholds (see step 4),
 - any invariant that lost its test, or design doc whose status looks out of
   date. Propose the status change; don't make it.
 #+end_src
@@ -2750,6 +2764,10 @@ relationship. Decide one of:
 - **Holds**, with the code that shows it.
 - **Wrong**, with the code that shows what's true instead.
 - **Can't tell**, with what you'd need to decide.
+
+A wrong invariant may mean that the code is wrong, not the doc, because an
+invariant says what the code must do. Report it as a likely bug, and
+don't fix the doc to match unless the user says that the code is right.
 
 Give evidence for every verdict, as a permalink at the audit commit. A
 verdict without evidence doesn't count. If you check only some sections

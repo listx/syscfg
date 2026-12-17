@@ -90,6 +90,10 @@ relationship. Decide one of:
 - **Wrong**, with the code that shows what's true instead.
 - **Can't tell**, with what you'd need to decide.
 
+A wrong invariant may mean that the code is wrong, not the doc, because an
+invariant says what the code must do. Report it as a likely bug, and
+don't fix the doc to match unless the user says that the code is right.
+
 Give evidence for every verdict, as a permalink at the audit commit. A
 verdict without evidence doesn't count. If you check only some sections
 (see "Scaling"), say which.
