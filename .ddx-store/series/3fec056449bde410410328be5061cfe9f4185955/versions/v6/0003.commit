@@ -1,0 +1,20 @@
+tree d9b2a2eb7db9222a990ae53ce1ff532ed882dcca
+parent aa3c9494b6f11304444f0c7ccda9a74a543b6a98
+author Linus Arver <linus@ucla.edu> 1797429969 +1100
+committer Linus Arver <linus@ucla.edu> 1797429980 +1100
+change-id zonxsvlzzvvprqtpprpkyqwmzsuvoryw
+
+claude: add a skill for auditing living docs
+
+A refresh of the living docs trusts the commit messages and checks only
+what recent commits touched. So a change that a message hides, or a
+refresh that misreads a commit, can leave a doc wrong with nothing to
+catch it.
+
+Add an audit-living-docs skill, to run now and then, such as monthly.
+It checks every claim against the code at one commit, without reading
+the history first, and compares the docs with the code's own structure
+to find what's missing. For each wrong claim, it finds the commit that
+made it wrong, which tells us how far a refresh can trust our messages.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>

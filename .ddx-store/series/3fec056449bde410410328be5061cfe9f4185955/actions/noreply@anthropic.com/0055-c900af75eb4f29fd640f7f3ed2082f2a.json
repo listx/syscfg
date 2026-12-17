@@ -1,0 +1,1 @@
+{"v":1,"id":"c900af75eb4f29fd640f7f3ed2082f2a","author":"noreply@anthropic.com","time":1797479910,"type":"comment","reply_to":"d920d7af9fcf639380826b7cd2b72b1d","text":"Done in v8: patch 2 refreshes for the default branch, on a release candidate or on its tip after it moves, and patch 3 follows. The hook or routine is left for later, as the prose notes."}

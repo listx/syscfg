@@ -1,0 +1,401 @@
+From e7f3b62ef5fc4c327748196dc24eb75dd4b3d6bc Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Thu, 17 Dec 2026 00:53:13 +1100
+Subject: [PATCH] claude: add a skill for writing design docs
+
+We're starting a small set of high-level docs that we can review in
+place of code, which now changes faster than we can read it. Seven of
+them will be living docs, kept accurate by a later refresh skill. Design
+docs are the odd one out: point-in-time records that nobody rewrites.
+They also cut across all the others, so they're the most useful to
+read for their length, and get their own skill first.
+
+Add a design-docs skill with a short template, SHA-pinned permalinks
+taken from the remote's main branch, and a lifecycle in which only the
+user moves a doc to Accepted.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                     | 201 +++++++++++++++++++++++++++++
+ claude/skills/design-docs/SKILL.md | 156 ++++++++++++++++++++++
+ 2 files changed, 357 insertions(+)
+ create mode 100644 claude/skills/design-docs/SKILL.md
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 70944eaf..54d7aafe 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1604,5 +1604,206 @@ before it can finish.
+    :reason (str "These commits you made this session aren't in any ddx series yet:\n"
+                 (str/join "\n" (map #(str "  " (subs (:id %) 0 8) " " (:subject %)) missing))
+                 "\nFollow the ddx-series skill: publish them as a series, or as the next "
+                 "version of the series they belong to, before you finish.")}))
+ #+end_src
++
++** Writing design docs
++:PROPERTIES:
++:ID:       a5fa31fd-3382-4544-b59b-202f51e54f53
++:END:
++
++Code now changes faster than we can read it, so we keep a small set of
++high-level docs that a human reviews instead of the code. Seven of them are
++/living/ docs, which always describe the code as it is now: an overview,
++the architecture, data and state, conventions, decisions (ADRs), invariants
++and sharp edges, and a glossary. The eighth kind is the design doc, and it's
++different: it records what we thought when we set out to solve one large
++problem. It stays valuable because nobody corrects it afterward, so it's the
++one kind of doc that a refresh must never rewrite.
++
++A design doc touches several of the living docs at once, as it moves pieces
++around, adds state, or makes decisions, and it explains all of that in one
++place, for one problem. That makes it the cheapest of the eight to read for
++what it tells us, so it gets its own skill, written before the one that keeps
++the living docs fresh.
++
++The skill keeps design docs short and puts a summary first, because a design
++doc that nobody finishes reading can't be reviewed. It asks for alternatives
++that were really considered, since "why not the obvious thing?" is the
++question that a later reader, human or AI, most needs answered.
++
++Every claim about the existing code links to it with a permalink, which
++names a commit SHA. A branch moves, so a link through it can point at code
++that no longer says what the doc claims. The SHA has to be on the remote,
++or the link doesn't resolve for anyone else, so the skill uses the
++merge-base with the remote's main branch, and the doc records that SHA as
++its base. The base also tells a later reader where to start diffing to see
++what changed since the doc was written.
++
++File names start with the date instead of a number. Two branches can both
++take the next number, but they can't collide on a date and a slug, and the
++date still sorts the docs in the order they were written.
++
++Claude drafts the doc, but only we decide its status. A design doc marked
++"Accepted" is a promise about what we'll build, and Claude can't make that
++promise for us.
++
++#+header: :tangle claude/skills/design-docs/SKILL.md
++#+begin_src markdown
++---
++name: design-docs
++description: >-
++  Write and maintain design docs: dated, point-in-time records of how we
++  decided to solve one large problem. Use this when the user asks for a design
++  doc, a proposal, an RFC, or a plan to be written down, when a task is large
++  enough to need one (it spans several components, changes data or state, or
++  has more than one reasonable approach), or when updating the status or
++  outcome of an existing design doc.
++---
++
++# Design docs
++
++A design doc records what we thought when we set out to solve one large
++problem. It's a snapshot, not a living doc: once accepted, its body is never
++rewritten to match the code. Living docs (overview, architecture, data and
++state, conventions, ADRs, invariants, glossary) describe the code as it is
++now; a design doc explains how and why it got that way.
++
++## Where design docs live
++
++1. Follow the repo's existing convention if it has one. Look for directories
++   such as `doc/design`, `docs/design`, `rfcs`, or `proposals`, and match their
++   format and naming.
++2. Otherwise use `doc/design/YYYY-MM-DD-<slug>.md`, dated the day the draft
++   starts. The slug is a few lowercase words joined by hyphens.
++3. In a literate repo (one with a `Lilac.toml`), write the doc as an Org
++   document in the repo's doc tree instead, list it in the `index` block of its
++   `index.org`, and follow the `lilac-literate-programming` skill. It tangles
++   no code; it only gets woven.
++
++## Permalinks
++
++Link every claim about existing code to the code, with a permalink pinned to
++a commit SHA. Never link through a branch name: branches move.
++
++- Use a commit that's on the remote, or the link won't resolve for anyone
++  else. Take the merge-base of the current commit and the remote's main branch
++  (`git merge-base HEAD origin/main`, or in jj,
++  `jj log -r 'heads(::@ & ::main@origin)' --no-graph -T commit_id`).
++- Record that SHA as the doc's `Base`, and use it for every link in the doc.
++- For a GitHub remote, link as
++  `https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<start>-L<end>`. For
++  other hosts, use their equivalent. With no web host, write
++  `<path>:<start>-<end>@<short-sha>`.
++- Link to the smallest range that supports the claim: a function, not a file.
++
++## Template
++
++Keep the whole doc readable in about ten minutes. Most docs need only a page
++or two. Cut background before cutting alternatives.
++
++```markdown
++# <Title: the problem or the change, not the solution's code name>
++
++- Status: Draft
++- Date: YYYY-MM-DD
++- Authors: <names>
++- Base: <full commit SHA>
++- Decisions: <links to ADRs, once they exist>
++
++## Summary
++
++Three to five sentences: the problem, the proposed solution, and its main
++cost. A reader who stops here should know what we're doing and why.
++
++## Problem
++
++What hurts, for whom, and how we know. Link to the code involved.
++
++## Goals and non-goals
++
++Short lists. Non-goals are things a reader might reasonably expect this to
++solve but that it won't.
++
++## Current state
++
++Only what a reader needs to follow the proposal, with permalinks.
++
++## Proposal
++
++The design. Name the pieces that change and how they interact. If the
++structure changes, include a before-and-after diagram as source (see below).
++
++## Alternatives considered
++
++Each real alternative, and why we didn't choose it. Include doing nothing.
++
++## Risks and open questions
++
++What could go wrong, and what we don't know yet. Write open questions as
++questions; don't guess at their answers.
++
++## Plan
++
++The steps to build it, in order, each small enough to review on its own.
++
++## Outcome
++
++Left empty until the work is done or abandoned.
++```
++
++## Diagrams
++
++Draw a diagram only where structure changes: which pieces exist and what
++depends on what, or how state moves. Write it as source in a fenced code
++block, so that it diffs like text. Use the diagram language the repo already
++uses (Mermaid, D2, PlantUML); otherwise use Graphviz DOT. Keep each diagram
++under about a dozen nodes, and name nodes the same way the code does.
++
++## Writing it
++
++- Read the code before writing about it. Every statement about the current
++  state needs a permalink; if you can't find the code that supports it, don't
++  state it.
++- Keep what is from what we propose: "Current state" holds facts about the
++  code, and "Proposal" holds what we intend.
++- Only list alternatives that someone could seriously choose, and give each
++  one the strongest case for it before saying why we didn't choose it.
++- When the user hasn't decided something, put it in "Risks and open
++  questions". Don't pick an answer and present it as settled.
++- Show the user the draft and ask for their review before committing it.
++
++## Status and lifecycle
++
++A design doc's status is one of:
++
++- **Draft**: still being written.
++- **Proposed**: ready for review.
++- **Accepted**: we've agreed to build it.
++- **Implemented**: built. The Outcome section says how it went.
++- **Abandoned**: we won't build it. The Outcome section says why.
++- **Superseded by <link>**: a later design doc replaces it.
++
++Only the user changes a status to Accepted, Abandoned, or Superseded. You can
++propose a change, but don't make it on your own.
++
++Until a doc is accepted, edit it freely. After that, change only:
++
++- the Status line,
++- the Decisions line,
++- the Outcome section, which says what was actually built and where it
++  differs from the proposal, with permalinks pinned to the commit that
++  finished the work,
++- typos and broken links.
++
++If the design itself changes, write a new design doc that supersedes the old
++one, and link the two both ways.
++
++## Decisions
++
++When a doc is accepted, each significant decision in it should also be
++recorded as an ADR, if the repo keeps ADRs. ADRs are short and living, and
++make up the log of what we decided. A design doc is the longer reasoning
++behind them. Link each ADR to the design doc, and list the ADRs on the
++design doc's Decisions line.
++#+end_src
+diff --git a/claude/skills/design-docs/SKILL.md b/claude/skills/design-docs/SKILL.md
+new file mode 100644
+index 00000000..fcb06a0b
+--- /dev/null
++++ b/claude/skills/design-docs/SKILL.md
+@@ -0,0 +1,156 @@
++---
++name: design-docs
++description: >-
++  Write and maintain design docs: dated, point-in-time records of how we
++  decided to solve one large problem. Use this when the user asks for a design
++  doc, a proposal, an RFC, or a plan to be written down, when a task is large
++  enough to need one (it spans several components, changes data or state, or
++  has more than one reasonable approach), or when updating the status or
++  outcome of an existing design doc.
++---
++
++# Design docs
++
++A design doc records what we thought when we set out to solve one large
++problem. It's a snapshot, not a living doc: once accepted, its body is never
++rewritten to match the code. Living docs (overview, architecture, data and
++state, conventions, ADRs, invariants, glossary) describe the code as it is
++now; a design doc explains how and why it got that way.
++
++## Where design docs live
++
++1. Follow the repo's existing convention if it has one. Look for directories
++   such as `doc/design`, `docs/design`, `rfcs`, or `proposals`, and match their
++   format and naming.
++2. Otherwise use `doc/design/YYYY-MM-DD-<slug>.md`, dated the day the draft
++   starts. The slug is a few lowercase words joined by hyphens.
++3. In a literate repo (one with a `Lilac.toml`), write the doc as an Org
++   document in the repo's doc tree instead, list it in the `index` block of its
++   `index.org`, and follow the `lilac-literate-programming` skill. It tangles
++   no code; it only gets woven.
++
++## Permalinks
++
++Link every claim about existing code to the code, with a permalink pinned to
++a commit SHA. Never link through a branch name: branches move.
++
++- Use a commit that's on the remote, or the link won't resolve for anyone
++  else. Take the merge-base of the current commit and the remote's main branch
++  (`git merge-base HEAD origin/main`, or in jj,
++  `jj log -r 'heads(::@ & ::main@origin)' --no-graph -T commit_id`).
++- Record that SHA as the doc's `Base`, and use it for every link in the doc.
++- For a GitHub remote, link as
++  `https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<start>-L<end>`. For
++  other hosts, use their equivalent. With no web host, write
++  `<path>:<start>-<end>@<short-sha>`.
++- Link to the smallest range that supports the claim: a function, not a file.
++
++## Template
++
++Keep the whole doc readable in about ten minutes. Most docs need only a page
++or two. Cut background before cutting alternatives.
++
++```markdown
++# <Title: the problem or the change, not the solution's code name>
++
++- Status: Draft
++- Date: YYYY-MM-DD
++- Authors: <names>
++- Base: <full commit SHA>
++- Decisions: <links to ADRs, once they exist>
++
++## Summary
++
++Three to five sentences: the problem, the proposed solution, and its main
++cost. A reader who stops here should know what we're doing and why.
++
++## Problem
++
++What hurts, for whom, and how we know. Link to the code involved.
++
++## Goals and non-goals
++
++Short lists. Non-goals are things a reader might reasonably expect this to
++solve but that it won't.
++
++## Current state
++
++Only what a reader needs to follow the proposal, with permalinks.
++
++## Proposal
++
++The design. Name the pieces that change and how they interact. If the
++structure changes, include a before-and-after diagram as source (see below).
++
++## Alternatives considered
++
++Each real alternative, and why we didn't choose it. Include doing nothing.
++
++## Risks and open questions
++
++What could go wrong, and what we don't know yet. Write open questions as
++questions; don't guess at their answers.
++
++## Plan
++
++The steps to build it, in order, each small enough to review on its own.
++
++## Outcome
++
++Left empty until the work is done or abandoned.
++```
++
++## Diagrams
++
++Draw a diagram only where structure changes: which pieces exist and what
++depends on what, or how state moves. Write it as source in a fenced code
++block, so that it diffs like text. Use the diagram language the repo already
++uses (Mermaid, D2, PlantUML); otherwise use Graphviz DOT. Keep each diagram
++under about a dozen nodes, and name nodes the same way the code does.
++
++## Writing it
++
++- Read the code before writing about it. Every statement about the current
++  state needs a permalink; if you can't find the code that supports it, don't
++  state it.
++- Keep what is from what we propose: "Current state" holds facts about the
++  code, and "Proposal" holds what we intend.
++- Only list alternatives that someone could seriously choose, and give each
++  one the strongest case for it before saying why we didn't choose it.
++- When the user hasn't decided something, put it in "Risks and open
++  questions". Don't pick an answer and present it as settled.
++- Show the user the draft and ask for their review before committing it.
++
++## Status and lifecycle
++
++A design doc's status is one of:
++
++- **Draft**: still being written.
++- **Proposed**: ready for review.
++- **Accepted**: we've agreed to build it.
++- **Implemented**: built. The Outcome section says how it went.
++- **Abandoned**: we won't build it. The Outcome section says why.
++- **Superseded by <link>**: a later design doc replaces it.
++
++Only the user changes a status to Accepted, Abandoned, or Superseded. You can
++propose a change, but don't make it on your own.
++
++Until a doc is accepted, edit it freely. After that, change only:
++
++- the Status line,
++- the Decisions line,
++- the Outcome section, which says what was actually built and where it
++  differs from the proposal, with permalinks pinned to the commit that
++  finished the work,
++- typos and broken links.
++
++If the design itself changes, write a new design doc that supersedes the old
++one, and link the two both ways.
++
++## Decisions
++
++When a doc is accepted, each significant decision in it should also be
++recorded as an ADR, if the repo keeps ADRs. ADRs are short and living, and
++make up the log of what we decided. A design doc is the longer reasoning
++behind them. Link each ADR to the design doc, and list the ADRs on the
++design doc's Decisions line.
+
+base-commit: 99e5e80196d835d9d6143ac346f32a45dadf453c
+-- 
+2.56.1
+

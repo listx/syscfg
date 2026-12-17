@@ -1,0 +1,21 @@
+tree e1691dd3a224ea81ba5c3cd94ea5cf938730923d
+parent 99e5e80196d835d9d6143ac346f32a45dadf453c
+author Linus Arver <linus@ucla.edu> 1797429193 +1100
+committer Linus Arver <linus@ucla.edu> 1797429365 +1100
+change-id tmuluzpqtwmnlsswuulyovqznoxtwpuq
+
+claude: add a skill for writing design docs
+
+We're starting a small set of high-level docs that we can review in
+place of code, which now changes faster than we can read it. Seven of
+them will be living docs, kept accurate by a later refresh skill. Design
+docs are the odd one out: point-in-time records that nobody rewrites.
+They also cut across all the others, so they're the most useful to
+read for their length, and get their own skill first.
+
+Add a design-docs skill modeled on the design docs that we wrote by hand
+for Lilac, with the open-question convention from ddx's. On top of
+those, it adds SHA-pinned permalinks taken from the remote's main
+branch, and a lifecycle in which only the user moves a doc to Accepted.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>

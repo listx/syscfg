@@ -1,0 +1,81 @@
+From 35e0caffaee3bb647e3cfb02fe1d8962a253d01a Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Thu, 17 Dec 2026 02:32:22 +1100
+Subject: [PATCH] claude: explain prose changes in ddx hunk messages
+
+Our series change prose more often than code, and a prose diff hides
+what changed in meaning. A reflowed paragraph shows as changed from
+start to end, and a claim changed by a few words in a long sentence is
+easy to read past. Living-doc refreshes will make this worse, since
+each one rewords claims across several docs.
+
+Add an eighth reason to write a hunk message: a prose hunk whose diff
+hides what changed in meaning. The message says what changed and what
+didn't.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                    | 12 ++++++++++++
+ claude/skills/ddx-series/SKILL.md |  4 ++++
+ 2 files changed, 16 insertions(+)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 8d4bb383..fcf428af 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -971,10 +971,18 @@ a later version, they also say what changed since the one before, as
+ do. The skill's list of reasons to write a hunk message comes from those, and
+ its examples are adapted from their notes. The voice comes from them too: a
+ note is the author talking to the reviewer, so Claude may write "I" and ask
+ questions there, while its commit messages say "we".
+ 
++One reason on the list doesn't come from Git. Our series change prose much
++more often than code: Org documents, skills, and the living docs that the
++[[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]] keeps. A word diff of reflowed prose marks a whole
++paragraph as changed when only a few words moved its meaning, and a change of
++a few words in a long sentence is easy to read past. The commit message can't
++point at each of these, so a hunk message says what changed in meaning, right
++where it happened.
++
+ The cover letter of a later version still lists what changed, but only a line
+ for each change. A hunk message at the change can say more, right where the
+ reviewer reads the code.
+ 
+ When we comment on a version and ask Claude to act on the comments, we want
+@@ -1253,10 +1261,14 @@ Write a hunk message only when it says one of these:
+ 6) You tested the hunk in a way the commit message doesn't mention, or you
+    couldn't test it.
+ 7) The hunk changed since the previous version of the commit. Say what changed
+    and why, such as the review comment it answers. Say nothing about hunks that
+    didn't change.
++8) The hunk rewrites prose, and the diff hides what changed in meaning, such
++   as a reflowed paragraph, or a claim changed by a few words in a long
++   sentence. Say what changed in meaning, and what didn't: "The only change in
++   meaning is that sync now depends on the cache. The rest is reflow."
+ 
+ A note about the commit as a whole that doesn't belong in its message, such as
+ that it's optional, that it could be squashed into the one before, or that it
+ is new in this version, goes in a hunk message before the first hunk. So does
+ a change since the previous version that isn't in any one hunk, such as a
+diff --git a/claude/skills/ddx-series/SKILL.md b/claude/skills/ddx-series/SKILL.md
+index 2a18adbc..a3db52ac 100644
+--- a/claude/skills/ddx-series/SKILL.md
++++ b/claude/skills/ddx-series/SKILL.md
+@@ -214,10 +214,14 @@ Write a hunk message only when it says one of these:
+ 6) You tested the hunk in a way the commit message doesn't mention, or you
+    couldn't test it.
+ 7) The hunk changed since the previous version of the commit. Say what changed
+    and why, such as the review comment it answers. Say nothing about hunks that
+    didn't change.
++8) The hunk rewrites prose, and the diff hides what changed in meaning, such
++   as a reflowed paragraph, or a claim changed by a few words in a long
++   sentence. Say what changed in meaning, and what didn't: "The only change in
++   meaning is that sync now depends on the cache. The rest is reflow."
+ 
+ A note about the commit as a whole that doesn't belong in its message, such as
+ that it's optional, that it could be squashed into the one before, or that it
+ is new in this version, goes in a hunk message before the first hunk. So does
+ a change since the previous version that isn't in any one hunk, such as a
+-- 
+2.56.1
+

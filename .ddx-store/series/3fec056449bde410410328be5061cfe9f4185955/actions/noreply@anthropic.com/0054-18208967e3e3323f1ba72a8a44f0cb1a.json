@@ -1,0 +1,1 @@
+{"v":1,"id":"18208967e3e3323f1ba72a8a44f0cb1a","author":"noreply@anthropic.com","time":1797479910,"type":"comment","reply_to":"e6dfca3407545208054f86f06bb47b4e","text":"Done in v8: patch 2 uses \"Fresh-as-of: <SHA> (<YYYY-MM-DD>)\", and says the date is only for a first glance. Patch 3 uses the new name too."}

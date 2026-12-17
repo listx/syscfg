@@ -1,0 +1,19 @@
+tree 245f0ba137c3dce64d2ca3cf5294892780fac8b4
+parent 5c64a48cbcdfc3e5e14f383d664a4d84ad622389
+author Linus Arver <linus@ucla.edu> 1797435142 +0000
+committer Linus Arver <linus@ucla.edu> 1797435142 +0000
+
+claude: explain prose changes in ddx hunk messages
+
+Our series change prose more often than code, and a prose diff hides
+what changed in meaning. A reflowed paragraph shows as changed from
+start to end, and a claim changed by a few words in a long sentence is
+easy to read past. Living-doc refreshes will make this worse, since
+each one rewords claims across several docs.
+
+Add an eighth reason to write a hunk message: a prose hunk whose diff
+hides what changed in meaning. The message says what changed and what
+didn't.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,447 @@
+From ab3c5bfa9bb42b568f85732c7b652dbd15b3f5af Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Thu, 17 Dec 2026 00:57:58 +1100
+Subject: [PATCH] claude: add a skill for keeping living docs fresh
+
+The previous commit covered design docs, which never change after the
+fact. The other six kinds of high-level doc, plus a log of ADRs, must
+always match the code, and the code now changes faster than we can
+reread them.
+
+Add a fresh-living-docs skill that creates those seven docs and
+refreshes them. Each doc records the commit it was last checked
+against, so a refresh only checks the claims that the diff since then
+could have broken, then looks for what the docs are missing. It keeps
+the diff of the docs small, since that diff is what we review.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                           | 231 +++++++++++++++++++++++
+ claude/skills/fresh-living-docs/SKILL.md | 174 +++++++++++++++++
+ 2 files changed, 405 insertions(+)
+ create mode 100644 claude/skills/fresh-living-docs/SKILL.md
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 9e18b9a3..34f2a23e 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1843,5 +1843,236 @@ When a doc is accepted, each significant decision in it should also be
+ recorded as an ADR, if the repo keeps ADRs. ADRs are short and living, and
+ make up the log of what we decided. A design doc is the longer reasoning
+ behind them. Link each ADR to the design doc, and list the ADRs on the
+ design doc's Decisions line.
+ #+end_src
++
++** Keeping living docs fresh
++:PROPERTIES:
++:ID:       2852b384-4dfb-404f-aa03-d1cfccbe354c
++:END:
++
++The [[id:a5fa31fd-3382-4544-b59b-202f51e54f53][design-docs skill]] covers the one kind of high-level doc that never
++changes after the fact. This skill covers the other seven, the living docs,
++which must always describe the code as it is now:
++
++  1) Overview: what the project does, and the main problems it solves.
++
++  2) Architecture: the main pieces, how they depend on each other, and a few
++     key flows through them.
++
++  3) Data and state: the main entities, where state lives, and who changes
++     it.
++
++  4) Conventions: the idioms and patterns the code uses, each with an
++     example to copy.
++
++  5) Decisions: a log of lightweight ADRs.
++
++  6) Invariants and sharp edges: what must stay true, and the traps.
++
++  7) Glossary: domain terms mapped to code identifiers.
++
++One skill covers all seven, because keeping them fresh is the same job for
++each: find what changed in the code since the doc was last checked, and
++make the doc true again. Only what each doc holds differs, and that fits in
++a short section per doc.
++
++Each doc records the commit it was last checked against. That SHA is what
++makes a refresh cheap: instead of rereading the whole codebase, Claude
++reads the diff since that commit, and checks only the claims that the diff
++could have made false. The same SHA pins every permalink in the doc, so a
++link always shows the code that the doc was checked against.
++
++We review a refresh by reading the diff of the docs, so the skill keeps that
++diff small. It leaves alone prose that's still true, keeps the order of
++sections and diagram nodes, and doesn't reword for style. A diff that's
++only a new SHA says "checked, nothing changed", and that's a useful result.
++
++Checking what the docs say is the easy half. The hard half is noticing what
++they don't say yet, such as a new component or a new kind of state, because
++there's no sentence to compare against the code. So the skill makes Claude
++walk the diff a second time, asking for each doc what it should now say that
++it doesn't.
++
++ADRs are the one living doc that grows instead of being rewritten. Each
++entry is a record of a decision, like a small design doc, so a reversed
++decision gets a new entry that supersedes the old one. Like design docs'
++statuses, accepting an ADR is our call, so Claude only proposes them.
++
++#+header: :tangle claude/skills/fresh-living-docs/SKILL.md
++#+begin_src markdown
++---
++name: fresh-living-docs
++description: >-
++  Create or refresh a repo's living docs: the overview, architecture, data
++  and state, conventions, decisions (ADRs), invariants and sharp edges, and
++  glossary, which must always describe the code as it is now. Use this when
++  the user asks to refresh, check, update, or write high-level docs, before or
++  after a release, when a design doc is accepted or implemented, or when
++  asked whether the docs still match the code.
++---
++
++# Keeping living docs fresh
++
++A repo's high-level docs come in two kinds. Design docs are point-in-time
++records, handled by the `design-docs` skill; never rewrite them here. The
++seven living docs below describe the code as it is now, and a refresh makes
++them true again after the code changes. Humans review the code through these
++docs, so they hold only what a reviewer needs; anything deeper is left to
++searching the code.
++
++## Where the docs live
++
++1. Follow the repo's existing convention if it has one.
++2. Otherwise put them beside the repo's other docs (at the top level if it
++   has none), as `overview`, `architecture`, `data`, `conventions`,
++   `invariants`, and `glossary`, plus a `decisions` directory with one file
++   per ADR and an index. Use `.md`, or `.org` in a literate repo.
++3. In a literate repo (one with a `Lilac.toml`), follow the
++   `lilac-literate-programming` skill. Unlike design docs, living docs are
++   current, so list them in the `index` block of their `index.org`, where
++   they appear in the site contents. If the repo already has a glossary
++   (such as Org glossary terms in its docs), extend that instead of starting
++   a new one.
++
++## The Checked line and links
++
++Each living doc starts with a line naming the commit it was last checked
++against:
++
++    Checked: <full commit SHA>
++
++- Use a commit that's on the remote: the merge-base of the current commit
++  and the remote's main branch (`git merge-base HEAD origin/main`, or in jj,
++  `jj log -r 'heads(::@ & ::main@origin)' --no-graph -T commit_id`).
++- Pin every permalink in the doc to that SHA, linking to the smallest range
++  that supports the claim, as the `design-docs` skill describes. In a
++  literate repo, link to blocks with Org `id:` links instead.
++- Bump the SHA on every refresh, even when nothing else in the doc changes.
++
++## The seven docs
++
++Describe something only if a reviewer of a change would need it to notice
++that the change broke something. Keep diagrams as source in the doc, in the
++diagram language the repo already uses, otherwise Graphviz DOT, under about
++a dozen nodes each, with nodes named as the code names them.
++
++### Overview
++
++What the project is, who it's for, and the main problems it solves, each
++linked to where the code handles it. Diagram: the system as one node, with
++the users and external systems around it.
++
++### Architecture
++
++The main pieces, what each is responsible for (linked to its code), and how
++they depend on each other. Then two or three key flows, each a numbered
++path through those pieces for one representative operation. Diagram: one
++graph of the pieces and their dependencies, plus one copy per flow with
++that flow's edges numbered and highlighted.
++
++### Data and state
++
++The main entities and how they relate, where state lives (database, files,
++memory, caches), which piece owns and changes each part, and the lifecycle
++of anything with one. Diagram: an entity-relationship graph, and a state
++machine for each entity whose lifecycle matters.
++
++### Conventions
++
++The recurring idioms and patterns, such as error handling, how modules are
++laid out, naming, and design patterns like observers or builders. Give each
++a sentence on when to use it and a link to a canonical example to copy. If
++the code is moving from one pattern to another, say which one new code
++should use.
++
++### Decisions
++
++One ADR per significant decision, numbered in order and never renumbered:
++
++    # ADR-<n>: <decision, in a few words>
++
++    Status: Proposed | Accepted | Superseded by ADR-<m>
++    Design doc: <link, if one led to it>
++
++    Context: why a decision was needed.
++    Decision: what we chose.
++    Alternatives: what we rejected, and why, in a sentence each.
++    Consequences: what follows from it, good and bad.
++
++Keep an index of all ADRs with their statuses. ADRs grow instead of being
++rewritten: once accepted, an ADR's body doesn't change, and a reversed
++decision gets a new ADR that supersedes the old one. Add new ADRs as
++Proposed. Only the user accepts them.
++
++### Invariants and sharp edges
++
++What must always stay true, and the non-obvious traps, such as an
++initialization order that matters or code that looks dead but is loaded
++dynamically. Link each one to the code that upholds it, and to the test that
++checks it if there is one. Mark those without a test as unchecked, so that
++they're candidates for one.
++
++### Glossary
++
++Domain terms, in alphabetical order, each with a one-sentence definition and
++a link to the identifier that implements it. Note where the code's name
++differs from the domain's.
++
++## Creating the docs
++
++When a doc doesn't exist yet, read the code and write it from scratch, with
++the current merge-base as its `Checked` SHA. Read the design docs too: they
++explain decisions that the code can't. Write the docs in the order above,
++since each later one leans on the pieces that the architecture names. Show
++the user each doc before committing it.
++
++## Refreshing the docs
++
++1. **Find the range.** For each doc, take its `Checked` SHA as the old
++   commit, and the current merge-base as the new one.
++
++2. **Gather what changed.** Read the log and the diff between the two
++   commits. Also read every design doc added, or whose status changed, in
++   that range.
++
++3. **Check what the docs say.** For each claim and link that the diff
++   touches, read the code at the new commit, and decide whether the claim
++   still holds:
++   - Still true at the same place: only re-pin the link.
++   - Still true, but the code moved: fix the link's path or lines.
++   - No longer true: rewrite the claim, or remove it if the thing is gone.
++
++   Claims outside the diff need no check, beyond re-pinning their links.
++
++4. **Look for what's missing.** Walk the diff again, and for each doc ask
++   what it should now say that it doesn't: a new piece or dependency, a new
++   entity or kind of state, a new pattern, a decision that an accepted design
++   doc made, a new invariant or trap, a new term. Add only what clears the
++   bar under "The seven docs".
++
++5. **Redraw the diagrams.** Change only the nodes and edges that changed.
++   Keep the existing order of nodes and edges in the source, so that the
++   diagram's diff shows only real changes.
++
++6. **Propose ADRs.** For each decision in a design doc that was accepted in
++   the range, add a Proposed ADR that links to it, unless one exists.
++
++7. **Bump every `Checked` SHA** to the new commit.
++
++Keep the diff of the docs small, because it's what the user reviews. Leave
++prose that's still true alone, even if you'd word it differently, and keep
++the order of sections and entries.
++
++## Reporting a refresh
++
++Commit each doc that changed in its own commit, so each can be reviewed on
++its own, and put the SHA bumps of the unchanged docs in one more commit.
++Each commit message lists the claims that changed, in a sentence each, such
++as "architecture: sync now depends on cache". Then tell the user, briefly:
++
++- what changed in each doc, at that level,
++- what you couldn't verify, and why,
++- any invariant that lost its test, or design doc whose status looks out of
++  date. Propose the status change; don't make it.
++#+end_src
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+new file mode 100644
+index 00000000..3c1ff0fc
+--- /dev/null
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -0,0 +1,174 @@
++---
++name: fresh-living-docs
++description: >-
++  Create or refresh a repo's living docs: the overview, architecture, data
++  and state, conventions, decisions (ADRs), invariants and sharp edges, and
++  glossary, which must always describe the code as it is now. Use this when
++  the user asks to refresh, check, update, or write high-level docs, before or
++  after a release, when a design doc is accepted or implemented, or when
++  asked whether the docs still match the code.
++---
++
++# Keeping living docs fresh
++
++A repo's high-level docs come in two kinds. Design docs are point-in-time
++records, handled by the `design-docs` skill; never rewrite them here. The
++seven living docs below describe the code as it is now, and a refresh makes
++them true again after the code changes. Humans review the code through these
++docs, so they hold only what a reviewer needs; anything deeper is left to
++searching the code.
++
++## Where the docs live
++
++1. Follow the repo's existing convention if it has one.
++2. Otherwise put them beside the repo's other docs (at the top level if it
++   has none), as `overview`, `architecture`, `data`, `conventions`,
++   `invariants`, and `glossary`, plus a `decisions` directory with one file
++   per ADR and an index. Use `.md`, or `.org` in a literate repo.
++3. In a literate repo (one with a `Lilac.toml`), follow the
++   `lilac-literate-programming` skill. Unlike design docs, living docs are
++   current, so list them in the `index` block of their `index.org`, where
++   they appear in the site contents. If the repo already has a glossary
++   (such as Org glossary terms in its docs), extend that instead of starting
++   a new one.
++
++## The Checked line and links
++
++Each living doc starts with a line naming the commit it was last checked
++against:
++
++    Checked: <full commit SHA>
++
++- Use a commit that's on the remote: the merge-base of the current commit
++  and the remote's main branch (`git merge-base HEAD origin/main`, or in jj,
++  `jj log -r 'heads(::@ & ::main@origin)' --no-graph -T commit_id`).
++- Pin every permalink in the doc to that SHA, linking to the smallest range
++  that supports the claim, as the `design-docs` skill describes. In a
++  literate repo, link to blocks with Org `id:` links instead.
++- Bump the SHA on every refresh, even when nothing else in the doc changes.
++
++## The seven docs
++
++Describe something only if a reviewer of a change would need it to notice
++that the change broke something. Keep diagrams as source in the doc, in the
++diagram language the repo already uses, otherwise Graphviz DOT, under about
++a dozen nodes each, with nodes named as the code names them.
++
++### Overview
++
++What the project is, who it's for, and the main problems it solves, each
++linked to where the code handles it. Diagram: the system as one node, with
++the users and external systems around it.
++
++### Architecture
++
++The main pieces, what each is responsible for (linked to its code), and how
++they depend on each other. Then two or three key flows, each a numbered
++path through those pieces for one representative operation. Diagram: one
++graph of the pieces and their dependencies, plus one copy per flow with
++that flow's edges numbered and highlighted.
++
++### Data and state
++
++The main entities and how they relate, where state lives (database, files,
++memory, caches), which piece owns and changes each part, and the lifecycle
++of anything with one. Diagram: an entity-relationship graph, and a state
++machine for each entity whose lifecycle matters.
++
++### Conventions
++
++The recurring idioms and patterns, such as error handling, how modules are
++laid out, naming, and design patterns like observers or builders. Give each
++a sentence on when to use it and a link to a canonical example to copy. If
++the code is moving from one pattern to another, say which one new code
++should use.
++
++### Decisions
++
++One ADR per significant decision, numbered in order and never renumbered:
++
++    # ADR-<n>: <decision, in a few words>
++
++    Status: Proposed | Accepted | Superseded by ADR-<m>
++    Design doc: <link, if one led to it>
++
++    Context: why a decision was needed.
++    Decision: what we chose.
++    Alternatives: what we rejected, and why, in a sentence each.
++    Consequences: what follows from it, good and bad.
++
++Keep an index of all ADRs with their statuses. ADRs grow instead of being
++rewritten: once accepted, an ADR's body doesn't change, and a reversed
++decision gets a new ADR that supersedes the old one. Add new ADRs as
++Proposed. Only the user accepts them.
++
++### Invariants and sharp edges
++
++What must always stay true, and the non-obvious traps, such as an
++initialization order that matters or code that looks dead but is loaded
++dynamically. Link each one to the code that upholds it, and to the test that
++checks it if there is one. Mark those without a test as unchecked, so that
++they're candidates for one.
++
++### Glossary
++
++Domain terms, in alphabetical order, each with a one-sentence definition and
++a link to the identifier that implements it. Note where the code's name
++differs from the domain's.
++
++## Creating the docs
++
++When a doc doesn't exist yet, read the code and write it from scratch, with
++the current merge-base as its `Checked` SHA. Read the design docs too: they
++explain decisions that the code can't. Write the docs in the order above,
++since each later one leans on the pieces that the architecture names. Show
++the user each doc before committing it.
++
++## Refreshing the docs
++
++1. **Find the range.** For each doc, take its `Checked` SHA as the old
++   commit, and the current merge-base as the new one.
++
++2. **Gather what changed.** Read the log and the diff between the two
++   commits. Also read every design doc added, or whose status changed, in
++   that range.
++
++3. **Check what the docs say.** For each claim and link that the diff
++   touches, read the code at the new commit, and decide whether the claim
++   still holds:
++   - Still true at the same place: only re-pin the link.
++   - Still true, but the code moved: fix the link's path or lines.
++   - No longer true: rewrite the claim, or remove it if the thing is gone.
++
++   Claims outside the diff need no check, beyond re-pinning their links.
++
++4. **Look for what's missing.** Walk the diff again, and for each doc ask
++   what it should now say that it doesn't: a new piece or dependency, a new
++   entity or kind of state, a new pattern, a decision that an accepted design
++   doc made, a new invariant or trap, a new term. Add only what clears the
++   bar under "The seven docs".
++
++5. **Redraw the diagrams.** Change only the nodes and edges that changed.
++   Keep the existing order of nodes and edges in the source, so that the
++   diagram's diff shows only real changes.
++
++6. **Propose ADRs.** For each decision in a design doc that was accepted in
++   the range, add a Proposed ADR that links to it, unless one exists.
++
++7. **Bump every `Checked` SHA** to the new commit.
++
++Keep the diff of the docs small, because it's what the user reviews. Leave
++prose that's still true alone, even if you'd word it differently, and keep
++the order of sections and entries.
++
++## Reporting a refresh
++
++Commit each doc that changed in its own commit, so each can be reviewed on
++its own, and put the SHA bumps of the unchanged docs in one more commit.
++Each commit message lists the claims that changed, in a sentence each, such
++as "architecture: sync now depends on cache". Then tell the user, briefly:
++
++- what changed in each doc, at that level,
++- what you couldn't verify, and why,
++- any invariant that lost its test, or design doc whose status looks out of
++  date. Propose the status change; don't make it.
+-- 
+2.56.1
+

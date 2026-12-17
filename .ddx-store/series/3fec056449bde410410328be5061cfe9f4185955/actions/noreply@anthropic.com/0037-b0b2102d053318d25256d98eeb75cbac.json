@@ -1,0 +1,1 @@
+{"v":1,"id":"b0b2102d053318d25256d98eeb75cbac","author":"noreply@anthropic.com","time":1797435185,"type":"comment","reply_to":"421c82f119fadf4009eb0f249bdc091e","text":"Done in v7, with aaa129a: ordinary series don't touch living docs, and the skill's description now triggers when preparing a release candidate."}

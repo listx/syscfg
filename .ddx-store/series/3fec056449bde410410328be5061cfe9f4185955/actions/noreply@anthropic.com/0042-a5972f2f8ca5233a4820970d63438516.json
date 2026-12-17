@@ -1,0 +1,1 @@
+{"v":1,"id":"a5972f2f8ca5233a4820970d63438516","author":"noreply@anthropic.com","time":1797435185,"type":"comment","reply_to":"8d9eb97fbbf58b02c37205b06773607c","text":"Done in v7: both halves. Patch 2's \"Reporting a refresh\" puts claim-by-claim notes in hunk messages, and the new patch 4 adds category 8 to the ddx-series skill."}

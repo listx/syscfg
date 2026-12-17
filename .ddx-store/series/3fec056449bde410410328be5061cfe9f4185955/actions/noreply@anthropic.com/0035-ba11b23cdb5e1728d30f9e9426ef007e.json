@@ -1,0 +1,1 @@
+{"v":1,"id":"ba11b23cdb5e1728d30f9e9426ef007e","author":"noreply@anthropic.com","time":1797435185,"type":"comment","reply_to":"09a2aeda6d61833e03d8eb7dfe280f9e","text":"Done in v7: patch 1's prose and its \"ADRs\" section say that neither implies the other, and the template's line is now \"ADRs:\"."}

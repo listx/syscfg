@@ -1,0 +1,1 @@
+{"v":1,"id":"07f5864d9962db4a98fb90a7f603e4ab","author":"noreply@anthropic.com","time":1797435185,"type":"comment","reply_to":"04bbf396e4dfd123178a8a84fe6f38aa","text":"Done in v7: patch 3's new \"Scaling\" section has all six ideas, plus integration tests as item 4. Audited is now per section, and the audit leaves Checked alone."}

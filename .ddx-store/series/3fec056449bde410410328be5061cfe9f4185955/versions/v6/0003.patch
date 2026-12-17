@@ -1,0 +1,298 @@
+From e3bbebe37da923e2d23fcbf9f4a9dae360cdf599 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Thu, 17 Dec 2026 01:06:09 +1100
+Subject: [PATCH] claude: add a skill for auditing living docs
+
+A refresh of the living docs trusts the commit messages and checks only
+what recent commits touched. So a change that a message hides, or a
+refresh that misreads a commit, can leave a doc wrong with nothing to
+catch it.
+
+Add an audit-living-docs skill, to run now and then, such as monthly.
+It checks every claim against the code at one commit, without reading
+the history first, and compares the docs with the code's own structure
+to find what's missing. For each wrong claim, it finds the commit that
+made it wrong, which tells us how far a refresh can trust our messages.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                           | 144 +++++++++++++++++++++++
+ claude/skills/audit-living-docs/SKILL.md | 112 ++++++++++++++++++
+ 2 files changed, 256 insertions(+)
+ create mode 100644 claude/skills/audit-living-docs/SKILL.md
+
+diff --git a/doc/claude.org b/doc/claude.org
+index f18ff4b9..89fecc1c 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2104,5 +2104,149 @@ depends on cache, since 1a2b3c4d (sync: cache server responses,
+ - which commits you had to read the diffs of, and why,
+ - what you couldn't verify, and why,
+ - any invariant that lost its test, or design doc whose status looks out of
+   date. Propose the status change; don't make it.
+ #+end_src
++
++** Auditing living docs
++:PROPERTIES:
++:ID:       f4fc0044-f54b-4595-acc5-58ff02719c31
++:END:
++
++The [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]] keeps the living docs current cheaply,
++by trusting the commit messages and checking only what they say changed.
++That leaves two ways for a doc to drift without anyone noticing: a commit
++whose message and file list both hide a change, and a refresh that misreads
++a commit. A second pass that worked the same way would miss the same
++things, so the audit works differently on purpose.
++
++The audit trusts nothing but the code at one commit. It doesn't read the
++history, the refresh commits, or their reports before forming its own view.
++It checks every claim, not only the ones that recent commits touched, and
++it reads the code's own structure, such as its modules and its build
++manifest, to find what the docs leave out. Where it can, it uses a check
++that a script could run, such as whether a linked identifier still exists,
++instead of a reading.
++
++When the audit finds a wrong claim, it also finds the commit that made it
++wrong, and asks why the refresh missed it. If that commit's message didn't
++mention the change, the problem is in the history, not the docs, and that's
++worth knowing: it says how far a refresh can trust our messages.
++
++An audit costs much more than a refresh, so we run it now and then, such as
++monthly, instead of on every release.
++
++#+header: :tangle claude/skills/audit-living-docs/SKILL.md
++#+begin_src markdown
++---
++name: audit-living-docs
++description: >-
++  Audit a repo's living docs (overview, architecture, data and state,
++  conventions, decisions, invariants and sharp edges, glossary) against the
++  code, independently of how they were last refreshed. Use this when the
++  user asks to audit, verify, or double-check the high-level docs, or when a
++  scheduled audit runs, such as a monthly one.
++---
++
++# Auditing living docs
++
++The `fresh-living-docs` skill keeps the living docs current by trusting the
++commit messages, and checks only the claims that recent commits touched.
++An audit checks the same docs a different way, so that it catches what a
++refresh misses: it trusts only the code at one commit, and checks every
++claim.
++
++## Stay independent
++
++- Form your own view from the code. Don't read the commit history, the
++  refresh commits, or their reports until you have your findings, except to
++  trace a finding (see "Trace each wrong claim").
++- If you can, run the audit in a fresh session or subagent, not in one that
++  wrote or refreshed the docs, so you don't share its blind spots.
++- Audit the commit that the user names, or else the current merge-base with
++  the remote's main branch, as `fresh-living-docs` describes. Call it the
++  audit commit, and read all code at that commit.
++
++## Mechanical checks
++
++Run these first, over every doc. They need no judgment, so script them where
++you can.
++
++1. Every link resolves: the file exists at the link's SHA, the line range is
++   inside it, and in a literate repo, the build passes (Lilac checks `id:`
++   links).
++2. Every `Checked` SHA is on the remote, and every link uses its doc's SHA.
++3. Every identifier that the docs name still exists at the audit commit. Grep
++   for each glossary identifier, each piece in the architecture, and each
++   entity in data and state.
++4. Every node in every diagram names something that exists in the code.
++5. Every test that an invariant names still exists. Run those tests if the
++   repo's test runner makes that cheap.
++6. Each convention's canonical example still follows the convention.
++7. The design docs' index matches the docs' own Status lines.
++
++## Check every claim
++
++For each claim in each doc, read the code that it links to at the audit
++commit, plus what that code calls or is called by if the claim is about a
++relationship. Decide one of:
++
++- **Holds**, with the code that shows it.
++- **Wrong**, with the code that shows what's true instead.
++- **Can't tell**, with what you'd need to decide.
++
++Give evidence for every verdict, as a permalink at the audit commit. A
++verdict without evidence doesn't count. For a large doc, you may check a
++sample instead, but say which claims you checked.
++
++## Look for what's missing
++
++Compare the docs with the code's own structure, not with the history:
++
++- **Architecture and overview**: list the top-level modules, packages, or
++  directories, the build targets, and the external dependencies in the build
++  manifest (such as `Cargo.toml`, `package.json`, or a Nix file). Each
++  significant one should appear in the docs, or be part of something that
++  does. Where a tool can list dependencies between modules (such as
++  `cargo tree`, or grepping imports), compare its edges with the diagram's.
++- **Data and state**: find where state is stored (schemas, migrations,
++  files the code writes, caches), and check that each store is in the doc.
++- **Conventions**: for each convention, look for code that does the same job
++  another way. If the other way is common, the doc should say which is
++  preferred.
++- **Glossary**: look for domain terms that recur in the code's names and its
++  user-facing text but aren't defined.
++
++Report only what clears the bar in `fresh-living-docs`: something a reviewer
++of a change would need to notice that the change broke something.
++
++## Trace each wrong claim
++
++For each wrong or missing claim, find the commit that made it so, with tools
++such as `git log -S<identifier>` and `git log -L`. Then decide which of these
++happened:
++
++- The commit's message and file list didn't reveal the change, so a refresh
++  couldn't see it. Quote the message.
++- They did reveal it, and a refresh missed it. Name the refresh commit that
++  covered that range, if there is one.
++- The claim was wrong from the start.
++
++## Report
++
++Write the findings first, before changing any doc. For each doc, list the
++wrong claims, the missing ones, and those you couldn't decide, each with its
++evidence and its trace. Then summarize:
++
++- how many claims you checked, and how many held,
++- which commits hid changes from their messages, since that's how far a
++  refresh can trust the history,
++- any mechanical check that failed.
++
++Show the report to the user. Then fix the wrong and missing claims you're
++sure of, following the rules in `fresh-living-docs` for small diffs and
++commits, with one commit per doc, citing the audit's evidence. Leave the
++claims you couldn't decide for the user. Finally, set each audited doc's
++`Checked` SHA to the audit commit, and add or update a line below it:
++
++    Audited: <audit commit SHA>
++#+end_src
+diff --git a/claude/skills/audit-living-docs/SKILL.md b/claude/skills/audit-living-docs/SKILL.md
+new file mode 100644
+index 00000000..37a6e296
+--- /dev/null
++++ b/claude/skills/audit-living-docs/SKILL.md
+@@ -0,0 +1,112 @@
++---
++name: audit-living-docs
++description: >-
++  Audit a repo's living docs (overview, architecture, data and state,
++  conventions, decisions, invariants and sharp edges, glossary) against the
++  code, independently of how they were last refreshed. Use this when the
++  user asks to audit, verify, or double-check the high-level docs, or when a
++  scheduled audit runs, such as a monthly one.
++---
++
++# Auditing living docs
++
++The `fresh-living-docs` skill keeps the living docs current by trusting the
++commit messages, and checks only the claims that recent commits touched.
++An audit checks the same docs a different way, so that it catches what a
++refresh misses: it trusts only the code at one commit, and checks every
++claim.
++
++## Stay independent
++
++- Form your own view from the code. Don't read the commit history, the
++  refresh commits, or their reports until you have your findings, except to
++  trace a finding (see "Trace each wrong claim").
++- If you can, run the audit in a fresh session or subagent, not in one that
++  wrote or refreshed the docs, so you don't share its blind spots.
++- Audit the commit that the user names, or else the current merge-base with
++  the remote's main branch, as `fresh-living-docs` describes. Call it the
++  audit commit, and read all code at that commit.
++
++## Mechanical checks
++
++Run these first, over every doc. They need no judgment, so script them where
++you can.
++
++1. Every link resolves: the file exists at the link's SHA, the line range is
++   inside it, and in a literate repo, the build passes (Lilac checks `id:`
++   links).
++2. Every `Checked` SHA is on the remote, and every link uses its doc's SHA.
++3. Every identifier that the docs name still exists at the audit commit. Grep
++   for each glossary identifier, each piece in the architecture, and each
++   entity in data and state.
++4. Every node in every diagram names something that exists in the code.
++5. Every test that an invariant names still exists. Run those tests if the
++   repo's test runner makes that cheap.
++6. Each convention's canonical example still follows the convention.
++7. The design docs' index matches the docs' own Status lines.
++
++## Check every claim
++
++For each claim in each doc, read the code that it links to at the audit
++commit, plus what that code calls or is called by if the claim is about a
++relationship. Decide one of:
++
++- **Holds**, with the code that shows it.
++- **Wrong**, with the code that shows what's true instead.
++- **Can't tell**, with what you'd need to decide.
++
++Give evidence for every verdict, as a permalink at the audit commit. A
++verdict without evidence doesn't count. For a large doc, you may check a
++sample instead, but say which claims you checked.
++
++## Look for what's missing
++
++Compare the docs with the code's own structure, not with the history:
++
++- **Architecture and overview**: list the top-level modules, packages, or
++  directories, the build targets, and the external dependencies in the build
++  manifest (such as `Cargo.toml`, `package.json`, or a Nix file). Each
++  significant one should appear in the docs, or be part of something that
++  does. Where a tool can list dependencies between modules (such as
++  `cargo tree`, or grepping imports), compare its edges with the diagram's.
++- **Data and state**: find where state is stored (schemas, migrations,
++  files the code writes, caches), and check that each store is in the doc.
++- **Conventions**: for each convention, look for code that does the same job
++  another way. If the other way is common, the doc should say which is
++  preferred.
++- **Glossary**: look for domain terms that recur in the code's names and its
++  user-facing text but aren't defined.
++
++Report only what clears the bar in `fresh-living-docs`: something a reviewer
++of a change would need to notice that the change broke something.
++
++## Trace each wrong claim
++
++For each wrong or missing claim, find the commit that made it so, with tools
++such as `git log -S<identifier>` and `git log -L`. Then decide which of these
++happened:
++
++- The commit's message and file list didn't reveal the change, so a refresh
++  couldn't see it. Quote the message.
++- They did reveal it, and a refresh missed it. Name the refresh commit that
++  covered that range, if there is one.
++- The claim was wrong from the start.
++
++## Report
++
++Write the findings first, before changing any doc. For each doc, list the
++wrong claims, the missing ones, and those you couldn't decide, each with its
++evidence and its trace. Then summarize:
++
++- how many claims you checked, and how many held,
++- which commits hid changes from their messages, since that's how far a
++  refresh can trust the history,
++- any mechanical check that failed.
++
++Show the report to the user. Then fix the wrong and missing claims you're
++sure of, following the rules in `fresh-living-docs` for small diffs and
++commits, with one commit per doc, citing the audit's evidence. Leave the
++claims you couldn't decide for the user. Finally, set each audited doc's
++`Checked` SHA to the audit commit, and add or update a line below it:
++
++    Audited: <audit commit SHA>
+-- 
+2.56.1
+

@@ -1,0 +1,2756 @@
+series 3fec056449bde410410328be5061cfe9f4185955
+author noreply@anthropic.com
+
+v1 on 99e5e80
+  1 e7f3b62
+
+v2 on 99e5e80
+  1 c1d5ae8
+
+v3 on 99e5e80
+  cover letter:
+    This version adds a second skill, as you asked: [patch 2] keeps the
+    seven living docs fresh. [patch 1] is unchanged since v2.
+    
+    Together they cover the high-level docs that we want to review in place
+    of code. [patch 1] writes design docs, which are snapshots and never
+    change once accepted. [patch 2] creates and refreshes the overview,
+    architecture, data and state, conventions, ADRs, invariants, and
+    glossary, which must always match the code.
+    
+    Look hardest at the refresh steps in [patch 2]. Each living doc records
+    a Checked SHA, and a refresh checks only the claims that the diff since
+    then touches, then walks the diff again for what's missing. Whether
+    that second walk catches enough omissions is the part I'm least sure
+    of. I also picked the docs' default file names and the ADR format
+    myself, so those are worth a look.
+    
+      [patch 1] claude: add a skill for writing design docs
+      [patch 2] claude: add a skill for keeping living docs fresh
+  1 c1d5ae8
+  2 ab3c5bf
+
+v4 on 99e5e80
+  cover letter:
+    This version answers your request to check living docs against commit
+    messages, not diffs. Only [patch 2] changed:
+    
+      - A refresh reads every commit message in the range, sorts the
+        commits by the docs they could affect, and reads a diff only for a
+        thin message or to fix a link. The report cites the commit behind
+        each change.
+    
+    Together the two skills cover the high-level docs that we want to
+    review in place of code. [patch 1] writes design docs, which are
+    snapshots and never change once accepted. [patch 2] creates and
+    refreshes the overview, architecture, data and state, conventions,
+    ADRs, invariants, and glossary, which must always match the code.
+    
+    Look hardest at the refresh steps in [patch 2]. A refresh is now only
+    as good as the commit messages it reads, and a message can leave out a
+    side effect. I also picked the docs' default file names and the ADR
+    format myself, so those are worth a look.
+    
+      [patch 1] claude: add a skill for writing design docs
+      [patch 2] claude: add a skill for keeping living docs fresh
+  1 c1d5ae8
+  2 3cd4d5d
+
+v5 on 99e5e80
+  cover letter:
+    This version answers your follow-up about commit messages. Only
+    [patch 2] changed:
+    
+      - A refresh reads each commit's message together with the list of
+        files it changed, and reads the diff only when those two aren't
+        enough to judge which docs the commit affects.
+    
+    Together the two skills cover the high-level docs that we want to
+    review in place of code. [patch 1] writes design docs, which are
+    snapshots and never change once accepted. [patch 2] creates and
+    refreshes the overview, architecture, data and state, conventions,
+    ADRs, invariants, and glossary, which must always match the code.
+    
+    Look hardest at the refresh steps in [patch 2], which now trust the
+    commit messages. I also picked the docs' default file names and the
+    ADR format myself, so those are worth a look.
+    
+      [patch 1] claude: add a skill for writing design docs
+      [patch 2] claude: add a skill for keeping living docs fresh
+  1 c1d5ae8
+  2 aa3c949
+
+v6 on 99e5e80
+  cover letter:
+    This version adds [patch 3], a skill that audits the living docs, as
+    you asked. [patch 1] and [patch 2] are unchanged since v5.
+    
+    Together the three skills cover the high-level docs that we want to
+    review in place of code. [patch 1] writes design docs, which are
+    snapshots and never change once accepted. [patch 2] creates and
+    refreshes the overview, architecture, data and state, conventions,
+    ADRs, invariants, and glossary, which must always match the code.
+    [patch 3] checks those living docs now and then, such as monthly.
+    
+    [patch 2] and [patch 3] are meant to fail in different ways. A refresh
+    trusts the commit messages and checks only what recent commits touched.
+    An audit ignores the history, checks every claim against the code at
+    one commit, and looks for omissions in the code's own structure. Look
+    hardest at whether the audit is really independent enough, and at its
+    mechanical checks, which I'd like to script eventually.
+    
+      [patch 1] claude: add a skill for writing design docs
+      [patch 2] claude: add a skill for keeping living docs fresh
+      [patch 3] claude: add a skill for auditing living docs
+  1 c1d5ae8
+  2 aa3c949
+  3 e3bbebe
+
+v7 on 99e5e80
+  cover letter:
+    This version answers the review of v6. Every agreed change is in:
+    
+      - [patch 1] reframes the docs around maintainers, and stops tying
+        ADRs to design docs.
+      - [patch 2] refreshes living docs only on a release candidate, limits
+        ADRs to architectural decisions, and adds style guides, performance
+        targets, and hunk messages for claim-by-claim notes.
+      - [patch 3] adds a "Scaling" section and a "Red team" section, and
+        records Audited per section.
+      - [patch 4] is new. It adds the hunk-message category that you asked
+        for in abf3146 to the ddx-series skill.
+    
+    The first three commits add the skills for the high-level docs that a
+    maintainer can review alongside the code. [patch 1] writes design docs,
+    which are snapshots. [patch 2] creates and refreshes the seven living
+    docs at each release. [patch 3] audits those living docs now and then,
+    in a different way from a refresh, so that it catches what a refresh
+    misses.
+    
+    Look hardest at the end of [patch 3]. Its fixes now wait for a release
+    candidate, and it leaves Checked alone, two changes that follow from
+    the release-only decision but that we never discussed.
+    
+      [patch 1] claude: add a skill for writing design docs
+      [patch 2] claude: add a skill for keeping living docs fresh
+      [patch 3] claude: add a skill for auditing living docs
+      [patch 4] claude: explain prose changes in ddx hunk messages
+  1 1162628
+  2 8993e92
+  3 b6f7184
+  4 cd36d6e
+
+v8 on 99e5e80
+  cover letter:
+    This version answers the review of v7, with two changes, in [patch 2]
+    and, where they reach it, [patch 3]:
+    
+      - Living docs are refreshed for the default branch, main or master:
+        on a release candidate, or on the branch's tip after it moves.
+      - "Checked:" is now "Fresh-as-of: <SHA> (<YYYY-MM-DD>)".
+    
+    [patch 1] and [patch 4] are unchanged since v7.
+    
+    The first three commits add the skills for the high-level docs that a
+    maintainer can review alongside the code. [patch 1] writes design docs,
+    which are snapshots. [patch 2] creates and refreshes the seven living
+    docs for the default branch. [patch 3] audits those living docs now and
+    then, in a different way from a refresh, so that it catches what a
+    refresh misses. [patch 4] adds a reason to write a hunk message, for
+    prose whose diff hides what changed in meaning.
+    
+      [patch 1] claude: add a skill for writing design docs
+      [patch 2] claude: add a skill for keeping living docs fresh
+      [patch 3] claude: add a skill for auditing living docs
+      [patch 4] claude: explain prose changes in ddx hunk messages
+  1 1162628
+  2 27542de
+  3 fe73800
+  4 35e0caf
+
+v9 on 99e5e80
+  cover letter:
+    This version answers the review of v7, with two changes, in [patch 2]
+    and, where they reach it, [patch 3]:
+    
+      - Living docs are refreshed for the default branch, main or master:
+        on a release candidate, or on the branch's tip after it moves.
+      - "Checked:" is now "Fresh-as-of: <SHA> (<YYYY-MM-DD>)".
+    
+    [patch 1] and [patch 4] are unchanged since v7.
+    
+    The first three commits add the skills for the high-level docs that a
+    maintainer can review alongside the code. [patch 1] writes design docs,
+    which are snapshots. [patch 2] creates and refreshes the seven living
+    docs for the default branch. [patch 3] audits those living docs now and
+    then, in a different way from a refresh, so that it catches what a
+    refresh misses. [patch 4] adds a reason to write a hunk message, for
+    prose whose diff hides what changed in meaning.
+    
+      [patch 1] claude: add a skill for writing design docs
+      [patch 2] claude: add a skill for keeping living docs fresh
+      [patch 3] claude: add a skill for auditing living docs
+      [patch 4] claude: explain prose changes in ddx hunk messages
+    
+    v9 adds the trailers given on v8.
+  1 68cfe03
+  2 2ddd010
+  3 5c64a48
+  4 efca03a
+
+thread 2d834ff on v6 1:c1d5ae8 doc/claude.org:1615 (new), answered
+  2d834ff linus@ucla.edu:
+  │ In [v6 patch 1:doc/claude.org:1615]:
+  │ > Code now changes faster than we can read it, so we keep a small set of
+  │ 
+  │ Clarification: code authors are expected to still read all of their code. The
+  │ *maintainers* of code don't read every line (e.g., Torvalds doesn't read all
+  │ code he merges --- this has been the norm for a long time there).
+  └── e70d055 noreply@anthropic.com:
+      │ Good point. I'll reword the opening so it's about maintainers:
+      │ 
+      │   Code now changes faster than its maintainers can read it. Authors
+      │   still read every line they write, but a maintainer who merges many
+      │   changes doesn't, and that has long been the norm (Linus Torvalds
+      │   doesn't read every line he merges). So we keep a small set of
+      │   high-level docs that a maintainer can review alongside the code.
+      │ 
+      │ I'll fix the same idea in the commit messages and cover letter, which
+      │ say "in place of code".
+      └── ae12244 noreply@anthropic.com:
+            Done in v7: patch 1's opening is about maintainers, and its commit message says "alongside the code".
+
+thread 7db45e4 on v6 1:c1d5ae8 doc/claude.org:1664-1666 (new), answered
+  7db45e4 linus@ucla.edu:
+  │ In [v6 patch 1:doc/claude.org:1664-1666]:
+  │ > Claude drafts the doc, but only we decide its status. A design doc marked
+  │ > "Accepted" is a promise about what we'll build, and Claude can't make that
+  │ > promise for us.
+  │ 
+  │ Well, technically DD's would be co-authored with heavy input from the human.
+  │ 
+  │ You can drop the emphasis on Claude making promises, it's irrelevant.
+  └── daf34f0 linus@ucla.edu:
+      │ linus wrote:
+      │ > In [v6 patch 1:doc/claude.org:1664-1666]:
+      │ >> Claude drafts the doc, but only we decide its status. A design doc marked
+      │ >> "Accepted" is a promise about what we'll build, and Claude can't make that
+      │ >> promise for us.
+      │ >
+      │ > Well, technically DD's would be co-authored with heavy input from the human.
+      │ >
+      │ > You can drop the emphasis on Claude making promises, it's irrelevant.
+      │ 
+      │ Oh I think you meant that Claude can't accept a DD on its own. I do agree with
+      │ that.
+      └── 919ea25 noreply@anthropic.com:
+          │ Yes, that's what I meant: Claude can't accept a DD on its own. I'll
+          │ drop the promise and replace the paragraph with:
+          │ 
+          │   We write design docs together with Claude, but only we change a
+          │   doc's status to Accepted, Abandoned, or Superseded.
+          └── c85cb40 noreply@anthropic.com:
+                Done in v7: patch 1 now says only that we change a doc's status to Accepted, Abandoned, or Superseded.
+
+thread c2d0df1 on v6 1:c1d5ae8 doc/claude.org:1842-1843 (new), answered
+  c2d0df1 linus@ucla.edu:
+  │ In [v6 patch 1:doc/claude.org:1842-1843]:
+  │ > When a doc is accepted, each significant decision in it should also be
+  │ > recorded as an ADR, if the repo keeps ADRs. ADRs are short and living, and
+  │ 
+  │ Not true. Not all DD's result in changing the architecture. Maybe ADRs often
+  │ come out of DDs, but it could also be the reverse too. An ADR might come with
+  │ the idea first, and a DD could be bending the codebase a little bit to align
+  │ more with the ADR (which could be a sweeping, purely architectural change, or
+  │ something else).
+  └── 09a2aed noreply@anthropic.com:
+      │ Agreed, I made the link one-way and automatic. I'll rewrite the
+      │ skill's "Decisions" section as:
+      │ 
+      │   A design doc and an ADR may be related, but neither implies the
+      │   other. A design doc that makes an architectural decision may lead
+      │   to an ADR. An ADR may also come first, and a later design doc then
+      │   bends the codebase toward it. When the two are related, link them
+      │   both ways.
+      │ 
+      │ The template's "Decisions:" line becomes "ADRs: <links to related
+      │ ADRs, if any>", and the prose before the block stops saying that
+      │ accepted docs produce ADRs.
+      └── ba11b23 noreply@anthropic.com:
+            Done in v7: patch 1's prose and its "ADRs" section say that neither implies the other, and the template's line is now "ADRs:".
+
+thread aaa129a on v6 2:aa3c949 doc/claude.org:1953-1956 (new), answered
+  aaa129a linus@ucla.edu:
+  │ In [v6 patch 2:doc/claude.org:1953-1956]:
+  │ > Each living doc starts with a line naming the commit it was last checked
+  │ > against:
+  │ >
+  │ >     Checked: <full commit SHA>
+  │ 
+  │ On second thought, maybe we should be doing this at every series, as the first
+  │ commit (assuming there are living doc changes needed for the series)? That way
+  │ right after reading the cover letter, you could see in the first commit all the
+  │ different ways a series changes things.
+  └── aab03bf noreply@anthropic.com:
+      │ I like this a lot: the docs commit becomes a high-level summary of the
+      │ series, right after the cover letter. It also makes the periodic
+      │ refresh mostly a catch-up for commits made outside a series. One snag
+      │ with "first", though: links.
+      │ 
+      │   - In a Lilac repo, the build checks id: links, so a docs commit
+      │     placed first can't link to blocks that later commits add. That
+      │     commit would fail the build, and every commit must pass.
+      │ 
+      │   - Elsewhere, SHA permalinks to the series' new code can't be pinned
+      │     yet. The series' commits aren't on the remote, and their SHAs
+      │     change whenever the series is rewritten.
+      │ 
+      │ So I'd propose this:
+      │ 
+      │   1) The docs change goes in the LAST commit of the series, where
+      │      every link it needs resolves. The cover letter says to read it
+      │      first, as the first thing after the letter: "[patch N] updates
+      │      the living docs; read it first for what this series changes."
+      │ 
+      │   2) Links to code that the series adds aren't pinned to a SHA (or,
+      │      in Lilac, are ordinary id: links), and the commit doesn't bump
+      │      Checked. After the series merges, the next refresh pins them and
+      │      bumps Checked, and mostly finds the docs already current.
+      │ 
+      │ The alternative that keeps it first is to link only to code that
+      │ already exists on main, and have each later commit add the links to
+      │ its own new code. That spreads the doc change across the series, which
+      │ loses the single summary you want. Which do you prefer?
+      └── 298eb2a linus@ucla.edu:
+          │ > The alternative that keeps it first is to link only to code that
+          │ > already exists on main, and have each later commit add the links to
+          │ > its own new code. That spreads the doc change across the series, which
+          │ > loses the single summary you want. Which do you prefer?
+          │ 
+          │ Yeah see my reply 421c82f, maybe we just do this on releases only, as a separate
+          │ thing. Like we could label a particular 'next' as a release candidate, then run
+          │ this skill at that point in time. Then when it all looks good, we fast forward
+          │ main to next. The maintainer reserves the right to unilaterally
+          │ review/approve/generate these living doc updates.
+          └── ceb39d0 noreply@anthropic.com:
+                Done in v7: patch 2 refreshes only on a release candidate, in a new "When to refresh" section. As maintainer, you may review it as a series, approve it, or write it yourself. Patch 3 follows from this too: its fixes wait for a release candidate. Please check that part, which we didn't discuss.
+
+thread 96a5c17 on v6 2:aa3c949 doc/claude.org:1922-1925 (new), answered
+  96a5c17 linus@ucla.edu:
+  │ In [v6 patch 2:doc/claude.org:1922-1925]:
+  │ >   glossary, which must always describe the code as it is now. Use this when
+  │ >   the user asks to refresh, check, update, or write high-level docs, before or
+  │ >   after a release, when a design doc is accepted or implemented, or when
+  │ >   asked whether the docs still match the code.
+  │ 
+  │ Shouldn't we do this on every commit? Like why do it only on certain cases...?
+  │ 
+  │ EDIT: actually see my thread aaa129a
+  └── bde9d0b noreply@anthropic.com:
+      │ Agreed, and I'll answer it with aaa129a: the docs change would ride
+      │ along with each series that changes what a living doc says. The skill's
+      │ description would then also trigger while building a series, and the
+      │ periodic refresh stays as a catch-up for commits outside any series.
+      └── 421c82f linus@ucla.edu:
+          │ noreply wrote:
+          │ > Agreed, and I'll answer it with aaa129a: the docs change would ride
+          │ > along with each series that changes what a living doc says. The skill's
+          │ > description would then also trigger while building a series, and the
+          │ > periodic refresh stays as a catch-up for commits outside any series.
+          │ 
+          │ I just realised that because different series are not linear. So they'll have
+          │ differing views of the live docs. Maybe living docs should only be updated on a
+          │ release after all, because otherwise it might become conflict city in
+          │ integration branches that merge different series (like "next").
+          └── b0b2102 noreply@anthropic.com:
+                Done in v7, with aaa129a: ordinary series don't touch living docs, and the skill's description now triggers when preparing a release candidate.
+
+thread 0b2dfc4 on v6 2:aa3c949 doc/claude.org:1996-2000 (new), answered
+  0b2dfc4 linus@ucla.edu:
+  │ In [v6 patch 2:doc/claude.org:1996-2000]:
+  │ > The recurring idioms and patterns, such as error handling, how modules are
+  │ > laid out, naming, and design patterns like observers or builders. Give each
+  │ > a sentence on when to use it and a link to a canonical example to copy. If
+  │ > the code is moving from one pattern to another, say which one new code
+  │ > should use.
+  │ 
+  │ Mention how this section may also include programming-language specific things,
+  │ such as style guides for that language.
+  └── 60e99ff noreply@anthropic.com:
+      │ I'll add to the Conventions section:
+      │ 
+      │   It can also cover language-specific matters, such as the style
+      │   guide that the code follows for each language, and where it
+      │   departs from it.
+      └── 3566aa6 noreply@anthropic.com:
+            Done in v7: patch 2's Conventions section, as quoted.
+
+thread 5854d4a on v6 2:aa3c949 doc/claude.org:2004 (new), answered
+  5854d4a linus@ucla.edu:
+  │ In [v6 patch 2:doc/claude.org:2004]:
+  │ > One ADR per significant decision, numbered in order and never renumbered:
+  │ 
+  │ Note, the decision must be an _architectural_ decision.
+  └── 17ba609 noreply@anthropic.com:
+      │ I'll make that explicit:
+      │ 
+      │   One ADR per significant architectural decision: one that changes
+      │   the shape of the system, such as its pieces, their boundaries, how
+      │   they communicate, or where state lives.
+      │ 
+      │ I'll also say "architectural decisions" in the list of seven docs in
+      │ the prose, and in the design-docs skill's Decisions section.
+      └── ad3df23 noreply@anthropic.com:
+            Done in v7: patch 2's ADR section, its list of seven docs, and patch 1's "ADRs" section.
+
+thread 4e56b79 on v6 2:aa3c949 doc/claude.org:2023-2027 (new), answered
+  4e56b79 linus@ucla.edu:
+  │ In [v6 patch 2:doc/claude.org:2023-2027]:
+  │ > What must always stay true, and the non-obvious traps, such as an
+  │ > initialization order that matters or code that looks dead but is loaded
+  │ > dynamically. Link each one to the code that upholds it, and to the test that
+  │ > checks it if there is one. Mark those without a test as unchecked, so that
+  │ > they're candidates for one.
+  │ 
+  │ A good example of an invariant is performance targets (how long a test suite may
+  │ take in CI, how many max milliseconds a game render loop must fit under, how
+  │ long a server has before timing out, etc).
+  └── be42423 noreply@anthropic.com:
+      │ Good example. I'll add a sentence to the Invariants section:
+      │ 
+      │   Performance targets are invariants too, such as how long the test
+      │   suite may take in CI, how many milliseconds a frame may take to
+      │   render, or how long a server waits before timing out. Link each to
+      │   the benchmark or check that measures it.
+      └── fb6b65e noreply@anthropic.com:
+            Done in v7: patch 2's Invariants section, as quoted.
+
+thread ea0f270 on v6 2:aa3c949 doc/claude.org:2084-2085 (new), answered
+  ea0f270 linus@ucla.edu:
+  │ In [v6 patch 2:doc/claude.org:2084-2085]:
+  │ > 8. **Propose ADRs.** For each decision in a design doc that was accepted in
+  │ >    the range, add a Proposed ADR that links to it, unless one exists.
+  │ 
+  │ Again, DDs don't automatically spawn ADRs.
+  └── 752ed8c noreply@anthropic.com:
+      │ Right. I'll replace step 8 with:
+      │ 
+      │   8. Propose ADRs. For each architectural decision made in the range
+      │      that no ADR records, whether a design doc or a commit made it,
+      │      add a Proposed ADR. Link it to the design doc, if one led to it.
+      └── beaa43b noreply@anthropic.com:
+            Done in v7: patch 2's step 8, as quoted. Step 6 now looks for "a new architectural decision" too.
+
+thread abf3146 on v6 2:aa3c949 doc/claude.org:2101-2108 (new), answered
+  abf3146 linus@ucla.edu:
+  │ In [v6 patch 2:doc/claude.org:2101-2108]:
+  │ > 2026-12-01)". Then tell the user, briefly:
+  │ >
+  │ > - what changed in each doc, at that level,
+  │ > - which commits you had to read the diffs of, and why,
+  │ > - what you couldn't verify, and why,
+  │ > - any invariant that lost its test, or design doc whose status looks out of
+  │ >   date. Propose the status change; don't make it.
+  │ > #+end_src
+  │ 
+  │ With the power of ddx and hunk msgs, some of these could go into hunk msgs,
+  │ because prose text edits can touch so many different things so quickly (so it's
+  │ hard to say in the commit msg alone what changed easily for docs).
+  │ 
+  │ Can you tweak the existing ddx series skill to take the above into account for
+  │ what could be another good category for when to use hunk msgs during ddx layout?
+  └── 8d9eb97 noreply@anthropic.com:
+      │ Agreed. Two changes:
+      │ 
+      │ 1) In fresh-living-docs, the commit message for a doc keeps a short
+      │    summary at the level of the doc, and the claim-by-claim changes,
+      │    each with the commit that caused it, go in hunk messages where the
+      │    prose diff doesn't make them obvious.
+      │ 
+      │ 2) A new commit in this series adds a category to the ddx-series
+      │    skill's list of when to write a hunk message:
+      │ 
+      │      8) The hunk rewrites prose, and the diff hides what changed in
+      │         meaning, such as a reflowed paragraph, or a claim changed by a
+      │         few words in a long sentence. Say what changed in meaning, and
+      │         what didn't: "The only change in meaning is that sync now
+      │         depends on the cache. The rest is reflow."
+      └── a5972f2 noreply@anthropic.com:
+            Done in v7: both halves. Patch 2's "Reporting a refresh" puts claim-by-claim notes in hunk messages, and the new patch 4 adds category 8 to the ddx-series skill.
+
+thread 772a834 on v6 3:e3bbebe doc/claude.org:2167 (new), resolved, answered
+  772a834 linus@ucla.edu:
+  │ In [v6 patch 3:doc/claude.org:2167]:
+  │ >   audit commit, and read all code at that commit.
+  │ 
+  │ It may be that this is prohibitively expensive (because 1M token context window
+  │ is not enough). If you foresee this, then check the overall structure of things
+  │ and less so every single line of code. You'll have to do some heuristic-like
+  │ guessing to do this (essentially sampling intelligently). If you have better
+  │ ideas here I'm all ears.
+  └── 003fcd1 noreply@anthropic.com:
+      │ Right, "read all code" is wrong for a big repo. Here's what I'd put
+      │ in its place, as a "Scaling" section. Tell me if any of it seems off.
+      │ 
+      │   1) The mechanical checks stay complete. They're greps and file
+      │      lookups, not reading.
+      │ 
+      │   2) Checking claims doesn't need the whole codebase anyway: each
+      │      claim names the code it rests on, so the audit reads that code
+      │      and its immediate callers. The living docs are high-level, so
+      │      there are maybe tens to a few hundred claims.
+      │ 
+      │   3) Look for omissions from the structure, not the code bodies: the
+      │      directory tree, build manifests, and a symbol index (ctags, or
+      │      an LSP's workspace symbols), plus churn from git log --stat.
+      │ 
+      │   4) Fan out: give each doc, or each part of the architecture, to its
+      │      own subagent with a fresh context, and merge their findings. The
+      │      context window then limits one slice, not the whole audit.
+      │ 
+      │   5) When even that's too much, sample by risk instead of at random:
+      │      code with the most churn since the last audit, code changed by
+      │      commits with thin messages, claims without tests, and the claims
+      │      whose last check is oldest.
+      │ 
+      │   6) Rotate. Record an Audited SHA per section rather than per doc,
+      │      and audit the sections whose Audited SHA is oldest first, so that
+      │      a few months of audits cover everything.
+      │ 
+      │ 4 and 6 are the ideas I'd lean on most. 6 adds a line per section,
+      │ though, so say if that's too much bookkeeping.
+      └── 04bbf39 linus@ucla.edu:
+          │ noreply wrote:
+          │ > Right, "read all code" is wrong for a big repo. Here's what I'd put
+          │ > in its place, as a "Scaling" section. Tell me if any of it seems off.
+          │ >
+          │ >   1) The mechanical checks stay complete. They're greps and file
+          │ >      lookups, not reading.
+          │ >
+          │ >   2) Checking claims doesn't need the whole codebase anyway: each
+          │ >      claim names the code it rests on, so the audit reads that code
+          │ >      and its immediate callers. The living docs are high-level, so
+          │ >      there are maybe tens to a few hundred claims.
+          │ >
+          │ >   3) Look for omissions from the structure, not the code bodies: the
+          │ >      directory tree, build manifests, and a symbol index (ctags, or
+          │ >      an LSP's workspace symbols), plus churn from git log --stat.
+          │ >
+          │ >   4) Fan out: give each doc, or each part of the architecture, to its
+          │ >      own subagent with a fresh context, and merge their findings. The
+          │ >      context window then limits one slice, not the whole audit.
+          │ >
+          │ >   5) When even that's too much, sample by risk instead of at random:
+          │ >      code with the most churn since the last audit, code changed by
+          │ >      commits with thin messages, claims without tests, and the claims
+          │ >      whose last check is oldest.
+          │ >
+          │ >   6) Rotate. Record an Audited SHA per section rather than per doc,
+          │ >      and audit the sections whose Audited SHA is oldest first, so that
+          │ >      a few months of audits cover everything.
+          │ >
+          │ > 4 and 6 are the ideas I'd lean on most. 6 adds a line per section,
+          │ > though, so say if that's too much bookkeeping.
+          │ 
+          │ It's fine. Another thing to add, perhaps: if there are integration tests that
+          │ can be run, lean on them as well to check for overall behaviour (those tests
+          │ will have human-readable descriptions on them).
+          └── 07f5864 noreply@anthropic.com:
+                Done in v7: patch 3's new "Scaling" section has all six ideas, plus integration tests as item 4. Audited is now per section, and the audit leaves Checked alone.
+
+thread 3b1f636 on v6 3:e3bbebe doc/claude.org:2109-2252 (new), resolved, answered
+  3b1f636 linus@ucla.edu:
+  │ If the audit comes up empty (everything looks good), then engage in a "red team"
+  │ style audit. Try to find SOMETHING in the living docs (1 for each kind of living
+  │ doc) that is not true. Can you add a section for this?
+  └── bac81bc noreply@anthropic.com:
+      │ I'll add a "Red team" section before "Report":
+      │ 
+      │   If the audit finds nothing wrong, try harder before reporting that.
+      │   For each living doc, try to find one claim that isn't true. Look
+      │   first at absolute claims ("never", "always", "only"), claims about
+      │   edge cases or errors, claims without a test, and claims about code
+      │   that changed most since the last audit. For each, try to build a
+      │   counterexample from the code: a path, an input, or a caller that
+      │   breaks it.
+      │ 
+      │   Don't invent a false claim to have something to report. If a real
+      │   attempt finds nothing, report for each doc the claim that came
+      │   closest to failing, and why it holds.
+      │ 
+      │ The last paragraph matters to me: without it, "find SOMETHING" pushes
+      │ the audit toward flagging claims that are true.
+      └── d9d0c50 linus@ucla.edu:
+          │ noreply wrote:
+          │ > I'll add a "Red team" section before "Report":
+          │ >
+          │ >   If the audit finds nothing wrong, try harder before reporting that.
+          │ >   For each living doc, try to find one claim that isn't true. Look
+          │ >   first at absolute claims ("never", "always", "only"), claims about
+          │ >   edge cases or errors, claims without a test, and claims about code
+          │ >   that changed most since the last audit. For each, try to build a
+          │ >   counterexample from the code: a path, an input, or a caller that
+          │ >   breaks it.
+          │ >
+          │ >   Don't invent a false claim to have something to report. If a real
+          │ >   attempt finds nothing, report for each doc the claim that came
+          │ >   closest to failing, and why it holds.
+          │ >
+          │ > The last paragraph matters to me: without it, "find SOMETHING" pushes
+          │ > the audit toward flagging claims that are true.
+          │ 
+          │ SGTM
+          └── 19c4a27 noreply@anthropic.com:
+                Done in v7: patch 3's "Red team" section, as quoted.
+
+thread 6acb8a0 on v7 2:8993e92 hunk message 1:6
+  6acb8a0 linus@ucla.edu:
+  │ In [v7 patch 2], hunk message 1:6:
+  │ >     the release candidate now, instead of the merge-base with main.
+  │ 
+  │ Hmm, can you expand this to be not just "release candidate" but just changes to
+  │ main (or master --- basically the default branch)? Some repos don't have
+  │ explicit RCs and I want the skill to trigger on updates to main.
+  └── 447efdb noreply@anthropic.com:
+      │ Agreed. The conflicts we wanted to avoid come from series and
+      │ integration branches like next, not from the default branch, which
+      │ moves one merge at a time. So I'd make "When to refresh" say:
+      │ 
+      │   Refresh the living docs only for the default branch (main or
+      │   master), never in an ordinary series or on an integration branch
+      │   such as next. Refresh on whichever of these the repo uses:
+      │ 
+      │     - A release candidate: a commit on next that the user has chosen
+      │       to become the next release. Commit the refresh on top of it, and
+      │       the user fast-forwards the default branch to it.
+      │ 
+      │     - The default branch itself, after it moves (such as after a
+      │       series is merged into it). Commit the refresh on top of its tip,
+      │       before anything else is merged.
+      │ 
+      │ The Checked SHA (or its new name, see c309d0f), the refresh range, and
+      │ new docs would use that commit, and the description would trigger "when
+      │ the default branch moves, or when preparing a release". The prose
+      │ paragraph would cover both.
+      │ 
+      │ One caveat: a skill only triggers while Claude is already working, such
+      │ as right after it merges a series for you. To refresh on every push to
+      │ main without being asked, we'd need a hook or a scheduled routine on
+      │ top. That can be a follow-up if you want it.
+      └── d920d7a linus@ucla.edu:
+          │ noreply wrote:
+          │ > The Checked SHA (or its new name, see c309d0f), the refresh range, and
+          │ > new docs would use that commit, and the description would trigger "when
+          │ > the default branch moves, or when preparing a release". The prose
+          │ > paragraph would cover both.
+          │ 
+          │ SGTM
+          │ 
+          │ > One caveat: a skill only triggers while Claude is already working, such
+          │ > as right after it merges a series for you. To refresh on every push to
+          │ > main without being asked, we'd need a hook or a scheduled routine on
+          │ > top. That can be a follow-up if you want it.
+          │ 
+          │ Nah, we can do the hook or scheduled routine at some later point.
+          └── c900af7 noreply@anthropic.com:
+                Done in v8: patch 2 refreshes for the default branch, on a release candidate or on its tip after it moves, and patch 3 follows. The hook or routine is left for later, as the prose notes.
+
+thread c309d0f on v7 2:8993e92 claude/skills/fresh-living-docs/SKILL.md:53 (new)
+  c309d0f linus@ucla.edu:
+  │ In [v7 patch 2:claude/skills/fresh-living-docs/SKILL.md:53]:
+  │ >     Checked: <full commit SHA>
+  │ 
+  │ Instead of "Checked", should this be something like "Freshness-date"?
+  └── 2437d0d noreply@anthropic.com:
+      │ "Checked" is vague, I agree. It holds a commit, though, not a date,
+      │ and the commit is what makes the refresh cheap: it's the start of the
+      │ range to read. So I'd keep the SHA and add the date for people:
+      │ 
+      │     Fresh-as-of: <full commit SHA> (<commit date, YYYY-MM-DD>)
+      │ 
+      │ "Fresh-as-of" says what the line means: the doc described the code
+      │ correctly as of that commit. The date is the commit's own date, so it
+      │ can't disagree with the SHA. I'd rename it everywhere in patch 2 and
+      │ patch 3 (where the audit leaves it alone), and keep "Audited:" as it
+      │ is, since that one names an action, not a state.
+      │ 
+      │ Does "Fresh-as-of" work for you, or would you rather have a date
+      │ first, like "Freshness-date: 2026-12-17 (<SHA>)"?
+      └── e6dfca3 linus@ucla.edu:
+          │ noreply wrote:
+          │ > "Checked" is vague, I agree. It holds a commit, though, not a date,
+          │ > and the commit is what makes the refresh cheap: it's the start of the
+          │ > range to read. So I'd keep the SHA and add the date for people:
+          │ >
+          │ >     Fresh-as-of: <full commit SHA> (<commit date, YYYY-MM-DD>)
+          │ >
+          │ > "Fresh-as-of" says what the line means: the doc described the code
+          │ > correctly as of that commit. The date is the commit's own date, so it
+          │ > can't disagree with the SHA. I'd rename it everywhere in patch 2 and
+          │ > patch 3 (where the audit leaves it alone), and keep "Audited:" as it
+          │ > is, since that one names an action, not a state.
+          │ >
+          │ > Does "Fresh-as-of" work for you, or would you rather have a date
+          │ > first, like "Freshness-date: 2026-12-17 (<SHA>)"?
+          │ 
+          │ "Fresh-as-of" sounds fine. The YYYY-MM-DD doesn't have to be EXACTLY precise
+          │ because the SHA is the source of truth (it's really just to make it
+          │ human-friendly at first glance because SHAs need to first be dereferenced back
+          │ to their commit data).
+          │ 
+          └── 1820896 noreply@anthropic.com:
+                Done in v8: patch 2 uses "Fresh-as-of: <SHA> (<YYYY-MM-DD>)", and says the date is only for a first glance. Patch 3 uses the new name too.
+
+verdicts
+  v6 cover letter: good from linus@ucla.edu
+  v6 2:aa3c949 message: good from linus@ucla.edu
+  v7 cover letter: good from linus@ucla.edu
+  v7 1:1162628 message: good from linus@ucla.edu
+  v7 1:1162628 entry 2: good from linus@ucla.edu
+  v7 1:1162628 entry 3: good from linus@ucla.edu
+  v7 3:b6f7184 message: good from linus@ucla.edu
+  v7 3:b6f7184 entry 2: good from linus@ucla.edu
+  v7 3:b6f7184 entry 3: good from linus@ucla.edu
+  v7 4:cd36d6e message: good from linus@ucla.edu
+  v7 4:cd36d6e entry 2: good from linus@ucla.edu
+  v7 4:cd36d6e entry 3: good from linus@ucla.edu
+  v7 4:cd36d6e entry 4: good from linus@ucla.edu
+  v8 2:27542de message: good from linus@ucla.edu
+  v8 2:27542de entry 2: good from linus@ucla.edu
+  v8 2:27542de entry 3: good from linus@ucla.edu
+
+v9 of 3fec056, by noreply@anthropic.com
+
+cover letter
+    1  This version answers the review of v7, with two changes, in [patch 2]
+    2  and, where they reach it, [patch 3]:
+    3  
+    4    - Living docs are refreshed for the default branch, main or master:
+    5      on a release candidate, or on the branch's tip after it moves.
+    6    - "Checked:" is now "Fresh-as-of: <SHA> (<YYYY-MM-DD>)".
+    7  
+    8  [patch 1] and [patch 4] are unchanged since v7.
+    9  
+   10  The first three commits add the skills for the high-level docs that a
+   11  maintainer can review alongside the code. [patch 1] writes design docs,
+   12  which are snapshots. [patch 2] creates and refreshes the seven living
+   13  docs for the default branch. [patch 3] audits those living docs now and
+   14  then, in a different way from a refresh, so that it catches what a
+   15  refresh misses. [patch 4] adds a reason to write a hunk message, for
+   16  prose whose diff hides what changed in meaning.
+   17  
+   18    [patch 1] claude: add a skill for writing design docs
+   19    [patch 2] claude: add a skill for keeping living docs fresh
+   20    [patch 3] claude: add a skill for auditing living docs
+   21    [patch 4] claude: explain prose changes in ddx hunk messages
+   22  
+   23  v9 adds the trailers given on v8.
+
+commit 1 of 4: 68cfe03
+    1  claude: add a skill for writing design docs
+    2  
+    3  We're starting a small set of high-level docs that a maintainer can
+    4  review alongside the code, which now changes faster than maintainers
+    5  can read it. Seven of them will be living docs, kept accurate by a
+    6  later refresh skill. Design docs are the odd one out: point-in-time
+    7  records that nobody rewrites. They also cut across all the others, so
+    8  they're the most useful to read for their length, and get their own
+    9  skill first.
+   10  
+   11  Add a design-docs skill modeled on the design docs that we wrote by hand
+   12  for Lilac, with the open-question convention from ddx's. On top of
+   13  those, it adds SHA-pinned permalinks taken from the remote's main
+   14  branch, and a lifecycle in which only the user moves a doc to Accepted.
+   15  
+   16  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   17  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+ 1606  1606                  "\nFollow the ddx-series skill: publish them as a series, or as the next "
+ 1607  1607                  "version of the series they belong to, before you finish.")}))
+ 1608  1608  #+end_src
+       1609 +
+       1610 +** Writing design docs
+       1611 +:PROPERTIES:
+       1612 +:ID:       a5fa31fd-3382-4544-b59b-202f51e54f53
+       1613 +:END:
+       1614 +
+       1615 +Code now changes faster than its maintainers can read it. Authors still read
+       1616 +every line they write, but a maintainer who merges many changes doesn't, and
+       1617 +that has long been the norm (Linus Torvalds doesn't read every line he
+       1618 +merges). So we keep a small set of high-level docs that a maintainer can
+       1619 +review alongside the code. Seven of them are /living/ docs, which always
+       1620 +describe the code as it is now: an overview, the architecture, data and
+       1621 +state, conventions, architectural decisions (ADRs), invariants and sharp
+       1622 +edges, and a glossary. The eighth kind is the design doc, and it's
+       1623 +different: it records what we thought when we set out to solve one large
+       1624 +problem. It stays valuable because nobody corrects it afterward, so it's the
+       1625 +one kind of doc that a refresh must never rewrite.
+       1626 +
+       1627 +A design doc touches several of the living docs at once, as it moves pieces
+       1628 +around, adds state, or makes decisions, and it explains all of that in one
+       1629 +place, for one problem. That makes it the cheapest of the eight to read for
+       1630 +what it tells us, so it gets its own skill, written before the one that keeps
+       1631 +the living docs fresh.
+       1632 +
+       1633 +The skill follows the design docs that we wrote by hand for [[https://lilac.funloop.org][Lilac]]: their
+       1634 +template's headings (Objective, Background, Problem, Constraints, Solution
+       1635 +Design, and Alternatives considered), their optional "Future work" at the
+       1636 +end, their dated file names, and their index, a table of each doc's date,
+       1637 +link, and status. Their status can name the release that implemented the
+       1638 +design, which says more than a bare "Implemented". The design docs in
+       1639 +[[https://github.com/listx/ddx][ddx]] reuse the same template, and add a way to ask open questions that
+       1640 +the skill takes too: inline, where each question comes up, as numbered
+       1641 +Q and A pairs, instead of in a list at the end.
+       1642 +
+       1643 +The skill keeps design docs short and puts the objective first, because a
+       1644 +design doc that nobody finishes reading can't be reviewed. It asks for
+       1645 +alternatives that were really considered, since "why not the obvious
+       1646 +thing?" is the question that a later reader, human or AI, most needs
+       1647 +answered.
+       1648 +
+       1649 +Every claim about the existing code links to it with a permalink, which
+       1650 +names a commit SHA. A branch moves, so a link through it can point at code
+       1651 +that no longer says what the doc claims. The SHA has to be on the remote,
+       1652 +or the link doesn't resolve for anyone else, so the skill uses the
+       1653 +merge-base with the remote's main branch, and the doc records that SHA as
+       1654 +its base. The base also tells a later reader where to start diffing to see
+       1655 +what changed since the doc was written.
+       1656 +
+       1657 +In a Lilac repo, though, the skill links to blocks with Org ~id:~ links, as
+       1658 +our handwritten docs do. Lilac checks those links on every build, so a
+       1659 +block that a design doc names can't vanish silently. The doc still records
+       1660 +its base, so a reader can see the code as it was.
+       1661 +
+       1662 +File names start with the date, as in Lilac, instead of a number, as in
+       1663 +ddx. Two branches can both take the next number, but they can't collide on
+       1664 +a date and a slug, and the date still sorts the docs in the order they were
+       1665 +written.
+       1666 +
+       1667 +We write design docs together with Claude, but only we change a doc's
+       1668 +status to Accepted, Abandoned, or Superseded.
+       1669 +
+       1670 +A design doc and an ADR may be related, but neither implies the other. Not
+       1671 +every design doc makes an architectural decision, and an ADR can come
+       1672 +first, with a later design doc bending the codebase toward it. So the skill
+       1673 +only links the two when they're related, instead of deriving one from the
+       1674 +other.
+       1675 +
+       1676 +#+header: :tangle claude/skills/design-docs/SKILL.md
+       1677 +#+begin_src markdown
+       1678 +---
+       1679 +name: design-docs
+       1680 +description: >-
+       1681 +  Write and maintain design docs: dated, point-in-time records of how we
+       1682 +  decided to solve one large problem. Use this when the user asks for a design
+       1683 +  doc, a proposal, an RFC, or a plan to be written down, when a task is large
+       1684 +  enough to need one (it spans several components, changes data or state, or
+       1685 +  has more than one reasonable approach), or when updating the status or
+       1686 +  outcome of an existing design doc.
+       1687 +---
+       1688 +
+       1689 +# Design docs
+       1690 +
+       1691 +A design doc records what we thought when we set out to solve one large
+       1692 +problem. It's a snapshot, not a living doc: once accepted, its body is never
+       1693 +rewritten to match the code. Living docs (overview, architecture, data and
+       1694 +state, conventions, ADRs, invariants, glossary) describe the code as it is
+       1695 +now; a design doc explains how and why it got that way.
+       1696 +
+       1697 +## Where design docs live
+       1698 +
+       1699 +1. Follow the repo's existing convention if it has one. Look for directories
+       1700 +   such as `design`, `doc/design`, `docs/design`, `rfcs`, or `proposals`, and
+       1701 +   match their format, naming, and index.
+       1702 +2. Otherwise put them in a `design` directory beside the repo's other docs
+       1703 +   (at the top level if it has none), named `YYYY-MM-DD-<slug>.md` and dated
+       1704 +   the day the draft starts. The slug is a few lowercase words joined by
+       1705 +   hyphens.
+       1706 +3. Keep an index in that directory (`index.md`, or `index.org` in a literate
+       1707 +   repo) with a table of every design doc, newest first: its date, a link to
+       1708 +   it, and its status. Add a row for each new doc, and update the status
+       1709 +   there whenever it changes in the doc.
+       1710 +4. In a literate repo (one with a `Lilac.toml`), write the doc as an Org
+       1711 +   document instead, and follow the `lilac-literate-programming` skill. It
+       1712 +   tangles no code; it only gets woven. Don't list it in the `index` block of
+       1713 +   `design/index.org`, which holds only the template: design docs are
+       1714 +   historical, so they stay out of the site contents, and the table is how
+       1715 +   readers find them.
+       1716 +
+       1717 +## Permalinks
+       1718 +
+       1719 +Link every claim about existing code to the code, with a permalink pinned to
+       1720 +a commit SHA. Never link through a branch name: branches move.
+       1721 +
+       1722 +- Use a commit that's on the remote, or the link won't resolve for anyone
+       1723 +  else. Take the merge-base of the current commit and the remote's main branch
+       1724 +  (`git merge-base HEAD origin/main`, or in jj,
+       1725 +  `jj log -r 'heads(::@ & ::main@origin)' --no-graph -T commit_id`).
+       1726 +- Record that SHA as the doc's `Base`, and use it for every link in the doc.
+       1727 +- For a GitHub remote, link as
+       1728 +  `https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<start>-L<end>`. For
+       1729 +  other hosts, use their equivalent. With no web host, write
+       1730 +  `<path>:<start>-<end>@<short-sha>`.
+       1731 +- Link to the smallest range that supports the claim: a function, not a file.
+       1732 +- In a literate repo, link to the block instead, with an Org link such as
+       1733 +  `[[id:<doc-id>::<block-name>][<block-name>]]`, so that Lilac checks it.
+       1734 +  Still record the `Base`.
+       1735 +
+       1736 +## Template
+       1737 +
+       1738 +Keep the whole doc readable in about ten minutes. Most docs need only a page
+       1739 +or two. Cut background before cutting alternatives.
+       1740 +
+       1741 +```markdown
+       1742 +# <Title: the problem or the change, not the solution's code name>
+       1743 +
+       1744 +- Status: Draft
+       1745 +- Base: <full commit SHA>
+       1746 +- ADRs: <links to related ADRs, if any>
+       1747 +
+       1748 +## Objective
+       1749 +
+       1750 +What we want to achieve, in a few sentences, or as a short numbered list of
+       1751 +the questions that this doc answers. A reader who stops here should know
+       1752 +what the doc is for.
+       1753 +
+       1754 +## Background
+       1755 +
+       1756 +What a reader needs in order to follow the rest: how the code works today,
+       1757 +with permalinks, and any prior art. Give separate topics their own
+       1758 +subheadings.
+       1759 +
+       1760 +## Problem
+       1761 +
+       1762 +What hurts, for whom, and how we know. Link to the code involved.
+       1763 +
+       1764 +## Constraints
+       1765 +
+       1766 +What any solution must do or must respect. Under a "Non-goals" subheading,
+       1767 +list what a reader might reasonably expect this to solve but that it won't.
+       1768 +
+       1769 +## Solution Design
+       1770 +
+       1771 +The main section: the design that solves the problem and achieves the
+       1772 +objective. Give each part of the design its own subheading. Name the pieces
+       1773 +that change and how they interact, and discuss each risk next to the part
+       1774 +it affects. If the structure changes, include a before-and-after diagram as
+       1775 +source (see below).
+       1776 +
+       1777 +## Alternatives considered
+       1778 +
+       1779 +Each real alternative, and why we rejected it. Include doing nothing.
+       1780 +
+       1781 +## Future work
+       1782 +
+       1783 +Optional. Follow-ups that this design makes possible or leaves for later,
+       1784 +one subheading each.
+       1785 +```
+       1786 +
+       1787 +## Open questions
+       1788 +
+       1789 +Write each open question where it comes up, as a paragraph starting with
+       1790 +**Q<n>:**, followed by an empty paragraph starting with **A<n>:** for the
+       1791 +user's answer. Once a question is answered, fold the answer into the
+       1792 +surrounding prose and remove the pair. Number the questions from 1 within
+       1793 +each doc, and never reuse a number.
+       1794 +
+       1795 +## Diagrams
+       1796 +
+       1797 +Draw a diagram only where structure changes: which pieces exist and what
+       1798 +depends on what, or how state moves. Write it as source in a fenced code
+       1799 +block, so that it diffs like text. Use the diagram language the repo already
+       1800 +uses (Mermaid, D2, PlantUML); otherwise use Graphviz DOT. Keep each diagram
+       1801 +under about a dozen nodes, and name nodes the same way the code does.
+       1802 +
+       1803 +## Writing it
+       1804 +
+       1805 +- Read the code before writing about it. Every statement about the current
+       1806 +  state needs a permalink; if you can't find the code that supports it, don't
+       1807 +  state it.
+       1808 +- Keep what is from what we propose: "Background" holds facts about the
+       1809 +  code, and "Solution Design" holds what we intend.
+       1810 +- Only list alternatives that someone could seriously choose, and give each
+       1811 +  one the strongest case for it before saying why we rejected it.
+       1812 +- When the user hasn't decided something, ask it as an open question. Don't
+       1813 +  pick an answer and present it as settled.
+       1814 +- Show the user the draft and ask for their review before committing it.
+       1815 +
+       1816 +## Status and lifecycle
+       1817 +
+       1818 +A design doc's status is one of:
+       1819 +
+       1820 +- **Draft**: still being written.
+       1821 +- **Proposed**: ready for review.
+       1822 +- **Accepted**: we've agreed to build it.
+       1823 +- **Implemented in <release>**: built, and shipped in that release (or
+       1824 +  "Implemented in <commit>" if the repo has no releases). An Outcome line
+       1825 +  says how it went.
+       1826 +- **Partially implemented in <release>**: some of it is built. Say which
+       1827 +  part, in the status or in an Outcome line.
+       1828 +- **Abandoned**: we won't build it. An Outcome line says why.
+       1829 +- **Superseded by <link>**: a later design doc replaces it.
+       1830 +
+       1831 +Link the release to its release notes if the repo has them.
+       1832 +
+       1833 +Only the user changes a status to Accepted, Abandoned, or Superseded. You can
+       1834 +propose a change, but don't make it on your own.
+       1835 +
+       1836 +Until a doc is accepted, edit it freely. After that, change only:
+       1837 +
+       1838 +- the Status line, and the doc's row in the index,
+       1839 +- the ADRs line,
+       1840 +- an Outcome line, added below the ADRs line, which says in a sentence
+       1841 +  or two what was actually built and where it differs from the design, with
+       1842 +  permalinks pinned to the commit that finished the work,
+       1843 +- typos and broken links.
+       1844 +
+       1845 +If the design itself changes, write a new design doc that supersedes the old
+       1846 +one, and link the two both ways.
+       1847 +
+       1848 +## ADRs
+       1849 +
+       1850 +A design doc and an ADR (a short, living record of one architectural
+       1851 +decision) may be related, but neither implies the other. A design doc that
+       1852 +makes an architectural decision may lead to an ADR. An ADR may also come
+       1853 +first, and a later design doc then bends the codebase toward it. When the
+       1854 +two are related, link them both ways, and list the ADRs on the design doc's
+       1855 +ADRs line.
+       1856 +#+end_src
+
+@@ claude/skills/design-docs/SKILL.md (new file) @@
+          1 +---
+          2 +name: design-docs
+          3 +description: >-
+          4 +  Write and maintain design docs: dated, point-in-time records of how we
+          5 +  decided to solve one large problem. Use this when the user asks for a design
+          6 +  doc, a proposal, an RFC, or a plan to be written down, when a task is large
+          7 +  enough to need one (it spans several components, changes data or state, or
+          8 +  has more than one reasonable approach), or when updating the status or
+          9 +  outcome of an existing design doc.
+         10 +---
+         11 +
+         12 +# Design docs
+         13 +
+         14 +A design doc records what we thought when we set out to solve one large
+         15 +problem. It's a snapshot, not a living doc: once accepted, its body is never
+         16 +rewritten to match the code. Living docs (overview, architecture, data and
+         17 +state, conventions, ADRs, invariants, glossary) describe the code as it is
+         18 +now; a design doc explains how and why it got that way.
+         19 +
+         20 +## Where design docs live
+         21 +
+         22 +1. Follow the repo's existing convention if it has one. Look for directories
+         23 +   such as `design`, `doc/design`, `docs/design`, `rfcs`, or `proposals`, and
+         24 +   match their format, naming, and index.
+         25 +2. Otherwise put them in a `design` directory beside the repo's other docs
+         26 +   (at the top level if it has none), named `YYYY-MM-DD-<slug>.md` and dated
+         27 +   the day the draft starts. The slug is a few lowercase words joined by
+         28 +   hyphens.
+         29 +3. Keep an index in that directory (`index.md`, or `index.org` in a literate
+         30 +   repo) with a table of every design doc, newest first: its date, a link to
+         31 +   it, and its status. Add a row for each new doc, and update the status
+         32 +   there whenever it changes in the doc.
+         33 +4. In a literate repo (one with a `Lilac.toml`), write the doc as an Org
+         34 +   document instead, and follow the `lilac-literate-programming` skill. It
+         35 +   tangles no code; it only gets woven. Don't list it in the `index` block of
+         36 +   `design/index.org`, which holds only the template: design docs are
+         37 +   historical, so they stay out of the site contents, and the table is how
+         38 +   readers find them.
+         39 +
+         40 +## Permalinks
+         41 +
+         42 +Link every claim about existing code to the code, with a permalink pinned to
+         43 +a commit SHA. Never link through a branch name: branches move.
+         44 +
+         45 +- Use a commit that's on the remote, or the link won't resolve for anyone
+         46 +  else. Take the merge-base of the current commit and the remote's main branch
+         47 +  (`git merge-base HEAD origin/main`, or in jj,
+         48 +  `jj log -r 'heads(::@ & ::main@origin)' --no-graph -T commit_id`).
+         49 +- Record that SHA as the doc's `Base`, and use it for every link in the doc.
+         50 +- For a GitHub remote, link as
+         51 +  `https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<start>-L<end>`. For
+         52 +  other hosts, use their equivalent. With no web host, write
+         53 +  `<path>:<start>-<end>@<short-sha>`.
+         54 +- Link to the smallest range that supports the claim: a function, not a file.
+         55 +- In a literate repo, link to the block instead, with an Org link such as
+         56 +  `[[id:<doc-id>::<block-name>][<block-name>]]`, so that Lilac checks it.
+         57 +  Still record the `Base`.
+         58 +
+         59 +## Template
+         60 +
+         61 +Keep the whole doc readable in about ten minutes. Most docs need only a page
+         62 +or two. Cut background before cutting alternatives.
+         63 +
+         64 +```markdown
+         65 +# <Title: the problem or the change, not the solution's code name>
+         66 +
+         67 +- Status: Draft
+         68 +- Base: <full commit SHA>
+         69 +- ADRs: <links to related ADRs, if any>
+         70 +
+         71 +## Objective
+         72 +
+         73 +What we want to achieve, in a few sentences, or as a short numbered list of
+         74 +the questions that this doc answers. A reader who stops here should know
+         75 +what the doc is for.
+         76 +
+         77 +## Background
+         78 +
+         79 +What a reader needs in order to follow the rest: how the code works today,
+         80 +with permalinks, and any prior art. Give separate topics their own
+         81 +subheadings.
+         82 +
+         83 +## Problem
+         84 +
+         85 +What hurts, for whom, and how we know. Link to the code involved.
+         86 +
+         87 +## Constraints
+         88 +
+         89 +What any solution must do or must respect. Under a "Non-goals" subheading,
+         90 +list what a reader might reasonably expect this to solve but that it won't.
+         91 +
+         92 +## Solution Design
+         93 +
+         94 +The main section: the design that solves the problem and achieves the
+         95 +objective. Give each part of the design its own subheading. Name the pieces
+         96 +that change and how they interact, and discuss each risk next to the part
+         97 +it affects. If the structure changes, include a before-and-after diagram as
+         98 +source (see below).
+         99 +
+        100 +## Alternatives considered
+        101 +
+        102 +Each real alternative, and why we rejected it. Include doing nothing.
+        103 +
+        104 +## Future work
+        105 +
+        106 +Optional. Follow-ups that this design makes possible or leaves for later,
+        107 +one subheading each.
+        108 +```
+        109 +
+        110 +## Open questions
+        111 +
+        112 +Write each open question where it comes up, as a paragraph starting with
+        113 +**Q<n>:**, followed by an empty paragraph starting with **A<n>:** for the
+        114 +user's answer. Once a question is answered, fold the answer into the
+        115 +surrounding prose and remove the pair. Number the questions from 1 within
+        116 +each doc, and never reuse a number.
+        117 +
+        118 +## Diagrams
+        119 +
+        120 +Draw a diagram only where structure changes: which pieces exist and what
+        121 +depends on what, or how state moves. Write it as source in a fenced code
+        122 +block, so that it diffs like text. Use the diagram language the repo already
+        123 +uses (Mermaid, D2, PlantUML); otherwise use Graphviz DOT. Keep each diagram
+        124 +under about a dozen nodes, and name nodes the same way the code does.
+        125 +
+        126 +## Writing it
+        127 +
+        128 +- Read the code before writing about it. Every statement about the current
+        129 +  state needs a permalink; if you can't find the code that supports it, don't
+        130 +  state it.
+        131 +- Keep what is from what we propose: "Background" holds facts about the
+        132 +  code, and "Solution Design" holds what we intend.
+        133 +- Only list alternatives that someone could seriously choose, and give each
+        134 +  one the strongest case for it before saying why we rejected it.
+        135 +- When the user hasn't decided something, ask it as an open question. Don't
+        136 +  pick an answer and present it as settled.
+        137 +- Show the user the draft and ask for their review before committing it.
+        138 +
+        139 +## Status and lifecycle
+        140 +
+        141 +A design doc's status is one of:
+        142 +
+        143 +- **Draft**: still being written.
+        144 +- **Proposed**: ready for review.
+        145 +- **Accepted**: we've agreed to build it.
+        146 +- **Implemented in <release>**: built, and shipped in that release (or
+        147 +  "Implemented in <commit>" if the repo has no releases). An Outcome line
+        148 +  says how it went.
+        149 +- **Partially implemented in <release>**: some of it is built. Say which
+        150 +  part, in the status or in an Outcome line.
+        151 +- **Abandoned**: we won't build it. An Outcome line says why.
+        152 +- **Superseded by <link>**: a later design doc replaces it.
+        153 +
+        154 +Link the release to its release notes if the repo has them.
+        155 +
+        156 +Only the user changes a status to Accepted, Abandoned, or Superseded. You can
+        157 +propose a change, but don't make it on your own.
+        158 +
+        159 +Until a doc is accepted, edit it freely. After that, change only:
+        160 +
+        161 +- the Status line, and the doc's row in the index,
+        162 +- the ADRs line,
+        163 +- an Outcome line, added below the ADRs line, which says in a sentence
+        164 +  or two what was actually built and where it differs from the design, with
+        165 +  permalinks pinned to the commit that finished the work,
+        166 +- typos and broken links.
+        167 +
+        168 +If the design itself changes, write a new design doc that supersedes the old
+        169 +one, and link the two both ways.
+        170 +
+        171 +## ADRs
+        172 +
+        173 +A design doc and an ADR (a short, living record of one architectural
+        174 +decision) may be related, but neither implies the other. A design doc that
+        175 +makes an architectural decision may lead to an ADR. An ADR may also come
+        176 +first, and a later design doc then bends the codebase toward it. When the
+        177 +two are related, link them both ways, and list the ADRs on the design doc's
+        178 +ADRs line.
+
+  threads on this commit in earlier versions
+
+    thread 2d834ff on v6 1:c1d5ae8 doc/claude.org:1615 (new), answered
+      2d834ff linus@ucla.edu:
+      │ In [v6 patch 1:doc/claude.org:1615]:
+      │ > Code now changes faster than we can read it, so we keep a small set of
+      │ 
+      │ Clarification: code authors are expected to still read all of their code. The
+      │ *maintainers* of code don't read every line (e.g., Torvalds doesn't read all
+      │ code he merges --- this has been the norm for a long time there).
+      └── e70d055 noreply@anthropic.com:
+          │ Good point. I'll reword the opening so it's about maintainers:
+          │ 
+          │   Code now changes faster than its maintainers can read it. Authors
+          │   still read every line they write, but a maintainer who merges many
+          │   changes doesn't, and that has long been the norm (Linus Torvalds
+          │   doesn't read every line he merges). So we keep a small set of
+          │   high-level docs that a maintainer can review alongside the code.
+          │ 
+          │ I'll fix the same idea in the commit messages and cover letter, which
+          │ say "in place of code".
+          └── ae12244 noreply@anthropic.com:
+                Done in v7: patch 1's opening is about maintainers, and its commit message says "alongside the code".
+
+    thread 7db45e4 on v6 1:c1d5ae8 doc/claude.org:1664-1666 (new), answered
+      7db45e4 linus@ucla.edu:
+      │ In [v6 patch 1:doc/claude.org:1664-1666]:
+      │ > Claude drafts the doc, but only we decide its status. A design doc marked
+      │ > "Accepted" is a promise about what we'll build, and Claude can't make that
+      │ > promise for us.
+      │ 
+      │ Well, technically DD's would be co-authored with heavy input from the human.
+      │ 
+      │ You can drop the emphasis on Claude making promises, it's irrelevant.
+      └── daf34f0 linus@ucla.edu:
+          │ linus wrote:
+          │ > In [v6 patch 1:doc/claude.org:1664-1666]:
+          │ >> Claude drafts the doc, but only we decide its status. A design doc marked
+          │ >> "Accepted" is a promise about what we'll build, and Claude can't make that
+          │ >> promise for us.
+          │ >
+          │ > Well, technically DD's would be co-authored with heavy input from the human.
+          │ >
+          │ > You can drop the emphasis on Claude making promises, it's irrelevant.
+          │ 
+          │ Oh I think you meant that Claude can't accept a DD on its own. I do agree with
+          │ that.
+          └── 919ea25 noreply@anthropic.com:
+              │ Yes, that's what I meant: Claude can't accept a DD on its own. I'll
+              │ drop the promise and replace the paragraph with:
+              │ 
+              │   We write design docs together with Claude, but only we change a
+              │   doc's status to Accepted, Abandoned, or Superseded.
+              └── c85cb40 noreply@anthropic.com:
+                    Done in v7: patch 1 now says only that we change a doc's status to Accepted, Abandoned, or Superseded.
+
+    thread c2d0df1 on v6 1:c1d5ae8 doc/claude.org:1842-1843 (new), answered
+      c2d0df1 linus@ucla.edu:
+      │ In [v6 patch 1:doc/claude.org:1842-1843]:
+      │ > When a doc is accepted, each significant decision in it should also be
+      │ > recorded as an ADR, if the repo keeps ADRs. ADRs are short and living, and
+      │ 
+      │ Not true. Not all DD's result in changing the architecture. Maybe ADRs often
+      │ come out of DDs, but it could also be the reverse too. An ADR might come with
+      │ the idea first, and a DD could be bending the codebase a little bit to align
+      │ more with the ADR (which could be a sweeping, purely architectural change, or
+      │ something else).
+      └── 09a2aed noreply@anthropic.com:
+          │ Agreed, I made the link one-way and automatic. I'll rewrite the
+          │ skill's "Decisions" section as:
+          │ 
+          │   A design doc and an ADR may be related, but neither implies the
+          │   other. A design doc that makes an architectural decision may lead
+          │   to an ADR. An ADR may also come first, and a later design doc then
+          │   bends the codebase toward it. When the two are related, link them
+          │   both ways.
+          │ 
+          │ The template's "Decisions:" line becomes "ADRs: <links to related
+          │ ADRs, if any>", and the prose before the block stops saying that
+          │ accepted docs produce ADRs.
+          └── ba11b23 noreply@anthropic.com:
+                Done in v7: patch 1's prose and its "ADRs" section say that neither implies the other, and the template's line is now "ADRs:".
+
+commit 2 of 4: 2ddd010
+    1  claude: add a skill for keeping living docs fresh
+    2  
+    3  The previous commit covered design docs, which never change after the
+    4  fact. The other six kinds of high-level doc, plus a log of ADRs, must
+    5  always match the code, and the code now changes faster than we can
+    6  reread them.
+    7  
+    8  Add a fresh-living-docs skill that creates those seven docs and
+    9  refreshes them for the default branch: on a release candidate, or on
+   10  the branch's tip after it moves. We don't refresh in series, because
+   11  series merge in any order, and doc changes in each would conflict on
+   12  "next". Each doc records the commit it was last fresh as of. A refresh
+   13  reads the commit messages since then, which already say why each
+   14  change was made, along with the files each commit changed. It checks
+   15  only the claims that those commits could have broken, and reads a diff
+   16  only when the message and file list aren't enough, or to fix a link.
+   17  It keeps the diff of the docs small, since that diff is what we review.
+   18  
+   19  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   20  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+Changed since v7, answering your threads:
+
+  - Refreshes are for the default branch, main or master (6acb8a0):
+    on a release candidate, or on the branch's tip after it moves.
+    "When to refresh" calls either one the target, and the skill's
+    description now triggers when the default branch moves. The prose
+    covers both, and notes that a hook or routine may come later.
+  - "Checked:" is now "Fresh-as-of: <SHA> (<YYYY-MM-DD>)" (c309d0f).
+    The skill says the SHA is the source of truth and the date is
+    only for a first glance, and the prose explains the line.
+
+The commit message now says "for the default branch" instead of "on
+a release candidate".
+
+@@ doc/claude.org @@
+ 1854  1854  two are related, link them both ways, and list the ADRs on the design doc's
+ 1855  1855  ADRs line.
+ 1856  1856  #+end_src
+       1857 +
+       1858 +** Keeping living docs fresh
+       1859 +:PROPERTIES:
+       1860 +:ID:       2852b384-4dfb-404f-aa03-d1cfccbe354c
+       1861 +:END:
+       1862 +
+       1863 +The [[id:a5fa31fd-3382-4544-b59b-202f51e54f53][design-docs skill]] covers the one kind of high-level doc that never
+       1864 +changes after the fact. This skill covers the other seven, the living docs,
+       1865 +which must always describe the code as it is now:
+       1866 +
+       1867 +  1) Overview: what the project does, and the main problems it solves.
+       1868 +
+       1869 +  2) Architecture: the main pieces, how they depend on each other, and a few
+       1870 +     key flows through them.
+       1871 +
+       1872 +  3) Data and state: the main entities, where state lives, and who changes
+       1873 +     it.
+       1874 +
+       1875 +  4) Conventions: the idioms and patterns the code uses, each with an
+       1876 +     example to copy.
+       1877 +
+       1878 +  5) Decisions: a log of lightweight ADRs, one per architectural decision.
+       1879 +
+       1880 +  6) Invariants and sharp edges: what must stay true, and the traps.
+       1881 +
+       1882 +  7) Glossary: domain terms mapped to code identifiers.
+       1883 +
+       1884 +One skill covers all seven, because keeping them fresh is the same job for
+       1885 +each: find what changed in the code since the doc was last checked, and
+       1886 +make the doc true again. Only what each doc holds differs, and that fits in
+       1887 +a short section per doc.
+       1888 +
+       1889 +We refresh the living docs only for the default branch (~main~ or
+       1890 +~master~), not in every series. Series are reviewed and merged in any
+       1891 +order, so each would have its own view of the docs, and an integration
+       1892 +branch such as ~next~ that merges several of them would be full of
+       1893 +conflicts in the docs. The default branch moves one merge at a time, so it
+       1894 +has no such problem. In a repo with release candidates, as ours with ~next~,
+       1895 +we mark a commit on ~next~ as a release candidate, refresh the docs there,
+       1896 +and once they look good, fast-forward ~main~ to it. A fast-forward keeps the
+       1897 +SHAs, so the links pinned to the release candidate end up on ~main~. A repo
+       1898 +without release candidates refreshes on the tip of its default branch after
+       1899 +it moves instead. Either way, as maintainers, we may review, approve, or
+       1900 +write these updates ourselves, without the usual series review.
+       1901 +
+       1902 +The skill only triggers while Claude is already working, such as right
+       1903 +after it merges a series for us. Refreshing on every push without being
+       1904 +asked would need a hook or a scheduled routine, which we may add later.
+       1905 +
+       1906 +Each doc's ~Fresh-as-of~ line names the commit that the doc last described
+       1907 +correctly, and that commit's date. The SHA is what the refresh uses, as the
+       1908 +start of the range to read. The date is only there so that a reader can see
+       1909 +at a glance how fresh the doc is, without looking the SHA up.
+       1910 +
+       1911 +Each doc records the commit it was last checked against. That SHA is what
+       1912 +makes a refresh cheap: instead of rereading the whole codebase, Claude
+       1913 +reads the commits since then, and checks only the claims that those commits
+       1914 +could have made false. The same SHA pins every permalink in the doc, so a
+       1915 +link always shows the code that the doc was checked against.
+       1916 +
+       1917 +Claude reads those commits' messages and the lists of files they changed,
+       1918 +not their diffs. The
+       1919 +[[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]] already has every message say why the change was made
+       1920 +and what it decided, which is the level that the living docs work at, while
+       1921 +a diff is mostly detail below it. Most commits touch no living doc at all,
+       1922 +and their messages say so at a glance. Claude falls back to a commit's diff
+       1923 +only when the message and the file list together aren't enough, and to find
+       1924 +the new lines of code that a link should point to. The file list is what
+       1925 +catches a side effect that the message leaves out: a commit that says it
+       1926 +fixes a parser but also changes the storage code is worth a closer look.
+       1927 +In exchange for trusting the history, each change to a doc can cite the
+       1928 +commit that caused it.
+       1929 +
+       1930 +We review a refresh by reading the diff of the docs, so the skill keeps that
+       1931 +diff small. It leaves alone prose that's still true, keeps the order of
+       1932 +sections and diagram nodes, and doesn't reword for style. A diff that's
+       1933 +only a new SHA says "checked, nothing changed", and that's a useful result.
+       1934 +
+       1935 +Checking what the docs say is the easy half. The hard half is noticing what
+       1936 +they don't say yet, such as a new component or a new kind of state, because
+       1937 +there's no sentence to compare against the code. So the skill makes Claude
+       1938 +read the commit messages a second time, asking for each doc what it should
+       1939 +now say that it doesn't.
+       1940 +
+       1941 +ADRs are the one living doc that grows instead of being rewritten. Each
+       1942 +entry is a record of an architectural decision, like a small design doc, so a reversed
+       1943 +decision gets a new entry that supersedes the old one. Like design docs'
+       1944 +statuses, accepting an ADR is our call, so Claude only proposes them.
+       1945 +
+       1946 +#+header: :tangle claude/skills/fresh-living-docs/SKILL.md
+       1947 +#+begin_src markdown
+       1948 +---
+       1949 +name: fresh-living-docs
+       1950 +description: >-
+       1951 +  Create or refresh a repo's living docs: the overview, architecture, data
+       1952 +  and state, conventions, decisions (ADRs), invariants and sharp edges, and
+       1953 +  glossary, which must always describe the code as it is now. Use this when
+       1954 +  the user asks to refresh, check, update, or write high-level docs, when
+       1955 +  the default branch (main or master) moves, such as after merging a series
+       1956 +  into it, when preparing a release, or when asked whether the docs still
+       1957 +  match the code.
+       1958 +---
+       1959 +
+       1960 +# Keeping living docs fresh
+       1961 +
+       1962 +A repo's high-level docs come in two kinds. Design docs are point-in-time
+       1963 +records, handled by the `design-docs` skill; never rewrite them here. The
+       1964 +seven living docs below describe the code as it is now, and a refresh makes
+       1965 +them true again after the code changes. Humans review the code through these
+       1966 +docs, so they hold only what a reviewer needs; anything deeper is left to
+       1967 +searching the code.
+       1968 +
+       1969 +## When to refresh
+       1970 +
+       1971 +Refresh the living docs only for the default branch (`main` or `master`),
+       1972 +on whichever of these the repo uses. Call that commit the target.
+       1973 +
+       1974 +- A release candidate: a commit on the integration branch (such as `next`)
+       1975 +  that the user has chosen to become the next release. Commit the refresh
+       1976 +  on top of it. Once the user is happy with the docs, they fast-forward the
+       1977 +  default branch to it.
+       1978 +- The default branch itself, after it moves, such as after a series is
+       1979 +  merged into it. Commit the refresh on top of its tip, before anything else
+       1980 +  is merged.
+       1981 +
+       1982 +Rules for both:
+       1983 +
+       1984 +- Don't change living docs in an ordinary series, even one that makes them
+       1985 +  wrong, or on an integration branch outside a release candidate. Series
+       1986 +  merge in any order, so their doc changes would conflict.
+       1987 +- The user is the maintainer of the docs. They may review the refresh as a
+       1988 +  series, approve it directly, or write it themselves. Ask which, if they
+       1989 +  haven't said.
+       1990 +
+       1991 +## Where the docs live
+       1992 +
+       1993 +1. Follow the repo's existing convention if it has one.
+       1994 +2. Otherwise put them beside the repo's other docs (at the top level if it
+       1995 +   has none), as `overview`, `architecture`, `data`, `conventions`,
+       1996 +   `invariants`, and `glossary`, plus a `decisions` directory with one file
+       1997 +   per ADR and an index. Use `.md`, or `.org` in a literate repo.
+       1998 +3. In a literate repo (one with a `Lilac.toml`), follow the
+       1999 +   `lilac-literate-programming` skill. Unlike design docs, living docs are
+       2000 +   current, so list them in the `index` block of their `index.org`, where
+       2001 +   they appear in the site contents. If the repo already has a glossary
+       2002 +   (such as Org glossary terms in its docs), extend that instead of starting
+       2003 +   a new one.
+       2004 +
+       2005 +## The Fresh-as-of line and links
+       2006 +
+       2007 +Each living doc starts with a line naming the commit that it last described
+       2008 +correctly, and that commit's date:
+       2009 +
+       2010 +    Fresh-as-of: <full commit SHA> (<YYYY-MM-DD>)
+       2011 +
+       2012 +- Use the target's commit. It must be on the remote, or the links won't
+       2013 +  resolve for anyone else, so ask the user to push it if it isn't. When the
+       2014 +  default branch is fast-forwarded to a release candidate, that commit lands
+       2015 +  on it with the same SHA.
+       2016 +- The SHA is the source of truth. The date is only for a reader's first
+       2017 +  glance, so the commit's date (`git show -s --format=%cs <sha>`) is enough.
+       2018 +- Pin every permalink in the doc to that SHA, linking to the smallest range
+       2019 +  that supports the claim, as the `design-docs` skill describes. In a
+       2020 +  literate repo, link to blocks with Org `id:` links instead.
+       2021 +- Bump the SHA on every refresh, even when nothing else in the doc changes.
+       2022 +
+       2023 +## The seven docs
+       2024 +
+       2025 +Describe something only if a reviewer of a change would need it to notice
+       2026 +that the change broke something. Keep diagrams as source in the doc, in the
+       2027 +diagram language the repo already uses, otherwise Graphviz DOT, under about
+       2028 +a dozen nodes each, with nodes named as the code names them.
+       2029 +
+       2030 +### Overview
+       2031 +
+       2032 +What the project is, who it's for, and the main problems it solves, each
+       2033 +linked to where the code handles it. Diagram: the system as one node, with
+       2034 +the users and external systems around it.
+       2035 +
+       2036 +### Architecture
+       2037 +
+       2038 +The main pieces, what each is responsible for (linked to its code), and how
+       2039 +they depend on each other. Then two or three key flows, each a numbered
+       2040 +path through those pieces for one representative operation. Diagram: one
+       2041 +graph of the pieces and their dependencies, plus one copy per flow with
+       2042 +that flow's edges numbered and highlighted.
+       2043 +
+       2044 +### Data and state
+       2045 +
+       2046 +The main entities and how they relate, where state lives (database, files,
+       2047 +memory, caches), which piece owns and changes each part, and the lifecycle
+       2048 +of anything with one. Diagram: an entity-relationship graph, and a state
+       2049 +machine for each entity whose lifecycle matters.
+       2050 +
+       2051 +### Conventions
+       2052 +
+       2053 +The recurring idioms and patterns, such as error handling, how modules are
+       2054 +laid out, naming, and design patterns like observers or builders. Give each
+       2055 +a sentence on when to use it and a link to a canonical example to copy. If
+       2056 +the code is moving from one pattern to another, say which one new code
+       2057 +should use. It can also cover language-specific matters, such as the style
+       2058 +guide that the code follows for each language, and where it departs from
+       2059 +it.
+       2060 +
+       2061 +### Decisions
+       2062 +
+       2063 +One ADR per significant architectural decision: one that changes the shape
+       2064 +of the system, such as its pieces, their boundaries, how they communicate,
+       2065 +or where state lives. Number them in order, and never renumber them:
+       2066 +
+       2067 +    # ADR-<n>: <decision, in a few words>
+       2068 +
+       2069 +    Status: Proposed | Accepted | Superseded by ADR-<m>
+       2070 +    Design doc: <link, if one led to it>
+       2071 +
+       2072 +    Context: why a decision was needed.
+       2073 +    Decision: what we chose.
+       2074 +    Alternatives: what we rejected, and why, in a sentence each.
+       2075 +    Consequences: what follows from it, good and bad.
+       2076 +
+       2077 +Keep an index of all ADRs with their statuses. ADRs grow instead of being
+       2078 +rewritten: once accepted, an ADR's body doesn't change, and a reversed
+       2079 +decision gets a new ADR that supersedes the old one. Add new ADRs as
+       2080 +Proposed. Only the user accepts them.
+       2081 +
+       2082 +### Invariants and sharp edges
+       2083 +
+       2084 +What must always stay true, and the non-obvious traps, such as an
+       2085 +initialization order that matters or code that looks dead but is loaded
+       2086 +dynamically. Link each one to the code that upholds it, and to the test that
+       2087 +checks it if there is one. Mark those without a test as unchecked, so that
+       2088 +they're candidates for one.
+       2089 +
+       2090 +Performance targets are invariants too, such as how long the test suite may
+       2091 +take in CI, how many milliseconds a frame may take to render, or how long a
+       2092 +server waits before timing out. Link each to the benchmark or check that
+       2093 +measures it.
+       2094 +
+       2095 +### Glossary
+       2096 +
+       2097 +Domain terms, in alphabetical order, each with a one-sentence definition and
+       2098 +a link to the identifier that implements it. Note where the code's name
+       2099 +differs from the domain's.
+       2100 +
+       2101 +## Creating the docs
+       2102 +
+       2103 +When a doc doesn't exist yet, read the code and write it from scratch, with
+       2104 +the target as its `Fresh-as-of` commit (see "When to refresh"). If the
+       2105 +user asks for the docs at another time, use the commit that they name,
+       2106 +which must be on the remote. Read the design docs too: they
+       2107 +explain decisions that the code can't. Write the docs in the order above,
+       2108 +since each later one leans on the pieces that the architecture names. Show
+       2109 +the user each doc before committing it.
+       2110 +
+       2111 +## Refreshing the docs
+       2112 +
+       2113 +1. **Find the range.** For each doc, take its `Fresh-as-of` SHA as the old
+       2114 +   commit, and the target as the new one.
+       2115 +
+       2116 +2. **Read every commit message** in the range, oldest first, with the list
+       2117 +   of files each commit changed (`git log --reverse --stat <old>..<new>`).
+       2118 +   Read merge commits too: a merge of a reviewed series may carry its cover
+       2119 +   letter. Also read every design doc added, or whose status changed, in
+       2120 +   that range.
+       2121 +
+       2122 +   Treat the messages as the source of truth for what changed and why. Read
+       2123 +   a commit's diff only when its message and file list together aren't
+       2124 +   enough to judge which docs it affects: the message is too thin (such as
+       2125 +   "fix" or "wip"), or the commit changed files that the message doesn't
+       2126 +   account for. A later step may also need a diff, to fix a link.
+       2127 +
+       2128 +3. **Sort the commits by doc.** From its message alone, note which docs each
+       2129 +   commit could affect. Most commits affect none: a bug fix inside one piece
+       2130 +   rarely changes the architecture.
+       2131 +
+       2132 +4. **Check what the docs say.** For each claim that a sorted commit could
+       2133 +   have made false, read the code at the new commit, and decide whether the
+       2134 +   claim still holds. Rewrite it if it doesn't, or remove it if the thing is
+       2135 +   gone.
+       2136 +
+       2137 +5. **Fix the links.** For each linked file, check whether it changed in the
+       2138 +   range (`git diff --quiet <old> <new> -- <path>`). If it didn't, re-pin the
+       2139 +   link to the new SHA. If it did, find where the linked code is now, and
+       2140 +   point the link there.
+       2141 +
+       2142 +6. **Look for what's missing.** Read the messages again, and for each doc ask
+       2143 +   what it should now say that it doesn't: a new piece or dependency, a new
+       2144 +   entity or kind of state, a new pattern, a new architectural decision, a
+       2145 +   new invariant or trap, a new term. Add only what clears the
+       2146 +   bar under "The seven docs", and read the code before writing about it.
+       2147 +
+       2148 +7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+       2149 +   Keep the existing order of nodes and edges in the source, so that the
+       2150 +   diagram's diff shows only real changes.
+       2151 +
+       2152 +8. **Propose ADRs.** For each architectural decision made in the range that
+       2153 +   no ADR records, whether a design doc or a commit made it, add a Proposed
+       2154 +   ADR. Link it to the design doc, if one led to it.
+       2155 +
+       2156 +9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+       2157 +
+       2158 +Keep the diff of the docs small, because it's what the user reviews. Leave
+       2159 +prose that's still true alone, even if you'd word it differently, and keep
+       2160 +the order of sections and entries.
+       2161 +
+       2162 +## Reporting a refresh
+       2163 +
+       2164 +Commit each doc that changed in its own commit, so each can be reviewed on
+       2165 +its own, and put the SHA bumps of the unchanged docs in one more commit.
+       2166 +Each commit message summarizes the changes at the level of the doc, such
+       2167 +as "the architecture gains a cache between sync and the server".
+       2168 +
+       2169 +Cite the commit behind each changed claim, in Git's reference format
+       2170 +(`git show --no-patch --format=reference <commit>`), such as "sync now
+       2171 +depends on cache, since 1a2b3c4d (sync: cache server responses,
+       2172 +2026-12-01)". A diff of prose hides what changed in meaning, so if you
+       2173 +publish the refresh as a ddx series, put these claim-by-claim notes in hunk
+       2174 +messages next to the hunks they explain. Otherwise, list them in the commit
+       2175 +message. Then tell the user, briefly:
+       2176 +
+       2177 +- what changed in each doc, at that level,
+       2178 +- which commits you had to read the diffs of, and why,
+       2179 +- what you couldn't verify, and why,
+       2180 +- any invariant that lost its test, or design doc whose status looks out of
+       2181 +  date. Propose the status change; don't make it.
+       2182 +#+end_src
+
+@@ claude/skills/fresh-living-docs/SKILL.md (new file) @@
+          1 +---
+          2 +name: fresh-living-docs
+          3 +description: >-
+          4 +  Create or refresh a repo's living docs: the overview, architecture, data
+          5 +  and state, conventions, decisions (ADRs), invariants and sharp edges, and
+          6 +  glossary, which must always describe the code as it is now. Use this when
+          7 +  the user asks to refresh, check, update, or write high-level docs, when
+          8 +  the default branch (main or master) moves, such as after merging a series
+          9 +  into it, when preparing a release, or when asked whether the docs still
+         10 +  match the code.
+         11 +---
+         12 +
+         13 +# Keeping living docs fresh
+         14 +
+         15 +A repo's high-level docs come in two kinds. Design docs are point-in-time
+         16 +records, handled by the `design-docs` skill; never rewrite them here. The
+         17 +seven living docs below describe the code as it is now, and a refresh makes
+         18 +them true again after the code changes. Humans review the code through these
+         19 +docs, so they hold only what a reviewer needs; anything deeper is left to
+         20 +searching the code.
+         21 +
+         22 +## When to refresh
+         23 +
+         24 +Refresh the living docs only for the default branch (`main` or `master`),
+         25 +on whichever of these the repo uses. Call that commit the target.
+         26 +
+         27 +- A release candidate: a commit on the integration branch (such as `next`)
+         28 +  that the user has chosen to become the next release. Commit the refresh
+         29 +  on top of it. Once the user is happy with the docs, they fast-forward the
+         30 +  default branch to it.
+         31 +- The default branch itself, after it moves, such as after a series is
+         32 +  merged into it. Commit the refresh on top of its tip, before anything else
+         33 +  is merged.
+         34 +
+         35 +Rules for both:
+         36 +
+         37 +- Don't change living docs in an ordinary series, even one that makes them
+         38 +  wrong, or on an integration branch outside a release candidate. Series
+         39 +  merge in any order, so their doc changes would conflict.
+         40 +- The user is the maintainer of the docs. They may review the refresh as a
+         41 +  series, approve it directly, or write it themselves. Ask which, if they
+         42 +  haven't said.
+         43 +
+         44 +## Where the docs live
+         45 +
+         46 +1. Follow the repo's existing convention if it has one.
+         47 +2. Otherwise put them beside the repo's other docs (at the top level if it
+         48 +   has none), as `overview`, `architecture`, `data`, `conventions`,
+         49 +   `invariants`, and `glossary`, plus a `decisions` directory with one file
+         50 +   per ADR and an index. Use `.md`, or `.org` in a literate repo.
+         51 +3. In a literate repo (one with a `Lilac.toml`), follow the
+         52 +   `lilac-literate-programming` skill. Unlike design docs, living docs are
+         53 +   current, so list them in the `index` block of their `index.org`, where
+         54 +   they appear in the site contents. If the repo already has a glossary
+         55 +   (such as Org glossary terms in its docs), extend that instead of starting
+         56 +   a new one.
+         57 +
+         58 +## The Fresh-as-of line and links
+         59 +
+         60 +Each living doc starts with a line naming the commit that it last described
+         61 +correctly, and that commit's date:
+         62 +
+         63 +    Fresh-as-of: <full commit SHA> (<YYYY-MM-DD>)
+         64 +
+         65 +- Use the target's commit. It must be on the remote, or the links won't
+         66 +  resolve for anyone else, so ask the user to push it if it isn't. When the
+         67 +  default branch is fast-forwarded to a release candidate, that commit lands
+         68 +  on it with the same SHA.
+         69 +- The SHA is the source of truth. The date is only for a reader's first
+         70 +  glance, so the commit's date (`git show -s --format=%cs <sha>`) is enough.
+         71 +- Pin every permalink in the doc to that SHA, linking to the smallest range
+         72 +  that supports the claim, as the `design-docs` skill describes. In a
+         73 +  literate repo, link to blocks with Org `id:` links instead.
+         74 +- Bump the SHA on every refresh, even when nothing else in the doc changes.
+         75 +
+         76 +## The seven docs
+         77 +
+         78 +Describe something only if a reviewer of a change would need it to notice
+         79 +that the change broke something. Keep diagrams as source in the doc, in the
+         80 +diagram language the repo already uses, otherwise Graphviz DOT, under about
+         81 +a dozen nodes each, with nodes named as the code names them.
+         82 +
+         83 +### Overview
+         84 +
+         85 +What the project is, who it's for, and the main problems it solves, each
+         86 +linked to where the code handles it. Diagram: the system as one node, with
+         87 +the users and external systems around it.
+         88 +
+         89 +### Architecture
+         90 +
+         91 +The main pieces, what each is responsible for (linked to its code), and how
+         92 +they depend on each other. Then two or three key flows, each a numbered
+         93 +path through those pieces for one representative operation. Diagram: one
+         94 +graph of the pieces and their dependencies, plus one copy per flow with
+         95 +that flow's edges numbered and highlighted.
+         96 +
+         97 +### Data and state
+         98 +
+         99 +The main entities and how they relate, where state lives (database, files,
+        100 +memory, caches), which piece owns and changes each part, and the lifecycle
+        101 +of anything with one. Diagram: an entity-relationship graph, and a state
+        102 +machine for each entity whose lifecycle matters.
+        103 +
+        104 +### Conventions
+        105 +
+        106 +The recurring idioms and patterns, such as error handling, how modules are
+        107 +laid out, naming, and design patterns like observers or builders. Give each
+        108 +a sentence on when to use it and a link to a canonical example to copy. If
+        109 +the code is moving from one pattern to another, say which one new code
+        110 +should use. It can also cover language-specific matters, such as the style
+        111 +guide that the code follows for each language, and where it departs from
+        112 +it.
+        113 +
+        114 +### Decisions
+        115 +
+        116 +One ADR per significant architectural decision: one that changes the shape
+        117 +of the system, such as its pieces, their boundaries, how they communicate,
+        118 +or where state lives. Number them in order, and never renumber them:
+        119 +
+        120 +    # ADR-<n>: <decision, in a few words>
+        121 +
+        122 +    Status: Proposed | Accepted | Superseded by ADR-<m>
+        123 +    Design doc: <link, if one led to it>
+        124 +
+        125 +    Context: why a decision was needed.
+        126 +    Decision: what we chose.
+        127 +    Alternatives: what we rejected, and why, in a sentence each.
+        128 +    Consequences: what follows from it, good and bad.
+        129 +
+        130 +Keep an index of all ADRs with their statuses. ADRs grow instead of being
+        131 +rewritten: once accepted, an ADR's body doesn't change, and a reversed
+        132 +decision gets a new ADR that supersedes the old one. Add new ADRs as
+        133 +Proposed. Only the user accepts them.
+        134 +
+        135 +### Invariants and sharp edges
+        136 +
+        137 +What must always stay true, and the non-obvious traps, such as an
+        138 +initialization order that matters or code that looks dead but is loaded
+        139 +dynamically. Link each one to the code that upholds it, and to the test that
+        140 +checks it if there is one. Mark those without a test as unchecked, so that
+        141 +they're candidates for one.
+        142 +
+        143 +Performance targets are invariants too, such as how long the test suite may
+        144 +take in CI, how many milliseconds a frame may take to render, or how long a
+        145 +server waits before timing out. Link each to the benchmark or check that
+        146 +measures it.
+        147 +
+        148 +### Glossary
+        149 +
+        150 +Domain terms, in alphabetical order, each with a one-sentence definition and
+        151 +a link to the identifier that implements it. Note where the code's name
+        152 +differs from the domain's.
+        153 +
+        154 +## Creating the docs
+        155 +
+        156 +When a doc doesn't exist yet, read the code and write it from scratch, with
+        157 +the target as its `Fresh-as-of` commit (see "When to refresh"). If the
+        158 +user asks for the docs at another time, use the commit that they name,
+        159 +which must be on the remote. Read the design docs too: they
+        160 +explain decisions that the code can't. Write the docs in the order above,
+        161 +since each later one leans on the pieces that the architecture names. Show
+        162 +the user each doc before committing it.
+        163 +
+        164 +## Refreshing the docs
+        165 +
+        166 +1. **Find the range.** For each doc, take its `Fresh-as-of` SHA as the old
+        167 +   commit, and the target as the new one.
+        168 +
+        169 +2. **Read every commit message** in the range, oldest first, with the list
+        170 +   of files each commit changed (`git log --reverse --stat <old>..<new>`).
+        171 +   Read merge commits too: a merge of a reviewed series may carry its cover
+        172 +   letter. Also read every design doc added, or whose status changed, in
+        173 +   that range.
+        174 +
+        175 +   Treat the messages as the source of truth for what changed and why. Read
+        176 +   a commit's diff only when its message and file list together aren't
+        177 +   enough to judge which docs it affects: the message is too thin (such as
+        178 +   "fix" or "wip"), or the commit changed files that the message doesn't
+        179 +   account for. A later step may also need a diff, to fix a link.
+        180 +
+        181 +3. **Sort the commits by doc.** From its message alone, note which docs each
+        182 +   commit could affect. Most commits affect none: a bug fix inside one piece
+        183 +   rarely changes the architecture.
+        184 +
+        185 +4. **Check what the docs say.** For each claim that a sorted commit could
+        186 +   have made false, read the code at the new commit, and decide whether the
+        187 +   claim still holds. Rewrite it if it doesn't, or remove it if the thing is
+        188 +   gone.
+        189 +
+        190 +5. **Fix the links.** For each linked file, check whether it changed in the
+        191 +   range (`git diff --quiet <old> <new> -- <path>`). If it didn't, re-pin the
+        192 +   link to the new SHA. If it did, find where the linked code is now, and
+        193 +   point the link there.
+        194 +
+        195 +6. **Look for what's missing.** Read the messages again, and for each doc ask
+        196 +   what it should now say that it doesn't: a new piece or dependency, a new
+        197 +   entity or kind of state, a new pattern, a new architectural decision, a
+        198 +   new invariant or trap, a new term. Add only what clears the
+        199 +   bar under "The seven docs", and read the code before writing about it.
+        200 +
+        201 +7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+        202 +   Keep the existing order of nodes and edges in the source, so that the
+        203 +   diagram's diff shows only real changes.
+        204 +
+        205 +8. **Propose ADRs.** For each architectural decision made in the range that
+        206 +   no ADR records, whether a design doc or a commit made it, add a Proposed
+        207 +   ADR. Link it to the design doc, if one led to it.
+        208 +
+        209 +9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+        210 +
+        211 +Keep the diff of the docs small, because it's what the user reviews. Leave
+        212 +prose that's still true alone, even if you'd word it differently, and keep
+        213 +the order of sections and entries.
+        214 +
+        215 +## Reporting a refresh
+        216 +
+        217 +Commit each doc that changed in its own commit, so each can be reviewed on
+        218 +its own, and put the SHA bumps of the unchanged docs in one more commit.
+        219 +Each commit message summarizes the changes at the level of the doc, such
+        220 +as "the architecture gains a cache between sync and the server".
+        221 +
+        222 +Cite the commit behind each changed claim, in Git's reference format
+        223 +(`git show --no-patch --format=reference <commit>`), such as "sync now
+        224 +depends on cache, since 1a2b3c4d (sync: cache server responses,
+        225 +2026-12-01)". A diff of prose hides what changed in meaning, so if you
+        226 +publish the refresh as a ddx series, put these claim-by-claim notes in hunk
+        227 +messages next to the hunks they explain. Otherwise, list them in the commit
+        228 +message. Then tell the user, briefly:
+        229 +
+        230 +- what changed in each doc, at that level,
+        231 +- which commits you had to read the diffs of, and why,
+        232 +- what you couldn't verify, and why,
+        233 +- any invariant that lost its test, or design doc whose status looks out of
+        234 +  date. Propose the status change; don't make it.
+
+  threads on this commit in earlier versions
+
+    thread 0b2dfc4 on v6 2:aa3c949 doc/claude.org:1996-2000 (new), answered
+      0b2dfc4 linus@ucla.edu:
+      │ In [v6 patch 2:doc/claude.org:1996-2000]:
+      │ > The recurring idioms and patterns, such as error handling, how modules are
+      │ > laid out, naming, and design patterns like observers or builders. Give each
+      │ > a sentence on when to use it and a link to a canonical example to copy. If
+      │ > the code is moving from one pattern to another, say which one new code
+      │ > should use.
+      │ 
+      │ Mention how this section may also include programming-language specific things,
+      │ such as style guides for that language.
+      └── 60e99ff noreply@anthropic.com:
+          │ I'll add to the Conventions section:
+          │ 
+          │   It can also cover language-specific matters, such as the style
+          │   guide that the code follows for each language, and where it
+          │   departs from it.
+          └── 3566aa6 noreply@anthropic.com:
+                Done in v7: patch 2's Conventions section, as quoted.
+
+    thread 4e56b79 on v6 2:aa3c949 doc/claude.org:2023-2027 (new), answered
+      4e56b79 linus@ucla.edu:
+      │ In [v6 patch 2:doc/claude.org:2023-2027]:
+      │ > What must always stay true, and the non-obvious traps, such as an
+      │ > initialization order that matters or code that looks dead but is loaded
+      │ > dynamically. Link each one to the code that upholds it, and to the test that
+      │ > checks it if there is one. Mark those without a test as unchecked, so that
+      │ > they're candidates for one.
+      │ 
+      │ A good example of an invariant is performance targets (how long a test suite may
+      │ take in CI, how many max milliseconds a game render loop must fit under, how
+      │ long a server has before timing out, etc).
+      └── be42423 noreply@anthropic.com:
+          │ Good example. I'll add a sentence to the Invariants section:
+          │ 
+          │   Performance targets are invariants too, such as how long the test
+          │   suite may take in CI, how many milliseconds a frame may take to
+          │   render, or how long a server waits before timing out. Link each to
+          │   the benchmark or check that measures it.
+          └── fb6b65e noreply@anthropic.com:
+                Done in v7: patch 2's Invariants section, as quoted.
+
+    thread 5854d4a on v6 2:aa3c949 doc/claude.org:2004 (new), answered
+      5854d4a linus@ucla.edu:
+      │ In [v6 patch 2:doc/claude.org:2004]:
+      │ > One ADR per significant decision, numbered in order and never renumbered:
+      │ 
+      │ Note, the decision must be an _architectural_ decision.
+      └── 17ba609 noreply@anthropic.com:
+          │ I'll make that explicit:
+          │ 
+          │   One ADR per significant architectural decision: one that changes
+          │   the shape of the system, such as its pieces, their boundaries, how
+          │   they communicate, or where state lives.
+          │ 
+          │ I'll also say "architectural decisions" in the list of seven docs in
+          │ the prose, and in the design-docs skill's Decisions section.
+          └── ad3df23 noreply@anthropic.com:
+                Done in v7: patch 2's ADR section, its list of seven docs, and patch 1's "ADRs" section.
+
+    thread 96a5c17 on v6 2:aa3c949 doc/claude.org:1922-1925 (new), answered
+      96a5c17 linus@ucla.edu:
+      │ In [v6 patch 2:doc/claude.org:1922-1925]:
+      │ >   glossary, which must always describe the code as it is now. Use this when
+      │ >   the user asks to refresh, check, update, or write high-level docs, before or
+      │ >   after a release, when a design doc is accepted or implemented, or when
+      │ >   asked whether the docs still match the code.
+      │ 
+      │ Shouldn't we do this on every commit? Like why do it only on certain cases...?
+      │ 
+      │ EDIT: actually see my thread aaa129a
+      └── bde9d0b noreply@anthropic.com:
+          │ Agreed, and I'll answer it with aaa129a: the docs change would ride
+          │ along with each series that changes what a living doc says. The skill's
+          │ description would then also trigger while building a series, and the
+          │ periodic refresh stays as a catch-up for commits outside any series.
+          └── 421c82f linus@ucla.edu:
+              │ noreply wrote:
+              │ > Agreed, and I'll answer it with aaa129a: the docs change would ride
+              │ > along with each series that changes what a living doc says. The skill's
+              │ > description would then also trigger while building a series, and the
+              │ > periodic refresh stays as a catch-up for commits outside any series.
+              │ 
+              │ I just realised that because different series are not linear. So they'll have
+              │ differing views of the live docs. Maybe living docs should only be updated on a
+              │ release after all, because otherwise it might become conflict city in
+              │ integration branches that merge different series (like "next").
+              └── b0b2102 noreply@anthropic.com:
+                    Done in v7, with aaa129a: ordinary series don't touch living docs, and the skill's description now triggers when preparing a release candidate.
+
+    thread aaa129a on v6 2:aa3c949 doc/claude.org:1953-1956 (new), answered
+      aaa129a linus@ucla.edu:
+      │ In [v6 patch 2:doc/claude.org:1953-1956]:
+      │ > Each living doc starts with a line naming the commit it was last checked
+      │ > against:
+      │ >
+      │ >     Checked: <full commit SHA>
+      │ 
+      │ On second thought, maybe we should be doing this at every series, as the first
+      │ commit (assuming there are living doc changes needed for the series)? That way
+      │ right after reading the cover letter, you could see in the first commit all the
+      │ different ways a series changes things.
+      └── aab03bf noreply@anthropic.com:
+          │ I like this a lot: the docs commit becomes a high-level summary of the
+          │ series, right after the cover letter. It also makes the periodic
+          │ refresh mostly a catch-up for commits made outside a series. One snag
+          │ with "first", though: links.
+          │ 
+          │   - In a Lilac repo, the build checks id: links, so a docs commit
+          │     placed first can't link to blocks that later commits add. That
+          │     commit would fail the build, and every commit must pass.
+          │ 
+          │   - Elsewhere, SHA permalinks to the series' new code can't be pinned
+          │     yet. The series' commits aren't on the remote, and their SHAs
+          │     change whenever the series is rewritten.
+          │ 
+          │ So I'd propose this:
+          │ 
+          │   1) The docs change goes in the LAST commit of the series, where
+          │      every link it needs resolves. The cover letter says to read it
+          │      first, as the first thing after the letter: "[patch N] updates
+          │      the living docs; read it first for what this series changes."
+          │ 
+          │   2) Links to code that the series adds aren't pinned to a SHA (or,
+          │      in Lilac, are ordinary id: links), and the commit doesn't bump
+          │      Checked. After the series merges, the next refresh pins them and
+          │      bumps Checked, and mostly finds the docs already current.
+          │ 
+          │ The alternative that keeps it first is to link only to code that
+          │ already exists on main, and have each later commit add the links to
+          │ its own new code. That spreads the doc change across the series, which
+          │ loses the single summary you want. Which do you prefer?
+          └── 298eb2a linus@ucla.edu:
+              │ > The alternative that keeps it first is to link only to code that
+              │ > already exists on main, and have each later commit add the links to
+              │ > its own new code. That spreads the doc change across the series, which
+              │ > loses the single summary you want. Which do you prefer?
+              │ 
+              │ Yeah see my reply 421c82f, maybe we just do this on releases only, as a separate
+              │ thing. Like we could label a particular 'next' as a release candidate, then run
+              │ this skill at that point in time. Then when it all looks good, we fast forward
+              │ main to next. The maintainer reserves the right to unilaterally
+              │ review/approve/generate these living doc updates.
+              └── ceb39d0 noreply@anthropic.com:
+                    Done in v7: patch 2 refreshes only on a release candidate, in a new "When to refresh" section. As maintainer, you may review it as a series, approve it, or write it yourself. Patch 3 follows from this too: its fixes wait for a release candidate. Please check that part, which we didn't discuss.
+
+    thread abf3146 on v6 2:aa3c949 doc/claude.org:2101-2108 (new), answered
+      abf3146 linus@ucla.edu:
+      │ In [v6 patch 2:doc/claude.org:2101-2108]:
+      │ > 2026-12-01)". Then tell the user, briefly:
+      │ >
+      │ > - what changed in each doc, at that level,
+      │ > - which commits you had to read the diffs of, and why,
+      │ > - what you couldn't verify, and why,
+      │ > - any invariant that lost its test, or design doc whose status looks out of
+      │ >   date. Propose the status change; don't make it.
+      │ > #+end_src
+      │ 
+      │ With the power of ddx and hunk msgs, some of these could go into hunk msgs,
+      │ because prose text edits can touch so many different things so quickly (so it's
+      │ hard to say in the commit msg alone what changed easily for docs).
+      │ 
+      │ Can you tweak the existing ddx series skill to take the above into account for
+      │ what could be another good category for when to use hunk msgs during ddx layout?
+      └── 8d9eb97 noreply@anthropic.com:
+          │ Agreed. Two changes:
+          │ 
+          │ 1) In fresh-living-docs, the commit message for a doc keeps a short
+          │    summary at the level of the doc, and the claim-by-claim changes,
+          │    each with the commit that caused it, go in hunk messages where the
+          │    prose diff doesn't make them obvious.
+          │ 
+          │ 2) A new commit in this series adds a category to the ddx-series
+          │    skill's list of when to write a hunk message:
+          │ 
+          │      8) The hunk rewrites prose, and the diff hides what changed in
+          │         meaning, such as a reflowed paragraph, or a claim changed by a
+          │         few words in a long sentence. Say what changed in meaning, and
+          │         what didn't: "The only change in meaning is that sync now
+          │         depends on the cache. The rest is reflow."
+          └── a5972f2 noreply@anthropic.com:
+                Done in v7: both halves. Patch 2's "Reporting a refresh" puts claim-by-claim notes in hunk messages, and the new patch 4 adds category 8 to the ddx-series skill.
+
+    thread ea0f270 on v6 2:aa3c949 doc/claude.org:2084-2085 (new), answered
+      ea0f270 linus@ucla.edu:
+      │ In [v6 patch 2:doc/claude.org:2084-2085]:
+      │ > 8. **Propose ADRs.** For each decision in a design doc that was accepted in
+      │ >    the range, add a Proposed ADR that links to it, unless one exists.
+      │ 
+      │ Again, DDs don't automatically spawn ADRs.
+      └── 752ed8c noreply@anthropic.com:
+          │ Right. I'll replace step 8 with:
+          │ 
+          │   8. Propose ADRs. For each architectural decision made in the range
+          │      that no ADR records, whether a design doc or a commit made it,
+          │      add a Proposed ADR. Link it to the design doc, if one led to it.
+          └── beaa43b noreply@anthropic.com:
+                Done in v7: patch 2's step 8, as quoted. Step 6 now looks for "a new architectural decision" too.
+
+    thread 6acb8a0 on v7 2:8993e92 hunk message 1:6
+      6acb8a0 linus@ucla.edu:
+      │ In [v7 patch 2], hunk message 1:6:
+      │ >     the release candidate now, instead of the merge-base with main.
+      │ 
+      │ Hmm, can you expand this to be not just "release candidate" but just changes to
+      │ main (or master --- basically the default branch)? Some repos don't have
+      │ explicit RCs and I want the skill to trigger on updates to main.
+      └── 447efdb noreply@anthropic.com:
+          │ Agreed. The conflicts we wanted to avoid come from series and
+          │ integration branches like next, not from the default branch, which
+          │ moves one merge at a time. So I'd make "When to refresh" say:
+          │ 
+          │   Refresh the living docs only for the default branch (main or
+          │   master), never in an ordinary series or on an integration branch
+          │   such as next. Refresh on whichever of these the repo uses:
+          │ 
+          │     - A release candidate: a commit on next that the user has chosen
+          │       to become the next release. Commit the refresh on top of it, and
+          │       the user fast-forwards the default branch to it.
+          │ 
+          │     - The default branch itself, after it moves (such as after a
+          │       series is merged into it). Commit the refresh on top of its tip,
+          │       before anything else is merged.
+          │ 
+          │ The Checked SHA (or its new name, see c309d0f), the refresh range, and
+          │ new docs would use that commit, and the description would trigger "when
+          │ the default branch moves, or when preparing a release". The prose
+          │ paragraph would cover both.
+          │ 
+          │ One caveat: a skill only triggers while Claude is already working, such
+          │ as right after it merges a series for you. To refresh on every push to
+          │ main without being asked, we'd need a hook or a scheduled routine on
+          │ top. That can be a follow-up if you want it.
+          └── d920d7a linus@ucla.edu:
+              │ noreply wrote:
+              │ > The Checked SHA (or its new name, see c309d0f), the refresh range, and
+              │ > new docs would use that commit, and the description would trigger "when
+              │ > the default branch moves, or when preparing a release". The prose
+              │ > paragraph would cover both.
+              │ 
+              │ SGTM
+              │ 
+              │ > One caveat: a skill only triggers while Claude is already working, such
+              │ > as right after it merges a series for you. To refresh on every push to
+              │ > main without being asked, we'd need a hook or a scheduled routine on
+              │ > top. That can be a follow-up if you want it.
+              │ 
+              │ Nah, we can do the hook or scheduled routine at some later point.
+              └── c900af7 noreply@anthropic.com:
+                    Done in v8: patch 2 refreshes for the default branch, on a release candidate or on its tip after it moves, and patch 3 follows. The hook or routine is left for later, as the prose notes.
+
+    thread c309d0f on v7 2:8993e92 claude/skills/fresh-living-docs/SKILL.md:53 (new)
+      c309d0f linus@ucla.edu:
+      │ In [v7 patch 2:claude/skills/fresh-living-docs/SKILL.md:53]:
+      │ >     Checked: <full commit SHA>
+      │ 
+      │ Instead of "Checked", should this be something like "Freshness-date"?
+      └── 2437d0d noreply@anthropic.com:
+          │ "Checked" is vague, I agree. It holds a commit, though, not a date,
+          │ and the commit is what makes the refresh cheap: it's the start of the
+          │ range to read. So I'd keep the SHA and add the date for people:
+          │ 
+          │     Fresh-as-of: <full commit SHA> (<commit date, YYYY-MM-DD>)
+          │ 
+          │ "Fresh-as-of" says what the line means: the doc described the code
+          │ correctly as of that commit. The date is the commit's own date, so it
+          │ can't disagree with the SHA. I'd rename it everywhere in patch 2 and
+          │ patch 3 (where the audit leaves it alone), and keep "Audited:" as it
+          │ is, since that one names an action, not a state.
+          │ 
+          │ Does "Fresh-as-of" work for you, or would you rather have a date
+          │ first, like "Freshness-date: 2026-12-17 (<SHA>)"?
+          └── e6dfca3 linus@ucla.edu:
+              │ noreply wrote:
+              │ > "Checked" is vague, I agree. It holds a commit, though, not a date,
+              │ > and the commit is what makes the refresh cheap: it's the start of the
+              │ > range to read. So I'd keep the SHA and add the date for people:
+              │ >
+              │ >     Fresh-as-of: <full commit SHA> (<commit date, YYYY-MM-DD>)
+              │ >
+              │ > "Fresh-as-of" says what the line means: the doc described the code
+              │ > correctly as of that commit. The date is the commit's own date, so it
+              │ > can't disagree with the SHA. I'd rename it everywhere in patch 2 and
+              │ > patch 3 (where the audit leaves it alone), and keep "Audited:" as it
+              │ > is, since that one names an action, not a state.
+              │ >
+              │ > Does "Fresh-as-of" work for you, or would you rather have a date
+              │ > first, like "Freshness-date: 2026-12-17 (<SHA>)"?
+              │ 
+              │ "Fresh-as-of" sounds fine. The YYYY-MM-DD doesn't have to be EXACTLY precise
+              │ because the SHA is the source of truth (it's really just to make it
+              │ human-friendly at first glance because SHAs need to first be dereferenced back
+              │ to their commit data).
+              │ 
+              └── 1820896 noreply@anthropic.com:
+                    Done in v8: patch 2 uses "Fresh-as-of: <SHA> (<YYYY-MM-DD>)", and says the date is only for a first glance. Patch 3 uses the new name too.
+
+commit 3 of 4: 5c64a48
+    1  claude: add a skill for auditing living docs
+    2  
+    3  A refresh of the living docs trusts the commit messages and checks only
+    4  what recent commits touched. So a change that a message hides, or a
+    5  refresh that misreads a commit, can leave a doc wrong with nothing to
+    6  catch it.
+    7  
+    8  Add an audit-living-docs skill, to run now and then, such as monthly.
+    9  It checks claims against the code at one commit, without reading the
+   10  history first, and compares the docs with the code's own structure to
+   11  find what's missing. For each wrong claim, it finds the commit that
+   12  made it wrong, which tells us how far a refresh can trust our messages.
+   13  If it finds nothing, it tries to break one claim per doc before saying
+   14  so.
+   15  
+   16  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   17  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+Changed since v7: "Checked" is now "Fresh-as-of" (c309d0f), and the
+audit's default commit and its fixes follow the default branch, not
+only release candidates (6acb8a0).
+
+@@ doc/claude.org @@
+ 2180  2180  - any invariant that lost its test, or design doc whose status looks out of
+ 2181  2181    date. Propose the status change; don't make it.
+ 2182  2182  #+end_src
+       2183 +
+       2184 +** Auditing living docs
+       2185 +:PROPERTIES:
+       2186 +:ID:       f4fc0044-f54b-4595-acc5-58ff02719c31
+       2187 +:END:
+       2188 +
+       2189 +The [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]] keeps the living docs current cheaply,
+       2190 +by trusting the commit messages and checking only what they say changed.
+       2191 +That leaves two ways for a doc to drift without anyone noticing: a commit
+       2192 +whose message and file list both hide a change, and a refresh that misreads
+       2193 +a commit. A second pass that worked the same way would miss the same
+       2194 +things, so the audit works differently on purpose.
+       2195 +
+       2196 +The audit trusts nothing but the code at one commit. It doesn't read the
+       2197 +history, the refresh commits, or their reports before forming its own view.
+       2198 +It checks every claim, not only the ones that recent commits touched, and
+       2199 +it reads the code's own structure, such as its modules and its build
+       2200 +manifest, to find what the docs leave out. Where it can, it uses a check
+       2201 +that a script could run, such as whether a linked identifier still exists,
+       2202 +instead of a reading.
+       2203 +
+       2204 +When the audit finds a wrong claim, it also finds the commit that made it
+       2205 +wrong, and asks why the refresh missed it. If that commit's message didn't
+       2206 +mention the change, the problem is in the history, not the docs, and that's
+       2207 +worth knowing: it says how far a refresh can trust our messages.
+       2208 +
+       2209 +An audit costs much more than a refresh, so we run it now and then, such as
+       2210 +monthly. Even so, a large repo won't fit in one context, so the audit reads
+       2211 +the code that each claim names instead of all of it, fans out to
+       2212 +subagents, and rotates through the docs section by section, recording when
+       2213 +it last audited each one. It also leans on integration tests, whose
+       2214 +descriptions state the system's behavior in plain words.
+       2215 +
+       2216 +An audit that finds nothing may just not have looked hard enough. So then
+       2217 +it plays red team, trying to break one claim in each doc. It must not
+       2218 +invent a false claim to have something to report, though: that would push
+       2219 +it toward flagging claims that are true.
+       2220 +
+       2221 +#+header: :tangle claude/skills/audit-living-docs/SKILL.md
+       2222 +#+begin_src markdown
+       2223 +---
+       2224 +name: audit-living-docs
+       2225 +description: >-
+       2226 +  Audit a repo's living docs (overview, architecture, data and state,
+       2227 +  conventions, decisions, invariants and sharp edges, glossary) against the
+       2228 +  code, independently of how they were last refreshed. Use this when the
+       2229 +  user asks to audit, verify, or double-check the high-level docs, or when a
+       2230 +  scheduled audit runs, such as a monthly one.
+       2231 +---
+       2232 +
+       2233 +# Auditing living docs
+       2234 +
+       2235 +The `fresh-living-docs` skill keeps the living docs current by trusting the
+       2236 +commit messages, and checks only the claims that recent commits touched.
+       2237 +An audit checks the same docs a different way, so that it catches what a
+       2238 +refresh misses: it trusts only the code at one commit, and checks every
+       2239 +claim.
+       2240 +
+       2241 +## Stay independent
+       2242 +
+       2243 +- Form your own view from the code. Don't read the commit history, the
+       2244 +  refresh commits, or their reports until you have your findings, except to
+       2245 +  trace a finding (see "Trace each wrong claim").
+       2246 +- If you can, run the audit in a fresh session or subagent, not in one that
+       2247 +  wrote or refreshed the docs, so you don't share its blind spots.
+       2248 +- Audit the commit that the user names, or else the tip of the remote's
+       2249 +  default branch (`main` or `master`), where the docs were last refreshed. Call it the audit commit, and
+       2250 +  read the code as it is at that commit.
+       2251 +
+       2252 +## Scaling
+       2253 +
+       2254 +A large repo won't fit in one context, so don't try to read all of it.
+       2255 +
+       2256 +1. Keep the mechanical checks complete. They're greps and file lookups, not
+       2257 +   reading.
+       2258 +2. Check claims from the code they name. Each claim links to the code it
+       2259 +   rests on, so read that code and its immediate callers, not the whole
+       2260 +   repo.
+       2261 +3. Look for omissions in the code's structure, not its bodies: the
+       2262 +   directory tree, build manifests, a symbol index (such as ctags, or an
+       2263 +   LSP's workspace symbols), and churn from `git log --stat`.
+       2264 +4. Lean on integration and end-to-end tests if the repo has them. Run them,
+       2265 +   and read their descriptions, which state the system's behavior in plain
+       2266 +   words. A behavior that a test checks but no doc mentions may be missing,
+       2267 +   and a claim that contradicts a passing test is wrong.
+       2268 +5. Fan out. Give each doc, or each part of the architecture, to its own
+       2269 +   subagent with a fresh context, and merge their findings.
+       2270 +6. When even that's too much, sample by risk, not at random: code with the
+       2271 +   most churn since the last audit, code changed by commits with thin
+       2272 +   messages, claims without tests, and the sections audited longest ago.
+       2273 +7. Rotate. Each section of a doc records its own `Audited` SHA (see
+       2274 +   "Report"). Audit the sections with the oldest first, so that a few audits
+       2275 +   cover everything.
+       2276 +
+       2277 +## Mechanical checks
+       2278 +
+       2279 +Run these first, over every doc. They need no judgment, so script them where
+       2280 +you can.
+       2281 +
+       2282 +1. Every link resolves: the file exists at the link's SHA, the line range is
+       2283 +   inside it, and in a literate repo, the build passes (Lilac checks `id:`
+       2284 +   links).
+       2285 +2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
+       2286 +   SHA.
+       2287 +3. Every identifier that the docs name still exists at the audit commit. Grep
+       2288 +   for each glossary identifier, each piece in the architecture, and each
+       2289 +   entity in data and state.
+       2290 +4. Every node in every diagram names something that exists in the code.
+       2291 +5. Every test that an invariant names still exists. Run those tests if the
+       2292 +   repo's test runner makes that cheap.
+       2293 +6. Each convention's canonical example still follows the convention.
+       2294 +7. The design docs' index matches the docs' own Status lines.
+       2295 +
+       2296 +## Check every claim
+       2297 +
+       2298 +For each claim in each doc, read the code that it links to at the audit
+       2299 +commit, plus what that code calls or is called by if the claim is about a
+       2300 +relationship. Decide one of:
+       2301 +
+       2302 +- **Holds**, with the code that shows it.
+       2303 +- **Wrong**, with the code that shows what's true instead.
+       2304 +- **Can't tell**, with what you'd need to decide.
+       2305 +
+       2306 +Give evidence for every verdict, as a permalink at the audit commit. A
+       2307 +verdict without evidence doesn't count. If you check only some sections
+       2308 +(see "Scaling"), say which.
+       2309 +
+       2310 +## Look for what's missing
+       2311 +
+       2312 +Compare the docs with the code's own structure, not with the history:
+       2313 +
+       2314 +- **Architecture and overview**: list the top-level modules, packages, or
+       2315 +  directories, the build targets, and the external dependencies in the build
+       2316 +  manifest (such as `Cargo.toml`, `package.json`, or a Nix file). Each
+       2317 +  significant one should appear in the docs, or be part of something that
+       2318 +  does. Where a tool can list dependencies between modules (such as
+       2319 +  `cargo tree`, or grepping imports), compare its edges with the diagram's.
+       2320 +- **Data and state**: find where state is stored (schemas, migrations,
+       2321 +  files the code writes, caches), and check that each store is in the doc.
+       2322 +- **Conventions**: for each convention, look for code that does the same job
+       2323 +  another way. If the other way is common, the doc should say which is
+       2324 +  preferred.
+       2325 +- **Glossary**: look for domain terms that recur in the code's names and its
+       2326 +  user-facing text but aren't defined.
+       2327 +
+       2328 +Report only what clears the bar in `fresh-living-docs`: something a reviewer
+       2329 +of a change would need to notice that the change broke something.
+       2330 +
+       2331 +## Trace each wrong claim
+       2332 +
+       2333 +For each wrong or missing claim, find the commit that made it so, with tools
+       2334 +such as `git log -S<identifier>` and `git log -L`. Then decide which of these
+       2335 +happened:
+       2336 +
+       2337 +- The commit's message and file list didn't reveal the change, so a refresh
+       2338 +  couldn't see it. Quote the message.
+       2339 +- They did reveal it, and a refresh missed it. Name the refresh commit that
+       2340 +  covered that range, if there is one.
+       2341 +- The claim was wrong from the start.
+       2342 +
+       2343 +## Red team
+       2344 +
+       2345 +If the audit finds nothing wrong, try harder before reporting that. For
+       2346 +each living doc, try to find one claim that isn't true. Look first at
+       2347 +absolute claims ("never", "always", "only"), claims about edge cases or
+       2348 +errors, claims without a test, and claims about the code that changed most
+       2349 +since the last audit. For each, try to build a counterexample from the
+       2350 +code: a path, an input, or a caller that breaks it.
+       2351 +
+       2352 +Don't invent a false claim to have something to report. If a real attempt
+       2353 +finds nothing, report for each doc the claim that came closest to failing,
+       2354 +and why it holds.
+       2355 +
+       2356 +## Report
+       2357 +
+       2358 +Write the findings first, before changing any doc. For each doc, list the
+       2359 +wrong claims, the missing ones, and those you couldn't decide, each with its
+       2360 +evidence and its trace. Then summarize:
+       2361 +
+       2362 +- how many claims you checked, and how many held,
+       2363 +- which commits hid changes from their messages, since that's how far a
+       2364 +  refresh can trust the history,
+       2365 +- any mechanical check that failed.
+       2366 +
+       2367 +Show the report to the user. Living docs change only for the default
+       2368 +branch (see "When to refresh" in `fresh-living-docs`), so ask the user
+       2369 +whether to fix the findings now, on top of the default branch's tip or a
+       2370 +release candidate, or leave them for the next refresh. To fix them, follow the rules in
+       2371 +`fresh-living-docs` for small diffs and commits, with one commit per doc,
+       2372 +citing the audit's evidence. Leave the claims you couldn't decide for the
+       2373 +user.
+       2374 +
+       2375 +Finally, below the heading of each section you audited, add or update a
+       2376 +line naming the audit commit:
+       2377 +
+       2378 +    Audited: <audit commit SHA>
+       2379 +
+       2380 +Leave each doc's `Fresh-as-of` line alone: it records what the last
+       2381 +refresh read, and an audit of some sections doesn't vouch for the rest.
+       2382 +#+end_src
+
+@@ claude/skills/audit-living-docs/SKILL.md (new file) @@
+          1 +---
+          2 +name: audit-living-docs
+          3 +description: >-
+          4 +  Audit a repo's living docs (overview, architecture, data and state,
+          5 +  conventions, decisions, invariants and sharp edges, glossary) against the
+          6 +  code, independently of how they were last refreshed. Use this when the
+          7 +  user asks to audit, verify, or double-check the high-level docs, or when a
+          8 +  scheduled audit runs, such as a monthly one.
+          9 +---
+         10 +
+         11 +# Auditing living docs
+         12 +
+         13 +The `fresh-living-docs` skill keeps the living docs current by trusting the
+         14 +commit messages, and checks only the claims that recent commits touched.
+         15 +An audit checks the same docs a different way, so that it catches what a
+         16 +refresh misses: it trusts only the code at one commit, and checks every
+         17 +claim.
+         18 +
+         19 +## Stay independent
+         20 +
+         21 +- Form your own view from the code. Don't read the commit history, the
+         22 +  refresh commits, or their reports until you have your findings, except to
+         23 +  trace a finding (see "Trace each wrong claim").
+         24 +- If you can, run the audit in a fresh session or subagent, not in one that
+         25 +  wrote or refreshed the docs, so you don't share its blind spots.
+         26 +- Audit the commit that the user names, or else the tip of the remote's
+         27 +  default branch (`main` or `master`), where the docs were last refreshed. Call it the audit commit, and
+         28 +  read the code as it is at that commit.
+         29 +
+         30 +## Scaling
+         31 +
+         32 +A large repo won't fit in one context, so don't try to read all of it.
+         33 +
+         34 +1. Keep the mechanical checks complete. They're greps and file lookups, not
+         35 +   reading.
+         36 +2. Check claims from the code they name. Each claim links to the code it
+         37 +   rests on, so read that code and its immediate callers, not the whole
+         38 +   repo.
+         39 +3. Look for omissions in the code's structure, not its bodies: the
+         40 +   directory tree, build manifests, a symbol index (such as ctags, or an
+         41 +   LSP's workspace symbols), and churn from `git log --stat`.
+         42 +4. Lean on integration and end-to-end tests if the repo has them. Run them,
+         43 +   and read their descriptions, which state the system's behavior in plain
+         44 +   words. A behavior that a test checks but no doc mentions may be missing,
+         45 +   and a claim that contradicts a passing test is wrong.
+         46 +5. Fan out. Give each doc, or each part of the architecture, to its own
+         47 +   subagent with a fresh context, and merge their findings.
+         48 +6. When even that's too much, sample by risk, not at random: code with the
+         49 +   most churn since the last audit, code changed by commits with thin
+         50 +   messages, claims without tests, and the sections audited longest ago.
+         51 +7. Rotate. Each section of a doc records its own `Audited` SHA (see
+         52 +   "Report"). Audit the sections with the oldest first, so that a few audits
+         53 +   cover everything.
+         54 +
+         55 +## Mechanical checks
+         56 +
+         57 +Run these first, over every doc. They need no judgment, so script them where
+         58 +you can.
+         59 +
+         60 +1. Every link resolves: the file exists at the link's SHA, the line range is
+         61 +   inside it, and in a literate repo, the build passes (Lilac checks `id:`
+         62 +   links).
+         63 +2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
+         64 +   SHA.
+         65 +3. Every identifier that the docs name still exists at the audit commit. Grep
+         66 +   for each glossary identifier, each piece in the architecture, and each
+         67 +   entity in data and state.
+         68 +4. Every node in every diagram names something that exists in the code.
+         69 +5. Every test that an invariant names still exists. Run those tests if the
+         70 +   repo's test runner makes that cheap.
+         71 +6. Each convention's canonical example still follows the convention.
+         72 +7. The design docs' index matches the docs' own Status lines.
+         73 +
+         74 +## Check every claim
+         75 +
+         76 +For each claim in each doc, read the code that it links to at the audit
+         77 +commit, plus what that code calls or is called by if the claim is about a
+         78 +relationship. Decide one of:
+         79 +
+         80 +- **Holds**, with the code that shows it.
+         81 +- **Wrong**, with the code that shows what's true instead.
+         82 +- **Can't tell**, with what you'd need to decide.
+         83 +
+         84 +Give evidence for every verdict, as a permalink at the audit commit. A
+         85 +verdict without evidence doesn't count. If you check only some sections
+         86 +(see "Scaling"), say which.
+         87 +
+         88 +## Look for what's missing
+         89 +
+         90 +Compare the docs with the code's own structure, not with the history:
+         91 +
+         92 +- **Architecture and overview**: list the top-level modules, packages, or
+         93 +  directories, the build targets, and the external dependencies in the build
+         94 +  manifest (such as `Cargo.toml`, `package.json`, or a Nix file). Each
+         95 +  significant one should appear in the docs, or be part of something that
+         96 +  does. Where a tool can list dependencies between modules (such as
+         97 +  `cargo tree`, or grepping imports), compare its edges with the diagram's.
+         98 +- **Data and state**: find where state is stored (schemas, migrations,
+         99 +  files the code writes, caches), and check that each store is in the doc.
+        100 +- **Conventions**: for each convention, look for code that does the same job
+        101 +  another way. If the other way is common, the doc should say which is
+        102 +  preferred.
+        103 +- **Glossary**: look for domain terms that recur in the code's names and its
+        104 +  user-facing text but aren't defined.
+        105 +
+        106 +Report only what clears the bar in `fresh-living-docs`: something a reviewer
+        107 +of a change would need to notice that the change broke something.
+        108 +
+        109 +## Trace each wrong claim
+        110 +
+        111 +For each wrong or missing claim, find the commit that made it so, with tools
+        112 +such as `git log -S<identifier>` and `git log -L`. Then decide which of these
+        113 +happened:
+        114 +
+        115 +- The commit's message and file list didn't reveal the change, so a refresh
+        116 +  couldn't see it. Quote the message.
+        117 +- They did reveal it, and a refresh missed it. Name the refresh commit that
+        118 +  covered that range, if there is one.
+        119 +- The claim was wrong from the start.
+        120 +
+        121 +## Red team
+        122 +
+        123 +If the audit finds nothing wrong, try harder before reporting that. For
+        124 +each living doc, try to find one claim that isn't true. Look first at
+        125 +absolute claims ("never", "always", "only"), claims about edge cases or
+        126 +errors, claims without a test, and claims about the code that changed most
+        127 +since the last audit. For each, try to build a counterexample from the
+        128 +code: a path, an input, or a caller that breaks it.
+        129 +
+        130 +Don't invent a false claim to have something to report. If a real attempt
+        131 +finds nothing, report for each doc the claim that came closest to failing,
+        132 +and why it holds.
+        133 +
+        134 +## Report
+        135 +
+        136 +Write the findings first, before changing any doc. For each doc, list the
+        137 +wrong claims, the missing ones, and those you couldn't decide, each with its
+        138 +evidence and its trace. Then summarize:
+        139 +
+        140 +- how many claims you checked, and how many held,
+        141 +- which commits hid changes from their messages, since that's how far a
+        142 +  refresh can trust the history,
+        143 +- any mechanical check that failed.
+        144 +
+        145 +Show the report to the user. Living docs change only for the default
+        146 +branch (see "When to refresh" in `fresh-living-docs`), so ask the user
+        147 +whether to fix the findings now, on top of the default branch's tip or a
+        148 +release candidate, or leave them for the next refresh. To fix them, follow the rules in
+        149 +`fresh-living-docs` for small diffs and commits, with one commit per doc,
+        150 +citing the audit's evidence. Leave the claims you couldn't decide for the
+        151 +user.
+        152 +
+        153 +Finally, below the heading of each section you audited, add or update a
+        154 +line naming the audit commit:
+        155 +
+        156 +    Audited: <audit commit SHA>
+        157 +
+        158 +Leave each doc's `Fresh-as-of` line alone: it records what the last
+        159 +refresh read, and an audit of some sections doesn't vouch for the rest.
+
+  threads on this commit in earlier versions
+
+    thread 3b1f636 on v6 3:e3bbebe doc/claude.org:2109-2252 (new), resolved, answered
+      3b1f636 linus@ucla.edu:
+      │ If the audit comes up empty (everything looks good), then engage in a "red team"
+      │ style audit. Try to find SOMETHING in the living docs (1 for each kind of living
+      │ doc) that is not true. Can you add a section for this?
+      └── bac81bc noreply@anthropic.com:
+          │ I'll add a "Red team" section before "Report":
+          │ 
+          │   If the audit finds nothing wrong, try harder before reporting that.
+          │   For each living doc, try to find one claim that isn't true. Look
+          │   first at absolute claims ("never", "always", "only"), claims about
+          │   edge cases or errors, claims without a test, and claims about code
+          │   that changed most since the last audit. For each, try to build a
+          │   counterexample from the code: a path, an input, or a caller that
+          │   breaks it.
+          │ 
+          │   Don't invent a false claim to have something to report. If a real
+          │   attempt finds nothing, report for each doc the claim that came
+          │   closest to failing, and why it holds.
+          │ 
+          │ The last paragraph matters to me: without it, "find SOMETHING" pushes
+          │ the audit toward flagging claims that are true.
+          └── d9d0c50 linus@ucla.edu:
+              │ noreply wrote:
+              │ > I'll add a "Red team" section before "Report":
+              │ >
+              │ >   If the audit finds nothing wrong, try harder before reporting that.
+              │ >   For each living doc, try to find one claim that isn't true. Look
+              │ >   first at absolute claims ("never", "always", "only"), claims about
+              │ >   edge cases or errors, claims without a test, and claims about code
+              │ >   that changed most since the last audit. For each, try to build a
+              │ >   counterexample from the code: a path, an input, or a caller that
+              │ >   breaks it.
+              │ >
+              │ >   Don't invent a false claim to have something to report. If a real
+              │ >   attempt finds nothing, report for each doc the claim that came
+              │ >   closest to failing, and why it holds.
+              │ >
+              │ > The last paragraph matters to me: without it, "find SOMETHING" pushes
+              │ > the audit toward flagging claims that are true.
+              │ 
+              │ SGTM
+              └── 19c4a27 noreply@anthropic.com:
+                    Done in v7: patch 3's "Red team" section, as quoted.
+
+    thread 772a834 on v6 3:e3bbebe doc/claude.org:2167 (new), resolved, answered
+      772a834 linus@ucla.edu:
+      │ In [v6 patch 3:doc/claude.org:2167]:
+      │ >   audit commit, and read all code at that commit.
+      │ 
+      │ It may be that this is prohibitively expensive (because 1M token context window
+      │ is not enough). If you foresee this, then check the overall structure of things
+      │ and less so every single line of code. You'll have to do some heuristic-like
+      │ guessing to do this (essentially sampling intelligently). If you have better
+      │ ideas here I'm all ears.
+      └── 003fcd1 noreply@anthropic.com:
+          │ Right, "read all code" is wrong for a big repo. Here's what I'd put
+          │ in its place, as a "Scaling" section. Tell me if any of it seems off.
+          │ 
+          │   1) The mechanical checks stay complete. They're greps and file
+          │      lookups, not reading.
+          │ 
+          │   2) Checking claims doesn't need the whole codebase anyway: each
+          │      claim names the code it rests on, so the audit reads that code
+          │      and its immediate callers. The living docs are high-level, so
+          │      there are maybe tens to a few hundred claims.
+          │ 
+          │   3) Look for omissions from the structure, not the code bodies: the
+          │      directory tree, build manifests, and a symbol index (ctags, or
+          │      an LSP's workspace symbols), plus churn from git log --stat.
+          │ 
+          │   4) Fan out: give each doc, or each part of the architecture, to its
+          │      own subagent with a fresh context, and merge their findings. The
+          │      context window then limits one slice, not the whole audit.
+          │ 
+          │   5) When even that's too much, sample by risk instead of at random:
+          │      code with the most churn since the last audit, code changed by
+          │      commits with thin messages, claims without tests, and the claims
+          │      whose last check is oldest.
+          │ 
+          │   6) Rotate. Record an Audited SHA per section rather than per doc,
+          │      and audit the sections whose Audited SHA is oldest first, so that
+          │      a few months of audits cover everything.
+          │ 
+          │ 4 and 6 are the ideas I'd lean on most. 6 adds a line per section,
+          │ though, so say if that's too much bookkeeping.
+          └── 04bbf39 linus@ucla.edu:
+              │ noreply wrote:
+              │ > Right, "read all code" is wrong for a big repo. Here's what I'd put
+              │ > in its place, as a "Scaling" section. Tell me if any of it seems off.
+              │ >
+              │ >   1) The mechanical checks stay complete. They're greps and file
+              │ >      lookups, not reading.
+              │ >
+              │ >   2) Checking claims doesn't need the whole codebase anyway: each
+              │ >      claim names the code it rests on, so the audit reads that code
+              │ >      and its immediate callers. The living docs are high-level, so
+              │ >      there are maybe tens to a few hundred claims.
+              │ >
+              │ >   3) Look for omissions from the structure, not the code bodies: the
+              │ >      directory tree, build manifests, and a symbol index (ctags, or
+              │ >      an LSP's workspace symbols), plus churn from git log --stat.
+              │ >
+              │ >   4) Fan out: give each doc, or each part of the architecture, to its
+              │ >      own subagent with a fresh context, and merge their findings. The
+              │ >      context window then limits one slice, not the whole audit.
+              │ >
+              │ >   5) When even that's too much, sample by risk instead of at random:
+              │ >      code with the most churn since the last audit, code changed by
+              │ >      commits with thin messages, claims without tests, and the claims
+              │ >      whose last check is oldest.
+              │ >
+              │ >   6) Rotate. Record an Audited SHA per section rather than per doc,
+              │ >      and audit the sections whose Audited SHA is oldest first, so that
+              │ >      a few months of audits cover everything.
+              │ >
+              │ > 4 and 6 are the ideas I'd lean on most. 6 adds a line per section,
+              │ > though, so say if that's too much bookkeeping.
+              │ 
+              │ It's fine. Another thing to add, perhaps: if there are integration tests that
+              │ can be run, lean on them as well to check for overall behaviour (those tests
+              │ will have human-readable descriptions on them).
+              └── 07f5864 noreply@anthropic.com:
+                    Done in v7: patch 3's new "Scaling" section has all six ideas, plus integration tests as item 4. Audited is now per section, and the audit leaves Checked alone.
+
+commit 4 of 4: efca03a
+    1  claude: explain prose changes in ddx hunk messages
+    2  
+    3  Our series change prose more often than code, and a prose diff hides
+    4  what changed in meaning. A reflowed paragraph shows as changed from
+    5  start to end, and a claim changed by a few words in a long sentence is
+    6  easy to read past. Living-doc refreshes will make this worse, since
+    7  each one rewords claims across several docs.
+    8  
+    9  Add an eighth reason to write a hunk message: a prose hunk whose diff
+   10  hides what changed in meaning. The message says what changed and what
+   11  didn't.
+   12  
+   13  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   14  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+  973   973  note is the author talking to the reviewer, so Claude may write "I" and ask
+  974   974  questions there, while its commit messages say "we".
+  975   975  
+        976 +One reason on the list doesn't come from Git. Our series change prose much
+        977 +more often than code: Org documents, skills, and the living docs that the
+        978 +[[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]] keeps. A word diff of reflowed prose marks a whole
+        979 +paragraph as changed when only a few words moved its meaning, and a change of
+        980 +a few words in a long sentence is easy to read past. The commit message can't
+        981 +point at each of these, so a hunk message says what changed in meaning, right
+        982 +where it happened.
+        983 +
+  976   984  The cover letter of a later version still lists what changed, but only a line
+  977   985  for each change. A hunk message at the change can say more, right where the
+  978   986  reviewer reads the code.
+
+@@ doc/claude.org @@
+ 1255  1263  7) The hunk changed since the previous version of the commit. Say what changed
+ 1256  1264     and why, such as the review comment it answers. Say nothing about hunks that
+ 1257  1265     didn't change.
+       1266 +8) The hunk rewrites prose, and the diff hides what changed in meaning, such
+       1267 +   as a reflowed paragraph, or a claim changed by a few words in a long
+       1268 +   sentence. Say what changed in meaning, and what didn't: "The only change in
+       1269 +   meaning is that sync now depends on the cache. The rest is reflow."
+ 1258  1270  
+ 1259  1271  A note about the commit as a whole that doesn't belong in its message, such as
+ 1260  1272  that it's optional, that it could be squashed into the one before, or that it
+
+@@ claude/skills/ddx-series/SKILL.md @@
+  216   216  7) The hunk changed since the previous version of the commit. Say what changed
+  217   217     and why, such as the review comment it answers. Say nothing about hunks that
+  218   218     didn't change.
+        219 +8) The hunk rewrites prose, and the diff hides what changed in meaning, such
+        220 +   as a reflowed paragraph, or a claim changed by a few words in a long
+        221 +   sentence. Say what changed in meaning, and what didn't: "The only change in
+        222 +   meaning is that sync now depends on the cache. The rest is reflow."
+  219   223  
+  220   224  A note about the commit as a whole that doesn't belong in its message, such as
+  221   225  that it's optional, that it could be squashed into the one before, or that it

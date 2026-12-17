@@ -1,0 +1,25 @@
+tree 3874227492e14c46e89141e43c1d6222cb503fd7
+parent 68cfe03ce3f6ef3caab83e1028ec87c0c7864931
+author Linus Arver <linus@ucla.edu> 1797429478 +0000
+committer Linus Arver <linus@ucla.edu> 1797429478 +0000
+
+claude: add a skill for keeping living docs fresh
+
+The previous commit covered design docs, which never change after the
+fact. The other six kinds of high-level doc, plus a log of ADRs, must
+always match the code, and the code now changes faster than we can
+reread them.
+
+Add a fresh-living-docs skill that creates those seven docs and
+refreshes them for the default branch: on a release candidate, or on
+the branch's tip after it moves. We don't refresh in series, because
+series merge in any order, and doc changes in each would conflict on
+"next". Each doc records the commit it was last fresh as of. A refresh
+reads the commit messages since then, which already say why each
+change was made, along with the files each commit changed. It checks
+only the claims that those commits could have broken, and reads a diff
+only when the message and file list aren't enough, or to fix a link.
+It keeps the diff of the docs small, since that diff is what we review.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
