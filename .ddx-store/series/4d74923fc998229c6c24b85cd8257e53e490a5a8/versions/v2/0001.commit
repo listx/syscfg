@@ -1,0 +1,19 @@
+tree 297723863f26c9054d3fee643d48b0300c5846ab
+parent 99e5e80196d835d9d6143ac346f32a45dadf453c
+author Linus Arver <linus@ucla.edu> 1797482402 +0000
+committer Linus Arver <linus@ucla.edu> 1797482402 +0000
+
+claude: start every ddx cover letter with a subject
+
+ddx takes a cover letter's first line as the series' subject, as git
+format-patch does, and ddx merge titles the merge commit with it. Our
+skill had later versions start with what changed, so series 3fec056
+was merged as "Merge series 3fec056: This version answers the review
+of v7, with two changes, in [patch 2]", and we had to reword it.
+
+Have every cover letter, in every version, start with a one-line
+summary of the whole series and a blank line, and add a subject to the
+example letter.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

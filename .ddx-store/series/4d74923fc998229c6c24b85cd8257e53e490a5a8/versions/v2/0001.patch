@@ -1,0 +1,147 @@
+From cc453b10ead7363739cd85a117d7e44a4023d65a Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Thu, 17 Dec 2026 04:40:02 +0000
+Subject: [PATCH] claude: start every ddx cover letter with a subject
+
+ddx takes a cover letter's first line as the series' subject, as git
+format-patch does, and ddx merge titles the merge commit with it. Our
+skill had later versions start with what changed, so series 3fec056
+was merged as "Merge series 3fec056: This version answers the review
+of v7, with two changes, in [patch 2]", and we had to reword it.
+
+Have every cover letter, in every version, start with a one-line
+summary of the whole series and a blank line, and add a subject to the
+example letter.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                    | 22 +++++++++++++++++++---
+ claude/skills/ddx-series/SKILL.md | 13 +++++++++++--
+ 2 files changed, 30 insertions(+), 5 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 70944eaf..e3e68c52 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1029,11 +1029,18 @@ A ddx cover letter is the message of the version as a whole, and we give it a
+ verdict like any commit message, so the skill has Claude write it in the style
+ of the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]]. Its shape comes from Jeff King's cover letters
+ on the Git mailing list. A first version says what prompted the series, which
+ commit is its goal and what the others are for, where a reviewer should look
+ hardest, and what it leaves out. A later version starts with what changed since
+-the one before. Like his, ours ends with a list of the commits. ddx already
++the one before. Like his, ours ends with a list of the commits.
++
++As with ~git format-patch~, ddx takes the first line of the cover letter as the
++series' subject: ~ddx bases~ lists the series by it, and ~ddx merge~ titles the
++merge commit with it. So every cover letter, in every version, starts with a
++one-line summary of the whole series and a blank line. We learned this from a
++series whose later cover letters started with "This version answers the review
++of v7, ...", which then became the title of its merge commit. ddx already
+ shows them, but with the list in the letter, a comment on the letter can quote a
+ range of commits and talk about them together.
+ 
+ #+header: :tangle claude/skills/ddx-series/SKILL.md
+ #+begin_src markdown
+@@ -1082,10 +1089,17 @@ it a verdict like any commit message. A reviewer reads it first, to learn why
+ the series exists, how its commits fit together, and where to look hardest.
+ Write it in the style that the `commit-messages` skill gives for a message body:
+ its voice, sentence rules, and what to keep and cut. But don't repeat the
+ commits' own messages.
+ 
++Start every cover letter, in every version, with a subject: a one-line summary
++of the whole series, under about 72 characters, in the `<area>: <action>` form
++of a commit title, followed by a blank line. ddx uses that line as the series'
++subject in `ddx bases`, and `ddx merge` uses it to title the merge commit, as
++`git format-patch` does. Keep the same subject across versions unless the
++series' scope changes. Never put "what changed since vN" on the first line.
++
+ End the letter with a list of the version's commits, one per line, each as a
+ `[patch K]` link followed by the commit's title, indented by 2 spaces. ddx shows
+ the commits anyway, but the list lets a reviewer quote a range of lines in a
+ comment on the letter and talk about those commits together.
+ 
+@@ -1114,12 +1128,12 @@ Two or three commits need only a few sentences. A larger series can need 100 to
+ 300 words. As with a commit message, the length follows how much the reader
+ can't get from the commits themselves.
+ 
+ ### Later versions
+ 
+-Start with what changed since the previous version, then keep the rest of the
+-letter, updated, so that it still stands on its own.
++After the subject, start with what changed since the previous version, then
++keep the rest of the letter, updated, so that it still stands on its own.
+ 
+ - Introduce the changes with a sentence that says what they answer ("This
+   version answers the review of v1, with small changes:"), then list them, one
+   per item. Say which commit each change is in. Keep each item to a line, and
+   give the details in a hunk message where the change is (see "Hunk
+@@ -1132,10 +1146,12 @@ letter, updated, so that it still stands on its own.
+ ### Example
+ 
+ Adapted from a cover letter by Jeff King in Git:
+ 
+ ```
++t: run unit tests through test-lib.sh
++
+ CI showed us a failing unit test, but none of its output, because the
+ unit-test binary runs under prove, which swallows its TAP output. That
+ is a symptom of a bigger problem: unit tests skip the setup that
+ test-lib.sh does for every other test.
+ 
+diff --git a/claude/skills/ddx-series/SKILL.md b/claude/skills/ddx-series/SKILL.md
+index 2a18adbc..f3454120 100644
+--- a/claude/skills/ddx-series/SKILL.md
++++ b/claude/skills/ddx-series/SKILL.md
+@@ -43,10 +43,17 @@ it a verdict like any commit message. A reviewer reads it first, to learn why
+ the series exists, how its commits fit together, and where to look hardest.
+ Write it in the style that the `commit-messages` skill gives for a message body:
+ its voice, sentence rules, and what to keep and cut. But don't repeat the
+ commits' own messages.
+ 
++Start every cover letter, in every version, with a subject: a one-line summary
++of the whole series, under about 72 characters, in the `<area>: <action>` form
++of a commit title, followed by a blank line. ddx uses that line as the series'
++subject in `ddx bases`, and `ddx merge` uses it to title the merge commit, as
++`git format-patch` does. Keep the same subject across versions unless the
++series' scope changes. Never put "what changed since vN" on the first line.
++
+ End the letter with a list of the version's commits, one per line, each as a
+ `[patch K]` link followed by the commit's title, indented by 2 spaces. ddx shows
+ the commits anyway, but the list lets a reviewer quote a range of lines in a
+ comment on the letter and talk about those commits together.
+ 
+@@ -75,12 +82,12 @@ Two or three commits need only a few sentences. A larger series can need 100 to
+ 300 words. As with a commit message, the length follows how much the reader
+ can't get from the commits themselves.
+ 
+ ### Later versions
+ 
+-Start with what changed since the previous version, then keep the rest of the
+-letter, updated, so that it still stands on its own.
++After the subject, start with what changed since the previous version, then
++keep the rest of the letter, updated, so that it still stands on its own.
+ 
+ - Introduce the changes with a sentence that says what they answer ("This
+   version answers the review of v1, with small changes:"), then list them, one
+   per item. Say which commit each change is in. Keep each item to a line, and
+   give the details in a hunk message where the change is (see "Hunk
+@@ -93,10 +100,12 @@ letter, updated, so that it still stands on its own.
+ ### Example
+ 
+ Adapted from a cover letter by Jeff King in Git:
+ 
+ ```
++t: run unit tests through test-lib.sh
++
+ CI showed us a failing unit test, but none of its output, because the
+ unit-test binary runs under prove, which swallows its TAP output. That
+ is a symptom of a bigger problem: unit tests skip the setup that
+ test-lib.sh does for every other test.
+ 
+
+base-commit: 99e5e80196d835d9d6143ac346f32a45dadf453c
+-- 
+2.56.1
+

@@ -1,0 +1,126 @@
+series 4d74923fc998229c6c24b85cd8257e53e490a5a8
+author noreply@anthropic.com
+
+v1 on 99e5e80
+  1 9869fd8
+
+v2 on 99e5e80
+  cover letter:
+    claude: start every ddx cover letter with a subject
+    
+    v2 adds the trailers given on v1.
+  1 cc453b1
+
+v2 of 4d74923, by noreply@anthropic.com
+
+cover letter
+    1  claude: start every ddx cover letter with a subject
+    2  
+    3  v2 adds the trailers given on v1.
+
+commit 1 of 1: cc453b1
+    1  claude: start every ddx cover letter with a subject
+    2  
+    3  ddx takes a cover letter's first line as the series' subject, as git
+    4  format-patch does, and ddx merge titles the merge commit with it. Our
+    5  skill had later versions start with what changed, so series 3fec056
+    6  was merged as "Merge series 3fec056: This version answers the review
+    7  of v7, with two changes, in [patch 2]", and we had to reword it.
+    8  
+    9  Have every cover letter, in every version, start with a one-line
+   10  summary of the whole series and a blank line, and add a subject to the
+   11  example letter.
+   12  
+   13  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   14  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+ 1031  1031  on the Git mailing list. A first version says what prompted the series, which
+ 1032  1032  commit is its goal and what the others are for, where a reviewer should look
+ 1033  1033  hardest, and what it leaves out. A later version starts with what changed since
+ 1034       -the one before. Like his, ours ends with a list of the commits. ddx already
+       1034 +the one before. Like his, ours ends with a list of the commits.
+       1035 +
+       1036 +As with ~git format-patch~, ddx takes the first line of the cover letter as the
+       1037 +series' subject: ~ddx bases~ lists the series by it, and ~ddx merge~ titles the
+       1038 +merge commit with it. So every cover letter, in every version, starts with a
+       1039 +one-line summary of the whole series and a blank line. We learned this from a
+       1040 +series whose later cover letters started with "This version answers the review
+       1041 +of v7, ...", which then became the title of its merge commit. ddx already
+ 1035  1042  shows them, but with the list in the letter, a comment on the letter can quote a
+ 1036  1043  range of commits and talk about them together.
+ 1037  1044  
+
+@@ doc/claude.org @@
+ 1084  1091  its voice, sentence rules, and what to keep and cut. But don't repeat the
+ 1085  1092  commits' own messages.
+ 1086  1093  
+       1094 +Start every cover letter, in every version, with a subject: a one-line summary
+       1095 +of the whole series, under about 72 characters, in the `<area>: <action>` form
+       1096 +of a commit title, followed by a blank line. ddx uses that line as the series'
+       1097 +subject in `ddx bases`, and `ddx merge` uses it to title the merge commit, as
+       1098 +`git format-patch` does. Keep the same subject across versions unless the
+       1099 +series' scope changes. Never put "what changed since vN" on the first line.
+       1100 +
+ 1087  1101  End the letter with a list of the version's commits, one per line, each as a
+ 1088  1102  `[patch K]` link followed by the commit's title, indented by 2 spaces. ddx shows
+ 1089  1103  the commits anyway, but the list lets a reviewer quote a range of lines in a
+
+@@ doc/claude.org @@
+ 1116  1130  
+ 1117  1131  ### Later versions
+ 1118  1132  
+ 1119       -Start with what changed since the previous version, then keep the rest of the
+ 1120       -letter, updated, so that it still stands on its own.
+       1133 +After the subject, start with what changed since the previous version, then
+       1134 +keep the rest of the letter, updated, so that it still stands on its own.
+ 1121  1135  
+ 1122  1136  - Introduce the changes with a sentence that says what they answer ("This
+ 1123  1137    version answers the review of v1, with small changes:"), then list them, one
+
+@@ doc/claude.org @@
+ 1134  1148  Adapted from a cover letter by Jeff King in Git:
+ 1135  1149  
+ 1136  1150  ```
+       1151 +t: run unit tests through test-lib.sh
+       1152 +
+ 1137  1153  CI showed us a failing unit test, but none of its output, because the
+ 1138  1154  unit-test binary runs under prove, which swallows its TAP output. That
+ 1139  1155  is a symptom of a bigger problem: unit tests skip the setup that
+
+@@ claude/skills/ddx-series/SKILL.md @@
+   45    45  its voice, sentence rules, and what to keep and cut. But don't repeat the
+   46    46  commits' own messages.
+   47    47  
+         48 +Start every cover letter, in every version, with a subject: a one-line summary
+         49 +of the whole series, under about 72 characters, in the `<area>: <action>` form
+         50 +of a commit title, followed by a blank line. ddx uses that line as the series'
+         51 +subject in `ddx bases`, and `ddx merge` uses it to title the merge commit, as
+         52 +`git format-patch` does. Keep the same subject across versions unless the
+         53 +series' scope changes. Never put "what changed since vN" on the first line.
+         54 +
+   48    55  End the letter with a list of the version's commits, one per line, each as a
+   49    56  `[patch K]` link followed by the commit's title, indented by 2 spaces. ddx shows
+   50    57  the commits anyway, but the list lets a reviewer quote a range of lines in a
+
+@@ claude/skills/ddx-series/SKILL.md @@
+   77    84  
+   78    85  ### Later versions
+   79    86  
+   80       -Start with what changed since the previous version, then keep the rest of the
+   81       -letter, updated, so that it still stands on its own.
+         87 +After the subject, start with what changed since the previous version, then
+         88 +keep the rest of the letter, updated, so that it still stands on its own.
+   82    89  
+   83    90  - Introduce the changes with a sentence that says what they answer ("This
+   84    91    version answers the review of v1, with small changes:"), then list them, one
+
+@@ claude/skills/ddx-series/SKILL.md @@
+   95   102  Adapted from a cover letter by Jeff King in Git:
+   96   103  
+   97   104  ```
+        105 +t: run unit tests through test-lib.sh
+        106 +
+   98   107  CI showed us a failing unit test, but none of its output, because the
+   99   108  unit-test binary runs under prove, which swallows its TAP output. That
+  100   109  is a symptom of a bigger problem: unit tests skip the setup that
