@@ -216,6 +216,10 @@ Write a hunk message only when it says one of these:
 7) The hunk changed since the previous version of the commit. Say what changed
    and why, such as the review comment it answers. Say nothing about hunks that
    didn't change.
+8) The hunk rewrites prose, and the diff hides what changed in meaning, such
+   as a reflowed paragraph, or a claim changed by a few words in a long
+   sentence. Say what changed in meaning, and what didn't: "The only change in
+   meaning is that sync now depends on the cache. The rest is reflow."
 
 A note about the commit as a whole that doesn't belong in its message, such as
 that it's optional, that it could be squashed into the one before, or that it
