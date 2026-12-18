@@ -1,0 +1,21 @@
+tree aed217b95754786ffc4eee4376d9ac5014c3a40c
+parent 73ce37d26c2a596ff90c61b97c28b0292ea32066
+author Linus Arver <linus@ucla.edu> 1797602434 +0000
+committer Linus Arver <linus@ucla.edu> 1797602434 +0000
+
+claude: put refactors first in a ddx series
+
+The user instructions and the commit-messages skill ask for a refactor
+to be its own commit, but say nothing about where it goes in a series.
+In series 3fdc286, Claude gave the design-docs skill a style guide that
+copied rules from two other skills, and only in the next commit moved
+those rules into shared Noweb blocks. So a reviewer read the copies
+twice, once going in and once going out.
+
+Add an "Order the commits" section to the ddx-series skill. It puts a
+refactor before what it prepares for, even when Claude finds it late,
+by rebasing the earlier commits onto it, including in a later version.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

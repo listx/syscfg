@@ -1,0 +1,119 @@
+From 6d9ee1836db09bf7e7d61d8236b56c029d88583f Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 19 Dec 2026 01:00:34 +1100
+Subject: [PATCH] claude: put refactors first in a ddx series
+
+The user instructions and the commit-messages skill ask for a refactor
+to be its own commit, but say nothing about where it goes in a series.
+In series 3fdc286, Claude gave the design-docs skill a style guide that
+copied rules from two other skills, and only in the next commit moved
+those rules into shared Noweb blocks. So a reviewer read the copies
+twice, once going in and once going out.
+
+Add an "Order the commits" section to the ddx-series skill. It puts a
+refactor before what it prepares for, even when Claude finds it late,
+by rebasing the earlier commits onto it, including in a later version.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                    | 30 ++++++++++++++++++++++++++++++
+ claude/skills/ddx-series/SKILL.md | 20 ++++++++++++++++++++
+ 2 files changed, 50 insertions(+)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 9a595217..2d29fd27 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1284,10 +1284,20 @@ We act as maintainer and merge the series we approve into ~next~ one at a time.
+ A series based on ~main~ can be reviewed and merged in any order, while one
+ stacked on another unmerged series has to wait for it. So the skill has Claude
+ start each task from ~main~ and stack only when the work can't be written
+ otherwise.
+ 
++The [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]] and the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]] already ask Claude to keep a
++refactor apart from the change it prepares for, and to plan the steps before
++starting. But Claude often finds a refactor only after the commits that need
++it. Once, it gave the design-docs skill a style guide that copied rules from
++two other skills, and only then moved the shared rules into Noweb blocks, in
++a commit after it. So the first commit added copies that the next one took
++out again, and we had to read them twice. So the skill says where a refactor
++goes even when it's found late: first, with the earlier commits rebased onto
++it.
++
+ When we merge a series, we want the commits that land to be the ones we
+ reviewed. Rebasing a series onto its target to keep history linear rewrites
+ them, and if the series met newer work, its conflicts get resolved inside
+ commits we already approved, which then need new versions and another review.
+ That happened once, when rebasing a series onto ddx's ~next~ meant resolving
+@@ -1548,10 +1558,30 @@ ddx takes its actor from `user.email` and `user.name`. The user reviews your
+ series as its maintainer, and ddx ignores a series author's verdicts on their
+ own series, so the author must be Claude. Use the same identity for every later
+ version (`--series <id>`), because ddx lets only the series author publish
+ them. Don't change the user's Git config to do this.
+ 
++## Order the commits
++
++Order the commits so that the series reads as if it was planned that way:
++each commit builds on the ones before it, and none takes back what an
++earlier one added.
++
++- Put a refactor before the change in behavior that it prepares for, and
++  groundwork before the commits that use it.
++- If you find a refactor only after the commits that need it, such as code
++  that you've now copied into a second place, don't add it at the end as a
++  cleanup. Make it the first commit, and rebase the others onto it. In jj,
++  `jj new --insert-before <first commit> -m <message>` makes a new change
++  before them, and jj rebases them onto it as you work. Resolve any
++  conflicts in the commits that follow.
++- This holds for a later version too, even if the commits after it were
++  already reviewed. In the cover letter, say that the commits were
++  reordered, and whether the end result is the same.
++- A fix to a commit in the same series goes into that commit, not into a
++  commit of its own.
++
+ ## Order the hunks
+ 
+ - Group the hunks that belong together, and order the groups to match the order
+   of the steps that the commit message gives in the imperative mood.
+ - Put generated hunks, such as files tangled from Org, right after the hunk
+diff --git a/claude/skills/ddx-series/SKILL.md b/claude/skills/ddx-series/SKILL.md
+index d2a3b4b9..5baa8ff5 100644
+--- a/claude/skills/ddx-series/SKILL.md
++++ b/claude/skills/ddx-series/SKILL.md
+@@ -201,10 +201,30 @@ ddx takes its actor from `user.email` and `user.name`. The user reviews your
+ series as its maintainer, and ddx ignores a series author's verdicts on their
+ own series, so the author must be Claude. Use the same identity for every later
+ version (`--series <id>`), because ddx lets only the series author publish
+ them. Don't change the user's Git config to do this.
+ 
++## Order the commits
++
++Order the commits so that the series reads as if it was planned that way:
++each commit builds on the ones before it, and none takes back what an
++earlier one added.
++
++- Put a refactor before the change in behavior that it prepares for, and
++  groundwork before the commits that use it.
++- If you find a refactor only after the commits that need it, such as code
++  that you've now copied into a second place, don't add it at the end as a
++  cleanup. Make it the first commit, and rebase the others onto it. In jj,
++  `jj new --insert-before <first commit> -m <message>` makes a new change
++  before them, and jj rebases them onto it as you work. Resolve any
++  conflicts in the commits that follow.
++- This holds for a later version too, even if the commits after it were
++  already reviewed. In the cover letter, say that the commits were
++  reordered, and whether the end result is the same.
++- A fix to a commit in the same series goes into that commit, not into a
++  commit of its own.
++
+ ## Order the hunks
+ 
+ - Group the hunks that belong together, and order the groups to match the order
+   of the steps that the commit message gives in the imperative mood.
+ - Put generated hunks, such as files tangled from Org, right after the hunk
+
+base-commit: 73ce37d26c2a596ff90c61b97c28b0292ea32066
+-- 
+2.56.1
+

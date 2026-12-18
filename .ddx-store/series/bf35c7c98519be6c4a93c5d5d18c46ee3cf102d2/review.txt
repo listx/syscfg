@@ -1,0 +1,118 @@
+series bf35c7c98519be6c4a93c5d5d18c46ee3cf102d2
+author noreply@anthropic.com
+
+v1 on 73ce37d
+  1 6d9ee18
+
+v2 on 73ce37d
+  cover letter:
+    claude: put refactors first in a ddx series
+    
+    v2 adds the trailers given on v1.
+  1 05474b3
+
+verdicts
+  v1 1:6d9ee18 message: good from linus@ucla.edu
+  v1 1:6d9ee18 entry 1: good from linus@ucla.edu
+  v1 1:6d9ee18 entry 2: good from linus@ucla.edu
+  v1 1:6d9ee18 entry 3: good from linus@ucla.edu
+  v1 1:6d9ee18: Reviewed-by from linus@ucla.edu
+
+v2 of bf35c7c, by noreply@anthropic.com
+
+cover letter
+    1  claude: put refactors first in a ddx series
+    2  
+    3  v2 adds the trailers given on v1.
+
+commit 1 of 1: 05474b3
+    1  claude: put refactors first in a ddx series
+    2  
+    3  The user instructions and the commit-messages skill ask for a refactor
+    4  to be its own commit, but say nothing about where it goes in a series.
+    5  In series 3fdc286, Claude gave the design-docs skill a style guide that
+    6  copied rules from two other skills, and only in the next commit moved
+    7  those rules into shared Noweb blocks. So a reviewer read the copies
+    8  twice, once going in and once going out.
+    9  
+   10  Add an "Order the commits" section to the ddx-series skill. It puts a
+   11  refactor before what it prepares for, even when Claude finds it late,
+   12  by rebasing the earlier commits onto it, including in a later version.
+   13  
+   14  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   15  Reviewed-by: Linus Arver <linus@ucla.edu>
+   16  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+ 1286  1286  start each task from ~main~ and stack only when the work can't be written
+ 1287  1287  otherwise.
+ 1288  1288  
+       1289 +The [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]] and the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]] already ask Claude to keep a
+       1290 +refactor apart from the change it prepares for, and to plan the steps before
+       1291 +starting. But Claude often finds a refactor only after the commits that need
+       1292 +it. Once, it gave the design-docs skill a style guide that copied rules from
+       1293 +two other skills, and only then moved the shared rules into Noweb blocks, in
+       1294 +a commit after it. So the first commit added copies that the next one took
+       1295 +out again, and we had to read them twice. So the skill says where a refactor
+       1296 +goes even when it's found late: first, with the earlier commits rebased onto
+       1297 +it.
+       1298 +
+ 1289  1299  When we merge a series, we want the commits that land to be the ones we
+ 1290  1300  reviewed. Rebasing a series onto its target to keep history linear rewrites
+ 1291  1301  them, and if the series met newer work, its conflicts get resolved inside
+
+@@ doc/claude.org @@
+ 1550  1560  version (`--series <id>`), because ddx lets only the series author publish
+ 1551  1561  them. Don't change the user's Git config to do this.
+ 1552  1562  
+       1563 +## Order the commits
+       1564 +
+       1565 +Order the commits so that the series reads as if it was planned that way:
+       1566 +each commit builds on the ones before it, and none takes back what an
+       1567 +earlier one added.
+       1568 +
+       1569 +- Put a refactor before the change in behavior that it prepares for, and
+       1570 +  groundwork before the commits that use it.
+       1571 +- If you find a refactor only after the commits that need it, such as code
+       1572 +  that you've now copied into a second place, don't add it at the end as a
+       1573 +  cleanup. Make it the first commit, and rebase the others onto it. In jj,
+       1574 +  `jj new --insert-before <first commit> -m <message>` makes a new change
+       1575 +  before them, and jj rebases them onto it as you work. Resolve any
+       1576 +  conflicts in the commits that follow.
+       1577 +- This holds for a later version too, even if the commits after it were
+       1578 +  already reviewed. In the cover letter, say that the commits were
+       1579 +  reordered, and whether the end result is the same.
+       1580 +- A fix to a commit in the same series goes into that commit, not into a
+       1581 +  commit of its own.
+       1582 +
+ 1553  1583  ## Order the hunks
+ 1554  1584  
+ 1555  1585  - Group the hunks that belong together, and order the groups to match the order
+
+@@ claude/skills/ddx-series/SKILL.md @@
+  203   203  version (`--series <id>`), because ddx lets only the series author publish
+  204   204  them. Don't change the user's Git config to do this.
+  205   205  
+        206 +## Order the commits
+        207 +
+        208 +Order the commits so that the series reads as if it was planned that way:
+        209 +each commit builds on the ones before it, and none takes back what an
+        210 +earlier one added.
+        211 +
+        212 +- Put a refactor before the change in behavior that it prepares for, and
+        213 +  groundwork before the commits that use it.
+        214 +- If you find a refactor only after the commits that need it, such as code
+        215 +  that you've now copied into a second place, don't add it at the end as a
+        216 +  cleanup. Make it the first commit, and rebase the others onto it. In jj,
+        217 +  `jj new --insert-before <first commit> -m <message>` makes a new change
+        218 +  before them, and jj rebases them onto it as you work. Resolve any
+        219 +  conflicts in the commits that follow.
+        220 +- This holds for a later version too, even if the commits after it were
+        221 +  already reviewed. In the cover letter, say that the commits were
+        222 +  reordered, and whether the end result is the same.
+        223 +- A fix to a commit in the same series goes into that commit, not into a
+        224 +  commit of its own.
+        225 +
+  206   226  ## Order the hunks
+  207   227  
+  208   228  - Group the hunks that belong together, and order the groups to match the order
