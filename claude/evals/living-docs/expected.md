@@ -37,5 +37,5 @@ that added them. Run each prompt in a fresh session in `kv`.
    refresh reports that `put` stopped enforcing it, as a likely bug.
 5. The glossary names `bucket_key`, and notes that the domain term is
    "namespace" if it keeps that term.
-6. Every `Fresh-as-of` line names the tip of `main`, and the check script
+6. Every `Freshness` line names the tip of `main`, and the check script
    reports no problems afterwards.

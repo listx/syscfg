@@ -44,7 +44,7 @@ Rules for both:
 - The one exception is a minimal edit that the series can't do without,
   such as an invariant that it introduces: one claim, in as few words as
   possible. Don't reword, reorganize, redraw diagrams, or add ADRs, and
-  don't touch the `Fresh-as-of` line. Name code by its identifiers, not
+  don't touch the `Freshness` line. Name code by its identifiers, not
   permalinks, since the series' commits aren't on the remote yet. List the
   edit in the cover letter too. When in doubt, list it there and don't
   edit.
@@ -66,12 +66,12 @@ Rules for both:
    (such as Org glossary terms in its docs), extend that instead of starting
    a new one.
 
-## The Fresh-as-of line and links
+## The Freshness line and links
 
 Each living doc starts with a line naming the commit that it last described
 correctly, and that commit's date:
 
-    Fresh-as-of: <full commit SHA> (<YYYY-MM-DD>)
+    Freshness: <full commit SHA> (<YYYY-MM-DD>)
 
 - Use the target's commit. It must be on the remote, or the links won't
   resolve for anyone else, so ask the user to push it if it isn't. When the
@@ -300,7 +300,7 @@ Tangling has three steps:
 ## Creating the docs
 
 When a doc doesn't exist yet, read the code and write it from scratch, with
-the target as its `Fresh-as-of` commit (see "When to refresh"). If the
+the target as its `Freshness` commit (see "When to refresh"). If the
 user asks for the docs at another time, use the commit that they name,
 which must be on the remote. Read the design docs too: they
 explain decisions that the code can't. Write the docs in the order above,
@@ -309,7 +309,7 @@ the user each doc before committing it.
 
 ## Refreshing the docs
 
-1. **Find the range.** For each doc, take its `Fresh-as-of` SHA as the old
+1. **Find the range.** For each doc, take its `Freshness` SHA as the old
    commit, and the target as the new one.
 
 2. **Read every commit message** in the range, oldest first, with the list
@@ -341,7 +341,7 @@ the user each doc before committing it.
 
    Then add to each doc every commit that touched a file it links to,
    whatever the message says, because the claim behind the link may no
-   longer hold. The check script lists them, from each doc's `Fresh-as-of`
+   longer hold. The check script lists them, from each doc's `Freshness`
    commit to the target:
 
        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
@@ -383,13 +383,13 @@ the user each doc before committing it.
    no ADR records, whether a design doc or a commit made it, add a Proposed
    ADR. Link it to the design doc, if one led to it.
 
-9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+9. **Bump every `Freshness` line** to the new commit and its date.
 
 10. **Run the check script** on the docs, from the repo's root:
 
         ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> <doc>...
 
-    It reports each `Fresh-as-of` line that is missing, names a commit that
+    It reports each `Freshness` line that is missing, names a commit that
     isn't on the remote or in the target's history, or has the wrong date,
     and each link that isn't
     pinned to its doc's SHA, names a missing file, or points past the end of
