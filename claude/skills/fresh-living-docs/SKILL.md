@@ -55,16 +55,51 @@ Rules for both:
 ## Where the docs live
 
 1. Follow the repo's existing convention if it has one.
-2. Otherwise put them beside the repo's other docs (at the top level if it
-   has none), as `overview`, `architecture`, `data`, `conventions`,
-   `invariants`, and `glossary`, plus a `decisions` directory with one file
-   per ADR and an index. Use `.md`, or `.org` in a literate repo.
-3. In a literate repo (one with a `Lilac.toml`), follow the
+2. Otherwise put them in a directory of their own, `living/`, beside the
+   repo's other docs (at the top level if it has none). Name them
+   `overview`, `architecture`, `data`, `conventions`, `invariants`, and
+   `glossary`, plus a `decisions` directory with one file per ADR and an
+   index. Use `.md`, or `.org` in a literate repo.
+3. Give `living/` an index of its own. It says what sets the living docs
+   apart: they describe the code as it is, as of their `Freshness` commit.
+   It lists each doc with a line on what it holds. Then it says which docs
+   to read, and in what order (see "The reading order").
+4. Link that index from the repo's starting page, such as its README. If
+   the starting page says what the project is, keep that to a sentence or
+   two, and link to the overview for the rest, instead of repeating it.
+5. In a literate repo (one with a `Lilac.toml`), follow the
    `lilac-literate-programming` skill. Unlike design docs, living docs are
-   current, so list them in the `index` block of their `index.org`, where
-   they appear in the site contents. If the repo already has a glossary
-   (such as Org glossary terms in its docs), extend that instead of starting
-   a new one.
+   current, so list `living` in the `index` block of the top-level
+   `index.org`, and each doc in the `index` block of `living/index.org`.
+   The site contents then show them under a heading of their own. Check in
+   the woven site that every doc is reachable from the start page. If the
+   repo already has a glossary (such as Org glossary terms in its docs),
+   extend that instead of starting a new one.
+
+### The reading order
+
+Write the reading order as a short algorithm in Knuth's style, adapted to
+the repo. Give each step a name in brackets, and phrase each step that
+depends on the reader's task as a question:
+
+    Algorithm R (Read the living docs). Given a task in <project>, this
+    tells you which living docs to read, and in what order.
+
+    R1. [Overview.] Read the overview, to learn what <project> is for, and
+        who uses it.
+    R2. [Pieces.] Read the architecture: the pieces, and the flow that
+        your task goes through.
+    R3. [Data?] If the task touches stored data or state, read the doc of
+        data and state.
+    R4. [Writing?] If you'll write code, read the conventions.
+    R5. [Reviewing?] If you're reviewing a change to <project> itself, read
+        the invariants, and check each one that the change could break.
+    R6. [Why?] Before changing something that looks odd, look for an ADR
+        that explains it. Write a new ADR only if your change goes against
+        an existing one. The new ADR supersedes it.
+
+    Look words up in the glossary whenever you meet one you don't know,
+    at any step.
 
 ## The Freshness line and links
 
@@ -304,8 +339,9 @@ the target as its `Freshness` commit (see "When to refresh"). If the
 user asks for the docs at another time, use the commit that they name,
 which must be on the remote. Read the design docs too: they
 explain decisions that the code can't. Write the docs in the order above,
-since each later one leans on the pieces that the architecture names. Show
-the user each doc before committing it.
+since each later one leans on the pieces that the architecture names. Write
+the index of `living/` along with the overview, and add each doc's entry to
+it with the doc. Show the user each doc before committing it.
 
 ## Refreshing the docs
 
