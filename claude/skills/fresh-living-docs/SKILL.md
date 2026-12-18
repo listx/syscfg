@@ -2,8 +2,9 @@
 name: fresh-living-docs
 description: >-
   Create or refresh a repo's living docs: the overview, architecture, data
-  and state, conventions, decisions (ADRs), invariants and sharp edges, and
-  glossary, which must always describe the code as it is now. Use this when
+  and state, conventions, architectural decisions (ADRs), invariants and
+  sharp edges, and glossary, which must always describe the code as it is
+  now. Use this when
   the user asks to refresh, check, update, or write high-level docs, when
   the default branch (main or master) moves, such as after merging a series
   into it, when preparing a release, or when asked whether the docs still
@@ -150,18 +151,32 @@ the users and external systems around it.
 
 ### Architecture
 
-The main pieces, what each is responsible for (linked to its code), and how
-they depend on each other. Then two or three key flows, each a numbered
-path through those pieces for one representative operation. Diagram: one
-graph of the pieces and their dependencies, plus one copy per flow with
-that flow's edges numbered and highlighted.
+Start with the words that the rest of the doc uses, such as the project's
+core nouns and verbs, each defined in a sentence or two before any piece or
+flow needs it. Then the main pieces, what each is responsible for (linked
+to its code), and how they depend on each other. Then one flow for each
+main thing that users do with the project, each a numbered path through
+those pieces. Diagram: one graph of the pieces and their dependencies,
+plus one copy per flow with that flow's edges numbered and highlighted.
 
 ### Data and state
 
-The main entities and how they relate, where state lives (database, files,
-memory, caches), which piece owns and changes each part, and the lifecycle
-of anything with one. Diagram: an entity-relationship graph, and a state
-machine for each entity whose lifecycle matters.
+Say what an entity is in this project, and whether the doc lists all of
+them or only the main ones, with a link to where the rest are. Then the
+main entities and how they relate.
+
+Then where state lives. Name each kind of state first, by what it means to
+the project, and then where it's stored, such as a database, files,
+memory, or a cache. Group the entries by who can see them, such as shared
+with others, local to the machine, or only in memory. Say which piece owns
+and changes each part, and the lifecycle of anything with one. Where the
+project stores its state in something that has a general meaning, such as
+Git commits or refs of its own, say how its use differs from the usual one.
+
+Diagrams: the entities and their relations, split as "Diagrams" says, a
+figure of which store holds each kind of state, and a state machine for
+each entity whose lifecycle matters. Each state in the machine says where
+the entity lives while it's in that state.
 
 ### Conventions
 
@@ -173,7 +188,7 @@ should use. It can also cover language-specific matters, such as the style
 guide that the code follows for each language, and where it departs from
 it.
 
-### Decisions
+### Architectural decisions
 
 One ADR per significant architectural decision: one that changes the shape
 of the system, such as its pieces, their boundaries, how they communicate,
@@ -189,10 +204,19 @@ or where state lives. Number them in order, and never renumber them:
     Alternatives: what we rejected, and why, in a sentence each.
     Consequences: what follows from it, good and bad.
 
-Keep an index of all ADRs with their statuses. ADRs grow instead of being
-rewritten: once accepted, an ADR's body doesn't change, and a reversed
-decision gets a new ADR that supersedes the old one. Add new ADRs as
-Proposed. Only the user accepts them.
+In Org, end the Status line with `\n`, or Lilac weaves the two lines as
+one.
+
+Keep an index of all ADRs with their statuses, titled "Architectural
+decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+body doesn't change, and a reversed decision gets a new ADR that
+supersedes the old one. Add new ADRs as Proposed. Only the user accepts
+them.
+
+If the repo has design docs, link the ADR index and the design docs' index
+to each other, because an ADR often records what a design doc decided, and
+a reader of either should find the other. The design docs' index isn't a
+living doc, but the link has to go there.
 
 ### Invariants and sharp edges
 
