@@ -220,11 +220,26 @@ living doc, but the link has to go there.
 
 ### Invariants and sharp edges
 
-What must always stay true, and the non-obvious traps, such as an
-initialization order that matters or code that looks dead but is loaded
-dynamically. Link each one to the code that upholds it, and to the test that
-checks it if there is one. Mark those without a test as unchecked, so that
-they're candidates for one.
+An invariant is a promise that the project makes to its users, such as
+the Linux kernel's "never break userspace". Many pieces of code keep it
+together, so a change can break it without failing any one test. Breaking
+one hurts users, not just a test. Start the doc by saying so, and keep the
+list to a handful.
+
+For each invariant, say what we promise, why, and how the code keeps it.
+Under it, list the rules that keep it, each linked to the code that
+upholds it, and to the test that checks it if there is one. A rule that one
+test pins down belongs in the doc only as evidence under an invariant. If
+it supports none, leave it out, because its test already records it.
+
+Mark each invariant, or rule under one, that no test checks as unchecked.
+If the repo keeps a list of TODOs, such as a plan doc, add one for each
+unchecked item, in a commit of its own. Say what a test would have to set
+up, and link to the invariant.
+
+Then the sharp edges: the non-obvious traps, such as an initialization
+order that matters or code that looks dead but is loaded dynamically. Link
+each one to the code that has it.
 
 Performance targets are invariants too, such as how long the test suite may
 take in CI, how many milliseconds a frame may take to render, or how long a
