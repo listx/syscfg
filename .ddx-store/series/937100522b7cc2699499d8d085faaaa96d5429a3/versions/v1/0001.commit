@@ -1,0 +1,20 @@
+tree 70edd162226b2db27a5a4369fb62bff282b3e52d
+parent 71116251903d2f5c74ec8f7b0a4a0b8dc336b032
+author Linus Arver <linus@ucla.edu> 1797604302 +1100
+committer Linus Arver <linus@ucla.edu> 1797604302 +1100
+change-id zwwzopvvmxzklsrrpszxkpmkulysxxzs
+
+claude: rename the "Fresh-as-of" line to "Freshness"
+
+Rename the line that starts each living doc from "Fresh-as-of" to the
+shorter "Freshness". The check script now looks for the new name, and
+its functions that read the line are renamed to match.
+
+Note that existing living docs in other repos still start with
+"Fresh-as-of", so check-docs.bb now reports them as having no
+Freshness line until they are updated.
+
+    sed -i 's/Fresh-as-of/Freshness/g; s/fresh-as-of/freshness/g' doc/claude.org
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

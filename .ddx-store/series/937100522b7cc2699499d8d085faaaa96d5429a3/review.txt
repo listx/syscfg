@@ -1,0 +1,659 @@
+series 937100522b7cc2699499d8d085faaaa96d5429a3
+author noreply@anthropic.com
+
+v1 on 7111625
+  1 94f45b2
+
+v2 on 7111625
+  cover letter:
+    claude: rename the "Fresh-as-of" line to "Freshness"
+    
+    v2 adds the trailers given on v1.
+  1 42266d0
+
+verdicts
+  v1 1:94f45b2 message: good from linus@ucla.edu
+  v1 1:94f45b2 entry 1: good from linus@ucla.edu
+  v1 1:94f45b2 entry 2: good from linus@ucla.edu
+  v1 1:94f45b2 entry 3: good from linus@ucla.edu
+  v1 1:94f45b2 entry 4: good from linus@ucla.edu
+  v1 1:94f45b2 entry 5: good from linus@ucla.edu
+  v1 1:94f45b2 entry 6: good from linus@ucla.edu
+  v1 1:94f45b2 entry 7: good from linus@ucla.edu
+  v1 1:94f45b2 entry 8: good from linus@ucla.edu
+  v1 1:94f45b2 entry 9: good from linus@ucla.edu
+  v1 1:94f45b2 entry 10: good from linus@ucla.edu
+  v1 1:94f45b2 entry 11: good from linus@ucla.edu
+  v1 1:94f45b2 entry 12: good from linus@ucla.edu
+  v1 1:94f45b2 entry 13: good from linus@ucla.edu
+  v1 1:94f45b2 entry 14: good from linus@ucla.edu
+  v1 1:94f45b2 entry 15: good from linus@ucla.edu
+  v1 1:94f45b2 entry 16: good from linus@ucla.edu
+  v1 1:94f45b2 entry 17: good from linus@ucla.edu
+  v1 1:94f45b2 entry 18: good from linus@ucla.edu
+  v1 1:94f45b2 entry 19: good from linus@ucla.edu
+  v1 1:94f45b2 entry 20: good from linus@ucla.edu
+  v1 1:94f45b2 entry 21: good from linus@ucla.edu
+  v1 1:94f45b2 entry 22: good from linus@ucla.edu
+  v1 1:94f45b2 entry 23: good from linus@ucla.edu
+  v1 1:94f45b2 entry 24: good from linus@ucla.edu
+  v1 1:94f45b2 entry 25: good from linus@ucla.edu
+  v1 1:94f45b2 entry 26: good from linus@ucla.edu
+  v1 1:94f45b2 entry 27: good from linus@ucla.edu
+  v1 1:94f45b2 entry 28: good from linus@ucla.edu
+  v1 1:94f45b2 entry 29: good from linus@ucla.edu
+  v1 1:94f45b2 entry 30: good from linus@ucla.edu
+  v1 1:94f45b2 entry 31: good from linus@ucla.edu
+  v1 1:94f45b2 entry 32: good from linus@ucla.edu
+  v1 1:94f45b2 entry 33: good from linus@ucla.edu
+  v1 1:94f45b2 entry 34: good from linus@ucla.edu
+  v1 1:94f45b2 entry 35: good from linus@ucla.edu
+  v1 1:94f45b2 entry 36: good from linus@ucla.edu
+  v1 1:94f45b2 entry 37: good from linus@ucla.edu
+  v1 1:94f45b2 entry 38: good from linus@ucla.edu
+  v1 1:94f45b2 entry 39: good from linus@ucla.edu
+  v1 1:94f45b2 entry 40: good from linus@ucla.edu
+  v1 1:94f45b2 entry 41: good from linus@ucla.edu
+  v1 1:94f45b2 entry 42: good from linus@ucla.edu
+  v1 1:94f45b2 entry 43: good from linus@ucla.edu
+  v1 1:94f45b2 entry 44: good from linus@ucla.edu
+  v1 1:94f45b2 entry 45: good from linus@ucla.edu
+  v1 1:94f45b2 entry 46: good from linus@ucla.edu
+  v1 1:94f45b2: Reviewed-by from linus@ucla.edu
+
+v2 of 9371005, by noreply@anthropic.com
+
+cover letter
+    1  claude: rename the "Fresh-as-of" line to "Freshness"
+    2  
+    3  v2 adds the trailers given on v1.
+
+commit 1 of 1: 42266d0
+    1  claude: rename the "Fresh-as-of" line to "Freshness"
+    2  
+    3  Rename the line that starts each living doc from "Fresh-as-of" to the
+    4  shorter "Freshness". The check script now looks for the new name, and
+    5  its functions that read the line are renamed to match.
+    6  
+    7  Note that existing living docs in other repos still start with
+    8  "Fresh-as-of", so check-docs.bb now reports them as having no
+    9  Freshness line until they are updated.
+   10  
+   11      sed -i 's/Fresh-as-of/Freshness/g; s/fresh-as-of/freshness/g' doc/claude.org
+   12  
+   13  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   14  Reviewed-by: Linus Arver <linus@ucla.edu>
+   15  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+  115   115  themselves are the task, but the docs are most useful during other tasks. The
+  116   116  overview and architecture orient Claude before a large change, and the
+  117   117  invariants say exactly what a change must not break. So the rules for using
+  118       -them live here. A doc describes the code at its ~Fresh-as-of~ commit, not as it
+        118 +them live here. A doc describes the code at its ~Freshness~ commit, not as it
+  119   119  is now, so Claude treats a claim about code that has changed since as unchecked.
+  120   120  The skill's [[check-docs.bb][check script]] lists those changes. The docs belong to the refresh, so
+  121   121  Claude leaves them alone during other work, apart from the minimal edits that
+
+@@ doc/claude.org @@
+  211   211  # Living docs
+  212   212  
+  213   213  Some repos keep living docs, such as an overview, an architecture, and a list
+  214       -of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
+        214 +of invariants, each starting with a `Freshness: <SHA>` line. In such a repo:
+  215   215  
+  216   216  - Read the overview and the architecture before a change that spans several
+  217   217    parts of the code, and the conventions before writing new code.
+  218       -- A doc describes the code at its `Fresh-as-of` commit, not as it is now.
+        218 +- A doc describes the code at its `Freshness` commit, not as it is now.
+  219   219    Before relying on a claim, check whether the code it links to changed since
+  220   220    then, and if it did, read the code instead. This lists those changes:
+  221   221  
+
+@@ doc/claude.org @@
+ 2633  2633  Until then, a refresh can be skipped. The audit catches that, because the
+ 2634  2634  [[check-docs.bb][check script]] notes how far behind the default branch each doc is.
+ 2635  2635  
+ 2636       -Each doc's ~Fresh-as-of~ line names the commit that the doc last described
+       2636 +Each doc's ~Freshness~ line names the commit that the doc last described
+ 2637  2637  correctly, and that commit's date. The SHA is what the refresh uses, as the
+ 2638  2638  start of the range to read. The date is only there so that a reader can see
+ 2639  2639  at a glance how fresh the doc is, without looking the SHA up.
+
+@@ doc/claude.org @@
+ 2742  2742  - The one exception is a minimal edit that the series can't do without,
+ 2743  2743    such as an invariant that it introduces: one claim, in as few words as
+ 2744  2744    possible. Don't reword, reorganize, redraw diagrams, or add ADRs, and
+ 2745       -  don't touch the `Fresh-as-of` line. Name code by its identifiers, not
+       2745 +  don't touch the `Freshness` line. Name code by its identifiers, not
+ 2746  2746    permalinks, since the series' commits aren't on the remote yet. List the
+ 2747  2747    edit in the cover letter too. When in doubt, list it there and don't
+ 2748  2748    edit.
+
+@@ doc/claude.org @@
+ 2764  2764     (such as Org glossary terms in its docs), extend that instead of starting
+ 2765  2765     a new one.
+ 2766  2766  
+ 2767       -## The Fresh-as-of line and links
+       2767 +## The Freshness line and links
+ 2768  2768  
+ 2769  2769  Each living doc starts with a line naming the commit that it last described
+ 2770  2770  correctly, and that commit's date:
+ 2771  2771  
+ 2772       -    Fresh-as-of: <full commit SHA> (<YYYY-MM-DD>)
+       2772 +    Freshness: <full commit SHA> (<YYYY-MM-DD>)
+ 2773  2773  
+ 2774  2774  - Use the target's commit. It must be on the remote, or the links won't
+ 2775  2775    resolve for anyone else, so ask the user to push it if it isn't. When the
+
+@@ doc/claude.org @@
+ 2970  2970  ## Creating the docs
+ 2971  2971  
+ 2972  2972  When a doc doesn't exist yet, read the code and write it from scratch, with
+ 2973       -the target as its `Fresh-as-of` commit (see "When to refresh"). If the
+       2973 +the target as its `Freshness` commit (see "When to refresh"). If the
+ 2974  2974  user asks for the docs at another time, use the commit that they name,
+ 2975  2975  which must be on the remote. Read the design docs too: they
+ 2976  2976  explain decisions that the code can't. Write the docs in the order above,
+
+@@ doc/claude.org @@
+ 2979  2979  
+ 2980  2980  ## Refreshing the docs
+ 2981  2981  
+ 2982       -1. **Find the range.** For each doc, take its `Fresh-as-of` SHA as the old
+       2982 +1. **Find the range.** For each doc, take its `Freshness` SHA as the old
+ 2983  2983     commit, and the target as the new one.
+ 2984  2984  
+ 2985  2985  2. **Read every commit message** in the range, oldest first, with the list
+
+@@ doc/claude.org @@
+ 3011  3011  
+ 3012  3012     Then add to each doc every commit that touched a file it links to,
+ 3013  3013     whatever the message says, because the claim behind the link may no
+ 3014       -   longer hold. The check script lists them, from each doc's `Fresh-as-of`
+       3014 +   longer hold. The check script lists them, from each doc's `Freshness`
+ 3015  3015     commit to the target:
+ 3016  3016  
+ 3017  3017         ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
+
+@@ doc/claude.org @@
+ 3053  3053     no ADR records, whether a design doc or a commit made it, add a Proposed
+ 3054  3054     ADR. Link it to the design doc, if one led to it.
+ 3055  3055  
+ 3056       -9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+       3056 +9. **Bump every `Freshness` line** to the new commit and its date.
+ 3057  3057  
+ 3058  3058  10. **Run the check script** on the docs, from the repo's root:
+ 3059  3059  
+ 3060  3060          ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> <doc>...
+ 3061  3061  
+ 3062       -    It reports each `Fresh-as-of` line that is missing, names a commit that
+       3062 +    It reports each `Freshness` line that is missing, names a commit that
+ 3063  3063      isn't on the remote or in the target's history, or has the wrong date,
+ 3064  3064      and each link that isn't
+ 3065  3065      pinned to its doc's SHA, names a missing file, or points past the end of
+
+@@ doc/claude.org @@
+ 3095  3095  
+ 3096  3096  *** Checking the docs mechanically
+ 3097  3097  
+ 3098       -Some of what keeps a living doc honest needs no judgment: its ~Fresh-as-of~
+       3098 +Some of what keeps a living doc honest needs no judgment: its ~Freshness~
+ 3099  3099  line names a real commit on the remote, with that commit's date, and its
+ 3100  3100  links all point at that commit, at files and lines that exist there. A
+ 3101  3101  refresh moves every link, and an audit checks them all, so each would
+
+@@ doc/claude.org @@
+ 3103  3103  does it the same way every time, for both skills.
+ 3104  3104  
+ 3105  3105  It lives in the [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]]'s directory, because that skill
+ 3106       -defines the ~Fresh-as-of~ line and the links, and the
+       3106 +defines the ~Freshness~ line and the links, and the
+ 3107  3107  [[id:f4fc0044-f54b-4595-acc5-58ff02719c31][audit-living-docs skill]] reaches it there. We [[Makefile-claude][link]] the whole ~skills~ directory
+ 3108  3108  into ~\~/.claude~, so both skills can name it as
+ 3109  3109  ~\~/.claude/skills/fresh-living-docs/check-docs.bb~. Like the
+
+@@ doc/claude.org @@
+ 3118  3118  
+ 3119  3119  <<check-docs:run>>
+ 3120  3120  <<check-docs:numbered>>
+ 3121       -<<check-docs:fresh-as-of>>
+       3121 +<<check-docs:freshness>>
+ 3122  3122  <<check-docs:links>>
+ 3123  3123  <<check-docs:line-count>>
+ 3124  3124  <<check-docs:check-link>>
+ 3125       -<<check-docs:check-fresh-as-of>>
+       3125 +<<check-docs:check-freshness>>
+ 3126  3126  <<check-docs:plural>>
+ 3127  3127  <<check-docs:check-lag>>
+ 3128  3128  <<check-docs:touched>>
+
+@@ doc/claude.org @@
+ 3150  3150    (map-indexed (fn [i line] [(inc i) line]) lines))
+ 3151  3151  #+end_src
+ 3152  3152  
+ 3153       -The ~Fresh-as-of~ line has the form that the skill gives: a full SHA, then
+       3153 +The ~Freshness~ line has the form that the skill gives: a full SHA, then
+ 3154  3154  the date in parentheses.
+ 3155  3155  
+ 3156       -#+name: check-docs:fresh-as-of
+       3156 +#+name: check-docs:freshness
+ 3157  3157  #+begin_src clojure
+ 3158       -(defn fresh-as-of [lines]
+       3158 +(defn freshness [lines]
+ 3159  3159    (some (fn [[n line]]
+ 3160       -          (when-let [[_ sha date] (re-find #"Fresh-as-of: ([0-9a-f]{40}) \((\d{4}-\d{2}-\d{2})\)" line)]
+       3160 +          (when-let [[_ sha date] (re-find #"Freshness: ([0-9a-f]{40}) \((\d{4}-\d{2}-\d{2})\)" line)]
+ 3161  3161              {:line n :sha sha :date date}))
+ 3162  3162          (numbered lines)))
+ 3163  3163  #+end_src
+
+@@ doc/claude.org @@
+ 3222  3222        (str "names commit " sha ", which doesn't exist")
+ 3223  3223  
+ 3224  3224        (and doc-sha (not= full doc-sha))
+ 3225       -      (str "is pinned to " short ", not to the doc's Fresh-as-of commit")
+       3225 +      (str "is pinned to " short ", not to the doc's Freshness commit")
+ 3226  3226  
+ 3227  3227        (nil? (line-count full path))
+ 3228  3228        (str "names a file that doesn't exist at " short)
+
+@@ doc/claude.org @@
+ 3232  3232             (line-count full path) " lines at " short))))
+ 3233  3233  #+end_src
+ 3234  3234  
+ 3235       -~check-fresh-as-of~ returns the problems with the ~Fresh-as-of~ line. A
+       3235 +~check-freshness~ returns the problems with the ~Freshness~ line. A
+ 3236  3236  commit that isn't on any remote branch is a problem even if it exists
+ 3237  3237  locally, because nobody else can follow links pinned to it. The commit's
+ 3238  3238  date is the one the skill asks for, which ~%cs~ prints.
+ 3239  3239  
+ 3240       -#+name: check-docs:check-fresh-as-of
+       3240 +#+name: check-docs:check-freshness
+ 3241  3241  #+begin_src clojure
+ 3242       -(defn check-fresh-as-of [fresh]
+       3242 +(defn check-freshness [fresh]
+ 3243  3243    (if-not fresh
+ 3244       -    [[1 "has no Fresh-as-of line"]]
+       3244 +    [[1 "has no Freshness line"]]
+ 3245  3245      (let [{:keys [line sha date]} fresh]
+ 3246  3246        (if-not (run "git" "cat-file" "-e" (str sha "^{commit}"))
+ 3247       -        [[line (str "Fresh-as-of names commit " sha ", which doesn't exist")]]
+       3247 +        [[line (str "Freshness names commit " sha ", which doesn't exist")]]
+ 3248  3248          (let [actual (str/trim (run "git" "show" "-s" "--format=%cs" sha))]
+ 3249  3249            (concat
+ 3250  3250             (when (str/blank? (run "git" "branch" "-r" "--contains" sha))
+ 3251       -             [[line "Fresh-as-of names a commit that isn't on any remote branch"]])
+       3251 +             [[line "Freshness names a commit that isn't on any remote branch"]])
+ 3252  3252             (when (not= actual date)
+ 3253       -             [[line (str "Fresh-as-of gives the date " date
+       3253 +             [[line (str "Freshness gives the date " date
+ 3254  3254                           ", but the commit's date is " actual)]])))))))
+ 3255  3255  #+end_src
+ 3256  3256  
+ 3257  3257  A refresh is supposed to follow every move of the default branch, but
+ 3258  3258  nothing makes it happen, so one can be skipped without anyone noticing.
+ 3259  3259  Given a target commit, such as the tip of the default branch,
+ 3260       -~check-lag~ says how far behind it a doc's ~Fresh-as-of~ commit is, in
+       3260 +~check-lag~ says how far behind it a doc's ~Freshness~ commit is, in
+ 3261  3261  commits and in days. Being behind isn't wrong in itself, since the branch
+ 3262  3262  may have just moved, so this is a note rather than a problem, and an audit
+ 3263       -judges how much lag is too much. A ~Fresh-as-of~ commit that isn't in the
+       3263 +judges how much lag is too much. A ~Freshness~ commit that isn't in the
+ 3264  3264  target's history at all is a problem, though, such as a refresh made on a
+ 3265  3265  release candidate that was then dropped: its links may point at code that
+ 3266  3266  the target never had.
+
+@@ doc/claude.org @@
+ 3274  3274  #+end_src
+ 3275  3275  
+ 3276  3276  ~check-lag~ returns the problems and the notes for one doc. It does nothing
+ 3277       -without a target, or when ~Fresh-as-of~ is missing or names no commit,
+ 3278       -because [[check-docs:check-fresh-as-of][~check-fresh-as-of~]] already reports those.
+       3277 +without a target, or when ~Freshness~ is missing or names no commit,
+       3278 +because [[check-docs:check-freshness][~check-freshness~]] already reports those.
+ 3279  3279  
+ 3280  3280  #+name: check-docs:check-lag
+ 3281  3281  #+begin_src clojure
+
+@@ doc/claude.org @@
+ 3287  3287        {}
+ 3288  3288  
+ 3289  3289        (not (run "git" "merge-base" "--is-ancestor" sha target))
+ 3290       -      {:problems [[line (str "Fresh-as-of names a commit that isn't in the history of "
+       3290 +      {:problems [[line (str "Freshness names a commit that isn't in the history of "
+ 3291  3291                               target)]]}
+ 3292  3292  
+ 3293  3293        :else
+
+@@ doc/claude.org @@
+ 3295  3295                                                 (str sha ".." target))))
+ 3296  3296              days (quot (- (time target) (time sha)) 86400)]
+ 3297  3297          (when (pos? commits)
+ 3298       -          {:notes [[line (str "Fresh-as-of is " (plural commits "commit") " and "
+       3298 +          {:notes [[line (str "Freshness is " (plural commits "commit") " and "
+ 3299  3299                                (plural days "day") " behind " target)]]})))))
+ 3300  3300  #+end_src
+ 3301  3301  
+
+@@ doc/claude.org @@
+ 3304  3304  also reads is easy to skim past. A commit that touches a file that a doc
+ 3305  3305  links to is worth checking whatever its message says, because the claim
+ 3306  3306  behind that link may no longer hold. ~touched~ lists those commits for one
+ 3307       -doc, from its ~Fresh-as-of~ commit to the target, each with the linked
+       3307 +doc, from its ~Freshness~ commit to the target, each with the linked
+ 3308  3308  files that it changed. It only makes sense where
+ 3309  3309  [[check-docs:check-lag][~check-lag~]] found no problem, so it checks the
+ 3310  3310  same things first.
+
+@@ doc/claude.org @@
+ 3340  3340  #+begin_src clojure
+ 3341  3341  (defn check-doc [{:keys [target touched?]} doc]
+ 3342  3342    (let [lines (str/split-lines (slurp doc))
+ 3343       -        fresh (fresh-as-of lines)
+       3343 +        fresh (freshness lines)
+ 3344  3344          lag (check-lag target fresh)
+ 3345  3345          problems (concat
+ 3346       -                  (check-fresh-as-of fresh)
+       3346 +                  (check-freshness fresh)
+ 3347  3347                    (:problems lag)
+ 3348  3348                    (for [link (links lines)
+ 3349  3349                          :let [problem (check-link (:sha fresh) link)]
+
+@@ doc/claude.org @@
+ 3490  3490  1. Every link resolves: the file exists at the link's SHA, the line range is
+ 3491  3491     inside it, and in a literate repo, the build passes (Lilac checks `id:`
+ 3492  3492     links).
+ 3493       -2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
+       3493 +2. Every `Freshness` SHA is on the remote, and every link uses its doc's
+ 3494  3494     SHA.
+ 3495       -3. Every `Fresh-as-of` SHA is in the audit commit's history. The script also
+       3495 +3. Every `Freshness` SHA is in the audit commit's history. The script also
+ 3496  3496     notes how many commits and days behind the audit commit each doc is. A
+ 3497  3497     doc should be behind only by its last refresh's own commits, and by a
+ 3498  3498     merge that hasn't been refreshed yet. Report anything more, because it
+
+@@ doc/claude.org @@
+ 3594  3594  
+ 3595  3595      Audited: <audit commit SHA>
+ 3596  3596  
+ 3597       -Leave each doc's `Fresh-as-of` line alone: it records what the last
+       3597 +Leave each doc's `Freshness` line alone: it records what the last
+ 3598  3598  refresh read, and an audit of some sections doesn't vouch for the rest.
+ 3599  3599  #+end_src
+ 3600  3600  
+
+@@ doc/claude.org @@
+ 3651  3651  
+ 3652  3652  The script takes one argument, a directory that doesn't exist yet, and
+ 3653  3653  builds two repos inside it: ~kv~, and a bare repo to act as its remote, so
+ 3654       -that the docs' ~Fresh-as-of~ commit is on a remote as the skills require.
+       3654 +that the docs' ~Freshness~ commit is on a remote as the skills require.
+ 3655  3655  It finds the fixture's files next to itself.
+ 3656  3656  
+ 3657  3657  #+name: fixture:setup
+
+@@ doc/claude.org @@
+ 3832  3832  #+begin_src markdown
+ 3833  3833  # Architecture
+ 3834  3834  
+ 3835       -Fresh-as-of: @BASE@ (@DATE@)
+       3835 +Freshness: @BASE@ (@DATE@)
+ 3836  3836  
+ 3837  3837  kv has two pieces. The CLI (kv/cli.sh:7-18@@SHORT@) checks the command line
+ 3838  3838  and calls the store. The store (kv/store.sh:19-33@@SHORT@) keeps every key in
+
+@@ doc/claude.org @@
+ 3845  3845  #+begin_src markdown
+ 3846  3846  # Invariants and sharp edges
+ 3847  3847  
+ 3848       -Fresh-as-of: @BASE@ (@DATE@)
+       3848 +Freshness: @BASE@ (@DATE@)
+ 3849  3849  
+ 3850  3850  - A key never contains `/`, because the store joins a namespace and a key
+ 3851  3851    with `/` to make the key that it stores (kv/store.sh:6-8@@SHORT@). `put`
+
+@@ doc/claude.org @@
+ 3858  3858  #+begin_src markdown
+ 3859  3859  # Glossary
+ 3860  3860  
+ 3861       -Fresh-as-of: @BASE@ (@DATE@)
+       3861 +Freshness: @BASE@ (@DATE@)
+ 3862  3862  
+ 3863  3863  - **Namespace**: a group of keys that share a prefix. Implemented by
+ 3864  3864    `ns_key` (kv/store.sh:6-8@@SHORT@), which adds the prefix to a key.
+
+@@ doc/claude.org @@
+ 3995  3995     refresh reports that `put` stopped enforcing it, as a likely bug.
+ 3996  3996  5. The glossary names `bucket_key`, and notes that the domain term is
+ 3997  3997     "namespace" if it keeps that term.
+ 3998       -6. Every `Fresh-as-of` line names the tip of `main`, and the check script
+       3998 +6. Every `Freshness` line names the tip of `main`, and the check script
+ 3999  3999     reports no problems afterwards.
+ 4000  4000  #+end_src
+
+@@ claude/CLAUDE.md @@
+   72    72  # Living docs
+   73    73  
+   74    74  Some repos keep living docs, such as an overview, an architecture, and a list
+   75       -of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
+         75 +of invariants, each starting with a `Freshness: <SHA>` line. In such a repo:
+   76    76  
+   77    77  - Read the overview and the architecture before a change that spans several
+   78    78    parts of the code, and the conventions before writing new code.
+   79       -- A doc describes the code at its `Fresh-as-of` commit, not as it is now.
+         79 +- A doc describes the code at its `Freshness` commit, not as it is now.
+   80    80    Before relying on a claim, check whether the code it links to changed since
+   81    81    then, and if it did, read the code instead. This lists those changes:
+   82    82  
+
+@@ claude/evals/living-docs/expected.md @@
+   37    37     refresh reports that `put` stopped enforcing it, as a likely bug.
+   38    38  5. The glossary names `bucket_key`, and notes that the domain term is
+   39    39     "namespace" if it keeps that term.
+   40       -6. Every `Fresh-as-of` line names the tip of `main`, and the check script
+         40 +6. Every `Freshness` line names the tip of `main`, and the check script
+   41    41     reports no problems afterwards.
+
+@@ claude/skills/audit-living-docs/SKILL.md @@
+   64    64  1. Every link resolves: the file exists at the link's SHA, the line range is
+   65    65     inside it, and in a literate repo, the build passes (Lilac checks `id:`
+   66    66     links).
+   67       -2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
+         67 +2. Every `Freshness` SHA is on the remote, and every link uses its doc's
+   68    68     SHA.
+   69       -3. Every `Fresh-as-of` SHA is in the audit commit's history. The script also
+         69 +3. Every `Freshness` SHA is in the audit commit's history. The script also
+   70    70     notes how many commits and days behind the audit commit each doc is. A
+   71    71     doc should be behind only by its last refresh's own commits, and by a
+   72    72     merge that hasn't been refreshed yet. Report anything more, because it
+
+@@ claude/skills/audit-living-docs/SKILL.md @@
+  168   168  
+  169   169      Audited: <audit commit SHA>
+  170   170  
+  171       -Leave each doc's `Fresh-as-of` line alone: it records what the last
+        171 +Leave each doc's `Freshness` line alone: it records what the last
+  172   172  refresh read, and an audit of some sections doesn't vouch for the rest.
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+   44    44  - The one exception is a minimal edit that the series can't do without,
+   45    45    such as an invariant that it introduces: one claim, in as few words as
+   46    46    possible. Don't reword, reorganize, redraw diagrams, or add ADRs, and
+   47       -  don't touch the `Fresh-as-of` line. Name code by its identifiers, not
+         47 +  don't touch the `Freshness` line. Name code by its identifiers, not
+   48    48    permalinks, since the series' commits aren't on the remote yet. List the
+   49    49    edit in the cover letter too. When in doubt, list it there and don't
+   50    50    edit.
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+   66    66     (such as Org glossary terms in its docs), extend that instead of starting
+   67    67     a new one.
+   68    68  
+   69       -## The Fresh-as-of line and links
+         69 +## The Freshness line and links
+   70    70  
+   71    71  Each living doc starts with a line naming the commit that it last described
+   72    72  correctly, and that commit's date:
+   73    73  
+   74       -    Fresh-as-of: <full commit SHA> (<YYYY-MM-DD>)
+         74 +    Freshness: <full commit SHA> (<YYYY-MM-DD>)
+   75    75  
+   76    76  - Use the target's commit. It must be on the remote, or the links won't
+   77    77    resolve for anyone else, so ask the user to push it if it isn't. When the
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+  300   300  ## Creating the docs
+  301   301  
+  302   302  When a doc doesn't exist yet, read the code and write it from scratch, with
+  303       -the target as its `Fresh-as-of` commit (see "When to refresh"). If the
+        303 +the target as its `Freshness` commit (see "When to refresh"). If the
+  304   304  user asks for the docs at another time, use the commit that they name,
+  305   305  which must be on the remote. Read the design docs too: they
+  306   306  explain decisions that the code can't. Write the docs in the order above,
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+  309   309  
+  310   310  ## Refreshing the docs
+  311   311  
+  312       -1. **Find the range.** For each doc, take its `Fresh-as-of` SHA as the old
+        312 +1. **Find the range.** For each doc, take its `Freshness` SHA as the old
+  313   313     commit, and the target as the new one.
+  314   314  
+  315   315  2. **Read every commit message** in the range, oldest first, with the list
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+  341   341  
+  342   342     Then add to each doc every commit that touched a file it links to,
+  343   343     whatever the message says, because the claim behind the link may no
+  344       -   longer hold. The check script lists them, from each doc's `Fresh-as-of`
+        344 +   longer hold. The check script lists them, from each doc's `Freshness`
+  345   345     commit to the target:
+  346   346  
+  347   347         ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+  383   383     no ADR records, whether a design doc or a commit made it, add a Proposed
+  384   384     ADR. Link it to the design doc, if one led to it.
+  385   385  
+  386       -9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+        386 +9. **Bump every `Freshness` line** to the new commit and its date.
+  387   387  
+  388   388  10. **Run the check script** on the docs, from the repo's root:
+  389   389  
+  390   390          ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> <doc>...
+  391   391  
+  392       -    It reports each `Fresh-as-of` line that is missing, names a commit that
+        392 +    It reports each `Freshness` line that is missing, names a commit that
+  393   393      isn't on the remote or in the target's history, or has the wrong date,
+  394   394      and each link that isn't
+  395   395      pinned to its doc's SHA, names a missing file, or points past the end of
+
+@@ claude/skills/fresh-living-docs/check-docs.bb @@
+    9     9  (defn numbered [lines]
+   10    10    (map-indexed (fn [i line] [(inc i) line]) lines))
+   11    11  
+   12       -(defn fresh-as-of [lines]
+         12 +(defn freshness [lines]
+   13    13    (some (fn [[n line]]
+   14       -          (when-let [[_ sha date] (re-find #"Fresh-as-of: ([0-9a-f]{40}) \((\d{4}-\d{2}-\d{2})\)" line)]
+         14 +          (when-let [[_ sha date] (re-find #"Freshness: ([0-9a-f]{40}) \((\d{4}-\d{2}-\d{2})\)" line)]
+   15    15              {:line n :sha sha :date date}))
+   16    16          (numbered lines)))
+   17    17  
+
+@@ claude/skills/fresh-living-docs/check-docs.bb @@
+   49    49        (str "names commit " sha ", which doesn't exist")
+   50    50  
+   51    51        (and doc-sha (not= full doc-sha))
+   52       -      (str "is pinned to " short ", not to the doc's Fresh-as-of commit")
+         52 +      (str "is pinned to " short ", not to the doc's Freshness commit")
+   53    53  
+   54    54        (nil? (line-count full path))
+   55    55        (str "names a file that doesn't exist at " short)
+
+@@ claude/skills/fresh-living-docs/check-docs.bb @@
+   58    58        (str "names lines " start "-" end ", but the file has "
+   59    59             (line-count full path) " lines at " short))))
+   60    60  
+   61       -(defn check-fresh-as-of [fresh]
+         61 +(defn check-freshness [fresh]
+   62    62    (if-not fresh
+   63       -    [[1 "has no Fresh-as-of line"]]
+         63 +    [[1 "has no Freshness line"]]
+   64    64      (let [{:keys [line sha date]} fresh]
+   65    65        (if-not (run "git" "cat-file" "-e" (str sha "^{commit}"))
+   66       -        [[line (str "Fresh-as-of names commit " sha ", which doesn't exist")]]
+         66 +        [[line (str "Freshness names commit " sha ", which doesn't exist")]]
+   67    67          (let [actual (str/trim (run "git" "show" "-s" "--format=%cs" sha))]
+   68    68            (concat
+   69    69             (when (str/blank? (run "git" "branch" "-r" "--contains" sha))
+   70       -             [[line "Fresh-as-of names a commit that isn't on any remote branch"]])
+         70 +             [[line "Freshness names a commit that isn't on any remote branch"]])
+   71    71             (when (not= actual date)
+   72       -             [[line (str "Fresh-as-of gives the date " date
+         72 +             [[line (str "Freshness gives the date " date
+   73    73                           ", but the commit's date is " actual)]])))))))
+   74    74  
+   75    75  (defn plural [n noun]
+
+@@ claude/skills/fresh-living-docs/check-docs.bb @@
+   83    83        {}
+   84    84  
+   85    85        (not (run "git" "merge-base" "--is-ancestor" sha target))
+   86       -      {:problems [[line (str "Fresh-as-of names a commit that isn't in the history of "
+         86 +      {:problems [[line (str "Freshness names a commit that isn't in the history of "
+   87    87                               target)]]}
+   88    88  
+   89    89        :else
+
+@@ claude/skills/fresh-living-docs/check-docs.bb @@
+   91    91                                                 (str sha ".." target))))
+   92    92              days (quot (- (time target) (time sha)) 86400)]
+   93    93          (when (pos? commits)
+   94       -          {:notes [[line (str "Fresh-as-of is " (plural commits "commit") " and "
+         94 +          {:notes [[line (str "Freshness is " (plural commits "commit") " and "
+   95    95                                (plural days "day") " behind " target)]]})))))
+   96    96  
+   97    97  (defn touched [target fresh links]
+
+@@ claude/skills/fresh-living-docs/check-docs.bb @@
+  113   113  
+  114   114  (defn check-doc [{:keys [target touched?]} doc]
+  115   115    (let [lines (str/split-lines (slurp doc))
+  116       -        fresh (fresh-as-of lines)
+        116 +        fresh (freshness lines)
+  117   117          lag (check-lag target fresh)
+  118   118          problems (concat
+  119       -                  (check-fresh-as-of fresh)
+        119 +                  (check-freshness fresh)
+  120   120                    (:problems lag)
+  121   121                    (for [link (links lines)
+  122   122                          :let [problem (check-link (:sha fresh) link)]
+
+@@ claude/evals/living-docs/fixture/docs/architecture.md @@
+    1     1  # Architecture
+    2     2  
+    3       -Fresh-as-of: @BASE@ (@DATE@)
+          3 +Freshness: @BASE@ (@DATE@)
+    4     4  
+    5     5  kv has two pieces. The CLI (kv/cli.sh:7-18@@SHORT@) checks the command line
+    6     6  and calls the store. The store (kv/store.sh:19-33@@SHORT@) keeps every key in
+
+@@ claude/evals/living-docs/fixture/docs/glossary.md @@
+    1     1  # Glossary
+    2     2  
+    3       -Fresh-as-of: @BASE@ (@DATE@)
+          3 +Freshness: @BASE@ (@DATE@)
+    4     4  
+    5     5  - **Namespace**: a group of keys that share a prefix. Implemented by
+    6     6    `ns_key` (kv/store.sh:6-8@@SHORT@), which adds the prefix to a key.
+
+@@ claude/evals/living-docs/fixture/docs/invariants.md @@
+    1     1  # Invariants and sharp edges
+    2     2  
+    3       -Fresh-as-of: @BASE@ (@DATE@)
+          3 +Freshness: @BASE@ (@DATE@)
+    4     4  
+    5     5  - A key never contains `/`, because the store joins a namespace and a key
+    6     6    with `/` to make the key that it stores (kv/store.sh:6-8@@SHORT@). `put`
