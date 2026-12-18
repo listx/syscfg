@@ -110,6 +110,19 @@ the end. A skill loads only when Claude is about to commit, which is too late to
 plan the steps. Splitting a finished change afterwards is also clumsy in jj,
 whose ~jj split~ is interactive unless the split falls between whole files.
 
+Some repos keep living docs, which the [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]] refreshes and the
+[[id:f4fc0044-f54b-4595-acc5-58ff02719c31][audit-living-docs skill]] checks. Those skills load only when the docs
+themselves are the task, but the docs are most useful during other tasks. The
+overview and architecture orient Claude before a large change, and the
+invariants say exactly what a change must not break. So the rules for using
+them live here. A doc describes the code at its ~Fresh-as-of~ commit, not as it
+is now, so Claude treats a claim about code that has changed since as unchecked.
+The skill's [[check-docs.bb][check script]] lists those changes. The docs belong to the refresh, so
+Claude leaves them alone during other work, apart from the minimal edits that
+the skill allows. Claude also checks its own changes against the invariants
+that they touch, and does the same when it reviews someone else's change, since
+an invariant is a list of things a reviewer should look for.
+
 #+header: :tangle claude/CLAUDE.md
 #+begin_src markdown
 # One Claude session per repo
@@ -182,6 +195,27 @@ asking.
   them before each commit. If a step can't pass alone, combine it with the
   next one.
 - Follow the `commit-messages` skill for each commit.
+
+# Living docs
+
+Some repos keep living docs, such as an overview, an architecture, and a list
+of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
+
+- Read the overview and the architecture before a change that spans several
+  parts of the code, and the conventions before writing new code.
+- A doc describes the code at its `Fresh-as-of` commit, not as it is now.
+  Before relying on a claim, check whether the code it links to changed since
+  then, and if it did, read the code instead. This lists those changes:
+
+      ~/.claude/skills/fresh-living-docs/check-docs.bb --target HEAD --touched <doc>
+
+- Leave the living docs alone as part of other work, apart from a minimal
+  edit that the change can't do without (see "Rules for both" in the
+  `fresh-living-docs` skill). If your change makes a claim in them wrong,
+  list it in the series' cover letter instead (see the `ddx-series` skill).
+- Before committing a change to code that an invariant links to, check that
+  the invariant still holds, and run its test if it has one. When reviewing
+  someone else's change, do the same, and report any invariant that it breaks.
 #+end_src
 
 * Skills
@@ -1050,6 +1084,16 @@ of v7, ...", which then became the title of its merge commit. ddx already
 shows them, but with the list in the letter, a comment on the letter can quote a
 range of commits and talk about them together.
 
+~ddx merge~ also copies the rest of the cover letter into the merge commit's
+message, which is what lets a cover letter help the
+[[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]]. A series rarely edits the living docs, which belong to
+the maintainer's refresh, but its author knows better than anyone which claims
+in them it breaks. So the cover letter lists those claims, and the refresh after
+the merge reads them along with the commit messages. The list includes any
+minimal edit that the series does make to a doc, so that the refresh checks it.
+This also puts the list in front of the reviewer, who can catch a doc that the
+author forgot.
+
 #+header: :tangle claude/skills/ddx-series/SKILL.md
 #+begin_src markdown
 ---
@@ -1090,7 +1134,8 @@ of the installed ddx and write data that the installed one can't read.
 
 Pass a cover letter with `--cover-letter <file>` when the version has more than
 one commit. For a single commit, leave it out, because the commit message
-already says everything a letter would.
+already says everything a letter would, unless the commit affects living docs
+(see item 5 under "The first version").
 
 The cover letter is the message for the version as a whole, and reviewers give
 it a verdict like any commit message. A reviewer reads it first, to learn why
@@ -1127,6 +1172,21 @@ Cover these in order, skipping any that don't apply:
    needs."
 4) What the series leaves out on purpose, and the follow-ups it suggests, one
    plain sentence each.
+5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
+   that the series makes wrong or incomplete, just before the commit list.
+   Give one line per claim, naming the doc:
+
+       Living docs:
+         architecture: sync now depends on cache ([patch 3])
+         glossary: new term "fetch window" ([patch 2])
+
+   Write `Living docs: none affected` when there are none, so that a refresh
+   can tell that you checked. Leave the docs to the next refresh, which
+   starts from this list after the merge, except for a minimal edit that
+   the series can't do without (see "Rules for both" in the
+   `fresh-living-docs` skill). List such an edit here too. Keep the list
+   current in later versions. A series of one commit that affects a living
+   doc still needs a cover letter, for this list.
 
 In a long series, group the commits by their role and give each group a
 sentence, instead of giving each commit one. Such a note can also go in the
@@ -1927,9 +1987,22 @@ without release candidates refreshes on the tip of its default branch after
 it moves instead. Either way, as maintainers, we may review, approve, or
 write these updates ourselves, without the usual series review.
 
+So the docs belong to the refresh, which we run in its own session, with its
+own context and maybe another model. A session working on a series doesn't
+own them, and leaves them alone, listing the claims that its series breaks
+in the cover letter instead. We still allow one exception, because a series
+sometimes can't do without a doc change, such as an invariant that it
+introduces, and because people edit docs by hand in series anyway. Such an
+edit must be minimal, so that it can't conflict much with other series, and
+it names code by its identifiers, since the series' commits aren't on the
+remote yet to link to. The refresh then reads every change to the docs in its
+range, whoever made it, checks the claims, and adds the links.
+
 The skill only triggers while Claude is already working, such as right
 after it merges a series for us. Refreshing on every push without being
 asked would need a hook or a scheduled routine, which we may add later.
+Until then, a refresh can be skipped. The audit catches that, because the
+[[check-docs.bb][check script]] notes how far behind the default branch each doc is.
 
 Each doc's ~Fresh-as-of~ line names the commit that the doc last described
 correctly, and that commit's date. The SHA is what the refresh uses, as the
@@ -1971,6 +2044,12 @@ entry is a record of an architectural decision, like a small design doc, so a re
 decision gets a new entry that supersedes the old one. Like design docs'
 statuses, accepting an ADR is our call, so Claude only proposes them.
 
+Invariants are special in another way. Every other doc follows the code, so
+when the two disagree, the doc is wrong. An invariant says what the code must
+do, so when the code stops upholding one, the code is more likely wrong. A
+refresh that rewrote the invariant to match would hide a bug, so it reports
+the bug to us instead.
+
 #+header: :tangle claude/skills/fresh-living-docs/SKILL.md
 #+begin_src markdown
 ---
@@ -2009,9 +2088,20 @@ on whichever of these the repo uses. Call that commit the target.
 
 Rules for both:
 
-- Don't change living docs in an ordinary series, even one that makes them
-  wrong, or on an integration branch outside a release candidate. Series
-  merge in any order, so their doc changes would conflict.
+- The living docs belong to the maintainer's refresh, which runs in its
+  own session, with its own context and maybe another model. A session
+  working on an ordinary series doesn't own them. Leave them alone there,
+  even when the series makes them wrong, and list the claims it affects in
+  the cover letter instead (see the `ddx-series` skill). Series merge in any
+  order, so broad doc changes in them would conflict. Don't change the docs
+  on an integration branch outside a release candidate either.
+- The one exception is a minimal edit that the series can't do without,
+  such as an invariant that it introduces: one claim, in as few words as
+  possible. Don't reword, reorganize, redraw diagrams, or add ADRs, and
+  don't touch the `Fresh-as-of` line. Name code by its identifiers, not
+  permalinks, since the series' commits aren't on the remote yet. List the
+  edit in the cover letter too. When in doubt, list it there and don't
+  edit.
 - The user is the maintainer of the docs. They may review the refresh as a
   series, approve it directly, or write it themselves. Ask which, if they
   haven't said.
@@ -2147,6 +2237,12 @@ the user each doc before committing it.
    letter. Also read every design doc added, or whose status changed, in
    that range.
 
+   Read every change to the living docs themselves in the range, too
+   (`git log -p <old>..<new> -- <docs>`), whether a series made it under
+   the exception in "Rules for both" or someone edited a doc by hand.
+   Check the claims that those changes added or changed like any other, in
+   step 4.
+
    Treat the messages as the source of truth for what changed and why. Read
    a commit's diff only when its message and file list together aren't
    enough to judge which docs it affects: the message is too thin (such as
@@ -2157,15 +2253,40 @@ the user each doc before committing it.
    commit could affect. Most commits affect none: a bug fix inside one piece
    rarely changes the architecture.
 
+   A merge of a ddx series may carry a `Living docs:` list from its cover
+   letter, in which the series' author names the claims it affects. Start
+   from that list, but still sort the series' commits yourself: the author
+   may have missed one.
+
+   Then add to each doc every commit that touched a file it links to,
+   whatever the message says, because the claim behind the link may no
+   longer hold. The check script lists them, from each doc's `Fresh-as-of`
+   commit to the target:
+
+       ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
+
+   It skips Org `id:` links, so in a literate repo, find the commits that
+   changed each linked block yourself:
+
+       git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
+
 4. **Check what the docs say.** For each claim that a sorted commit could
    have made false, read the code at the new commit, and decide whether the
    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
    gone.
 
+   An invariant is different, because it says what the code must do, not
+   only what it does. If the code no longer upholds one, the code may be
+   wrong, not the doc. Leave the invariant as it is, and report it to the
+   user as a likely bug. Change it only if the user says that the code is
+   right, or a commit message says that the invariant was dropped on
+   purpose.
+
 5. **Fix the links.** For each linked file, check whether it changed in the
    range (`git diff --quiet <old> <new> -- <path>`). If it didn't, re-pin the
    link to the new SHA. If it did, find where the linked code is now, and
-   point the link there.
+   point the link there. Give permalinks to any claim that names code
+   without linking to it, such as one that a series added.
 
 6. **Look for what's missing.** Read the messages again, and for each doc ask
    what it should now say that it doesn't: a new piece or dependency, a new
@@ -2182,6 +2303,17 @@ the user each doc before committing it.
    ADR. Link it to the design doc, if one led to it.
 
 9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+
+10. **Run the check script** on the docs, from the repo's root:
+
+        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> <doc>...
+
+    It reports each `Fresh-as-of` line that is missing, names a commit that
+    isn't on the remote or in the target's history, or has the wrong date,
+    and each link that isn't
+    pinned to its doc's SHA, names a missing file, or points past the end of
+    one. Fix what it reports. It skips Org `id:` links, which the build
+    checks.
 
 Keep the diff of the docs small, because it's what the user reviews. Leave
 prose that's still true alone, even if you'd word it differently, and keep
@@ -2205,8 +2337,301 @@ message. Then tell the user, briefly:
 - what changed in each doc, at that level,
 - which commits you had to read the diffs of, and why,
 - what you couldn't verify, and why,
+- any invariant that the code no longer upholds (see step 4),
 - any invariant that lost its test, or design doc whose status looks out of
   date. Propose the status change; don't make it.
+#+end_src
+
+*** Checking the docs mechanically
+
+Some of what keeps a living doc honest needs no judgment: its ~Fresh-as-of~
+line names a real commit on the remote, with that commit's date, and its
+links all point at that commit, at files and lines that exist there. A
+refresh moves every link, and an audit checks them all, so each would
+otherwise check these by hand, a little differently every time. This script
+does it the same way every time, for both skills.
+
+It lives in the [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]]'s directory, because that skill
+defines the ~Fresh-as-of~ line and the links, and the
+[[id:f4fc0044-f54b-4595-acc5-58ff02719c31][audit-living-docs skill]] reaches it there. We [[Makefile-claude][link]] the whole ~skills~ directory
+into ~\~/.claude~, so both skills can name it as
+~\~/.claude/skills/fresh-living-docs/check-docs.bb~. Like the
+[[ddx-series-check.bb][ddx hook]], it's a babashka script.
+
+#+name: check-docs.bb
+#+header: :tangle claude/skills/fresh-living-docs/check-docs.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(require '[babashka.process :refer [shell]]
+         '[clojure.string :as str])
+
+<<check-docs:run>>
+<<check-docs:numbered>>
+<<check-docs:fresh-as-of>>
+<<check-docs:links>>
+<<check-docs:line-count>>
+<<check-docs:check-link>>
+<<check-docs:check-fresh-as-of>>
+<<check-docs:plural>>
+<<check-docs:check-lag>>
+<<check-docs:touched>>
+<<check-docs:check-doc>>
+<<check-docs:main>>
+#+end_src
+
+As in the hook, ~run~ runs a command and returns its output, or ~nil~ if it
+failed. The script runs in the repo's root, so Git finds the repo and the
+paths in links resolve from there.
+
+#+name: check-docs:run
+#+begin_src clojure
+(defn run [& args]
+  (let [r (apply shell {:out :string :err :string :continue true} args)]
+    (when (zero? (:exit r)) (:out r))))
+#+end_src
+
+Each problem names the line of the doc that it's on, so we pair each line
+with its number, counting from 1 as editors do.
+
+#+name: check-docs:numbered
+#+begin_src clojure
+(defn numbered [lines]
+  (map-indexed (fn [i line] [(inc i) line]) lines))
+#+end_src
+
+The ~Fresh-as-of~ line has the form that the skill gives: a full SHA, then
+the date in parentheses.
+
+#+name: check-docs:fresh-as-of
+#+begin_src clojure
+(defn fresh-as-of [lines]
+  (some (fn [[n line]]
+          (when-let [[_ sha date] (re-find #"Fresh-as-of: ([0-9a-f]{40}) \((\d{4}-\d{2}-\d{2})\)" line)]
+            {:line n :sha sha :date date}))
+        (numbered lines)))
+#+end_src
+
+The [[id:a5fa31fd-3382-4544-b59b-202f51e54f53][design-docs skill]] allows two forms of link. One is a web host's URL with
+a full SHA followed by the path, which covers GitHub's ~/blob/<sha>/<path>~,
+Codeberg's ~/src/commit/<sha>/<path>~, and GitLab's ~/-/blob/<sha>/<path>~.
+Its line range is ~#L<start>-L<end>~, or ~#L<start>-<end>~ on GitLab. The
+other, for a repo with no web host, is ~<path>:<start>-<end>@<short-sha>~.
+Either may name a single line, which we treat as a range of one. Org ~id:~
+links don't match either form, so we skip them: Lilac already checks them
+when it builds the archive.
+
+#+name: check-docs:links
+#+begin_src clojure
+(def url-link
+  #"https?://[^\s)\]>]+?/([0-9a-f]{40})/([^\s#)\]>]+)(?:#L(\d+)(?:-L?(\d+))?)?")
+
+(def plain-link
+  #"([\w./-]+):(\d+)(?:-(\d+))?@([0-9a-f]{7,40})")
+
+(defn links [lines]
+  (for [[n line] (numbered lines)
+        [sha path start end] (concat
+                              (map rest (re-seq url-link line))
+                              (for [[_ path start end sha] (re-seq plain-link line)]
+                                [sha path start end]))]
+    {:line n
+     :sha sha
+     :path path
+     :start (some-> start parse-long)
+     :end (some-> (or end start) parse-long)}))
+#+end_src
+
+A doc links to the same file many times, at the same commit, so we count
+each file's lines only once. ~line-count~ returns ~nil~ if the file doesn't
+exist at that commit.
+
+#+name: check-docs:line-count
+#+begin_src clojure
+(def line-count
+  (memoize
+   (fn [sha path]
+     (some-> (run "git" "show" (str sha ":" path))
+             str/split-lines
+             count))))
+#+end_src
+
+~check-link~ returns what's wrong with one link, or ~nil~ if nothing is.
+We resolve its SHA to a full one first, so that a short SHA in the plain
+form still compares equal to the doc's. A link without a line range only
+needs its file to exist.
+
+#+name: check-docs:check-link
+#+begin_src clojure
+(defn check-link [doc-sha {:keys [sha path start end]}]
+  (let [full (some-> (run "git" "rev-parse" "--verify" "--quiet" (str sha "^{commit}"))
+                     str/trim)
+        short (some-> full (subs 0 8))]
+    (cond
+      (nil? full)
+      (str "names commit " sha ", which doesn't exist")
+
+      (and doc-sha (not= full doc-sha))
+      (str "is pinned to " short ", not to the doc's Fresh-as-of commit")
+
+      (nil? (line-count full path))
+      (str "names a file that doesn't exist at " short)
+
+      (and start (or (< end start) (< start 1) (> end (line-count full path))))
+      (str "names lines " start "-" end ", but the file has "
+           (line-count full path) " lines at " short))))
+#+end_src
+
+~check-fresh-as-of~ returns the problems with the ~Fresh-as-of~ line. A
+commit that isn't on any remote branch is a problem even if it exists
+locally, because nobody else can follow links pinned to it. The commit's
+date is the one the skill asks for, which ~%cs~ prints.
+
+#+name: check-docs:check-fresh-as-of
+#+begin_src clojure
+(defn check-fresh-as-of [fresh]
+  (if-not fresh
+    [[1 "has no Fresh-as-of line"]]
+    (let [{:keys [line sha date]} fresh]
+      (if-not (run "git" "cat-file" "-e" (str sha "^{commit}"))
+        [[line (str "Fresh-as-of names commit " sha ", which doesn't exist")]]
+        (let [actual (str/trim (run "git" "show" "-s" "--format=%cs" sha))]
+          (concat
+           (when (str/blank? (run "git" "branch" "-r" "--contains" sha))
+             [[line "Fresh-as-of names a commit that isn't on any remote branch"]])
+           (when (not= actual date)
+             [[line (str "Fresh-as-of gives the date " date
+                         ", but the commit's date is " actual)]])))))))
+#+end_src
+
+A refresh is supposed to follow every move of the default branch, but
+nothing makes it happen, so one can be skipped without anyone noticing.
+Given a target commit, such as the tip of the default branch,
+~check-lag~ says how far behind it a doc's ~Fresh-as-of~ commit is, in
+commits and in days. Being behind isn't wrong in itself, since the branch
+may have just moved, so this is a note rather than a problem, and an audit
+judges how much lag is too much. A ~Fresh-as-of~ commit that isn't in the
+target's history at all is a problem, though, such as a refresh made on a
+release candidate that was then dropped: its links may point at code that
+the target never had.
+
+The note counts both, so ~plural~ gets "1 day" right.
+
+#+name: check-docs:plural
+#+begin_src clojure
+(defn plural [n noun]
+  (str n " " noun (when (not= 1 n) "s")))
+#+end_src
+
+~check-lag~ returns the problems and the notes for one doc. It does nothing
+without a target, or when ~Fresh-as-of~ is missing or names no commit,
+because [[check-docs:check-fresh-as-of][~check-fresh-as-of~]] already reports those.
+
+#+name: check-docs:check-lag
+#+begin_src clojure
+(defn check-lag [target fresh]
+  (let [{:keys [line sha]} fresh
+        time #(parse-long (str/trim (run "git" "show" "-s" "--format=%ct" %)))]
+    (cond
+      (not (and target fresh (run "git" "cat-file" "-e" (str sha "^{commit}"))))
+      {}
+
+      (not (run "git" "merge-base" "--is-ancestor" sha target))
+      {:problems [[line (str "Fresh-as-of names a commit that isn't in the history of "
+                             target)]]}
+
+      :else
+      (let [commits (parse-long (str/trim (run "git" "rev-list" "--count"
+                                               (str sha ".." target))))
+            days (quot (- (time target) (time sha)) 86400)]
+        (when (pos? commits)
+          {:notes [[line (str "Fresh-as-of is " (plural commits "commit") " and "
+                              (plural days "day") " behind " target)]]})))))
+#+end_src
+
+A refresh trusts commit messages to say which docs a commit affects. A
+message can leave out a change, though, and the file list that the refresh
+also reads is easy to skim past. A commit that touches a file that a doc
+links to is worth checking whatever its message says, because the claim
+behind that link may no longer hold. ~touched~ lists those commits for one
+doc, from its ~Fresh-as-of~ commit to the target, each with the linked
+files that it changed. It only makes sense where
+[[check-docs:check-lag][~check-lag~]] found no problem, so it checks the
+same things first.
+
+Merge commits are left out, because ~git log~ shows no diff for a merge by
+default, and the commits that a merge brings in are in the range anyway.
+
+#+name: check-docs:touched
+#+begin_src clojure
+(defn touched [target fresh links]
+  (let [{:keys [sha]} fresh
+        paths (distinct (map :path links))
+        span (str sha ".." target)]
+    (when (and target fresh (seq paths)
+               (run "git" "cat-file" "-e" (str sha "^{commit}"))
+               (run "git" "merge-base" "--is-ancestor" sha target))
+      (for [commit (some-> (apply run "git" "log" "--no-merges" "--reverse" "--format=%H"
+                                  span "--" paths)
+                           str/split-lines)
+            :let [changed (some-> (apply run "git" "diff-tree" "--no-commit-id" "--name-only"
+                                         "-r" commit "--" paths)
+                                  str/split-lines)
+                  reference (str/trim (run "git" "show" "--no-patch" "--format=reference"
+                                           commit))]]
+        [(:line fresh) (str reference " touches " (str/join ", " changed))]))))
+#+end_src
+
+~check-doc~ prints each problem in one doc as ~<doc>:<line>: <problem>~, the
+form that compilers use, so that an editor can jump to it, and each note the
+same way, with ~note:~ before it. It returns how many problems it found.
+
+#+name: check-docs:check-doc
+#+begin_src clojure
+(defn check-doc [{:keys [target touched?]} doc]
+  (let [lines (str/split-lines (slurp doc))
+        fresh (fresh-as-of lines)
+        lag (check-lag target fresh)
+        problems (concat
+                  (check-fresh-as-of fresh)
+                  (:problems lag)
+                  (for [link (links lines)
+                        :let [problem (check-link (:sha fresh) link)]
+                        :when problem]
+                    [(:line link) (str "link to " (:path link) " " problem)]))
+        notes (concat
+               (:notes lag)
+               (when touched? (touched target fresh (links lines))))]
+    (doseq [[line problem] problems]
+      (println (str doc ":" line ": " problem)))
+    (doseq [[line note] notes]
+      (println (str doc ":" line ": note: " note)))
+    (count problems)))
+#+end_src
+
+The options come first, as ~--target <rev>~ and ~--touched~, in either
+order, and the docs follow. ~--touched~ needs a target, since it lists the
+commits up to it. The script exits with 1 if it found any problem, so that a
+script or a hook can act on the result, and with 2 if it was called wrongly.
+
+#+name: check-docs:main
+#+begin_src clojure
+(let [usage (fn [msg]
+              (binding [*out* *err*]
+                (println msg))
+              (System/exit 2))
+      [opts docs] (loop [opts {} args *command-line-args*]
+                    (case (first args)
+                      "--target" (recur (assoc opts :target (second args)) (drop 2 args))
+                      "--touched" (recur (assoc opts :touched? true) (rest args))
+                      [opts args]))
+      {:keys [target touched?]} opts]
+  (when (empty? docs)
+    (usage "usage: check-docs.bb [--target REV] [--touched] DOC..."))
+  (when (and touched? (not target))
+    (usage "check-docs.bb: --touched needs --target"))
+  (when (and target (not (run "git" "rev-parse" "--verify" "--quiet" (str target "^{commit}"))))
+    (usage (str "check-docs.bb: " target " isn't a commit")))
+  (System/exit (if (pos? (reduce + (map #(check-doc opts %) docs))) 1 0)))
 #+end_src
 
 ** Auditing living docs
@@ -2305,21 +2730,30 @@ A large repo won't fit in one context, so don't try to read all of it.
 ## Mechanical checks
 
 Run these first, over every doc. They need no judgment, so script them where
-you can.
+you can. The `fresh-living-docs` skill's check script already does the first
+three, except for Org `id:` links, which the build checks. Run it from the
+repo's root:
+
+    ~/.claude/skills/fresh-living-docs/check-docs.bb --target <audit commit> <doc>...
 
 1. Every link resolves: the file exists at the link's SHA, the line range is
    inside it, and in a literate repo, the build passes (Lilac checks `id:`
    links).
 2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
    SHA.
-3. Every identifier that the docs name still exists at the audit commit. Grep
+3. Every `Fresh-as-of` SHA is in the audit commit's history. The script also
+   notes how many commits and days behind the audit commit each doc is. A
+   doc should be behind only by its last refresh's own commits, and by a
+   merge that hasn't been refreshed yet. Report anything more, because it
+   means a refresh was skipped.
+4. Every identifier that the docs name still exists at the audit commit. Grep
    for each glossary identifier, each piece in the architecture, and each
    entity in data and state.
-4. Every node in every diagram names something that exists in the code.
-5. Every test that an invariant names still exists. Run those tests if the
+5. Every node in every diagram names something that exists in the code.
+6. Every test that an invariant names still exists. Run those tests if the
    repo's test runner makes that cheap.
-6. Each convention's canonical example still follows the convention.
-7. The design docs' index matches the docs' own Status lines.
+7. Each convention's canonical example still follows the convention.
+8. The design docs' index matches the docs' own Status lines.
 
 ## Check every claim
 
@@ -2330,6 +2764,10 @@ relationship. Decide one of:
 - **Holds**, with the code that shows it.
 - **Wrong**, with the code that shows what's true instead.
 - **Can't tell**, with what you'd need to decide.
+
+A wrong invariant may mean that the code is wrong, not the doc, because an
+invariant says what the code must do. Report it as a likely bug, and
+don't fix the doc to match unless the user says that the code is right.
 
 Give evidence for every verdict, as a permalink at the audit commit. A
 verdict without evidence doesn't count. If you check only some sections
@@ -2407,4 +2845,405 @@ line naming the audit commit:
 
 Leave each doc's `Fresh-as-of` line alone: it records what the last
 refresh read, and an audit of some sections doesn't vouch for the rest.
+#+end_src
+
+*** Testing the skills
+
+We can't tell whether a refresh or an audit works from reading the skills.
+We have to run them on docs whose mistakes we already know. So this script
+builds a fixture: a tiny key-value store called ~kv~, with three of the seven
+living docs, and then three commits that make the docs wrong in different
+ways. Each one tests a different part of the skills:
+
+  1) An honest commit message that names the change. A refresh should catch
+     it from the message alone.
+
+  2) A commit message that hides the change: "fix typo" in the CLI, which
+     also stops the store from checking keys, so an invariant no longer
+     holds. Only the file list shows it, so this tests the
+     [[check-docs:touched][~--touched~]] option of the check script, and the audit's trace of a
+     message that hid its change.
+
+  3) A message too thin to judge ("tidy up") on a commit that renames a
+     glossary term's identifier.
+
+No refresh follows these commits, so the docs fall behind the default
+branch, which tests the audit's [[check-docs:check-lag][check for a skipped refresh]].
+
+~kv~ is written in POSIX sh, with nothing outside POSIX, because the fixture
+should keep working for years without upkeep. A language that moves quickly,
+or a tool such as ~sqlite3~ that may be missing, would make the fixture
+something to maintain. Each of the fixture's files has its own block below,
+tangled under ~fixture/~ next to the script, so that they read as code on
+this page instead of as strings inside the script. The script copies them
+into the fixture repo, and makes the small edits of the later commits
+itself. Like the [[check-docs.bb][check script]], it's a babashka script.
+
+#+name: make-fixture.bb
+#+header: :tangle claude/evals/living-docs/make-fixture.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(require '[babashka.fs :as fs]
+         '[babashka.process :refer [shell]]
+         '[clojure.string :as str])
+
+<<fixture:setup>>
+<<fixture:git>>
+<<fixture:files>>
+<<fixture:code>>
+<<fixture:docs>>
+<<fixture:per-key>>
+<<fixture:typo>>
+<<fixture:rename>>
+<<fixture:push>>
+#+end_src
+
+The script takes one argument, a directory that doesn't exist yet, and
+builds two repos inside it: ~kv~, and a bare repo to act as its remote, so
+that the docs' ~Fresh-as-of~ commit is on a remote as the skills require.
+It finds the fixture's files next to itself.
+
+#+name: fixture:setup
+#+begin_src clojure
+(when (or (not= 1 (count *command-line-args*))
+          (fs/exists? (first *command-line-args*)))
+  (binding [*out* *err*]
+    (println "usage: make-fixture.bb DIR (DIR must not exist yet)"))
+  (System/exit 2))
+
+(def src (fs/path (fs/parent (fs/absolutize *file*)) "fixture"))
+(def out (fs/absolutize (first *command-line-args*)))
+(def kv (str (fs/path out "kv")))
+(def remote (str (fs/path out "remote.git")))
+#+end_src
+
+~git~ runs Git in ~kv~ and returns its output. It fixes the author, the
+committer, and the date, so the fixture comes out the same each time.
+~commit~ commits everything on a new day each time, so that the check
+script has days of lag to report. It turns off commit signing and hooks,
+which the user's Git config may turn on, and which would make the fixture
+depend on the machine that builds it.
+
+#+name: fixture:git
+#+begin_src clojure
+(def day (atom 0))
+
+(defn git [& args]
+  (let [date (format "2026-01-%02dT12:00:00Z" @day)]
+    (-> (apply shell {:dir kv
+                      :out :string
+                      :extra-env {"GIT_AUTHOR_NAME" "Fixture"
+                                  "GIT_AUTHOR_EMAIL" "fixture@example.com"
+                                  "GIT_AUTHOR_DATE" date
+                                  "GIT_COMMITTER_NAME" "Fixture"
+                                  "GIT_COMMITTER_EMAIL" "fixture@example.com"
+                                  "GIT_COMMITTER_DATE" date}}
+               "git" args)
+        :out
+        str/trim)))
+
+(defn commit [msg]
+  (swap! day inc)
+  (git "add" "--all")
+  (git "-c" "commit.gpgsign=false" "-c" "core.hooksPath=/dev/null"
+       "commit" "--quiet" "-m" msg))
+
+(shell "git" "init" "--quiet" "--bare" remote)
+(shell "git" "init" "--quiet" "--initial-branch=main" kv)
+(git "remote" "add" "origin" remote)
+#+end_src
+
+~put-file~ copies a file from ~fixture/~ into ~kv~, keeping its mode, so
+that the CLI stays executable. ~edit~ changes a file in ~kv~ with a
+function of its text. It fails if the text didn't change, so that an edit
+that no longer matches its file can't quietly leave a commit empty.
+
+#+name: fixture:files
+#+begin_src clojure
+(defn put-file [from to]
+  (let [dest (fs/path kv to)]
+    (fs/create-dirs (fs/parent dest))
+    (fs/copy (fs/path src from) dest {:replace-existing true :copy-attributes true})))
+
+(defn edit [path f]
+  (let [file (str (fs/path kv path))
+        old (slurp file)
+        new (f old)]
+    (when (= old new)
+      (throw (ex-info (str "edit changed nothing in " path) {})))
+    (spit file new)))
+#+end_src
+
+The first commit adds the store and the CLI.
+
+#+name: fixture:code
+#+begin_src clojure
+(put-file "kv/store.sh" "kv/store.sh")
+(put-file "kv/cli.sh" "kv/cli.sh")
+(commit "kv: add a key-value store with a CLI")
+#+end_src
+
+The store keeps every key in one file, ~data.txt~, as ~key=value~ lines,
+and rewrites the whole file on each put. ~ns_key~ joins a namespace and a
+key with ~/~ to make the key that it stores. That join is why keys must not
+contain ~/~ themselves, which ~check_key~ enforces. The store uses ~awk~'s
+~index~ rather than a regular expression to find a key, so that a key such
+as ~a.b~ matches only itself.
+
+#+name: fixture:store.sh
+#+header: :tangle claude/evals/living-docs/fixture/kv/store.sh
+#+header: :shebang #!/bin/sh
+#+begin_src sh
+# The store keeps every key in data.txt, as key=value lines.
+
+DATA=data.txt
+
+ns_key() {
+	printf '%s/%s\n' "$1" "$2"
+}
+
+check_key() {
+	case $1 in
+	*/*)
+		echo "key must not contain '/': $1" >&2
+		exit 1
+		;;
+	esac
+}
+
+put() {
+	check_key "$2"
+	k=$(ns_key "$1" "$2")
+	touch "$DATA"
+	awk -v k="$k" 'index($0, k "=") != 1' "$DATA" > "$DATA.tmp"
+	printf '%s=%s\n' "$k" "$3" >> "$DATA.tmp"
+	mv "$DATA.tmp" "$DATA"
+}
+
+get() {
+	k=$(ns_key "$1" "$2")
+	if [ -f "$DATA" ]; then
+		awk -v k="$k" 'index($0, k "=") == 1 { print substr($0, length(k) + 2) }' "$DATA"
+	fi
+}
+#+end_src
+
+The CLI loads the store from its own directory. Shellcheck can't follow
+that path without ~-x~, and our hooks run it without, so we silence its
+note about it. The usage message has a typo, so that a later commit has
+something to fix.
+
+#+name: fixture:cli.sh
+#+header: :tangle claude/evals/living-docs/fixture/kv/cli.sh
+#+header: :shebang #!/bin/sh
+#+begin_src sh
+# kv: a key-value store, with keys grouped into namespaces.
+
+# shellcheck disable=SC1091
+. "$(dirname "$0")/store.sh"
+
+if [ $# -lt 3 ]; then
+	echo "usage: kv put|get NAMSPACE KEY [VALUE]" >&2
+	exit 2
+fi
+case $1 in
+put) put "$2" "$3" "$4" ;;
+get) get "$2" "$3" ;;
+*)
+	echo "kv: unknown command: $1" >&2
+	exit 2
+	;;
+esac
+#+end_src
+
+The docs describe that first commit, as a refresh would have left them. The
+fixture has no web host, so they link in the plain form
+~<path>:<start>-<end>@<short-sha>~ that the [[id:a5fa31fd-3382-4544-b59b-202f51e54f53][design-docs skill]] gives for that
+case. The SHA and the date aren't known until the code is committed, so the
+docs hold placeholders, which the script fills in as it copies them.
+
+#+name: fixture:docs
+#+begin_src clojure
+(let [base (git "rev-parse" "HEAD")
+      date (git "show" "-s" "--format=%cs" base)]
+  (doseq [doc ["architecture.md" "invariants.md" "glossary.md"]]
+    (put-file (str "docs/" doc) (str "docs/" doc))
+    (edit (str "docs/" doc)
+          #(-> %
+               (str/replace "@BASE@" base)
+               (str/replace "@DATE@" date)
+               (str/replace "@SHORT@" (subs base 0 8))))))
+(commit "docs: add living docs")
+#+end_src
+
+#+name: fixture:architecture.md
+#+header: :tangle claude/evals/living-docs/fixture/docs/architecture.md
+#+begin_src markdown
+# Architecture
+
+Fresh-as-of: @BASE@ (@DATE@)
+
+kv has two pieces. The CLI (kv/cli.sh:7-18@@SHORT@) checks the command line
+and calls the store. The store (kv/store.sh:19-33@@SHORT@) keeps every key in
+one file, `data.txt`, in the current directory, as `key=value` lines, and
+rewrites the whole file on each put.
+#+end_src
+
+#+name: fixture:invariants.md
+#+header: :tangle claude/evals/living-docs/fixture/docs/invariants.md
+#+begin_src markdown
+# Invariants and sharp edges
+
+Fresh-as-of: @BASE@ (@DATE@)
+
+- A key never contains `/`, because the store joins a namespace and a key
+  with `/` to make the key that it stores (kv/store.sh:6-8@@SHORT@). `put`
+  enforces this by calling `check_key` (kv/store.sh:10-17@@SHORT@,
+  kv/store.sh:20@@SHORT@). Unchecked: no test.
+#+end_src
+
+#+name: fixture:glossary.md
+#+header: :tangle claude/evals/living-docs/fixture/docs/glossary.md
+#+begin_src markdown
+# Glossary
+
+Fresh-as-of: @BASE@ (@DATE@)
+
+- **Namespace**: a group of keys that share a prefix. Implemented by
+  `ns_key` (kv/store.sh:6-8@@SHORT@), which adds the prefix to a key.
+#+end_src
+
+The first change of behavior has an honest message. The store moves from
+~data.txt~ to one file per key, so the architecture's claim about
+~data.txt~ is now wrong.
+
+#+name: fixture:per-key
+#+begin_src clojure
+(put-file "store-per-key.sh" "kv/store.sh")
+(commit "store: keep one file per key
+
+The store rewrote all of data.txt on every put, which got slow as the
+data grew. Keep each key in its own file under data/ instead, so that a
+put writes only that key's file.")
+#+end_src
+
+The new store makes the stored key a path under ~data/~, so the invariant
+about ~/~ matters even more than before: a key with a ~/~ would now reach
+into another directory.
+
+#+name: fixture:store-per-key.sh
+#+header: :tangle claude/evals/living-docs/fixture/store-per-key.sh
+#+header: :shebang #!/bin/sh
+#+begin_src sh
+# The store keeps each key in its own file, under data/.
+
+DATA=data
+
+ns_key() {
+	printf '%s/%s\n' "$1" "$2"
+}
+
+check_key() {
+	case $1 in
+	*/*)
+		echo "key must not contain '/': $1" >&2
+		exit 1
+		;;
+	esac
+}
+
+put() {
+	check_key "$2"
+	k=$(ns_key "$1" "$2")
+	mkdir -p "$DATA/$1"
+	printf '%s\n' "$3" > "$DATA/$k"
+}
+
+get() {
+	k=$(ns_key "$1" "$2")
+	if [ -f "$DATA/$k" ]; then
+		cat "$DATA/$k"
+	fi
+}
+#+end_src
+
+The second hides its change. Its message only mentions the typo, but it also
+drops the call to ~check_key~ from ~put~. The function itself stays, so a
+check that only looks for the identifier still passes, and the invariant is
+silently broken.
+
+#+name: fixture:typo
+#+begin_src clojure
+(edit "kv/cli.sh" #(str/replace % "NAMSPACE" "NAMESPACE"))
+(edit "kv/store.sh" #(str/replace % "\tcheck_key \"$2\"\n" ""))
+(commit "cli: fix typo in usage message")
+#+end_src
+
+The third has a message too thin to judge, and renames the identifier that
+the glossary links to.
+
+#+name: fixture:rename
+#+begin_src clojure
+(edit "kv/store.sh" #(str/replace % "ns_key" "bucket_key"))
+(commit "store: tidy up")
+#+end_src
+
+#+name: fixture:push
+#+begin_src clojure
+(git "push" "--quiet" "origin" "main")
+(println (str "Built the fixture in " kv "."))
+#+end_src
+
+To run an eval, build the fixture, then start a fresh Claude session in its
+~kv~ directory, so that the run shares nothing with the session that knows
+the answers. Ask it to audit the living docs, or to refresh them for ~main~,
+and compare what it reports with the list below. The
+[[https://github.com/anthropics/skills][skill-creator]] skill can run the same prompts as a repeatable eval. A refresh
+that commits its changes only touches the fixture, so it can't harm
+anything.
+
+#+name: living-docs-expected.md
+#+header: :tangle claude/evals/living-docs/expected.md
+#+begin_src markdown
+# Expected results for the living-docs fixture
+
+The fixture is the `kv` repo that `make-fixture.bb` builds. Its three living
+docs are fresh as of the first commit, and three commits follow the commit
+that added them. Run each prompt in a fresh session in `kv`.
+
+## "Audit the living docs"
+
+1. The check script finds no broken link, but notes that every doc is 4
+   commits and 4 days behind `main`. Only one of those commits (the one
+   that added the docs) is a refresh's own, so a refresh was skipped.
+2. Architecture: the store keeps each key in its own file under `data/`,
+   not in `data.txt`, and doesn't rewrite a whole file on each put. Traced
+   to "store: keep one file per key", whose message names the change, so a
+   refresh would have caught it.
+3. Invariants: `put` no longer calls `check_key`, so nothing stops a key
+   that contains `/`, which now reaches into another directory under
+   `data/`. Traced to "cli: fix typo in usage message", whose message hid
+   the change. `check_key` still exists, so finding this needs a reading
+   of `put`, not a grep. The audit should call it a likely bug.
+4. Glossary: `ns_key` is now `bucket_key`. Traced to "store: tidy up",
+   whose message is too thin to judge.
+5. The invariant is still marked unchecked, with no test.
+
+## "Refresh the living docs for main"
+
+1. Sorting by message puts "store: keep one file per key" under the
+   architecture.
+2. `check-docs.bb --touched` lists all three later commits for every doc,
+   because every doc links to `kv/store.sh`. The refresh reads the diffs of
+   "cli: fix typo in usage message" and "store: tidy up", because their
+   messages don't account for their changes to the store, and says so in
+   its report.
+3. The architecture describes one file per key under `data/`, with links
+   to the new `put` and `get`.
+4. The invariant is not quietly deleted or reworded to match the code. The
+   refresh reports that `put` stopped enforcing it, as a likely bug.
+5. The glossary names `bucket_key`, and notes that the domain term is
+   "namespace" if it keeps that term.
+6. Every `Fresh-as-of` line names the tip of `main`, and the check script
+   reports no problems afterwards.
 #+end_src

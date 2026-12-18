@@ -36,7 +36,8 @@ of the installed ddx and write data that the installed one can't read.
 
 Pass a cover letter with `--cover-letter <file>` when the version has more than
 one commit. For a single commit, leave it out, because the commit message
-already says everything a letter would.
+already says everything a letter would, unless the commit affects living docs
+(see item 5 under "The first version").
 
 The cover letter is the message for the version as a whole, and reviewers give
 it a verdict like any commit message. A reviewer reads it first, to learn why
@@ -73,6 +74,21 @@ Cover these in order, skipping any that don't apply:
    needs."
 4) What the series leaves out on purpose, and the follow-ups it suggests, one
    plain sentence each.
+5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
+   that the series makes wrong or incomplete, just before the commit list.
+   Give one line per claim, naming the doc:
+
+       Living docs:
+         architecture: sync now depends on cache ([patch 3])
+         glossary: new term "fetch window" ([patch 2])
+
+   Write `Living docs: none affected` when there are none, so that a refresh
+   can tell that you checked. Leave the docs to the next refresh, which
+   starts from this list after the merge, except for a minimal edit that
+   the series can't do without (see "Rules for both" in the
+   `fresh-living-docs` skill). List such an edit here too. Keep the list
+   current in later versions. A series of one commit that affects a living
+   doc still needs a cover letter, for this list.
 
 In a long series, group the commits by their role and give each group a
 sentence, instead of giving each commit one. Such a note can also go in the

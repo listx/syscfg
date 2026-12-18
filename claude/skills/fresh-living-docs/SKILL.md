@@ -34,9 +34,20 @@ on whichever of these the repo uses. Call that commit the target.
 
 Rules for both:
 
-- Don't change living docs in an ordinary series, even one that makes them
-  wrong, or on an integration branch outside a release candidate. Series
-  merge in any order, so their doc changes would conflict.
+- The living docs belong to the maintainer's refresh, which runs in its
+  own session, with its own context and maybe another model. A session
+  working on an ordinary series doesn't own them. Leave them alone there,
+  even when the series makes them wrong, and list the claims it affects in
+  the cover letter instead (see the `ddx-series` skill). Series merge in any
+  order, so broad doc changes in them would conflict. Don't change the docs
+  on an integration branch outside a release candidate either.
+- The one exception is a minimal edit that the series can't do without,
+  such as an invariant that it introduces: one claim, in as few words as
+  possible. Don't reword, reorganize, redraw diagrams, or add ADRs, and
+  don't touch the `Fresh-as-of` line. Name code by its identifiers, not
+  permalinks, since the series' commits aren't on the remote yet. List the
+  edit in the cover letter too. When in doubt, list it there and don't
+  edit.
 - The user is the maintainer of the docs. They may review the refresh as a
   series, approve it directly, or write it themselves. Ask which, if they
   haven't said.
@@ -172,6 +183,12 @@ the user each doc before committing it.
    letter. Also read every design doc added, or whose status changed, in
    that range.
 
+   Read every change to the living docs themselves in the range, too
+   (`git log -p <old>..<new> -- <docs>`), whether a series made it under
+   the exception in "Rules for both" or someone edited a doc by hand.
+   Check the claims that those changes added or changed like any other, in
+   step 4.
+
    Treat the messages as the source of truth for what changed and why. Read
    a commit's diff only when its message and file list together aren't
    enough to judge which docs it affects: the message is too thin (such as
@@ -182,15 +199,40 @@ the user each doc before committing it.
    commit could affect. Most commits affect none: a bug fix inside one piece
    rarely changes the architecture.
 
+   A merge of a ddx series may carry a `Living docs:` list from its cover
+   letter, in which the series' author names the claims it affects. Start
+   from that list, but still sort the series' commits yourself: the author
+   may have missed one.
+
+   Then add to each doc every commit that touched a file it links to,
+   whatever the message says, because the claim behind the link may no
+   longer hold. The check script lists them, from each doc's `Fresh-as-of`
+   commit to the target:
+
+       ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
+
+   It skips Org `id:` links, so in a literate repo, find the commits that
+   changed each linked block yourself:
+
+       git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
+
 4. **Check what the docs say.** For each claim that a sorted commit could
    have made false, read the code at the new commit, and decide whether the
    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
    gone.
 
+   An invariant is different, because it says what the code must do, not
+   only what it does. If the code no longer upholds one, the code may be
+   wrong, not the doc. Leave the invariant as it is, and report it to the
+   user as a likely bug. Change it only if the user says that the code is
+   right, or a commit message says that the invariant was dropped on
+   purpose.
+
 5. **Fix the links.** For each linked file, check whether it changed in the
    range (`git diff --quiet <old> <new> -- <path>`). If it didn't, re-pin the
    link to the new SHA. If it did, find where the linked code is now, and
-   point the link there.
+   point the link there. Give permalinks to any claim that names code
+   without linking to it, such as one that a series added.
 
 6. **Look for what's missing.** Read the messages again, and for each doc ask
    what it should now say that it doesn't: a new piece or dependency, a new
@@ -207,6 +249,17 @@ the user each doc before committing it.
    ADR. Link it to the design doc, if one led to it.
 
 9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+
+10. **Run the check script** on the docs, from the repo's root:
+
+        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> <doc>...
+
+    It reports each `Fresh-as-of` line that is missing, names a commit that
+    isn't on the remote or in the target's history, or has the wrong date,
+    and each link that isn't
+    pinned to its doc's SHA, names a missing file, or points past the end of
+    one. Fix what it reports. It skips Org `id:` links, which the build
+    checks.
 
 Keep the diff of the docs small, because it's what the user reviews. Leave
 prose that's still true alone, even if you'd word it differently, and keep
@@ -230,5 +283,6 @@ message. Then tell the user, briefly:
 - what changed in each doc, at that level,
 - which commits you had to read the diffs of, and why,
 - what you couldn't verify, and why,
+- any invariant that the code no longer upholds (see step 4),
 - any invariant that lost its test, or design doc whose status looks out of
   date. Propose the status change; don't make it.

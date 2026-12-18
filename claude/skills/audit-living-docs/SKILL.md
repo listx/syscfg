@@ -55,21 +55,30 @@ A large repo won't fit in one context, so don't try to read all of it.
 ## Mechanical checks
 
 Run these first, over every doc. They need no judgment, so script them where
-you can.
+you can. The `fresh-living-docs` skill's check script already does the first
+three, except for Org `id:` links, which the build checks. Run it from the
+repo's root:
+
+    ~/.claude/skills/fresh-living-docs/check-docs.bb --target <audit commit> <doc>...
 
 1. Every link resolves: the file exists at the link's SHA, the line range is
    inside it, and in a literate repo, the build passes (Lilac checks `id:`
    links).
 2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
    SHA.
-3. Every identifier that the docs name still exists at the audit commit. Grep
+3. Every `Fresh-as-of` SHA is in the audit commit's history. The script also
+   notes how many commits and days behind the audit commit each doc is. A
+   doc should be behind only by its last refresh's own commits, and by a
+   merge that hasn't been refreshed yet. Report anything more, because it
+   means a refresh was skipped.
+4. Every identifier that the docs name still exists at the audit commit. Grep
    for each glossary identifier, each piece in the architecture, and each
    entity in data and state.
-4. Every node in every diagram names something that exists in the code.
-5. Every test that an invariant names still exists. Run those tests if the
+5. Every node in every diagram names something that exists in the code.
+6. Every test that an invariant names still exists. Run those tests if the
    repo's test runner makes that cheap.
-6. Each convention's canonical example still follows the convention.
-7. The design docs' index matches the docs' own Status lines.
+7. Each convention's canonical example still follows the convention.
+8. The design docs' index matches the docs' own Status lines.
 
 ## Check every claim
 
@@ -80,6 +89,10 @@ relationship. Decide one of:
 - **Holds**, with the code that shows it.
 - **Wrong**, with the code that shows what's true instead.
 - **Can't tell**, with what you'd need to decide.
+
+A wrong invariant may mean that the code is wrong, not the doc, because an
+invariant says what the code must do. Report it as a likely bug, and
+don't fix the doc to match unless the user says that the code is right.
 
 Give evidence for every verdict, as a permalink at the audit commit. A
 verdict without evidence doesn't count. If you check only some sections
