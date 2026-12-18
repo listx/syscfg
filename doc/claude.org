@@ -2654,6 +2654,12 @@ reads the commits since then, and checks only the claims that those commits
 could have made false. The same SHA pins every permalink in the doc, so a
 link always shows the code that the doc was checked against.
 
+The skill asks for many links, one in each entry that names a piece of
+code, even though more links mean more to fix in each refresh. That cost is
+what we want. A link that no longer resolves, or that points at moved code,
+flags the claim beside it for the refresh to check, while a name without a
+link goes stale silently.
+
 Claude reads those commits' messages and the lists of files they changed,
 not their diffs. The
 [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]] already has every message say why the change was made
@@ -2826,6 +2832,24 @@ correctly, and that commit's date:
   that supports the claim, as the `design-docs` skill describes. In a
   literate repo, link to blocks with Org `id:` links instead.
 - Bump the SHA on every refresh, even when nothing else in the doc changes.
+
+Link liberally. Links are what make a claim quick to check, and a reader
+who jumps to one entry can't rely on a link in another.
+
+- Link each function, type, constant, file, or command that an entry
+  names, in every entry that names it.
+- Link outside tools and libraries, such as `git push` or a crate that the
+  code depends on, to their own docs on the web.
+- In a literate repo, if no block covers the line that a claim needs, such
+  as one variant of an enum, add a Lilac line label to that line and link
+  to the label. Labels change the code's Org source, so add them in a
+  commit of their own, before the docs.
+- Leave plain only what has nothing to link to: the project's own name,
+  branch names such as `main`, placeholders such as `<id>`, and generic
+  words such as "error".
+
+Links break when the code moves, and that's the point: a refresh finds each
+broken link, and checks the claim beside it.
 
 ## The seven docs
 

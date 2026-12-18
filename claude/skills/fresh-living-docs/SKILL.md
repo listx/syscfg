@@ -119,6 +119,24 @@ correctly, and that commit's date:
   literate repo, link to blocks with Org `id:` links instead.
 - Bump the SHA on every refresh, even when nothing else in the doc changes.
 
+Link liberally. Links are what make a claim quick to check, and a reader
+who jumps to one entry can't rely on a link in another.
+
+- Link each function, type, constant, file, or command that an entry
+  names, in every entry that names it.
+- Link outside tools and libraries, such as `git push` or a crate that the
+  code depends on, to their own docs on the web.
+- In a literate repo, if no block covers the line that a claim needs, such
+  as one variant of an enum, add a Lilac line label to that line and link
+  to the label. Labels change the code's Org source, so add them in a
+  commit of their own, before the docs.
+- Leave plain only what has nothing to link to: the project's own name,
+  branch names such as `main`, placeholders such as `<id>`, and generic
+  words such as "error".
+
+Links break when the code moves, and that's the point: a refresh finds each
+broken link, and checks the claim beside it.
+
 ## The seven docs
 
 Describe something only if a reviewer of a change would need it to notice
