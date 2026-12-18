@@ -242,6 +242,100 @@ find it there.
 
 * Skills
 
+** Rules for prose shared by several skills
+:PROPERTIES:
+:ID:       96d8559c-51e5-4599-9ea4-c64e800b6935
+:END:
+
+Several of the skills below have Claude write prose for people to read,
+such as commit messages and the prose in Lilac documents. Each of these
+skills has its own style guide, because each kind of writing has its own
+habits. A commit message starts from the kind of change, and the prose in a
+Lilac document walks through the code in the order that the reader meets
+it. But some rules are the same for all of them, such as how to keep a
+sentence easy to parse. Those rules are
+written once here, and each skill pulls them in with a Noweb reference.
+
+We could have put these rules in a skill of their own instead. But a skill
+loads only when its description matches the task, and a skill that tells
+Claude to follow another skill works only if Claude remembers to read that
+one too. This is the same reason that the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit messages]] skill keeps its
+style guide in its own ~SKILL.md~. With Noweb, each skill's ~SKILL.md~ still
+has every rule in it when it loads, and we still edit each rule in one place.
+Putting the rules in the [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]] would work too, but those load in
+every session, for every task, including those that write no prose.
+
+The failure that these rules guard against is the same everywhere: prose
+that is correct but too dense.
+
+#+name: prose:too-dense
+#+begin_src markdown
+The most common failure is prose that is correct but too dense. It packs every
+fact into as few words as possible, by stacking clauses, parentheticals, and
+compound nouns into one sentence. The reader then has to unpack it, often by
+reading it twice. Spend the words instead. Three easy sentences are better than
+one hard one.
+#+end_src
+
+The rules for sentences come from our own commit messages. Each skill
+introduces them with its own sentence, because the commit messages skill
+says a little more there than the others. The examples are about parsing
+and blocks, which every reader of these skills knows.
+
+#+name: prose:sentences
+#+begin_src markdown
+- Prefer several short sentences to one long sentence with many clauses.
+- Use at most one parenthetical per sentence, and never put one inside another.
+  Give a second aside its own sentence.
+- Keep "that" or "which" before a relative clause: "the blocks that we
+  expand", not "the blocks we expand". Use at most one relative clause per
+  sentence, and never nest them.
+- Give every verb a subject that really does it. In "The parser skips the line
+  and warns the user", the parser doesn't warn anyone, we do.
+- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+  stale"). Give it its own subject and its own sentence.
+- Unpack stacked jargon into a plain description: "the list of cells after we
+  remove the hidden blocks", not "the post-hidden-block-removal cell list".
+
+Don't overcorrect, though:
+
+- Keep a pronoun whose referent is clear, instead of repeating a long noun.
+- Keep a real sequence of steps with one subject in one sentence.
+- Don't add connectives such as "As a result" or "Therefore" that the logic
+  didn't need.
+#+end_src
+
+Each skill says when a list is right for its kind of writing, and gives its
+own example of a sentence that introduces one. These two rules come after
+that.
+
+#+name: prose:lists
+#+begin_src markdown
+- Make each item a sentence or a clause, not a fragment.
+- Don't break an explanation into a list just to make it look organized. If the
+  items lean on each other with "because", "so", or "then", write them as
+  prose.
+#+end_src
+
+A long draft tempts Claude to squeeze each sentence shorter, which only makes
+it denser.
+
+#+name: prose:cut
+#+begin_src markdown
+When a draft runs long, cut whole thoughts that don't help. Don't cut the words
+that connect the thoughts that do. Never shorten a sentence by dropping its
+"because", its subject, or its example.
+#+end_src
+
+A relaxed voice invites candid asides, but they only work because they're
+true.
+
+#+name: prose:no-made-up-stories
+#+begin_src markdown
+- Never make up the user's opinions, feelings, or stories. A candid aside must
+  come from what the user said or what happened in the session.
+#+end_src
+
 ** Literate programming with Lilac
 :PROPERTIES:
 :ID:       00a0db98-5605-4c05-886f-e85d3b2f2d65
@@ -267,6 +361,104 @@ up, against the real passage, because the contrast shows the failure more
 clearly than a rule can.
 
 #+header: :tangle claude/skills/lilac-literate-programming/SKILL.md
+#+begin_src markdown
+<<lilac-skill:syntax>>
+
+## Writing the prose
+
+The prose is what makes a literate program worth reading, so give it the same
+care as the code. Write it the way you would explain the code to a colleague
+who knows the language but has never seen this program. Imagine sitting next
+to them and walking them through it.
+
+<<prose:too-dense>>
+
+### Pace
+
+- Give each paragraph one idea. Several short paragraphs read better than one
+  long one.
+- Say why, with an explicit "because", "so", or "This way". Don't hide a reason
+  in a parenthetical or a trailing clause: "The third step only writes files if
+  they're different from what's on the disk, because otherwise their
+  modification timestamps would change."
+- Define a new term in italics the first time you use it, and then use it
+  consistently: "which we call /root blocks/".
+- Show what you mean with a small example, such as an input and what happens to
+  it, or two values that look alike but behave differently. If a test
+  demonstrates the behavior, link to it.
+- Walk through a block in the order the reader meets it, one point at a time.
+  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
+  also trim ...", "Finally ...". After a digression, say where you're going back
+  to: "Going back to [[f:prependExistingPrefix]], ...".
+- Name the hard part: "The tricky part is ...". If a point is still hard after
+  you've made it once, say it again in plainer words, starting with "In other
+  words".
+- Answer an objection that a reader is likely to raise: "It may sound a bit
+  surprising to ...", or "You may think we could ... However, ...". Mention an
+  alternative that was really considered, and say why it lost.
+- Be honest about limits: "Currently there is only a light theme."
+
+### Voice
+
+- Write "we" for the people who work on the project, and "you" for the reader:
+  "If you simply want to learn how to /use/ Lilac, read the User Manual."
+- Be relaxed and plain, in moderation: "This module is quite short", "OK, back
+  to ...".
+- Describe the code as it is now. The story of a change belongs in its commit
+  message, so don't write "now", "no longer", or "previously" about the change
+  you're making.
+<<prose:no-made-up-stories>>
+- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
+  weaves to an em dash, instead of a Unicode dash.
+- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
+  Write a sentence that says it instead: "Note that the inner monad is the
+  ~ReaderT~."
+
+### Sentences
+
+Read each sentence once, at normal speed, and check that it parses on that
+first pass.
+
+<<prose:sentences>>
+
+### Prose or lists
+
+Most explanation is paragraphs. Use a list only for items that the reader meets
+separately, such as the steps of an algorithm, a set of cases, or parallel
+reasons.
+
+- Introduce the list with a sentence that says something ("Tangling
+  essentially boils down to the following:"), not with a label such as
+  "Steps:".
+<<prose:lists>>
+
+### What to cut
+
+- Restating the code line by line. Explain what the reader can't see in the
+  code: the reason for it, the case that it handles, or what would surprise
+  them.
+- Speculation about what the code might do later, unless it explains why the
+  code is shaped the way it is now.
+
+<<prose:cut>>
+
+### Checking a draft
+
+1) Read each sentence once, at normal speed. Fix the ones that don't parse on
+   that pass, using the rules under "Sentences".
+2) Read each paragraph as someone who hasn't seen this code. If you'd have to
+   reread it, unpack it: split the sentence, add the missing "because", or add
+   an example.
+3) Check that the prose around your change is still true.
+
+<<lilac-skill:examples>>
+#+end_src
+
+The rest of the skill shows Noweb references as examples, which Lilac would
+otherwise try to expand. So it lives in blocks of its own, with Noweb turned
+off. The first holds everything before the section on writing the prose.
+
+#+name: lilac-skill:syntax
 #+header: :noweb off
 #+begin_src markdown
 ---
@@ -467,122 +659,14 @@ The point of the format is explanation. When adding or changing code:
    own "Introduction" or "Overview" heading, not as loose text before the first
    heading, so that it has a place in the document's outline like every other
    section.
+#+end_src
 
-## Writing the prose
+The second holds the examples at the end of that section, and the rest of
+the skill after it.
 
-The prose is what makes a literate program worth reading, so give it the same
-care as the code. Write it the way you would explain the code to a colleague
-who knows the language but has never seen this program. Imagine sitting next
-to them and walking them through it.
-
-The most common failure is prose that is correct but too dense. It packs every
-fact into as few words as possible, by stacking clauses, parentheticals, and
-compound nouns into one sentence. The reader then has to unpack it, often by
-reading it twice. Spend the words instead. Three easy sentences are better than
-one hard one.
-
-### Pace
-
-- Give each paragraph one idea. Several short paragraphs read better than one
-  long one.
-- Say why, with an explicit "because", "so", or "This way". Don't hide a reason
-  in a parenthetical or a trailing clause: "The third step only writes files if
-  they're different from what's on the disk, because otherwise their
-  modification timestamps would change."
-- Define a new term in italics the first time you use it, and then use it
-  consistently: "which we call /root blocks/".
-- Show what you mean with a small example, such as an input and what happens to
-  it, or two values that look alike but behave differently. If a test
-  demonstrates the behavior, link to it.
-- Walk through a block in the order the reader meets it, one point at a time.
-  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
-  also trim ...", "Finally ...". After a digression, say where you're going back
-  to: "Going back to [[f:prependExistingPrefix]], ...".
-- Name the hard part: "The tricky part is ...". If a point is still hard after
-  you've made it once, say it again in plainer words, starting with "In other
-  words".
-- Answer an objection that a reader is likely to raise: "It may sound a bit
-  surprising to ...", or "You may think we could ... However, ...". Mention an
-  alternative that was really considered, and say why it lost.
-- Be honest about limits: "Currently there is only a light theme."
-
-### Voice
-
-- Write "we" for the people who work on the project, and "you" for the reader:
-  "If you simply want to learn how to /use/ Lilac, read the User Manual."
-- Be relaxed and plain, in moderation: "This module is quite short", "OK, back
-  to ...".
-- Describe the code as it is now. The story of a change belongs in its commit
-  message, so don't write "now", "no longer", or "previously" about the change
-  you're making.
-- Never make up the user's opinions, feelings, or stories. A candid aside must
-  come from what the user said or what happened in the session.
-- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
-  weaves to an em dash, instead of a Unicode dash.
-- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
-  Write a sentence that says it instead: "Note that the inner monad is the
-  ~ReaderT~."
-
-### Sentences
-
-Read each sentence once, at normal speed, and check that it parses on that
-first pass.
-
-- Prefer several short sentences to one long sentence with many clauses.
-- Use at most one parenthetical per sentence, and never put one inside another.
-  Give a second aside its own sentence.
-- Keep "that" or "which" before a relative clause: "the blocks that we
-  expand", not "the blocks we expand". Use at most one relative clause per
-  sentence, and never nest them.
-- Give every verb a subject that really does it. In "The parser skips the line
-  and warns the user", the parser doesn't warn anyone, we do.
-- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
-  stale"). Give it its own subject and its own sentence.
-- Unpack stacked jargon into a plain description: "the list of cells after we
-  remove the hidden blocks", not "the post-hidden-block-removal cell list".
-
-Don't overcorrect, though:
-
-- Keep a pronoun whose referent is clear, instead of repeating a long noun.
-- Keep a real sequence of steps with one subject in one sentence.
-- Don't add connectives such as "As a result" or "Therefore" that the logic
-  didn't need.
-
-### Prose or lists
-
-Most explanation is paragraphs. Use a list only for items that the reader meets
-separately, such as the steps of an algorithm, a set of cases, or parallel
-reasons.
-
-- Introduce the list with a sentence that says something ("Tangling
-  essentially boils down to the following:"), not with a label such as
-  "Steps:".
-- Make each item a sentence or a clause, not a fragment.
-- Don't break an explanation into a list just to make it look organized. If the
-  items lean on each other with "because", "so", or "then", write them as
-  prose.
-
-### What to cut
-
-- Restating the code line by line. Explain what the reader can't see in the
-  code: the reason for it, the case that it handles, or what would surprise
-  them.
-- Speculation about what the code might do later, unless it explains why the
-  code is shaped the way it is now.
-
-When a draft runs long, cut whole thoughts that don't help. Don't cut the words
-that connect the thoughts that do. Never shorten a sentence by dropping its
-"because", its subject, or its example.
-
-### Checking a draft
-
-1) Read each sentence once, at normal speed. Fix the ones that don't parse on
-   that pass, using the rules under "Sentences".
-2) Read each paragraph as someone who hasn't seen this code. If you'd have to
-   reread it, unpack it: split the sentence, add the missing "because", or add
-   an example.
-3) Check that the prose around your change is still true.
-
+#+name: lilac-skill:examples
+#+header: :noweb off
+#+begin_src markdown
 ### Examples
 
 These are real passages from Lilac's own documents, lightly edited to follow
@@ -936,25 +1020,7 @@ vendoring scripts executable, because the Makefile expects it."
 Tightly packed prose is hard to read even when it's correct. Read each sentence
 once, at normal speed, and check that it parses on that first pass.
 
-- Prefer several short sentences to one long sentence with many clauses.
-- Use at most one parenthetical per sentence, and never put one inside another.
-  Give a second aside its own sentence.
-- Keep "that" or "which" before a relative clause: "the error messages that we
-  added", not "the error messages we added". Use at most one relative clause
-  per sentence, and never nest them.
-- Give every verb a subject that really does it. In "The mesh keeps its box and
-  logs the miss", the mesh doesn't log anything, we do.
-- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
-  stale"). Give it its own subject and its own sentence.
-- Unpack stacked jargon into a plain description: "the fused mesh after the
-  assets were removed", not "the post-asset-removal fused mesh".
-
-Don't overcorrect, though:
-
-- Keep a pronoun whose referent is clear, instead of repeating a long noun.
-- Keep a real sequence of steps with one subject in one sentence.
-- Don't add connectives such as "As a result" or "Therefore" that the logic
-  didn't need.
+<<prose:sentences>>
 
 ### Prose or lists
 

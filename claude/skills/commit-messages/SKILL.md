@@ -136,15 +136,15 @@ once, at normal speed, and check that it parses on that first pass.
 - Prefer several short sentences to one long sentence with many clauses.
 - Use at most one parenthetical per sentence, and never put one inside another.
   Give a second aside its own sentence.
-- Keep "that" or "which" before a relative clause: "the error messages that we
-  added", not "the error messages we added". Use at most one relative clause
-  per sentence, and never nest them.
-- Give every verb a subject that really does it. In "The mesh keeps its box and
-  logs the miss", the mesh doesn't log anything, we do.
+- Keep "that" or "which" before a relative clause: "the blocks that we
+  expand", not "the blocks we expand". Use at most one relative clause per
+  sentence, and never nest them.
+- Give every verb a subject that really does it. In "The parser skips the line
+  and warns the user", the parser doesn't warn anyone, we do.
 - Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
   stale"). Give it its own subject and its own sentence.
-- Unpack stacked jargon into a plain description: "the fused mesh after the
-  assets were removed", not "the post-asset-removal fused mesh".
+- Unpack stacked jargon into a plain description: "the list of cells after we
+  remove the hidden blocks", not "the post-hidden-block-removal cell list".
 
 Don't overcorrect, though:
 
