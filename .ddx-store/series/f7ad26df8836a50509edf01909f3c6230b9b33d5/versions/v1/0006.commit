@@ -1,0 +1,19 @@
+tree 48e5dcda5b25d88c5446cdeff3384ceaf5617a2d
+parent dd44f88c530c3c6cbb6044c1cb27a56b98d1921d
+author Linus Arver <linus@ucla.edu> 1797548517 +1100
+committer Linus Arver <linus@ucla.edu> 1797548517 +1100
+change-id vnxmokwtwtoqwulrklqxpyymvtonryso
+
+claude: report broken invariants as likely bugs
+
+A refresh rewrites a claim that no longer holds, and an audit reports it
+as wrong in the doc. That's right for every doc but the invariants,
+which say what the code must do. When the code stops upholding one, the
+code is the more likely culprit, and rewriting the invariant to match
+would hide the bug.
+
+Have both skills leave a broken invariant alone and report it to the
+user as a likely bug, unless the user or a commit message says that it
+was dropped on purpose.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>

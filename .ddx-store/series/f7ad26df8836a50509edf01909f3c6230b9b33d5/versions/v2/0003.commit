@@ -1,0 +1,26 @@
+tree c044266a91e17781a96427b1f19363180db5d9b7
+parent 78cac78a759899d57e1fd854622539b6eec68ac3
+author Linus Arver <linus@ucla.edu> 1797548301 +1100
+committer Linus Arver <linus@ucla.edu> 1797548301 +1100
+change-id prwqnxkpppwmulvyuvvsyssqmpsnttuu
+
+claude: check claims behind files that a commit touched
+
+A refresh sorts commits into the docs they could affect from their
+messages alone, so a commit whose message leaves out a change slips
+past it, even when it rewrites the code that a doc links to. The file
+list in the refresh's git log --stat could catch this, but nothing made
+the refresh compare it with the docs' links.
+
+Teach check-docs.bb a --touched option, which lists for each doc the
+commits since its Fresh-as-of that touched a linked file. Have the
+refresh add those commits to the doc's pile, whatever their messages
+say. In a literate repo, links are Org id: links, which the script
+skips, so the skill shows how to find the commits that changed a linked
+block with git log -L.
+
+The script matches whole files, not the linked lines, because git log -L
+reads line numbers at the end of the range, while a doc's links number
+lines at its Fresh-as-of commit.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>

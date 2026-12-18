@@ -1,0 +1,21 @@
+tree 5765ed1f6cced590adf1530fc45e66a4e0305fcf
+parent 4d3bf213e6180ba8b0d309cc432ceb9a6b31ab05
+author Linus Arver <linus@ucla.edu> 1797548343 +1100
+committer Linus Arver <linus@ucla.edu> 1797548347 +1100
+change-id wwtkmomrvlmpzkwqxorlvmxzuxzouyst
+
+claude: list affected living docs in ddx cover letters
+
+A series never edits the living docs, because series merge in any order
+and their doc changes would conflict. So the refresh after a merge has
+to work out from the commit messages which claims the series broke,
+although the series' author already knew.
+
+Have the cover letter end with a "Living docs:" list of the claims that
+the series affects, or say that it affects none. ddx merge copies the
+cover letter into the merge commit, where the refresh already reads it,
+so have the refresh start from that list. It still sorts the commits
+itself, in case the author missed one. A single commit that affects a
+living doc now gets a cover letter too, to carry the list.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>

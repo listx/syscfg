@@ -1,0 +1,22 @@
+tree c3b8584506a679701958a9580e997d64b42549c4
+parent a94743e9c2f84f244578c5cb2874101455f55076
+author Linus Arver <linus@ucla.edu> 1797548139 +0000
+committer Linus Arver <linus@ucla.edu> 1797548139 +0000
+
+claude: check living docs' links with a script
+
+Both living-docs skills check the same things by hand: that a doc's
+Fresh-as-of line names a commit on the remote with the right date, and
+that each link is pinned to that commit, at a file and lines that exist
+there. A refresh does it after moving every link, and an audit lists it
+among its mechanical checks, with "script them where you can". Nothing
+was scripted, so each run did the work again, a little differently.
+
+Add check-docs.bb, a babashka script that does these checks and reports
+each problem with the line of the doc that it's on. Have the refresh
+run it after bumping the Fresh-as-of lines, and the audit run it for its
+first two mechanical checks.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

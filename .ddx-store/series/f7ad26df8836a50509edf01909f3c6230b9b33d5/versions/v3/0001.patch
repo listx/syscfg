@@ -1,0 +1,422 @@
+From 686cb78d3474906fb68c94ff7aa58d87445cadaf Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Thu, 17 Dec 2026 22:55:39 +0000
+Subject: [PATCH] claude: check living docs' links with a script
+
+Both living-docs skills check the same things by hand: that a doc's
+Fresh-as-of line names a commit on the remote with the right date, and
+that each link is pinned to that commit, at a file and lines that exist
+there. A refresh does it after moving every link, and an audit lists it
+among its mechanical checks, with "script them where you can". Nothing
+was scripted, so each run did the work again, a little differently.
+
+Add check-docs.bb, a babashka script that does these checks and reports
+each problem with the line of the doc that it's on. Have the refresh
+run it after bumping the Fresh-as-of lines, and the audit run it for its
+first two mechanical checks.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                                | 207 +++++++++++++++++-
+ claude/skills/audit-living-docs/SKILL.md      |   6 +-
+ claude/skills/fresh-living-docs/SKILL.md      |  10 +
+ claude/skills/fresh-living-docs/check-docs.bb |  93 ++++++++
+ 4 files changed, 314 insertions(+), 2 deletions(-)
+ create mode 100755 claude/skills/fresh-living-docs/check-docs.bb
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 84fdc0aa..9c3d09be 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2181,10 +2181,20 @@ the user each doc before committing it.
+    no ADR records, whether a design doc or a commit made it, add a Proposed
+    ADR. Link it to the design doc, if one led to it.
+ 
+ 9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+ 
++10. **Run the check script** on the docs, from the repo's root:
++
++        ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
++
++    It reports each `Fresh-as-of` line that is missing, names a commit that
++    isn't on the remote, or has the wrong date, and each link that isn't
++    pinned to its doc's SHA, names a missing file, or points past the end of
++    one. Fix what it reports. It skips Org `id:` links, which the build
++    checks.
++
+ Keep the diff of the docs small, because it's what the user reviews. Leave
+ prose that's still true alone, even if you'd word it differently, and keep
+ the order of sections and entries.
+ 
+ ## Reporting a refresh
+@@ -2207,10 +2217,201 @@ message. Then tell the user, briefly:
+ - what you couldn't verify, and why,
+ - any invariant that lost its test, or design doc whose status looks out of
+   date. Propose the status change; don't make it.
+ #+end_src
+ 
++*** Checking the docs mechanically
++
++Some of what keeps a living doc honest needs no judgment: its ~Fresh-as-of~
++line names a real commit on the remote, with that commit's date, and its
++links all point at that commit, at files and lines that exist there. A
++refresh moves every link, and an audit checks them all, so each would
++otherwise check these by hand, a little differently every time. This script
++does it the same way every time, for both skills.
++
++It lives in the [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]]'s directory, because that skill
++defines the ~Fresh-as-of~ line and the links, and the
++[[id:f4fc0044-f54b-4595-acc5-58ff02719c31][audit-living-docs skill]] reaches it there. We [[Makefile-claude][link]] the whole ~skills~ directory
++into ~\~/.claude~, so both skills can name it as
++~\~/.claude/skills/fresh-living-docs/check-docs.bb~. Like the
++[[ddx-series-check.bb][ddx hook]], it's a babashka script.
++
++#+name: check-docs.bb
++#+header: :tangle claude/skills/fresh-living-docs/check-docs.bb
++#+header: :shebang #!/usr/bin/env bb
++#+begin_src clojure
++(require '[babashka.process :refer [shell]]
++         '[clojure.string :as str])
++
++<<check-docs:run>>
++<<check-docs:numbered>>
++<<check-docs:fresh-as-of>>
++<<check-docs:links>>
++<<check-docs:line-count>>
++<<check-docs:check-link>>
++<<check-docs:check-fresh-as-of>>
++<<check-docs:check-doc>>
++<<check-docs:main>>
++#+end_src
++
++As in the hook, ~run~ runs a command and returns its output, or ~nil~ if it
++failed. The script runs in the repo's root, so Git finds the repo and the
++paths in links resolve from there.
++
++#+name: check-docs:run
++#+begin_src clojure
++(defn run [& args]
++  (let [r (apply shell {:out :string :err :string :continue true} args)]
++    (when (zero? (:exit r)) (:out r))))
++#+end_src
++
++Each problem names the line of the doc that it's on, so we pair each line
++with its number, counting from 1 as editors do.
++
++#+name: check-docs:numbered
++#+begin_src clojure
++(defn numbered [lines]
++  (map-indexed (fn [i line] [(inc i) line]) lines))
++#+end_src
++
++The ~Fresh-as-of~ line has the form that the skill gives: a full SHA, then
++the date in parentheses.
++
++#+name: check-docs:fresh-as-of
++#+begin_src clojure
++(defn fresh-as-of [lines]
++  (some (fn [[n line]]
++          (when-let [[_ sha date] (re-find #"Fresh-as-of: ([0-9a-f]{40}) \((\d{4}-\d{2}-\d{2})\)" line)]
++            {:line n :sha sha :date date}))
++        (numbered lines)))
++#+end_src
++
++The [[id:a5fa31fd-3382-4544-b59b-202f51e54f53][design-docs skill]] allows two forms of link. One is a web host's URL with
++a full SHA followed by the path, which covers GitHub's ~/blob/<sha>/<path>~,
++Codeberg's ~/src/commit/<sha>/<path>~, and GitLab's ~/-/blob/<sha>/<path>~.
++Its line range is ~#L<start>-L<end>~, or ~#L<start>-<end>~ on GitLab. The
++other, for a repo with no web host, is ~<path>:<start>-<end>@<short-sha>~.
++Either may name a single line, which we treat as a range of one. Org ~id:~
++links don't match either form, so we skip them: Lilac already checks them
++when it builds the archive.
++
++#+name: check-docs:links
++#+begin_src clojure
++(def url-link
++  #"https?://[^\s)\]>]+?/([0-9a-f]{40})/([^\s#)\]>]+)(?:#L(\d+)(?:-L?(\d+))?)?")
++
++(def plain-link
++  #"([\w./-]+):(\d+)(?:-(\d+))?@([0-9a-f]{7,40})")
++
++(defn links [lines]
++  (for [[n line] (numbered lines)
++        [sha path start end] (concat
++                              (map rest (re-seq url-link line))
++                              (for [[_ path start end sha] (re-seq plain-link line)]
++                                [sha path start end]))]
++    {:line n
++     :sha sha
++     :path path
++     :start (some-> start parse-long)
++     :end (some-> (or end start) parse-long)}))
++#+end_src
++
++A doc links to the same file many times, at the same commit, so we count
++each file's lines only once. ~line-count~ returns ~nil~ if the file doesn't
++exist at that commit.
++
++#+name: check-docs:line-count
++#+begin_src clojure
++(def line-count
++  (memoize
++   (fn [sha path]
++     (some-> (run "git" "show" (str sha ":" path))
++             str/split-lines
++             count))))
++#+end_src
++
++~check-link~ returns what's wrong with one link, or ~nil~ if nothing is.
++We resolve its SHA to a full one first, so that a short SHA in the plain
++form still compares equal to the doc's. A link without a line range only
++needs its file to exist.
++
++#+name: check-docs:check-link
++#+begin_src clojure
++(defn check-link [doc-sha {:keys [sha path start end]}]
++  (let [full (some-> (run "git" "rev-parse" "--verify" "--quiet" (str sha "^{commit}"))
++                     str/trim)
++        short (some-> full (subs 0 8))]
++    (cond
++      (nil? full)
++      (str "names commit " sha ", which doesn't exist")
++
++      (and doc-sha (not= full doc-sha))
++      (str "is pinned to " short ", not to the doc's Fresh-as-of commit")
++
++      (nil? (line-count full path))
++      (str "names a file that doesn't exist at " short)
++
++      (and start (or (< end start) (< start 1) (> end (line-count full path))))
++      (str "names lines " start "-" end ", but the file has "
++           (line-count full path) " lines at " short))))
++#+end_src
++
++~check-fresh-as-of~ returns the problems with the ~Fresh-as-of~ line. A
++commit that isn't on any remote branch is a problem even if it exists
++locally, because nobody else can follow links pinned to it. The commit's
++date is the one the skill asks for, which ~%cs~ prints.
++
++#+name: check-docs:check-fresh-as-of
++#+begin_src clojure
++(defn check-fresh-as-of [fresh]
++  (if-not fresh
++    [[1 "has no Fresh-as-of line"]]
++    (let [{:keys [line sha date]} fresh]
++      (if-not (run "git" "cat-file" "-e" (str sha "^{commit}"))
++        [[line (str "Fresh-as-of names commit " sha ", which doesn't exist")]]
++        (let [actual (str/trim (run "git" "show" "-s" "--format=%cs" sha))]
++          (concat
++           (when (str/blank? (run "git" "branch" "-r" "--contains" sha))
++             [[line "Fresh-as-of names a commit that isn't on any remote branch"]])
++           (when (not= actual date)
++             [[line (str "Fresh-as-of gives the date " date
++                         ", but the commit's date is " actual)]])))))))
++#+end_src
++
++~check-doc~ prints each problem in one doc as ~<doc>:<line>: <problem>~, the
++form that compilers use, so that an editor can jump to it. It returns how
++many it found.
++
++#+name: check-docs:check-doc
++#+begin_src clojure
++(defn check-doc [doc]
++  (let [lines (str/split-lines (slurp doc))
++        fresh (fresh-as-of lines)
++        problems (concat
++                  (check-fresh-as-of fresh)
++                  (for [link (links lines)
++                        :let [problem (check-link (:sha fresh) link)]
++                        :when problem]
++                    [(:line link) (str "link to " (:path link) " " problem)]))]
++    (doseq [[line problem] problems]
++      (println (str doc ":" line ": " problem)))
++    (count problems)))
++#+end_src
++
++The script exits with 1 if it found any problem, so that a script or a hook
++can act on the result, and with 2 if it was given no docs.
++
++#+name: check-docs:main
++#+begin_src clojure
++(let [docs *command-line-args*]
++  (when (empty? docs)
++    (binding [*out* *err*]
++      (println "usage: check-docs.bb DOC..."))
++    (System/exit 2))
++  (System/exit (if (pos? (reduce + (map check-doc docs))) 1 0)))
++#+end_src
++
+ ** Auditing living docs
+ :PROPERTIES:
+ :ID:       f4fc0044-f54b-4595-acc5-58ff02719c31
+ :END:
+ 
+@@ -2303,11 +2504,15 @@ A large repo won't fit in one context, so don't try to read all of it.
+    cover everything.
+ 
+ ## Mechanical checks
+ 
+ Run these first, over every doc. They need no judgment, so script them where
+-you can.
++you can. The `fresh-living-docs` skill's check script already does the first
++two, except for Org `id:` links, which the build checks. Run it from the
++repo's root:
++
++    ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
+ 
+ 1. Every link resolves: the file exists at the link's SHA, the line range is
+    inside it, and in a literate repo, the build passes (Lilac checks `id:`
+    links).
+ 2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
+diff --git a/claude/skills/audit-living-docs/SKILL.md b/claude/skills/audit-living-docs/SKILL.md
+index 01219936..3c1e1f4c 100644
+--- a/claude/skills/audit-living-docs/SKILL.md
++++ b/claude/skills/audit-living-docs/SKILL.md
+@@ -53,11 +53,15 @@ A large repo won't fit in one context, so don't try to read all of it.
+    cover everything.
+ 
+ ## Mechanical checks
+ 
+ Run these first, over every doc. They need no judgment, so script them where
+-you can.
++you can. The `fresh-living-docs` skill's check script already does the first
++two, except for Org `id:` links, which the build checks. Run it from the
++repo's root:
++
++    ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
+ 
+ 1. Every link resolves: the file exists at the link's SHA, the line range is
+    inside it, and in a literate repo, the build passes (Lilac checks `id:`
+    links).
+ 2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 4ddee67e..3c864f40 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -206,10 +206,20 @@ the user each doc before committing it.
+    no ADR records, whether a design doc or a commit made it, add a Proposed
+    ADR. Link it to the design doc, if one led to it.
+ 
+ 9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+ 
++10. **Run the check script** on the docs, from the repo's root:
++
++        ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
++
++    It reports each `Fresh-as-of` line that is missing, names a commit that
++    isn't on the remote, or has the wrong date, and each link that isn't
++    pinned to its doc's SHA, names a missing file, or points past the end of
++    one. Fix what it reports. It skips Org `id:` links, which the build
++    checks.
++
+ Keep the diff of the docs small, because it's what the user reviews. Leave
+ prose that's still true alone, even if you'd word it differently, and keep
+ the order of sections and entries.
+ 
+ ## Reporting a refresh
+diff --git a/claude/skills/fresh-living-docs/check-docs.bb b/claude/skills/fresh-living-docs/check-docs.bb
+new file mode 100755
+index 00000000..b6abe88a
+--- /dev/null
++++ b/claude/skills/fresh-living-docs/check-docs.bb
+@@ -0,0 +1,93 @@
++#!/usr/bin/env bb
++(require '[babashka.process :refer [shell]]
++         '[clojure.string :as str])
++
++(defn run [& args]
++  (let [r (apply shell {:out :string :err :string :continue true} args)]
++    (when (zero? (:exit r)) (:out r))))
++
++(defn numbered [lines]
++  (map-indexed (fn [i line] [(inc i) line]) lines))
++
++(defn fresh-as-of [lines]
++  (some (fn [[n line]]
++          (when-let [[_ sha date] (re-find #"Fresh-as-of: ([0-9a-f]{40}) \((\d{4}-\d{2}-\d{2})\)" line)]
++            {:line n :sha sha :date date}))
++        (numbered lines)))
++
++(def url-link
++  #"https?://[^\s)\]>]+?/([0-9a-f]{40})/([^\s#)\]>]+)(?:#L(\d+)(?:-L?(\d+))?)?")
++
++(def plain-link
++  #"([\w./-]+):(\d+)(?:-(\d+))?@([0-9a-f]{7,40})")
++
++(defn links [lines]
++  (for [[n line] (numbered lines)
++        [sha path start end] (concat
++                              (map rest (re-seq url-link line))
++                              (for [[_ path start end sha] (re-seq plain-link line)]
++                                [sha path start end]))]
++    {:line n
++     :sha sha
++     :path path
++     :start (some-> start parse-long)
++     :end (some-> (or end start) parse-long)}))
++
++(def line-count
++  (memoize
++   (fn [sha path]
++     (some-> (run "git" "show" (str sha ":" path))
++             str/split-lines
++             count))))
++
++(defn check-link [doc-sha {:keys [sha path start end]}]
++  (let [full (some-> (run "git" "rev-parse" "--verify" "--quiet" (str sha "^{commit}"))
++                     str/trim)
++        short (some-> full (subs 0 8))]
++    (cond
++      (nil? full)
++      (str "names commit " sha ", which doesn't exist")
++
++      (and doc-sha (not= full doc-sha))
++      (str "is pinned to " short ", not to the doc's Fresh-as-of commit")
++
++      (nil? (line-count full path))
++      (str "names a file that doesn't exist at " short)
++
++      (and start (or (< end start) (< start 1) (> end (line-count full path))))
++      (str "names lines " start "-" end ", but the file has "
++           (line-count full path) " lines at " short))))
++
++(defn check-fresh-as-of [fresh]
++  (if-not fresh
++    [[1 "has no Fresh-as-of line"]]
++    (let [{:keys [line sha date]} fresh]
++      (if-not (run "git" "cat-file" "-e" (str sha "^{commit}"))
++        [[line (str "Fresh-as-of names commit " sha ", which doesn't exist")]]
++        (let [actual (str/trim (run "git" "show" "-s" "--format=%cs" sha))]
++          (concat
++           (when (str/blank? (run "git" "branch" "-r" "--contains" sha))
++             [[line "Fresh-as-of names a commit that isn't on any remote branch"]])
++           (when (not= actual date)
++             [[line (str "Fresh-as-of gives the date " date
++                         ", but the commit's date is " actual)]])))))))
++
++(defn check-doc [doc]
++  (let [lines (str/split-lines (slurp doc))
++        fresh (fresh-as-of lines)
++        problems (concat
++                  (check-fresh-as-of fresh)
++                  (for [link (links lines)
++                        :let [problem (check-link (:sha fresh) link)]
++                        :when problem]
++                    [(:line link) (str "link to " (:path link) " " problem)]))]
++    (doseq [[line problem] problems]
++      (println (str doc ":" line ": " problem)))
++    (count problems)))
++
++(let [docs *command-line-args*]
++  (when (empty? docs)
++    (binding [*out* *err*]
++      (println "usage: check-docs.bb DOC..."))
++    (System/exit 2))
++  (System/exit (if (pos? (reduce + (map check-doc docs))) 1 0)))
+
+base-commit: a94743e9c2f84f244578c5cb2874101455f55076
+-- 
+2.56.1
+

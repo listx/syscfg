@@ -1,0 +1,21 @@
+tree a662cc0638eec6e8c1a121d5c495903949714712
+parent 686cb78d3474906fb68c94ff7aa58d87445cadaf
+author Linus Arver <linus@ucla.edu> 1797548211 +0000
+committer Linus Arver <linus@ucla.edu> 1797548211 +0000
+
+claude: report how far behind each living doc is
+
+A refresh only happens while Claude is already working, such as right
+after it merges a series, so one can be skipped without anyone noticing.
+Nothing reported it, so a doc could fall far behind the default branch.
+
+Teach check-docs.bb a --target option. With it, the script notes how
+many commits and days each doc's Fresh-as-of commit is behind the
+target, and reports a Fresh-as-of commit that isn't in the target's
+history at all. The audit runs it against the audit commit and judges
+whether the lag means a skipped refresh. The refresh passes its target
+too, which catches a doc pinned to the wrong branch.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

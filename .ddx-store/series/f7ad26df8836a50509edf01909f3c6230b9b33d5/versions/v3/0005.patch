@@ -1,0 +1,120 @@
+From b8842688810b7db1db866ca950f5cce9dddfb926 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Thu, 17 Dec 2026 22:59:33 +0000
+Subject: [PATCH] claude: use living docs and their invariants in everyday work
+
+The living-docs skills load only when the docs themselves are the task,
+such as a refresh or an audit. Other tasks get nothing from the docs,
+although the overview and architecture would orient Claude before a
+large change, and the invariants say what a change must not break.
+
+Add rules to the user instructions, which every session loads. Have
+Claude read the docs before changes that need them, and check whether
+the code behind a claim changed since the doc's Fresh-as-of commit
+before relying on it. Have it leave the docs alone, apart from the
+minimal edits that fresh-living-docs allows, and list a claim it breaks
+in the cover letter instead. Have it check its own changes, and changes
+it reviews, against the invariants they touch.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org   | 34 ++++++++++++++++++++++++++++++++++
+ claude/CLAUDE.md | 21 +++++++++++++++++++++
+ 2 files changed, 55 insertions(+)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index ee42ee3b..f49c944d 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -108,10 +108,23 @@ The rule lives here, and not only in the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8
+ changes how Claude works from the start, not just how it writes a message at
+ the end. A skill loads only when Claude is about to commit, which is too late to
+ plan the steps. Splitting a finished change afterwards is also clumsy in jj,
+ whose ~jj split~ is interactive unless the split falls between whole files.
+ 
++Some repos keep living docs, which the [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]] refreshes and the
++[[id:f4fc0044-f54b-4595-acc5-58ff02719c31][audit-living-docs skill]] checks. Those skills load only when the docs
++themselves are the task, but the docs are most useful during other tasks. The
++overview and architecture orient Claude before a large change, and the
++invariants say exactly what a change must not break. So the rules for using
++them live here. A doc describes the code at its ~Fresh-as-of~ commit, not as it
++is now, so Claude treats a claim about code that has changed since as unchecked.
++The skill's [[check-docs.bb][check script]] lists those changes. The docs belong to the refresh, so
++Claude leaves them alone during other work, apart from the minimal edits that
++the skill allows. Claude also checks its own changes against the invariants
++that they touch, and does the same when it reviews someone else's change, since
++an invariant is a list of things a reviewer should look for.
++
+ #+header: :tangle claude/CLAUDE.md
+ #+begin_src markdown
+ # One Claude session per repo
+ 
+ Each repo has at most one Claude Code session that owns it. Other sessions send
+@@ -180,10 +193,31 @@ asking.
+   a change together with its own tests and documentation.
+ - Every commit must pass the repo's checks (build, lint, tests) on its own. Run
+   them before each commit. If a step can't pass alone, combine it with the
+   next one.
+ - Follow the `commit-messages` skill for each commit.
++
++# Living docs
++
++Some repos keep living docs, such as an overview, an architecture, and a list
++of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
++
++- Read the overview and the architecture before a change that spans several
++  parts of the code, and the conventions before writing new code.
++- A doc describes the code at its `Fresh-as-of` commit, not as it is now.
++  Before relying on a claim, check whether the code it links to changed since
++  then, and if it did, read the code instead. This lists those changes:
++
++      ~/.claude/skills/fresh-living-docs/check-docs.bb --target HEAD --touched <doc>
++
++- Leave the living docs alone as part of other work, apart from a minimal
++  edit that the change can't do without (see "Rules for both" in the
++  `fresh-living-docs` skill). If your change makes a claim in them wrong,
++  list it in the series' cover letter instead (see the `ddx-series` skill).
++- Before committing a change to code that an invariant links to, check that
++  the invariant still holds, and run its test if it has one. When reviewing
++  someone else's change, do the same, and report any invariant that it breaks.
+ #+end_src
+ 
+ * Skills
+ 
+ ** Literate programming with Lilac
+diff --git a/claude/CLAUDE.md b/claude/CLAUDE.md
+index 097a85cb..4305541d 100644
+--- a/claude/CLAUDE.md
++++ b/claude/CLAUDE.md
+@@ -66,5 +66,26 @@ asking.
+   a change together with its own tests and documentation.
+ - Every commit must pass the repo's checks (build, lint, tests) on its own. Run
+   them before each commit. If a step can't pass alone, combine it with the
+   next one.
+ - Follow the `commit-messages` skill for each commit.
++
++# Living docs
++
++Some repos keep living docs, such as an overview, an architecture, and a list
++of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
++
++- Read the overview and the architecture before a change that spans several
++  parts of the code, and the conventions before writing new code.
++- A doc describes the code at its `Fresh-as-of` commit, not as it is now.
++  Before relying on a claim, check whether the code it links to changed since
++  then, and if it did, read the code instead. This lists those changes:
++
++      ~/.claude/skills/fresh-living-docs/check-docs.bb --target HEAD --touched <doc>
++
++- Leave the living docs alone as part of other work, apart from a minimal
++  edit that the change can't do without (see "Rules for both" in the
++  `fresh-living-docs` skill). If your change makes a claim in them wrong,
++  list it in the series' cover letter instead (see the `ddx-series` skill).
++- Before committing a change to code that an invariant links to, check that
++  the invariant still holds, and run its test if it has one. When reviewing
++  someone else's change, do the same, and report any invariant that it breaks.
+-- 
+2.56.1
+

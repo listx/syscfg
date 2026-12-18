@@ -1,0 +1,23 @@
+tree 903f6c81a3a7c8dcd2c10ddbc8f63c35a9163e29
+parent 0e5139b1a0207815df9771c9e238fecad6b90588
+author Linus Arver <linus@ucla.edu> 1797548373 +0000
+committer Linus Arver <linus@ucla.edu> 1797548373 +0000
+
+claude: use living docs and their invariants in everyday work
+
+The living-docs skills load only when the docs themselves are the task,
+such as a refresh or an audit. Other tasks get nothing from the docs,
+although the overview and architecture would orient Claude before a
+large change, and the invariants say what a change must not break.
+
+Add rules to the user instructions, which every session loads. Have
+Claude read the docs before changes that need them, and check whether
+the code behind a claim changed since the doc's Fresh-as-of commit
+before relying on it. Have it leave the docs alone, apart from the
+minimal edits that fresh-living-docs allows, and list a claim it breaks
+in the cover letter instead. Have it check its own changes, and changes
+it reviews, against the invariants they touch.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

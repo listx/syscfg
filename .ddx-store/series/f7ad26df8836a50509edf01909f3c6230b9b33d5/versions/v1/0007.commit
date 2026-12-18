@@ -1,0 +1,19 @@
+tree bc5057bace9c282e0f1d01fbf52b7b0d04c47564
+parent 97fe990d11b369a303d32b27d70b128cc96ea7bb
+author Linus Arver <linus@ucla.edu> 1797548485 +1100
+committer Linus Arver <linus@ucla.edu> 1797548517 +1100
+change-id rxltntqzrususqklzovmwxvrwznmukmu
+
+claude: add an eval fixture for the living-docs skills
+
+We had no way to tell whether a refresh or an audit works, short of
+waiting for one to miss something in a real repo.
+
+Add make-fixture.sh, which builds a tiny repo whose living docs have
+known mistakes. Three commits plant them, each testing a different part
+of the skills: one with an honest message, one whose "fix typo" message
+hides a broken invariant, and one with a thin message that renames a
+glossary identifier. Add expected.md, which lists what a refresh and an
+audit should each find, to compare a run against.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>

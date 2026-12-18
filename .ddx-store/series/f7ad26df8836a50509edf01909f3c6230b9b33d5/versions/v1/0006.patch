@@ -1,0 +1,141 @@
+From 97fe990d11b369a303d32b27d70b128cc96ea7bb Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 10:01:57 +1100
+Subject: [PATCH] claude: report broken invariants as likely bugs
+
+A refresh rewrites a claim that no longer holds, and an audit reports it
+as wrong in the doc. That's right for every doc but the invariants,
+which say what the code must do. When the code stops upholding one, the
+code is the more likely culprit, and rewriting the invariant to match
+would hide the bug.
+
+Have both skills leave a broken invariant alone and report it to the
+user as a likely bug, unless the user or a commit message says that it
+was dropped on purpose.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                           | 18 ++++++++++++++++++
+ claude/skills/audit-living-docs/SKILL.md |  4 ++++
+ claude/skills/fresh-living-docs/SKILL.md |  8 ++++++++
+ 3 files changed, 30 insertions(+)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 3a7e99b1..7d54fbe0 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2025,10 +2025,16 @@ now say that it doesn't.
+ ADRs are the one living doc that grows instead of being rewritten. Each
+ entry is a record of an architectural decision, like a small design doc, so a reversed
+ decision gets a new entry that supersedes the old one. Like design docs'
+ statuses, accepting an ADR is our call, so Claude only proposes them.
+ 
++Invariants are special in another way. Every other doc follows the code, so
++when the two disagree, the doc is wrong. An invariant says what the code must
++do, so when the code stops upholding one, the code is more likely wrong. A
++refresh that rewrote the invariant to match would hide a bug, so it reports
++the bug to us instead.
++
+ #+header: :tangle claude/skills/fresh-living-docs/SKILL.md
+ #+begin_src markdown
+ ---
+ name: fresh-living-docs
+ description: >-
+@@ -2233,10 +2239,17 @@ the user each doc before committing it.
+ 4. **Check what the docs say.** For each claim that a sorted commit could
+    have made false, read the code at the new commit, and decide whether the
+    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
+    gone.
+ 
++   An invariant is different, because it says what the code must do, not
++   only what it does. If the code no longer upholds one, the code may be
++   wrong, not the doc. Leave the invariant as it is, and report it to the
++   user as a likely bug. Change it only if the user says that the code is
++   right, or a commit message says that the invariant was dropped on
++   purpose.
++
+ 5. **Fix the links.** For each linked file, check whether it changed in the
+    range (`git diff --quiet <old> <new> -- <path>`). If it didn't, re-pin the
+    link to the new SHA. If it did, find where the linked code is now, and
+    point the link there.
+ 
+@@ -2287,10 +2300,11 @@ messages next to the hunks they explain. Otherwise, list them in the commit
+ message. Then tell the user, briefly:
+ 
+ - what changed in each doc, at that level,
+ - which commits you had to read the diffs of, and why,
+ - what you couldn't verify, and why,
++- any invariant that the code no longer upholds (see step 4),
+ - any invariant that lost its test, or design doc whose status looks out of
+   date. Propose the status change; don't make it.
+ #+end_src
+ 
+ *** Checking the docs mechanically
+@@ -2714,10 +2728,14 @@ relationship. Decide one of:
+ 
+ - **Holds**, with the code that shows it.
+ - **Wrong**, with the code that shows what's true instead.
+ - **Can't tell**, with what you'd need to decide.
+ 
++A wrong invariant may mean that the code is wrong, not the doc, because an
++invariant says what the code must do. Report it as a likely bug, and
++don't fix the doc to match unless the user says that the code is right.
++
+ Give evidence for every verdict, as a permalink at the audit commit. A
+ verdict without evidence doesn't count. If you check only some sections
+ (see "Scaling"), say which.
+ 
+ ## Look for what's missing
+diff --git a/claude/skills/audit-living-docs/SKILL.md b/claude/skills/audit-living-docs/SKILL.md
+index 88b14009..14b6c705 100644
+--- a/claude/skills/audit-living-docs/SKILL.md
++++ b/claude/skills/audit-living-docs/SKILL.md
+@@ -88,10 +88,14 @@ relationship. Decide one of:
+ 
+ - **Holds**, with the code that shows it.
+ - **Wrong**, with the code that shows what's true instead.
+ - **Can't tell**, with what you'd need to decide.
+ 
++A wrong invariant may mean that the code is wrong, not the doc, because an
++invariant says what the code must do. Report it as a likely bug, and
++don't fix the doc to match unless the user says that the code is right.
++
+ Give evidence for every verdict, as a permalink at the audit commit. A
+ verdict without evidence doesn't count. If you check only some sections
+ (see "Scaling"), say which.
+ 
+ ## Look for what's missing
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 951feb09..0ebe724d 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -202,10 +202,17 @@ the user each doc before committing it.
+ 4. **Check what the docs say.** For each claim that a sorted commit could
+    have made false, read the code at the new commit, and decide whether the
+    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
+    gone.
+ 
++   An invariant is different, because it says what the code must do, not
++   only what it does. If the code no longer upholds one, the code may be
++   wrong, not the doc. Leave the invariant as it is, and report it to the
++   user as a likely bug. Change it only if the user says that the code is
++   right, or a commit message says that the invariant was dropped on
++   purpose.
++
+ 5. **Fix the links.** For each linked file, check whether it changed in the
+    range (`git diff --quiet <old> <new> -- <path>`). If it didn't, re-pin the
+    link to the new SHA. If it did, find where the linked code is now, and
+    point the link there.
+ 
+@@ -256,7 +263,8 @@ messages next to the hunks they explain. Otherwise, list them in the commit
+ message. Then tell the user, briefly:
+ 
+ - what changed in each doc, at that level,
+ - which commits you had to read the diffs of, and why,
+ - what you couldn't verify, and why,
++- any invariant that the code no longer upholds (see step 4),
+ - any invariant that lost its test, or design doc whose status looks out of
+   date. Propose the status change; don't make it.
+-- 
+2.56.1
+

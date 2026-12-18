@@ -1,0 +1,361 @@
+From 68d9f2031c44fd073a27434e26eb8766e3e81b6c Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Thu, 17 Dec 2026 22:56:51 +0000
+Subject: [PATCH] claude: report how far behind each living doc is
+
+A refresh only happens while Claude is already working, such as right
+after it merges a series, so one can be skipped without anyone noticing.
+Nothing reported it, so a doc could fall far behind the default branch.
+
+Teach check-docs.bb a --target option. With it, the script notes how
+many commits and days each doc's Fresh-as-of commit is behind the
+target, and reports a Fresh-as-of commit that isn't in the target's
+history at all. The audit runs it against the audit commit and judges
+whether the lag means a skipped refresh. The refresh passes its target
+too, which catches a doc pinned to the wrong branch.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                                | 105 ++++++++++++++----
+ claude/skills/audit-living-docs/SKILL.md      |  19 ++--
+ claude/skills/fresh-living-docs/SKILL.md      |   5 +-
+ claude/skills/fresh-living-docs/check-docs.bb |  44 +++++++-
+ 4 files changed, 139 insertions(+), 34 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 9c3d09be..57d732a6 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1928,10 +1928,12 @@ it moves instead. Either way, as maintainers, we may review, approve, or
+ write these updates ourselves, without the usual series review.
+ 
+ The skill only triggers while Claude is already working, such as right
+ after it merges a series for us. Refreshing on every push without being
+ asked would need a hook or a scheduled routine, which we may add later.
++Until then, a refresh can be skipped. The audit catches that, because the
++[[check-docs.bb][check script]] notes how far behind the default branch each doc is.
+ 
+ Each doc's ~Fresh-as-of~ line names the commit that the doc last described
+ correctly, and that commit's date. The SHA is what the refresh uses, as the
+ start of the range to read. The date is only there so that a reader can see
+ at a glance how fresh the doc is, without looking the SHA up.
+@@ -2183,14 +2185,15 @@ the user each doc before committing it.
+ 
+ 9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+ 
+ 10. **Run the check script** on the docs, from the repo's root:
+ 
+-        ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
++        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> <doc>...
+ 
+     It reports each `Fresh-as-of` line that is missing, names a commit that
+-    isn't on the remote, or has the wrong date, and each link that isn't
++    isn't on the remote or in the target's history, or has the wrong date,
++    and each link that isn't
+     pinned to its doc's SHA, names a missing file, or points past the end of
+     one. Fix what it reports. It skips Org `id:` links, which the build
+     checks.
+ 
+ Keep the diff of the docs small, because it's what the user reviews. Leave
+@@ -2247,10 +2250,12 @@ into ~\~/.claude~, so both skills can name it as
+ <<check-docs:fresh-as-of>>
+ <<check-docs:links>>
+ <<check-docs:line-count>>
+ <<check-docs:check-link>>
+ <<check-docs:check-fresh-as-of>>
++<<check-docs:plural>>
++<<check-docs:check-lag>>
+ <<check-docs:check-doc>>
+ <<check-docs:main>>
+ #+end_src
+ 
+ As in the hook, ~run~ runs a command and returns its output, or ~nil~ if it
+@@ -2375,41 +2380,98 @@ date is the one the skill asks for, which ~%cs~ prints.
+            (when (not= actual date)
+              [[line (str "Fresh-as-of gives the date " date
+                          ", but the commit's date is " actual)]])))))))
+ #+end_src
+ 
++A refresh is supposed to follow every move of the default branch, but
++nothing makes it happen, so one can be skipped without anyone noticing.
++Given a target commit, such as the tip of the default branch,
++~check-lag~ says how far behind it a doc's ~Fresh-as-of~ commit is, in
++commits and in days. Being behind isn't wrong in itself, since the branch
++may have just moved, so this is a note rather than a problem, and an audit
++judges how much lag is too much. A ~Fresh-as-of~ commit that isn't in the
++target's history at all is a problem, though, such as a refresh made on a
++release candidate that was then dropped: its links may point at code that
++the target never had.
++
++The note counts both, so ~plural~ gets "1 day" right.
++
++#+name: check-docs:plural
++#+begin_src clojure
++(defn plural [n noun]
++  (str n " " noun (when (not= 1 n) "s")))
++#+end_src
++
++~check-lag~ returns the problems and the notes for one doc. It does nothing
++without a target, or when ~Fresh-as-of~ is missing or names no commit,
++because [[check-docs:check-fresh-as-of][~check-fresh-as-of~]] already reports those.
++
++#+name: check-docs:check-lag
++#+begin_src clojure
++(defn check-lag [target fresh]
++  (let [{:keys [line sha]} fresh
++        time #(parse-long (str/trim (run "git" "show" "-s" "--format=%ct" %)))]
++    (cond
++      (not (and target fresh (run "git" "cat-file" "-e" (str sha "^{commit}"))))
++      {}
++
++      (not (run "git" "merge-base" "--is-ancestor" sha target))
++      {:problems [[line (str "Fresh-as-of names a commit that isn't in the history of "
++                             target)]]}
++
++      :else
++      (let [commits (parse-long (str/trim (run "git" "rev-list" "--count"
++                                               (str sha ".." target))))
++            days (quot (- (time target) (time sha)) 86400)]
++        (when (pos? commits)
++          {:notes [[line (str "Fresh-as-of is " (plural commits "commit") " and "
++                              (plural days "day") " behind " target)]]})))))
++#+end_src
++
+ ~check-doc~ prints each problem in one doc as ~<doc>:<line>: <problem>~, the
+-form that compilers use, so that an editor can jump to it. It returns how
+-many it found.
++form that compilers use, so that an editor can jump to it, and each note the
++same way, with ~note:~ before it. It returns how many problems it found.
+ 
+ #+name: check-docs:check-doc
+ #+begin_src clojure
+-(defn check-doc [doc]
++(defn check-doc [target doc]
+   (let [lines (str/split-lines (slurp doc))
+         fresh (fresh-as-of lines)
++        lag (check-lag target fresh)
+         problems (concat
+                   (check-fresh-as-of fresh)
++                  (:problems lag)
+                   (for [link (links lines)
+                         :let [problem (check-link (:sha fresh) link)]
+                         :when problem]
+                     [(:line link) (str "link to " (:path link) " " problem)]))]
+     (doseq [[line problem] problems]
+       (println (str doc ":" line ": " problem)))
++    (doseq [[line note] (:notes lag)]
++      (println (str doc ":" line ": note: " note)))
+     (count problems)))
+ #+end_src
+ 
+-The script exits with 1 if it found any problem, so that a script or a hook
+-can act on the result, and with 2 if it was given no docs.
++The target comes first, as ~--target <rev>~, and the docs follow. The
++script exits with 1 if it found any problem, so that a script or a hook can
++act on the result, and with 2 if it was given no docs or a target that
++isn't a commit.
+ 
+ #+name: check-docs:main
+ #+begin_src clojure
+-(let [docs *command-line-args*]
++(let [[target docs] (if (= "--target" (first *command-line-args*))
++                      [(second *command-line-args*) (drop 2 *command-line-args*)]
++                      [nil *command-line-args*])
++      usage (fn [msg]
++              (binding [*out* *err*]
++                (println msg))
++              (System/exit 2))]
+   (when (empty? docs)
+-    (binding [*out* *err*]
+-      (println "usage: check-docs.bb DOC..."))
+-    (System/exit 2))
+-  (System/exit (if (pos? (reduce + (map check-doc docs))) 1 0)))
++    (usage "usage: check-docs.bb [--target REV] DOC..."))
++  (when (and target (not (run "git" "rev-parse" "--verify" "--quiet" (str target "^{commit}"))))
++    (usage (str "check-docs.bb: " target " isn't a commit")))
++  (System/exit (if (pos? (reduce + (map #(check-doc target %) docs))) 1 0)))
+ #+end_src
+ 
+ ** Auditing living docs
+ :PROPERTIES:
+ :ID:       f4fc0044-f54b-4595-acc5-58ff02719c31
+@@ -2505,28 +2567,33 @@ A large repo won't fit in one context, so don't try to read all of it.
+ 
+ ## Mechanical checks
+ 
+ Run these first, over every doc. They need no judgment, so script them where
+ you can. The `fresh-living-docs` skill's check script already does the first
+-two, except for Org `id:` links, which the build checks. Run it from the
++three, except for Org `id:` links, which the build checks. Run it from the
+ repo's root:
+ 
+-    ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
++    ~/.claude/skills/fresh-living-docs/check-docs.bb --target <audit commit> <doc>...
+ 
+ 1. Every link resolves: the file exists at the link's SHA, the line range is
+    inside it, and in a literate repo, the build passes (Lilac checks `id:`
+    links).
+ 2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
+    SHA.
+-3. Every identifier that the docs name still exists at the audit commit. Grep
++3. Every `Fresh-as-of` SHA is in the audit commit's history. The script also
++   notes how many commits and days behind the audit commit each doc is. A
++   doc should be behind only by its last refresh's own commits, and by a
++   merge that hasn't been refreshed yet. Report anything more, because it
++   means a refresh was skipped.
++4. Every identifier that the docs name still exists at the audit commit. Grep
+    for each glossary identifier, each piece in the architecture, and each
+    entity in data and state.
+-4. Every node in every diagram names something that exists in the code.
+-5. Every test that an invariant names still exists. Run those tests if the
++5. Every node in every diagram names something that exists in the code.
++6. Every test that an invariant names still exists. Run those tests if the
+    repo's test runner makes that cheap.
+-6. Each convention's canonical example still follows the convention.
+-7. The design docs' index matches the docs' own Status lines.
++7. Each convention's canonical example still follows the convention.
++8. The design docs' index matches the docs' own Status lines.
+ 
+ ## Check every claim
+ 
+ For each claim in each doc, read the code that it links to at the audit
+ commit, plus what that code calls or is called by if the claim is about a
+diff --git a/claude/skills/audit-living-docs/SKILL.md b/claude/skills/audit-living-docs/SKILL.md
+index 3c1e1f4c..88b14009 100644
+--- a/claude/skills/audit-living-docs/SKILL.md
++++ b/claude/skills/audit-living-docs/SKILL.md
+@@ -54,28 +54,33 @@ A large repo won't fit in one context, so don't try to read all of it.
+ 
+ ## Mechanical checks
+ 
+ Run these first, over every doc. They need no judgment, so script them where
+ you can. The `fresh-living-docs` skill's check script already does the first
+-two, except for Org `id:` links, which the build checks. Run it from the
++three, except for Org `id:` links, which the build checks. Run it from the
+ repo's root:
+ 
+-    ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
++    ~/.claude/skills/fresh-living-docs/check-docs.bb --target <audit commit> <doc>...
+ 
+ 1. Every link resolves: the file exists at the link's SHA, the line range is
+    inside it, and in a literate repo, the build passes (Lilac checks `id:`
+    links).
+ 2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
+    SHA.
+-3. Every identifier that the docs name still exists at the audit commit. Grep
++3. Every `Fresh-as-of` SHA is in the audit commit's history. The script also
++   notes how many commits and days behind the audit commit each doc is. A
++   doc should be behind only by its last refresh's own commits, and by a
++   merge that hasn't been refreshed yet. Report anything more, because it
++   means a refresh was skipped.
++4. Every identifier that the docs name still exists at the audit commit. Grep
+    for each glossary identifier, each piece in the architecture, and each
+    entity in data and state.
+-4. Every node in every diagram names something that exists in the code.
+-5. Every test that an invariant names still exists. Run those tests if the
++5. Every node in every diagram names something that exists in the code.
++6. Every test that an invariant names still exists. Run those tests if the
+    repo's test runner makes that cheap.
+-6. Each convention's canonical example still follows the convention.
+-7. The design docs' index matches the docs' own Status lines.
++7. Each convention's canonical example still follows the convention.
++8. The design docs' index matches the docs' own Status lines.
+ 
+ ## Check every claim
+ 
+ For each claim in each doc, read the code that it links to at the audit
+ commit, plus what that code calls or is called by if the claim is about a
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 3c864f40..974da2d8 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -208,14 +208,15 @@ the user each doc before committing it.
+ 
+ 9. **Bump every `Fresh-as-of` line** to the new commit and its date.
+ 
+ 10. **Run the check script** on the docs, from the repo's root:
+ 
+-        ~/.claude/skills/fresh-living-docs/check-docs.bb <doc>...
++        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> <doc>...
+ 
+     It reports each `Fresh-as-of` line that is missing, names a commit that
+-    isn't on the remote, or has the wrong date, and each link that isn't
++    isn't on the remote or in the target's history, or has the wrong date,
++    and each link that isn't
+     pinned to its doc's SHA, names a missing file, or points past the end of
+     one. Fix what it reports. It skips Org `id:` links, which the build
+     checks.
+ 
+ Keep the diff of the docs small, because it's what the user reviews. Leave
+diff --git a/claude/skills/fresh-living-docs/check-docs.bb b/claude/skills/fresh-living-docs/check-docs.bb
+index b6abe88a..fd93e87b 100755
+--- a/claude/skills/fresh-living-docs/check-docs.bb
++++ b/claude/skills/fresh-living-docs/check-docs.bb
+@@ -70,24 +70,56 @@
+              [[line "Fresh-as-of names a commit that isn't on any remote branch"]])
+            (when (not= actual date)
+              [[line (str "Fresh-as-of gives the date " date
+                          ", but the commit's date is " actual)]])))))))
+ 
+-(defn check-doc [doc]
++(defn plural [n noun]
++  (str n " " noun (when (not= 1 n) "s")))
++
++(defn check-lag [target fresh]
++  (let [{:keys [line sha]} fresh
++        time #(parse-long (str/trim (run "git" "show" "-s" "--format=%ct" %)))]
++    (cond
++      (not (and target fresh (run "git" "cat-file" "-e" (str sha "^{commit}"))))
++      {}
++
++      (not (run "git" "merge-base" "--is-ancestor" sha target))
++      {:problems [[line (str "Fresh-as-of names a commit that isn't in the history of "
++                             target)]]}
++
++      :else
++      (let [commits (parse-long (str/trim (run "git" "rev-list" "--count"
++                                               (str sha ".." target))))
++            days (quot (- (time target) (time sha)) 86400)]
++        (when (pos? commits)
++          {:notes [[line (str "Fresh-as-of is " (plural commits "commit") " and "
++                              (plural days "day") " behind " target)]]})))))
++
++(defn check-doc [target doc]
+   (let [lines (str/split-lines (slurp doc))
+         fresh (fresh-as-of lines)
++        lag (check-lag target fresh)
+         problems (concat
+                   (check-fresh-as-of fresh)
++                  (:problems lag)
+                   (for [link (links lines)
+                         :let [problem (check-link (:sha fresh) link)]
+                         :when problem]
+                     [(:line link) (str "link to " (:path link) " " problem)]))]
+     (doseq [[line problem] problems]
+       (println (str doc ":" line ": " problem)))
++    (doseq [[line note] (:notes lag)]
++      (println (str doc ":" line ": note: " note)))
+     (count problems)))
+ 
+-(let [docs *command-line-args*]
++(let [[target docs] (if (= "--target" (first *command-line-args*))
++                      [(second *command-line-args*) (drop 2 *command-line-args*)]
++                      [nil *command-line-args*])
++      usage (fn [msg]
++              (binding [*out* *err*]
++                (println msg))
++              (System/exit 2))]
+   (when (empty? docs)
+-    (binding [*out* *err*]
+-      (println "usage: check-docs.bb DOC..."))
+-    (System/exit 2))
+-  (System/exit (if (pos? (reduce + (map check-doc docs))) 1 0)))
++    (usage "usage: check-docs.bb [--target REV] DOC..."))
++  (when (and target (not (run "git" "rev-parse" "--verify" "--quiet" (str target "^{commit}"))))
++    (usage (str "check-docs.bb: " target " isn't a commit")))
++  (System/exit (if (pos? (reduce + (map #(check-doc target %) docs))) 1 0)))
+-- 
+2.56.1
+

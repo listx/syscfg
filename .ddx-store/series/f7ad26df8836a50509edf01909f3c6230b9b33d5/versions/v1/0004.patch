@@ -1,0 +1,166 @@
+From 1094e26a74f1c211262fde85a52ab6331542cd5e Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 09:59:03 +1100
+Subject: [PATCH] claude: list affected living docs in ddx cover letters
+
+A series never edits the living docs, because series merge in any order
+and their doc changes would conflict. So the refresh after a merge has
+to work out from the commit messages which claims the series broke,
+although the series' author already knew.
+
+Have the cover letter end with a "Living docs:" list of the claims that
+the series affects, or say that it affects none. ddx merge copies the
+cover letter into the merge commit, where the refresh already reads it,
+so have the refresh start from that list. It still sorts the commits
+itself, in case the author missed one. A single commit that affects a
+living doc now gets a cover letter too, to carry the list.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                           | 29 +++++++++++++++++++++++-
+ claude/skills/ddx-series/SKILL.md        | 16 ++++++++++++-
+ claude/skills/fresh-living-docs/SKILL.md |  5 ++++
+ 3 files changed, 48 insertions(+), 2 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 8e9a4a90..5e2e8c75 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1048,10 +1048,18 @@ one-line summary of the whole series and a blank line. We learned this from a
+ series whose later cover letters started with "This version answers the review
+ of v7, ...", which then became the title of its merge commit. ddx already
+ shows them, but with the list in the letter, a comment on the letter can quote a
+ range of commits and talk about them together.
+ 
++~ddx merge~ also copies the rest of the cover letter into the merge commit's
++message, which is what lets a cover letter help the
++[[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]]. A series never edits the living docs, since series
++merge in any order, but its author knows better than anyone which claims in
++them it breaks. So the cover letter lists those claims, and the refresh after
++the merge reads them along with the commit messages. This also puts the list in
++front of the reviewer, who can catch a doc that the author forgot.
++
+ #+header: :tangle claude/skills/ddx-series/SKILL.md
+ #+begin_src markdown
+ ---
+ name: ddx-series
+ description: >-
+@@ -1088,11 +1096,12 @@ of the installed ddx and write data that the installed one can't read.
+ 
+ ## Cover letter
+ 
+ Pass a cover letter with `--cover-letter <file>` when the version has more than
+ one commit. For a single commit, leave it out, because the commit message
+-already says everything a letter would.
++already says everything a letter would, unless the commit affects living docs
++(see item 5 under "The first version").
+ 
+ The cover letter is the message for the version as a whole, and reviewers give
+ it a verdict like any commit message. A reviewer reads it first, to learn why
+ the series exists, how its commits fit together, and where to look hardest.
+ Write it in the style that the `commit-messages` skill gives for a message body:
+@@ -1125,10 +1134,23 @@ Cover these in order, skipping any that don't apply:
+ 3) Where to look hardest: the commit that is risky, a judgment call, or
+    optional. "[patch 2] is the interesting one; [patch 1] is a cleanup that it
+    needs."
+ 4) What the series leaves out on purpose, and the follow-ups it suggests, one
+    plain sentence each.
++5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
++   that the series makes wrong or incomplete, just before the commit list.
++   Give one line per claim, naming the doc:
++
++       Living docs:
++         architecture: sync now depends on cache ([patch 3])
++         glossary: new term "fetch window" ([patch 2])
++
++   Write `Living docs: none affected` when there are none, so that a refresh
++   can tell that you checked. Don't edit the docs in the series: the next
++   refresh does, after the merge, starting from this list. Keep the list
++   current in later versions. A series of one commit that affects a living
++   doc still needs a cover letter, for this list.
+ 
+ In a long series, group the commits by their role and give each group a
+ sentence, instead of giving each commit one. Such a note can also go in the
+ commit list, indented under the group it describes.
+ 
+@@ -2157,10 +2179,15 @@ the user each doc before committing it.
+ 
+ 3. **Sort the commits by doc.** From its message alone, note which docs each
+    commit could affect. Most commits affect none: a bug fix inside one piece
+    rarely changes the architecture.
+ 
++   A merge of a ddx series may carry a `Living docs:` list from its cover
++   letter, in which the series' author names the claims it affects. Start
++   from that list, but still sort the series' commits yourself: the author
++   may have missed one.
++
+    Then add to each doc every commit that touched a file it links to,
+    whatever the message says, because the claim behind the link may no
+    longer hold. The check script lists them, from each doc's `Fresh-as-of`
+    commit to the target:
+ 
+diff --git a/claude/skills/ddx-series/SKILL.md b/claude/skills/ddx-series/SKILL.md
+index 906f6ad2..2f07c77a 100644
+--- a/claude/skills/ddx-series/SKILL.md
++++ b/claude/skills/ddx-series/SKILL.md
+@@ -34,11 +34,12 @@ of the installed ddx and write data that the installed one can't read.
+ 
+ ## Cover letter
+ 
+ Pass a cover letter with `--cover-letter <file>` when the version has more than
+ one commit. For a single commit, leave it out, because the commit message
+-already says everything a letter would.
++already says everything a letter would, unless the commit affects living docs
++(see item 5 under "The first version").
+ 
+ The cover letter is the message for the version as a whole, and reviewers give
+ it a verdict like any commit message. A reviewer reads it first, to learn why
+ the series exists, how its commits fit together, and where to look hardest.
+ Write it in the style that the `commit-messages` skill gives for a message body:
+@@ -71,10 +72,23 @@ Cover these in order, skipping any that don't apply:
+ 3) Where to look hardest: the commit that is risky, a judgment call, or
+    optional. "[patch 2] is the interesting one; [patch 1] is a cleanup that it
+    needs."
+ 4) What the series leaves out on purpose, and the follow-ups it suggests, one
+    plain sentence each.
++5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
++   that the series makes wrong or incomplete, just before the commit list.
++   Give one line per claim, naming the doc:
++
++       Living docs:
++         architecture: sync now depends on cache ([patch 3])
++         glossary: new term "fetch window" ([patch 2])
++
++   Write `Living docs: none affected` when there are none, so that a refresh
++   can tell that you checked. Don't edit the docs in the series: the next
++   refresh does, after the merge, starting from this list. Keep the list
++   current in later versions. A series of one commit that affects a living
++   doc still needs a cover letter, for this list.
+ 
+ In a long series, group the commits by their role and give each group a
+ sentence, instead of giving each commit one. Such a note can also go in the
+ commit list, indented under the group it describes.
+ 
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 749fafbc..951feb09 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -180,10 +180,15 @@ the user each doc before committing it.
+ 
+ 3. **Sort the commits by doc.** From its message alone, note which docs each
+    commit could affect. Most commits affect none: a bug fix inside one piece
+    rarely changes the architecture.
+ 
++   A merge of a ddx series may carry a `Living docs:` list from its cover
++   letter, in which the series' author names the claims it affects. Start
++   from that list, but still sort the series' commits yourself: the author
++   may have missed one.
++
+    Then add to each doc every commit that touched a file it links to,
+    whatever the message says, because the claim behind the link may no
+    longer hold. The check script lists them, from each doc's `Fresh-as-of`
+    commit to the target:
+ 
+-- 
+2.56.1
+
