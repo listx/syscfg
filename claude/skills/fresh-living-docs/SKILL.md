@@ -52,6 +52,13 @@ Rules for both:
 - The user is the maintainer of the docs. They may review the refresh as a
   series, approve it directly, or write it themselves. Ask which, if they
   haven't said.
+- While you rewrite such a series in review, keep each `Freshness` line on
+  the target. It moves only if the series is rebased onto a newer one.
+- A review of the docs may ask for changes to the code, such as a rename.
+  Don't make them in the docs' series, and don't describe them in the docs,
+  which describe the code as it is. Add them to the repo's list of TODOs,
+  such as a plan doc, in one commit of their own at the end of the series.
+  Say which review thread each one came from.
 
 ## Where the docs live
 
