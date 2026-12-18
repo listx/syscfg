@@ -162,6 +162,141 @@ Domain terms, in alphabetical order, each with a one-sentence definition and
 a link to the identifier that implements it. Note where the code's name
 differs from the domain's.
 
+## Writing the prose
+
+Write each claim the way you would explain that part of the code to a
+colleague who is reviewing a change to it. They know the language, but not
+this code, and they come to the doc to check whether the change breaks
+something. Most of them jump straight to one section, or to one entry, so
+each entry has to make sense on its own.
+
+The most common failure is prose that is correct but too dense. It packs every
+fact into as few words as possible, by stacking clauses, parentheticals, and
+compound nouns into one sentence. The reader then has to unpack it, often by
+reading it twice. Spend the words instead. Three easy sentences are better than
+one hard one.
+
+These rules are for the claims that you write or rewrite. They are not a
+reason to reword a claim that is still true, because a refresh keeps its diff
+small (see "Refreshing the docs").
+
+### Claims
+
+- Make one claim per sentence, with its own link, so that a refresh can
+  check it, and change it, without touching its neighbors.
+- Say why it matters. For an invariant or a sharp edge, name what goes wrong
+  if someone breaks it: "We never log a session ID, because anyone who can
+  read the log could take over that session." For a convention, say when to
+  use it.
+- Name things the way the code does, and use a term from the glossary the
+  same way every time. Don't switch to a synonym for variety, because a
+  reader will take it for a different thing.
+- Describe the code as it is, in the present tense. Don't write "now", "no
+  longer", "new", or "currently". The story of a change belongs in its
+  commit message or design doc.
+- State only what you've checked in the code. Don't hedge a claim to cover
+  for not checking it. Read the code, or leave the claim out.
+- Show a flow as a numbered path through the pieces, with one step per item,
+  and say why a step is there if a reader wouldn't guess it.
+
+### Voice
+
+- Write "we" for the people who work on the project, and "you" for the
+  reader.
+- Be plain. These docs are for looking things up, so keep the relaxed asides
+  of a commit message or a design doc out of them.
+- Never make up the user's opinions, feelings, or stories. A candid aside must
+  come from what the user said or what happened in the session.
+- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+  full stop, a colon, or parentheses (or `---` in Org).
+
+### Sentences
+
+Read each sentence once, at normal speed, and check that it parses on that
+first pass.
+
+- Prefer several short sentences to one long sentence with many clauses.
+- Use at most one parenthetical per sentence, and never put one inside another.
+  Give a second aside its own sentence.
+- Keep "that" or "which" before a relative clause: "the blocks that we
+  expand", not "the blocks we expand". Use at most one relative clause per
+  sentence, and never nest them.
+- Give every verb a subject that really does it. In "The parser skips the line
+  and warns the user", the parser doesn't warn anyone, we do.
+- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+  stale"). Give it its own subject and its own sentence.
+- Unpack stacked jargon into a plain description: "the list of cells after we
+  remove the hidden blocks", not "the post-hidden-block-removal cell list".
+
+Don't overcorrect, though:
+
+- Keep a pronoun whose referent is clear, instead of repeating a long noun.
+- Keep a real sequence of steps with one subject in one sentence.
+- Don't add connectives such as "As a result" or "Therefore" that the logic
+  didn't need.
+
+### Prose or lists
+
+Most entries are a sentence or two under a heading or a list item, so lists
+are more common here than in other prose. Use them for entries that the
+reader meets separately, such as invariants, terms, or the steps of a flow.
+
+- Introduce a list inside a section with a sentence that says something
+  ("Each request goes through three pieces:"), not with a label such as
+  "Steps:".
+- Make each item a sentence or a clause, not a fragment.
+- Don't break an explanation into a list just to make it look organized. If the
+  items lean on each other with "because", "so", or "then", write them as
+  prose.
+
+### What to cut
+
+- Detail that a reviewer wouldn't need in order to notice a broken change.
+  Leave it to the code.
+- Restating the code that a claim links to. Say what the reader can't see
+  in it: its reason, the case it handles, or the trap it hides.
+- History, and plans for the code.
+
+When a draft runs long, cut whole thoughts that don't help. Don't cut the words
+that connect the thoughts that do. Never shorten a sentence by dropping its
+"because", its subject, or its example.
+
+### Examples
+
+These examples leave out the links that real entries would have.
+
+Too dense. This entry is made up, to show the failure:
+
+```markdown
+- Session IDs: 128-bit, CSPRNG (`new_session_id`); never logged raw
+  (`redact` in `log_request`, not `log_error`).
+```
+
+The same entry, written so that a reader can follow it:
+
+```markdown
+- A session ID is 128 random bits from the system's secure random number
+  generator (`new_session_id`), because anyone who can guess one can take
+  over that session.
+- We never log a session ID as it is, for the same reason. `log_request`
+  passes it through `redact`, but `log_error` doesn't, so an error message
+  must never include one.
+```
+
+A flow, adapted from Lilac's own documents, where each step is one item
+and the step that a reader might not expect says why it's there:
+
+```markdown
+Tangling has three steps:
+
+1) Find every block that has a `:tangle` header. We call these *root
+   blocks*.
+2) Expand the Noweb references in each root block, until none are left.
+3) Write each file to disk, but only if it differs from what's on the disk
+   already. Otherwise its modification time would change, and Make, which
+   uses those times to decide what to rebuild, would rebuild it for nothing.
+```
+
 ## Creating the docs
 
 When a doc doesn't exist yet, read the code and write it from scratch, with
