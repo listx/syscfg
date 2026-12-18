@@ -1,0 +1,1 @@
+{"v":1,"id":"e7b2bcba044ae4ad38dc7ae7a45f5af5","author":"noreply@anthropic.com","time":1797602760,"type":"comment","reply_to":"fad3fb9132f112640bba705689bb8747","text":"Done in v3. The refactor is now [patch 1], and the design docs and\nliving docs style guides stay apart, as [patch 2] and [patch 3]. The\nend result is the same as in v2."}

@@ -1,0 +1,27 @@
+tree 43efc1ea2c3b70ae493ca01e7c2c4dbb7713e6b4
+parent 608cc34454f9bc23874b5dc2060893eb6535a359
+author Linus Arver <linus@ucla.edu> 1797602731 +0000
+committer Linus Arver <linus@ucla.edu> 1797602731 +0000
+
+claude: add a style guide for prose to the living docs skill
+
+The living docs skill said what each doc holds, but nothing about how
+its prose should read. It was the last of our skills that write prose
+for people without a style guide.
+
+Add a "Writing the prose" section, built on the rules that the skills
+share. What it adds is specific to living docs: readers look up one
+entry at a time, so each claim gets its own sentence and link, says why
+it matters, and uses the code's names. The voice is plainer than in a
+commit message or a design doc, and the history of the code stays out.
+
+The section only covers what a refresh writes or rewrites, so that it
+doesn't become a reason to reword true claims and grow the diff.
+
+We have no living docs from before Claude, so the dense example is made
+up. It avoids the kv store of the skills' tests, so that it doesn't give
+away what the tests look for.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

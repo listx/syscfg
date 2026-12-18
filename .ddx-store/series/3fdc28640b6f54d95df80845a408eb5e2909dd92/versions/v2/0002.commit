@@ -1,0 +1,30 @@
+tree d83e152692a72cb2fdbf6e9f87184759f236b7ef
+parent 452f3f2a268ad1f65e339ce686f681de90d73f1e
+author Linus Arver <linus@ucla.edu> 1797601287 +1100
+committer Linus Arver <linus@ucla.edu> 1797601287 +1100
+change-id wusylrqmskuqsyyqwwprrlxkzzlussoz
+
+claude: share the common rules for prose between skills
+
+The skills for commit messages, Lilac, and design docs each carry their
+own copy of the same rules for prose, such as how to keep a sentence
+easy to parse. We want to give the living docs skill these rules too,
+and a fourth copy would make them even harder to keep in step.
+
+Write the shared rules once, in Noweb blocks, and pull them into each
+skill's SKILL.md. A separate skill for them wouldn't work as well,
+because Claude only reads a skill when its description matches the
+task, and the prose explains this.
+
+The Lilac skill's block had Noweb turned off, because it shows Noweb
+references as examples. The installed Lilac 0.3.0.0 predates the "@<<"
+escape, so split the block instead: the parts with literal references
+keep Noweb off, and the root block includes them. Its SKILL.md is
+unchanged.
+
+The other two skills now read the same as each other. The commit
+messages skill's examples of sentences change to the ones about parsing
+and blocks, and the design docs skill's copies are rewrapped.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

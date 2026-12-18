@@ -1,0 +1,27 @@
+tree d83e152692a72cb2fdbf6e9f87184759f236b7ef
+parent 57ee3608f75d3dcefd4bc2cfa9fa9d82db737435
+author Linus Arver <linus@ucla.edu> 1797602721 +0000
+committer Linus Arver <linus@ucla.edu> 1797602721 +0000
+
+claude: add a style guide for prose to the design-docs skill
+
+The design-docs skill said what goes in each section of a design doc,
+but nothing about how the prose should read. Left alone, Claude writes
+it as densely as it did the prose in Lilac documents, before the Lilac
+skill got its own style guide.
+
+Add a "Writing the prose" section to the skill, built on the rules
+that the skills share. What it adds comes from Lilac's two design docs
+as they stood before Claude helped edit them: show an example before
+generalizing, give new ideas a name, show the data before and after,
+and give each rejected alternative a fair hearing before saying what
+breaks it. The examples are real passages from those docs, converted
+to Markdown.
+
+Also rename the existing "Writing it" section to "Drafting it", so that
+the two sections are easy to tell apart, and name design docs among the
+skills that share the rules.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

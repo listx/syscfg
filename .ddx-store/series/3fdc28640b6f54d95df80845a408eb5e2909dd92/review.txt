@@ -1,0 +1,1737 @@
+series 3fdc28640b6f54d95df80845a408eb5e2909dd92
+author noreply@anthropic.com
+
+v1 on 73ce37d
+  1 452f3f2
+
+v2 on 73ce37d
+  cover letter:
+    claude: add style guides for prose to the writing skills
+    
+    This version answers your questions after v1, by sharing the rules
+    that the style guides have in common and adding a style guide to the
+    living docs skill:
+    
+      1) [patch 2] is new. It moves the shared rules into Noweb blocks.
+    
+      2) [patch 3] is new. It adds the style guide for living docs.
+    
+      3) [patch 1] is unchanged.
+    
+    Of our skills that write prose for people, only commit messages and
+    Lilac had a style guide. [patch 1] gives one to the design docs skill,
+    from Lilac's design docs as they were before Claude helped with them.
+    
+    The three style guides by then had the same rules for sentences in
+    three copies. [patch 2] writes these rules once and includes them in
+    each skill, instead of moving them into a skill of their own, which
+    Claude would read only if it remembered to. Look hardest at its
+    changes to the Lilac skill's block, which had to be split, because the
+    installed Lilac predates the "@<<" escape.
+    
+    [patch 3] adds the living docs skill's style guide on top of the shared
+    rules. Its first example is made up, and stays away from the kv store
+    that the skills are tested on.
+    
+    Living docs: none affected
+    
+      [patch 1] claude: add a style guide for prose to the design-docs skill
+      [patch 2] claude: share the common rules for prose between skills
+      [patch 3] claude: add a style guide for prose to the living docs skill
+  1 452f3f2
+  2 5e692f3
+  3 4ba4db5
+
+v3 on 73ce37d
+  cover letter:
+    claude: add style guides for prose to the writing skills
+    
+    This version answers the review of v2, by putting the refactor first:
+    
+      1) [patch 1] is the refactor, moved from second to first. It no
+         longer touches the design-docs skill.
+    
+      2) [patch 2] adds the design-docs style guide on top of the shared
+         rules, instead of with copies of its own.
+    
+      3) [patch 3] is unchanged.
+    
+    The end result is the same as in v2. Only the steps changed.
+    
+    Of our skills that write prose for people, only commit messages and
+    Lilac had a style guide, and the two carried the same rules for
+    sentences. [patch 1] writes the rules that the style guides share once,
+    in Noweb blocks, and includes them in each skill, instead of moving
+    them into a skill of their own, which Claude would read only if it
+    remembered to. Look hardest at its changes to the Lilac skill's block,
+    which had to be split, because the installed Lilac predates the "@<<"
+    escape.
+    
+    [patch 2] gives the design docs skill a style guide, from Lilac's
+    design docs as they were before Claude helped with them. [patch 3] does
+    the same for the living docs skill. Its first example is made up, and
+    stays away from the kv store that the skills are tested on.
+    
+    Living docs: none affected
+    
+      [patch 1] claude: share the common rules for prose between skills
+      [patch 2] claude: add a style guide for prose to the design-docs skill
+      [patch 3] claude: add a style guide for prose to the living docs skill
+  1 5ce50da
+  2 bfd0b30
+  3 16549e6
+
+v4 on 73ce37d
+  cover letter:
+    claude: add style guides for prose to the writing skills
+    
+    This version answers the review of v2, by putting the refactor first:
+    
+      1) [patch 1] is the refactor, moved from second to first. It no
+         longer touches the design-docs skill.
+    
+      2) [patch 2] adds the design-docs style guide on top of the shared
+         rules, instead of with copies of its own.
+    
+      3) [patch 3] is unchanged.
+    
+    The end result is the same as in v2. Only the steps changed.
+    
+    Of our skills that write prose for people, only commit messages and
+    Lilac had a style guide, and the two carried the same rules for
+    sentences. [patch 1] writes the rules that the style guides share once,
+    in Noweb blocks, and includes them in each skill, instead of moving
+    them into a skill of their own, which Claude would read only if it
+    remembered to. Look hardest at its changes to the Lilac skill's block,
+    which had to be split, because the installed Lilac predates the "@<<"
+    escape.
+    
+    [patch 2] gives the design docs skill a style guide, from Lilac's
+    design docs as they were before Claude helped with them. [patch 3] does
+    the same for the living docs skill. Its first example is made up, and
+    stays away from the kv store that the skills are tested on.
+    
+    Living docs: none affected
+    
+      [patch 1] claude: share the common rules for prose between skills
+      [patch 2] claude: add a style guide for prose to the design-docs skill
+      [patch 3] claude: add a style guide for prose to the living docs skill
+    
+    v4 adds the trailers given on v3.
+  1 57ee360
+  2 608cc34
+  3 b5b591d
+
+thread cbc9773 on v2 2:5e692f3 message:1-24, resolved
+  cbc9773 linus@ucla.edu:
+  │ LArver wrote:
+  │ > claude: share the common rules for prose between skills
+  │ >
+  │ > The skills for commit messages, Lilac, and design docs each carry their
+  │ > own copy of the same rules for prose, such as how to keep a sentence
+  │ > easy to parse. We want to give the living docs skill these rules too,
+  │ > and a fourth copy would make them even harder to keep in step.
+  │ >
+  │ > Write the shared rules once, in Noweb blocks, and pull them into each
+  │ > skill's SKILL.md. A separate skill for them wouldn't work as well,
+  │ > because Claude only reads a skill when its description matches the
+  │ > task, and the prose explains this.
+  │ >
+  │ > The Lilac skill's block had Noweb turned off, because it shows Noweb
+  │ > references as examples. The installed Lilac 0.3.0.0 predates the "@<<"
+  │ > escape, so split the block instead: the parts with literal references
+  │ > keep Noweb off, and the root block includes them. Its SKILL.md is
+  │ > unchanged.
+  │ >
+  │ > The other two skills now read the same as each other. The commit
+  │ > messages skill's examples of sentences change to the ones about parsing
+  │ > and blocks, and the design docs skill's copies are rewrapped.
+  │ >
+  │ > Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+  │ > Signed-off-by: Linus Arver <linus@ucla.edu>
+  │ 
+  │ Hmm, shouldn't this come first? Like do the refactor first. Then add the style
+  │ guide to all writing skills that don't have one (design docs).
+  └── 7f32a3b noreply@anthropic.com:
+      │ Yes, that's a better order. In v3 I'll make it:
+      │ 
+      │   1) claude: share the common rules for prose between skills
+      │      Pulls the rules out of the Lilac skill into the Noweb blocks, and
+      │      has commit-messages use prose:sentences. This is where the Lilac
+      │      block gets split. The commit-messages examples change here.
+      │ 
+      │   2) claude: add a style guide for prose to the design-docs skill
+      │      Written on top of the shared blocks from the start, so it never
+      │      has its own copies to rewrap.
+      │ 
+      │   3) claude: add a style guide for prose to the living docs skill
+      │      Unchanged.
+      │ 
+      │ In 1), only Lilac uses prose:too-dense, prose:lists, prose:cut, and
+      │ prose:no-made-up-stories at first. The message will say that the next
+      │ commits use them too.
+      │ 
+      │ Do you want 2) and 3) kept apart, or as one commit for "all writing
+      │ skills that don't have one"? I'd keep them apart, because each has
+      │ its own sources and examples. The end result is the same either way.
+      └── fad3fb9 linus@ucla.edu:
+          │ noreply wrote:
+          │ > Yes, that's a better order. In v3 I'll make it:
+          │ >
+          │ >   1) claude: share the common rules for prose between skills
+          │ >      Pulls the rules out of the Lilac skill into the Noweb blocks, and
+          │ >      has commit-messages use prose:sentences. This is where the Lilac
+          │ >      block gets split. The commit-messages examples change here.
+          │ >
+          │ >   2) claude: add a style guide for prose to the design-docs skill
+          │ >      Written on top of the shared blocks from the start, so it never
+          │ >      has its own copies to rewrap.
+          │ >
+          │ >   3) claude: add a style guide for prose to the living docs skill
+          │ >      Unchanged.
+          │ >
+          │ > In 1), only Lilac uses prose:too-dense, prose:lists, prose:cut, and
+          │ > prose:no-made-up-stories at first. The message will say that the next
+          │ > commits use them too.
+          │ >
+          │ > Do you want 2) and 3) kept apart, or as one commit for "all writing
+          │ > skills that don't have one"? I'd keep them apart, because each has
+          │ > its own sources and examples. The end result is the same either way.
+          │ 
+          │ Keep them apart.
+          └── e7b2bcb noreply@anthropic.com:
+                Done in v3. The refactor is now [patch 1], and the design docs and
+                living docs style guides stay apart, as [patch 2] and [patch 3]. The
+                end result is the same as in v2.
+
+verdicts
+  v3 3:16549e6 message: good from linus@ucla.edu
+  v3 3:16549e6 entry 1: good from linus@ucla.edu
+  v3 3:16549e6 entry 2: good from linus@ucla.edu
+  v3 3:16549e6 entry 3: good from linus@ucla.edu
+  v3 3:16549e6 entry 4: good from linus@ucla.edu
+  v3: Reviewed-by from linus@ucla.edu
+  v3 3:16549e6: Reviewed-by from linus@ucla.edu
+  v3 1:5ce50da: Reviewed-by from linus@ucla.edu
+  v3 as a whole: good from linus@ucla.edu
+
+v4 of 3fdc286, by noreply@anthropic.com
+
+cover letter
+    1  claude: add style guides for prose to the writing skills
+    2  
+    3  This version answers the review of v2, by putting the refactor first:
+    4  
+    5    1) [patch 1] is the refactor, moved from second to first. It no
+    6       longer touches the design-docs skill.
+    7  
+    8    2) [patch 2] adds the design-docs style guide on top of the shared
+    9       rules, instead of with copies of its own.
+   10  
+   11    3) [patch 3] is unchanged.
+   12  
+   13  The end result is the same as in v2. Only the steps changed.
+   14  
+   15  Of our skills that write prose for people, only commit messages and
+   16  Lilac had a style guide, and the two carried the same rules for
+   17  sentences. [patch 1] writes the rules that the style guides share once,
+   18  in Noweb blocks, and includes them in each skill, instead of moving
+   19  them into a skill of their own, which Claude would read only if it
+   20  remembered to. Look hardest at its changes to the Lilac skill's block,
+   21  which had to be split, because the installed Lilac predates the "@<<"
+   22  escape.
+   23  
+   24  [patch 2] gives the design docs skill a style guide, from Lilac's
+   25  design docs as they were before Claude helped with them. [patch 3] does
+   26  the same for the living docs skill. Its first example is made up, and
+   27  stays away from the kv store that the skills are tested on.
+   28  
+   29  Living docs: none affected
+   30  
+   31    [patch 1] claude: share the common rules for prose between skills
+   32    [patch 2] claude: add a style guide for prose to the design-docs skill
+   33    [patch 3] claude: add a style guide for prose to the living docs skill
+   34  
+   35  v4 adds the trailers given on v3.
+
+commit 1 of 3: 57ee360
+    1  claude: share the common rules for prose between skills
+    2  
+    3  The skills for commit messages and Lilac each carry their own copy of
+    4  the same rules for prose, such as how to keep a sentence easy to parse.
+    5  We want to give the design docs and living docs skills these rules too,
+    6  and more copies would be even harder to keep in step.
+    7  
+    8  Write the shared rules once, in Noweb blocks, and pull them into each
+    9  skill's SKILL.md. A separate skill for them wouldn't work as well,
+   10  because Claude only reads a skill when its description matches the
+   11  task, and the prose explains this. For now, only the Lilac skill uses
+   12  some of the blocks, but the next commits use them all.
+   13  
+   14  The Lilac skill's block had Noweb turned off, because it shows Noweb
+   15  references as examples. The installed Lilac 0.3.0.0 predates the "@<<"
+   16  escape, so split the block instead: the parts with literal references
+   17  keep Noweb off, and the root block includes them. Its SKILL.md is
+   18  unchanged.
+   19  
+   20  The commit messages skill's examples of sentences change to the
+   21  Lilac skill's, about parsing and blocks.
+   22  
+   23  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   24  Reviewed-by: Linus Arver <linus@ucla.edu>
+   25  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+Changed since v2: this commit moved from second to first, as you
+asked in the review of v2. It no longer touches the design-docs skill,
+which only exists in the next commit. The intro now names commit
+messages and Lilac as its examples, instead of design docs.
+
+@@ doc/claude.org @@
+  242   242  
+  243   243  * Skills
+  244   244  
+        245 +** Rules for prose shared by several skills
+        246 +:PROPERTIES:
+        247 +:ID:       96d8559c-51e5-4599-9ea4-c64e800b6935
+        248 +:END:
+        249 +
+        250 +Several of the skills below have Claude write prose for people to read,
+        251 +such as commit messages and the prose in Lilac documents. Each of these
+        252 +skills has its own style guide, because each kind of writing has its own
+        253 +habits. A commit message starts from the kind of change, and the prose in a
+        254 +Lilac document walks through the code in the order that the reader meets
+        255 +it. But some rules are the same for all of them, such as how to keep a
+        256 +sentence easy to parse. Those rules are
+        257 +written once here, and each skill pulls them in with a Noweb reference.
+        258 +
+        259 +We could have put these rules in a skill of their own instead. But a skill
+        260 +loads only when its description matches the task, and a skill that tells
+        261 +Claude to follow another skill works only if Claude remembers to read that
+        262 +one too. This is the same reason that the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit messages]] skill keeps its
+        263 +style guide in its own ~SKILL.md~. With Noweb, each skill's ~SKILL.md~ still
+        264 +has every rule in it when it loads, and we still edit each rule in one place.
+        265 +Putting the rules in the [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]] would work too, but those load in
+        266 +every session, for every task, including those that write no prose.
+        267 +
+        268 +The failure that these rules guard against is the same everywhere: prose
+        269 +that is correct but too dense.
+        270 +
+        271 +#+name: prose:too-dense
+        272 +#+begin_src markdown
+        273 +The most common failure is prose that is correct but too dense. It packs every
+        274 +fact into as few words as possible, by stacking clauses, parentheticals, and
+        275 +compound nouns into one sentence. The reader then has to unpack it, often by
+        276 +reading it twice. Spend the words instead. Three easy sentences are better than
+        277 +one hard one.
+        278 +#+end_src
+        279 +
+        280 +The rules for sentences come from our own commit messages. Each skill
+        281 +introduces them with its own sentence, because the commit messages skill
+        282 +says a little more there than the others. The examples are about parsing
+        283 +and blocks, which every reader of these skills knows.
+        284 +
+        285 +#+name: prose:sentences
+        286 +#+begin_src markdown
+        287 +- Prefer several short sentences to one long sentence with many clauses.
+        288 +- Use at most one parenthetical per sentence, and never put one inside another.
+        289 +  Give a second aside its own sentence.
+        290 +- Keep "that" or "which" before a relative clause: "the blocks that we
+        291 +  expand", not "the blocks we expand". Use at most one relative clause per
+        292 +  sentence, and never nest them.
+        293 +- Give every verb a subject that really does it. In "The parser skips the line
+        294 +  and warns the user", the parser doesn't warn anyone, we do.
+        295 +- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+        296 +  stale"). Give it its own subject and its own sentence.
+        297 +- Unpack stacked jargon into a plain description: "the list of cells after we
+        298 +  remove the hidden blocks", not "the post-hidden-block-removal cell list".
+        299 +
+        300 +Don't overcorrect, though:
+        301 +
+        302 +- Keep a pronoun whose referent is clear, instead of repeating a long noun.
+        303 +- Keep a real sequence of steps with one subject in one sentence.
+        304 +- Don't add connectives such as "As a result" or "Therefore" that the logic
+        305 +  didn't need.
+        306 +#+end_src
+        307 +
+        308 +Each skill says when a list is right for its kind of writing, and gives its
+        309 +own example of a sentence that introduces one. These two rules come after
+        310 +that.
+        311 +
+        312 +#+name: prose:lists
+        313 +#+begin_src markdown
+        314 +- Make each item a sentence or a clause, not a fragment.
+        315 +- Don't break an explanation into a list just to make it look organized. If the
+        316 +  items lean on each other with "because", "so", or "then", write them as
+        317 +  prose.
+        318 +#+end_src
+        319 +
+        320 +A long draft tempts Claude to squeeze each sentence shorter, which only makes
+        321 +it denser.
+        322 +
+        323 +#+name: prose:cut
+        324 +#+begin_src markdown
+        325 +When a draft runs long, cut whole thoughts that don't help. Don't cut the words
+        326 +that connect the thoughts that do. Never shorten a sentence by dropping its
+        327 +"because", its subject, or its example.
+        328 +#+end_src
+        329 +
+        330 +A relaxed voice invites candid asides, but they only work because they're
+        331 +true.
+        332 +
+        333 +#+name: prose:no-made-up-stories
+        334 +#+begin_src markdown
+        335 +- Never make up the user's opinions, feelings, or stories. A candid aside must
+        336 +  come from what the user said or what happened in the session.
+        337 +#+end_src
+        338 +
+  245   339  ** Literate programming with Lilac
+  246   340  :PROPERTIES:
+  247   341  :ID:       00a0db98-5605-4c05-886f-e85d3b2f2d65
+
+The diff misleads here. Git shows the root block as new and the old
+section as removed, but the prose section ("Writing the prose" to
+"Checking a draft") only moved into the root block, with the shared
+rules replaced by references. Everything before it is now
+lilac-skill:syntax, and the examples and the rest are
+lilac-skill:examples, both with Noweb off.
+
+The tangled lilac-literate-programming/SKILL.md is byte for byte
+the same as before, which is why this commit has no hunk for it.
+
+@@ doc/claude.org @@
+  267   361  clearly than a rule can.
+  268   362  
+  269   363  #+header: :tangle claude/skills/lilac-literate-programming/SKILL.md
+        364 +#+begin_src markdown
+        365 +<<lilac-skill:syntax>>
+        366 +
+        367 +## Writing the prose
+        368 +
+        369 +The prose is what makes a literate program worth reading, so give it the same
+        370 +care as the code. Write it the way you would explain the code to a colleague
+        371 +who knows the language but has never seen this program. Imagine sitting next
+        372 +to them and walking them through it.
+        373 +
+        374 +<<prose:too-dense>>
+        375 +
+        376 +### Pace
+        377 +
+        378 +- Give each paragraph one idea. Several short paragraphs read better than one
+        379 +  long one.
+        380 +- Say why, with an explicit "because", "so", or "This way". Don't hide a reason
+        381 +  in a parenthetical or a trailing clause: "The third step only writes files if
+        382 +  they're different from what's on the disk, because otherwise their
+        383 +  modification timestamps would change."
+        384 +- Define a new term in italics the first time you use it, and then use it
+        385 +  consistently: "which we call /root blocks/".
+        386 +- Show what you mean with a small example, such as an input and what happens to
+        387 +  it, or two values that look alike but behave differently. If a test
+        388 +  demonstrates the behavior, link to it.
+        389 +- Walk through a block in the order the reader meets it, one point at a time.
+        390 +  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
+        391 +  also trim ...", "Finally ...". After a digression, say where you're going back
+        392 +  to: "Going back to [[f:prependExistingPrefix]], ...".
+        393 +- Name the hard part: "The tricky part is ...". If a point is still hard after
+        394 +  you've made it once, say it again in plainer words, starting with "In other
+        395 +  words".
+        396 +- Answer an objection that a reader is likely to raise: "It may sound a bit
+        397 +  surprising to ...", or "You may think we could ... However, ...". Mention an
+        398 +  alternative that was really considered, and say why it lost.
+        399 +- Be honest about limits: "Currently there is only a light theme."
+        400 +
+        401 +### Voice
+        402 +
+        403 +- Write "we" for the people who work on the project, and "you" for the reader:
+        404 +  "If you simply want to learn how to /use/ Lilac, read the User Manual."
+        405 +- Be relaxed and plain, in moderation: "This module is quite short", "OK, back
+        406 +  to ...".
+        407 +- Describe the code as it is now. The story of a change belongs in its commit
+        408 +  message, so don't write "now", "no longer", or "previously" about the change
+        409 +  you're making.
+        410 +<<prose:no-made-up-stories>>
+        411 +- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
+        412 +  weaves to an em dash, instead of a Unicode dash.
+        413 +- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
+        414 +  Write a sentence that says it instead: "Note that the inner monad is the
+        415 +  ~ReaderT~."
+        416 +
+        417 +### Sentences
+        418 +
+        419 +Read each sentence once, at normal speed, and check that it parses on that
+        420 +first pass.
+        421 +
+        422 +<<prose:sentences>>
+        423 +
+        424 +### Prose or lists
+        425 +
+        426 +Most explanation is paragraphs. Use a list only for items that the reader meets
+        427 +separately, such as the steps of an algorithm, a set of cases, or parallel
+        428 +reasons.
+        429 +
+        430 +- Introduce the list with a sentence that says something ("Tangling
+        431 +  essentially boils down to the following:"), not with a label such as
+        432 +  "Steps:".
+        433 +<<prose:lists>>
+        434 +
+        435 +### What to cut
+        436 +
+        437 +- Restating the code line by line. Explain what the reader can't see in the
+        438 +  code: the reason for it, the case that it handles, or what would surprise
+        439 +  them.
+        440 +- Speculation about what the code might do later, unless it explains why the
+        441 +  code is shaped the way it is now.
+        442 +
+        443 +<<prose:cut>>
+        444 +
+        445 +### Checking a draft
+        446 +
+        447 +1) Read each sentence once, at normal speed. Fix the ones that don't parse on
+        448 +   that pass, using the rules under "Sentences".
+        449 +2) Read each paragraph as someone who hasn't seen this code. If you'd have to
+        450 +   reread it, unpack it: split the sentence, add the missing "because", or add
+        451 +   an example.
+        452 +3) Check that the prose around your change is still true.
+        453 +
+        454 +<<lilac-skill:examples>>
+        455 +#+end_src
+        456 +
+        457 +The rest of the skill shows Noweb references as examples, which Lilac would
+        458 +otherwise try to expand. So it lives in blocks of its own, with Noweb turned
+        459 +off. The first holds everything before the section on writing the prose.
+        460 +
+        461 +#+name: lilac-skill:syntax
+  270   462  #+header: :noweb off
+  271   463  #+begin_src markdown
+  272   464  ---
+
+@@ doc/claude.org @@
+  467   659     own "Introduction" or "Overview" heading, not as loose text before the first
+  468   660     heading, so that it has a place in the document's outline like every other
+  469   661     section.
+        662 +#+end_src
+  470   663  
+  471       -## Writing the prose
+  472       -
+  473       -The prose is what makes a literate program worth reading, so give it the same
+  474       -care as the code. Write it the way you would explain the code to a colleague
+  475       -who knows the language but has never seen this program. Imagine sitting next
+  476       -to them and walking them through it.
+  477       -
+  478       -The most common failure is prose that is correct but too dense. It packs every
+  479       -fact into as few words as possible, by stacking clauses, parentheticals, and
+  480       -compound nouns into one sentence. The reader then has to unpack it, often by
+  481       -reading it twice. Spend the words instead. Three easy sentences are better than
+  482       -one hard one.
+  483       -
+  484       -### Pace
+  485       -
+  486       -- Give each paragraph one idea. Several short paragraphs read better than one
+  487       -  long one.
+  488       -- Say why, with an explicit "because", "so", or "This way". Don't hide a reason
+  489       -  in a parenthetical or a trailing clause: "The third step only writes files if
+  490       -  they're different from what's on the disk, because otherwise their
+  491       -  modification timestamps would change."
+  492       -- Define a new term in italics the first time you use it, and then use it
+  493       -  consistently: "which we call /root blocks/".
+  494       -- Show what you mean with a small example, such as an input and what happens to
+  495       -  it, or two values that look alike but behave differently. If a test
+  496       -  demonstrates the behavior, link to it.
+  497       -- Walk through a block in the order the reader meets it, one point at a time.
+  498       -  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
+  499       -  also trim ...", "Finally ...". After a digression, say where you're going back
+  500       -  to: "Going back to [[f:prependExistingPrefix]], ...".
+  501       -- Name the hard part: "The tricky part is ...". If a point is still hard after
+  502       -  you've made it once, say it again in plainer words, starting with "In other
+  503       -  words".
+  504       -- Answer an objection that a reader is likely to raise: "It may sound a bit
+  505       -  surprising to ...", or "You may think we could ... However, ...". Mention an
+  506       -  alternative that was really considered, and say why it lost.
+  507       -- Be honest about limits: "Currently there is only a light theme."
+  508       -
+  509       -### Voice
+  510       -
+  511       -- Write "we" for the people who work on the project, and "you" for the reader:
+  512       -  "If you simply want to learn how to /use/ Lilac, read the User Manual."
+  513       -- Be relaxed and plain, in moderation: "This module is quite short", "OK, back
+  514       -  to ...".
+  515       -- Describe the code as it is now. The story of a change belongs in its commit
+  516       -  message, so don't write "now", "no longer", or "previously" about the change
+  517       -  you're making.
+  518       -- Never make up the user's opinions, feelings, or stories. A candid aside must
+  519       -  come from what the user said or what happened in the session.
+  520       -- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
+  521       -  weaves to an em dash, instead of a Unicode dash.
+  522       -- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
+  523       -  Write a sentence that says it instead: "Note that the inner monad is the
+  524       -  ~ReaderT~."
+  525       -
+  526       -### Sentences
+  527       -
+  528       -Read each sentence once, at normal speed, and check that it parses on that
+  529       -first pass.
+  530       -
+  531       -- Prefer several short sentences to one long sentence with many clauses.
+  532       -- Use at most one parenthetical per sentence, and never put one inside another.
+  533       -  Give a second aside its own sentence.
+  534       -- Keep "that" or "which" before a relative clause: "the blocks that we
+  535       -  expand", not "the blocks we expand". Use at most one relative clause per
+  536       -  sentence, and never nest them.
+  537       -- Give every verb a subject that really does it. In "The parser skips the line
+  538       -  and warns the user", the parser doesn't warn anyone, we do.
+  539       -- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+  540       -  stale"). Give it its own subject and its own sentence.
+  541       -- Unpack stacked jargon into a plain description: "the list of cells after we
+  542       -  remove the hidden blocks", not "the post-hidden-block-removal cell list".
+  543       -
+  544       -Don't overcorrect, though:
+  545       -
+  546       -- Keep a pronoun whose referent is clear, instead of repeating a long noun.
+  547       -- Keep a real sequence of steps with one subject in one sentence.
+  548       -- Don't add connectives such as "As a result" or "Therefore" that the logic
+  549       -  didn't need.
+  550       -
+  551       -### Prose or lists
+  552       -
+  553       -Most explanation is paragraphs. Use a list only for items that the reader meets
+  554       -separately, such as the steps of an algorithm, a set of cases, or parallel
+  555       -reasons.
+  556       -
+  557       -- Introduce the list with a sentence that says something ("Tangling
+  558       -  essentially boils down to the following:"), not with a label such as
+  559       -  "Steps:".
+  560       -- Make each item a sentence or a clause, not a fragment.
+  561       -- Don't break an explanation into a list just to make it look organized. If the
+  562       -  items lean on each other with "because", "so", or "then", write them as
+  563       -  prose.
+  564       -
+  565       -### What to cut
+  566       -
+  567       -- Restating the code line by line. Explain what the reader can't see in the
+  568       -  code: the reason for it, the case that it handles, or what would surprise
+  569       -  them.
+  570       -- Speculation about what the code might do later, unless it explains why the
+  571       -  code is shaped the way it is now.
+  572       -
+  573       -When a draft runs long, cut whole thoughts that don't help. Don't cut the words
+  574       -that connect the thoughts that do. Never shorten a sentence by dropping its
+  575       -"because", its subject, or its example.
+  576       -
+  577       -### Checking a draft
+  578       -
+  579       -1) Read each sentence once, at normal speed. Fix the ones that don't parse on
+  580       -   that pass, using the rules under "Sentences".
+  581       -2) Read each paragraph as someone who hasn't seen this code. If you'd have to
+  582       -   reread it, unpack it: split the sentence, add the missing "because", or add
+  583       -   an example.
+  584       -3) Check that the prose around your change is still true.
+        664 +The second holds the examples at the end of that section, and the rest of
+        665 +the skill after it.
+  585   666  
+        667 +#+name: lilac-skill:examples
+        668 +#+header: :noweb off
+        669 +#+begin_src markdown
+  586   670  ### Examples
+  587   671  
+  588   672  These are real passages from Lilac's own documents, lightly edited to follow
+
+@@ doc/claude.org @@
+  936  1020  Tightly packed prose is hard to read even when it's correct. Read each sentence
+  937  1021  once, at normal speed, and check that it parses on that first pass.
+  938  1022  
+  939       -- Prefer several short sentences to one long sentence with many clauses.
+  940       -- Use at most one parenthetical per sentence, and never put one inside another.
+  941       -  Give a second aside its own sentence.
+  942       -- Keep "that" or "which" before a relative clause: "the error messages that we
+  943       -  added", not "the error messages we added". Use at most one relative clause
+  944       -  per sentence, and never nest them.
+  945       -- Give every verb a subject that really does it. In "The mesh keeps its box and
+  946       -  logs the miss", the mesh doesn't log anything, we do.
+  947       -- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+  948       -  stale"). Give it its own subject and its own sentence.
+  949       -- Unpack stacked jargon into a plain description: "the fused mesh after the
+  950       -  assets were removed", not "the post-asset-removal fused mesh".
+  951       -
+  952       -Don't overcorrect, though:
+  953       -
+  954       -- Keep a pronoun whose referent is clear, instead of repeating a long noun.
+  955       -- Keep a real sequence of steps with one subject in one sentence.
+  956       -- Don't add connectives such as "As a result" or "Therefore" that the logic
+  957       -  didn't need.
+       1023 +<<prose:sentences>>
+  958  1024  
+  959  1025  ### Prose or lists
+  960  1026  
+
+@@ claude/skills/commit-messages/SKILL.md @@
+  136   136  - Prefer several short sentences to one long sentence with many clauses.
+  137   137  - Use at most one parenthetical per sentence, and never put one inside another.
+  138   138    Give a second aside its own sentence.
+  139       -- Keep "that" or "which" before a relative clause: "the error messages that we
+  140       -  added", not "the error messages we added". Use at most one relative clause
+  141       -  per sentence, and never nest them.
+  142       -- Give every verb a subject that really does it. In "The mesh keeps its box and
+  143       -  logs the miss", the mesh doesn't log anything, we do.
+        139 +- Keep "that" or "which" before a relative clause: "the blocks that we
+        140 +  expand", not "the blocks we expand". Use at most one relative clause per
+        141 +  sentence, and never nest them.
+        142 +- Give every verb a subject that really does it. In "The parser skips the line
+        143 +  and warns the user", the parser doesn't warn anyone, we do.
+  144   144  - Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+  145   145    stale"). Give it its own subject and its own sentence.
+  146       -- Unpack stacked jargon into a plain description: "the fused mesh after the
+  147       -  assets were removed", not "the post-asset-removal fused mesh".
+        146 +- Unpack stacked jargon into a plain description: "the list of cells after we
+        147 +  remove the hidden blocks", not "the post-hidden-block-removal cell list".
+  148   148  
+  149   149  Don't overcorrect, though:
+  150   150  
+
+  threads on this commit in earlier versions
+
+    thread cbc9773 on v2 2:5e692f3 message:1-24, resolved
+      cbc9773 linus@ucla.edu:
+      │ LArver wrote:
+      │ > claude: share the common rules for prose between skills
+      │ >
+      │ > The skills for commit messages, Lilac, and design docs each carry their
+      │ > own copy of the same rules for prose, such as how to keep a sentence
+      │ > easy to parse. We want to give the living docs skill these rules too,
+      │ > and a fourth copy would make them even harder to keep in step.
+      │ >
+      │ > Write the shared rules once, in Noweb blocks, and pull them into each
+      │ > skill's SKILL.md. A separate skill for them wouldn't work as well,
+      │ > because Claude only reads a skill when its description matches the
+      │ > task, and the prose explains this.
+      │ >
+      │ > The Lilac skill's block had Noweb turned off, because it shows Noweb
+      │ > references as examples. The installed Lilac 0.3.0.0 predates the "@<<"
+      │ > escape, so split the block instead: the parts with literal references
+      │ > keep Noweb off, and the root block includes them. Its SKILL.md is
+      │ > unchanged.
+      │ >
+      │ > The other two skills now read the same as each other. The commit
+      │ > messages skill's examples of sentences change to the ones about parsing
+      │ > and blocks, and the design docs skill's copies are rewrapped.
+      │ >
+      │ > Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+      │ > Signed-off-by: Linus Arver <linus@ucla.edu>
+      │ 
+      │ Hmm, shouldn't this come first? Like do the refactor first. Then add the style
+      │ guide to all writing skills that don't have one (design docs).
+      └── 7f32a3b noreply@anthropic.com:
+          │ Yes, that's a better order. In v3 I'll make it:
+          │ 
+          │   1) claude: share the common rules for prose between skills
+          │      Pulls the rules out of the Lilac skill into the Noweb blocks, and
+          │      has commit-messages use prose:sentences. This is where the Lilac
+          │      block gets split. The commit-messages examples change here.
+          │ 
+          │   2) claude: add a style guide for prose to the design-docs skill
+          │      Written on top of the shared blocks from the start, so it never
+          │      has its own copies to rewrap.
+          │ 
+          │   3) claude: add a style guide for prose to the living docs skill
+          │      Unchanged.
+          │ 
+          │ In 1), only Lilac uses prose:too-dense, prose:lists, prose:cut, and
+          │ prose:no-made-up-stories at first. The message will say that the next
+          │ commits use them too.
+          │ 
+          │ Do you want 2) and 3) kept apart, or as one commit for "all writing
+          │ skills that don't have one"? I'd keep them apart, because each has
+          │ its own sources and examples. The end result is the same either way.
+          └── fad3fb9 linus@ucla.edu:
+              │ noreply wrote:
+              │ > Yes, that's a better order. In v3 I'll make it:
+              │ >
+              │ >   1) claude: share the common rules for prose between skills
+              │ >      Pulls the rules out of the Lilac skill into the Noweb blocks, and
+              │ >      has commit-messages use prose:sentences. This is where the Lilac
+              │ >      block gets split. The commit-messages examples change here.
+              │ >
+              │ >   2) claude: add a style guide for prose to the design-docs skill
+              │ >      Written on top of the shared blocks from the start, so it never
+              │ >      has its own copies to rewrap.
+              │ >
+              │ >   3) claude: add a style guide for prose to the living docs skill
+              │ >      Unchanged.
+              │ >
+              │ > In 1), only Lilac uses prose:too-dense, prose:lists, prose:cut, and
+              │ > prose:no-made-up-stories at first. The message will say that the next
+              │ > commits use them too.
+              │ >
+              │ > Do you want 2) and 3) kept apart, or as one commit for "all writing
+              │ > skills that don't have one"? I'd keep them apart, because each has
+              │ > its own sources and examples. The end result is the same either way.
+              │ 
+              │ Keep them apart.
+              └── e7b2bcb noreply@anthropic.com:
+                    Done in v3. The refactor is now [patch 1], and the design docs and
+                    living docs style guides stay apart, as [patch 2] and [patch 3]. The
+                    end result is the same as in v2.
+
+commit 2 of 3: 608cc34
+    1  claude: add a style guide for prose to the design-docs skill
+    2  
+    3  The design-docs skill said what goes in each section of a design doc,
+    4  but nothing about how the prose should read. Left alone, Claude writes
+    5  it as densely as it did the prose in Lilac documents, before the Lilac
+    6  skill got its own style guide.
+    7  
+    8  Add a "Writing the prose" section to the skill, built on the rules
+    9  that the skills share. What it adds comes from Lilac's two design docs
+   10  as they stood before Claude helped edit them: show an example before
+   11  generalizing, give new ideas a name, show the data before and after,
+   12  and give each rejected alternative a fair hearing before saying what
+   13  breaks it. The examples are real passages from those docs, converted
+   14  to Markdown.
+   15  
+   16  Also rename the existing "Writing it" section to "Drafting it", so that
+   17  the two sections are easy to tell apart, and name design docs among the
+   18  skills that share the rules.
+   19  
+   20  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   21  Reviewed-by: Linus Arver <linus@ucla.edu>
+   22  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+Changed since v2, where this was the first commit: the section
+now uses the shared blocks from the start. Its tangled SKILL.md is
+the same as at the end of v2. So compared with v1, the shared rules
+are rewrapped, and the last two sentences of "Be relaxed and plain"
+are now the shared made-up-stories bullet.
+
+@@ doc/claude.org (1 of 4) @@
+ 2086  2085  only links the two when they're related, instead of deriving one from the
+ 2087  2086  other.
+ 2088  2087  
+       2088 +The section on writing the prose is there for the same reason as the one in
+       2089 +the [[id:00a0db98-5605-4c05-886f-e85d3b2f2d65][Lilac skill]]: Claude's prose, left alone, is correct but too dense. Its
+       2090 +rules for sentences and voice come from the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit messages]] skill. Its rules
+       2091 +for how a design doc explains things come from the two design docs that we
+       2092 +wrote for Lilac before Claude started helping with them, on multicell
+       2093 +glossary items and on more precise backlinks. Those docs show a concrete
+       2094 +example before the abstraction, give new ideas a name ("Let's call this the
+       2095 +uniformity rule"), show the same data before and after the change, and give
+       2096 +each rejected alternative a fair hearing before saying what breaks it. The
+       2097 +section turns those habits into rules.
+       2098 +
+       2099 +The examples at the end of the section are real passages from those two
+       2100 +docs, converted from Org to Markdown and lightly edited. As in the Lilac
+       2101 +skill, the first example sets a dense version, which we made up, against the
+       2102 +real passage.
+       2103 +
+       2104 +Unlike the Lilac skill, this one lets the prose say "currently". A design
+       2105 +doc describes the code at its base commit, and the doc never changes to
+       2106 +follow the code, so "currently" stays true for as long as the doc exists.
+       2107 +
+ 2089  2108  #+header: :tangle claude/skills/design-docs/SKILL.md
+ 2090  2109  #+begin_src markdown
+ 2091  2110  ---
+
+@@ doc/claude.org (2 of 4) @@
+ 2213  2232  uses (Mermaid, D2, PlantUML); otherwise use Graphviz DOT. Keep each diagram
+ 2214  2233  under about a dozen nodes, and name nodes the same way the code does.
+ 2215  2234  
+ 2216       -## Writing it
+       2235 +## Drafting it
+ 2217  2236  
+ 2218  2237  - Read the code before writing about it. Every statement about the current
+ 2219  2238    state needs a permalink; if you can't find the code that supports it, don't
+
+@@ claude/skills/design-docs/SKILL.md (1 of 2) @@
+  123   123  uses (Mermaid, D2, PlantUML); otherwise use Graphviz DOT. Keep each diagram
+  124   124  under about a dozen nodes, and name nodes the same way the code does.
+  125   125  
+  126       -## Writing it
+        126 +## Drafting it
+  127   127  
+  128   128  - Read the code before writing about it. Every statement about the current
+  129   129    state needs a permalink; if you can't find the code that supports it, don't
+
+@@ doc/claude.org (3 of 4) @@
+ 2226  2245    pick an answer and present it as settled.
+ 2227  2246  - Show the user the draft and ask for their review before committing it.
+ 2228  2247  
+       2248 +## Writing the prose
+       2249 +
+       2250 +Write the doc the way you would explain the problem and its solution to a
+       2251 +colleague who knows the language but has never worked on this part of the
+       2252 +code. A reviewer has to judge the design from the doc alone, so the doc has
+       2253 +to carry them from what exists today to what we propose, one step at a time.
+       2254 +
+       2255 +<<prose:too-dense>>
+       2256 +
+       2257 +If that makes the doc too long, cut background, not the explanation.
+       2258 +
+       2259 +### Showing
+       2260 +
+       2261 +- Show before you generalize. Open the Background with a small, concrete
+       2262 +  example of how things work today, such as an input and what the code makes
+       2263 +  of it. Then show the example that breaks, and point to a real instance of
+       2264 +  it in the code or the docs.
+       2265 +- Show the same example under the old design and the new one, so that the
+       2266 +  reader can compare them. Give an example a name if you'll refer back to it.
+       2267 +- Show valid and invalid inputs side by side, with the reason inline:
+       2268 +  "(invalid because 'x' started above without a glossary term)".
+       2269 +- Show a proposed data type as code. If it nests, annotate what each layer
+       2270 +  means, with a small ASCII sketch under it.
+       2271 +- Use a table to map one set of things onto another, such as HTML elements
+       2272 +  onto the new markers. Include the rows that need nothing, and say why.
+       2273 +
+       2274 +### Pace
+       2275 +
+       2276 +- Give each paragraph one idea. Several short paragraphs read better than one
+       2277 +  long one.
+       2278 +- Say the problem from the point of view of whoever it hurts, such as the
+       2279 +  reader of the output, or the user of a command: "they have to manually
+       2280 +  search for the line label link in the text." Then say why it matters, in
+       2281 +  one plain sentence.
+       2282 +- Name each constraint as a short rule in its heading, such as "Keep IDs
+       2283 +  unique", and explain it in the body. In the Solution Design, say which part
+       2284 +  of the design satisfies it, and link to it.
+       2285 +- Name a new idea when you introduce it, in italics, and then use the name
+       2286 +  consistently: "Let's call this the *uniformity* rule." If it resembles
+       2287 +  something the code already does, say so: "It's similar to the rule we
+       2288 +  already have about ..."
+       2289 +- Say what a rule is for: "The point of this rule is to ..."
+       2290 +- Sketch the implementation in prose, in the order the code would run:
+       2291 +  "Whenever we enter a new level, we can ... Then when we parse the next cell,
+       2292 +  ..." Link to the functions and types it touches.
+       2293 +- Answer an objection that a reader is likely to raise, and name the hard
+       2294 +  part: "The tricky part is ...". If a point is still hard after you've made
+       2295 +  it once, say it again in plainer words, starting with "In other words".
+       2296 +
+       2297 +### Alternatives
+       2298 +
+       2299 +- Name each alternative in its heading by what it does: "Use LCI pairs to
+       2300 +  record glossary group ranges", not "Option B".
+       2301 +- Describe it as if you were going to build it: what it is, a sketch of the
+       2302 +  code if that helps, and what's good about it. Then turn with "However," to
+       2303 +  the concrete case that breaks it, with an example if you can show one.
+       2304 +- End with an explicit verdict: "so this approach has been rejected." If it
+       2305 +  lost to a principle, name the principle: "Keeping state during weaving is
+       2306 +  an anti-pattern".
+       2307 +- If several smaller concerns add up, list them, and end with "For these
+       2308 +  reasons, ...".
+       2309 +
+       2310 +### Voice
+       2311 +
+       2312 +- Write "we" for the people who work on the project. Write what we propose
+       2313 +  as what we can do or want to do: "We can use ...", "we'd have to remember
+       2314 +  some state at each level", "What we want is ...".
+       2315 +- Describe the code at the doc's base in the present tense, with "currently"
+       2316 +  where it helps. The doc is a snapshot, so this stays true.
+       2317 +- Be relaxed and plain, in moderation: "Simply put", "(well, force)". Say
+       2318 +  plainly what the project values, if the problem goes against it: "Mystery is
+       2319 +  the opposite of what we want from Literate Programming!"
+       2320 +<<prose:no-made-up-stories>>
+       2321 +- Be honest about uncertainty, but only where it's real: "It may be the case
+       2322 +  that ...", "It would be nice to ...". In Future work, say how an unrelated
+       2323 +  idea came up: "This idea was discovered in the process of writing this
+       2324 +  design."
+       2325 +- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+       2326 +  full stop, a colon, or parentheses (or `---` in Org).
+       2327 +- Use bold at most once per section, for the phrase that carries its main
+       2328 +  point. Don't start a paragraph with a bold label such as "**Why:**" or
+       2329 +  "**Note:**", except for the Q and A pairs under "Open questions".
+       2330 +
+       2331 +### Sentences
+       2332 +
+       2333 +Read each sentence once, at normal speed, and check that it parses on that
+       2334 +first pass.
+       2335 +
+       2336 +<<prose:sentences>>
+       2337 +
+       2338 +### Prose or lists
+       2339 +
+       2340 +Most of a design doc is paragraphs. Use a list only for items that the reader
+       2341 +meets separately, such as use cases, the pieces of new data, or the concerns
+       2342 +that sink an alternative.
+       2343 +
+       2344 +- Introduce the list with a sentence that says something ("We just need to
+       2345 +  record two new bits of information:"), not with a label such as "Changes:".
+       2346 +<<prose:lists>>
+       2347 +
+       2348 +### What to cut
+       2349 +
+       2350 +- Background that the reader doesn't need to follow the Problem or the
+       2351 +  Solution Design.
+       2352 +- Restating code that the doc links to. Say what the reader can't see in it:
+       2353 +  why it's that way, the case it handles, or what's wrong with it.
+       2354 +- Detail that only matters once the code is written, such as every function
+       2355 +  that will gain a parameter.
+       2356 +
+       2357 +<<prose:cut>>
+       2358 +
+       2359 +### Checking a draft
+       2360 +
+       2361 +1) Read each sentence once, at normal speed. Fix the ones that don't parse on
+       2362 +   that pass, using the rules under "Sentences".
+       2363 +2) Read the doc as a reviewer who hasn't seen this code. Check that each
+       2364 +   section shows an example before it generalizes, and that each alternative
+       2365 +   ends with why it lost.
+       2366 +3) Check that every claim about the existing code has a permalink.
+       2367 +
+       2368 +### Examples
+       2369 +
+       2370 +These are real passages from Lilac's design docs, converted from Org to
+       2371 +Markdown and lightly edited to follow the rules above. Each one shows
+       2372 +something different.
+       2373 +
+       2374 +Too dense. This version is made up, to show the failure:
+       2375 +
+       2376 +```markdown
+       2377 +## Alternatives considered
+       2378 +
+       2379 +- `size` field on `GlossaryTerm`: avoids changing `OrgDoc.glossary` but
+       2380 +  forces stateful weaving (anti-pattern). Rejected.
+       2381 +```
+       2382 +
+       2383 +The real passage, which says the same thing so that a reader can follow it:
+       2384 +
+       2385 +````markdown
+       2386 +### Include a `size` field for the `GlossaryTerm` type
+       2387 +
+       2388 +Add a `size` field to encode how many cells (that follow) are part of the
+       2389 +definition of the glossary term:
+       2390 +
+       2391 +```haskell
+       2392 +data GlossaryTerm = GlossaryTerm
+       2393 +  { term :: Prose,
+       2394 +    definition :: Prose,
+       2395 +    size :: Int
+       2396 +  }
+       2397 +```
+       2398 +
+       2399 +Here the `size` is just the total number of extra cells that come after the
+       2400 +initial paragraph cell. Now we don't have to change `OrgDoc.glossary`,
+       2401 +because that can continue to store the starting cell index. Once we have
+       2402 +that, we can do a lookup inside the `GlossaryTerm` to figure out its `size`.
+       2403 +Now we have enough information to grab all glossary terms and their
+       2404 +definitions, even if their definitions go beyond just the required
+       2405 +paragraph.
+       2406 +
+       2407 +One big downside now, though, is that the weaving would have to be
+       2408 +stateful. That's because after we go past the first `GlossaryTerm` cell, we
+       2409 +still have to know whether we've finished with the glossary or not. (We need
+       2410 +to know when to put in a raw `</div>` to enclose a single glossary term.) We
+       2411 +have to keep a running counter and figure out when we've hit the `size`, in
+       2412 +order to know that we're at the end of the glossary term definition.
+       2413 +
+       2414 +Keeping state during weaving is an anti-pattern, because weaving shouldn't
+       2415 +need to be stateful. So this approach has been rejected.
+       2416 +````
+       2417 +
+       2418 +A Background that shows how things work today, then the example that breaks:
+       2419 +
+       2420 +````markdown
+       2421 +## Background
+       2422 +
+       2423 +Org mode allows defining glossary terms with the `::` syntax in list
+       2424 +elements, like this:
+       2425 +
+       2426 +```org
+       2427 +- a :: 1
+       2428 +
+       2429 +- b :: 2
+       2430 +```
+       2431 +
+       2432 +Lilac parses the above as a mixture of `ListMarker` cells and
+       2433 +`GlossaryTerm` cells. However, consider the example below:
+       2434 +
+       2435 +```org
+       2436 +- a :: 1
+       2437 +
+       2438 +  Foo
+       2439 +
+       2440 +- b :: 2
+       2441 +```
+       2442 +
+       2443 +The "Foo" paragraph will not be part of the `a` glossary term, because
+       2444 +currently we only allow a glossary term to be defined with just one
+       2445 +paragraph. For example, see the "offsets" glossary term in the Archives
+       2446 +document, which uses two paragraphs. Currently the second paragraph is left
+       2447 +out of the glossary definition.
+       2448 +````
+       2449 +
+       2450 +A Problem, from the point of view of the reader it hurts:
+       2451 +
+       2452 +```markdown
+       2453 +## Problem
+       2454 +
+       2455 +Line labels, backlinks, and footnotes are all unidirectional, when in
+       2456 +practice they should be bidirectional, so that you can start from either
+       2457 +end of the link. The lack of bidirectionality currently makes some links a
+       2458 +bit mysterious for the reader. Mystery is the opposite of what we want from
+       2459 +Literate Programming!
+       2460 +```
+       2461 +
+       2462 +A new rule, with a name, valid and invalid inputs, what it's for, and a
+       2463 +sketch of the implementation:
+       2464 +
+       2465 +````markdown
+       2466 +### Uniformity of list items that define glossary terms
+       2467 +
+       2468 +We can have a rule that says if a list level begins without a glossary
+       2469 +term, no glossary terms are allowed at that same level for the remainder of
+       2470 +that level. Conversely, if the list level begins with a glossary term, all
+       2471 +subsequent items at that level must be glossary terms.
+       2472 +
+       2473 +```
+       2474 +- x
+       2475 +
+       2476 +- a :: 1 (invalid because 'x' started above without a glossary term)
+       2477 +```
+       2478 +
+       2479 +```
+       2480 +- a
+       2481 +
+       2482 +    - x :: 0
+       2483 +
+       2484 +    - y :: 1 (OK because this is in its own level)
+       2485 +```
+       2486 +
+       2487 +Let's call this the *uniformity* rule. It's similar to the rule we already
+       2488 +have about not mixing ordered and unordered lists at the same level. The
+       2489 +point of this rule is to encourage (well, force) the user to adopt a
+       2490 +uniform style.
+       2491 +
+       2492 +In terms of implementation, we'd have to remember some state at each level.
+       2493 +Whenever we enter a new level (in `listItemNester`), we can mark it as
+       2494 +`Nothing`, which means undecided. Then when we parse the next cell, if it's
+       2495 +a glossary term we can set it to `Just True` to mean "glossary only", and
+       2496 +if it's anything else we can set it to `Just False`. This state can be a
+       2497 +single field in the existing `Level` type. Then whenever we create a new
+       2498 +list item at the same level, we can check whether the level expects the
+       2499 +item to start with a glossary term.
+       2500 +````
+       2501 +
+ 2229  2502  ## Status and lifecycle
+ 2230  2503  
+ 2231  2504  A design doc's status is one of:
+
+@@ claude/skills/design-docs/SKILL.md (2 of 2) @@
+  136   136    pick an answer and present it as settled.
+  137   137  - Show the user the draft and ask for their review before committing it.
+  138   138  
+        139 +## Writing the prose
+        140 +
+        141 +Write the doc the way you would explain the problem and its solution to a
+        142 +colleague who knows the language but has never worked on this part of the
+        143 +code. A reviewer has to judge the design from the doc alone, so the doc has
+        144 +to carry them from what exists today to what we propose, one step at a time.
+        145 +
+        146 +The most common failure is prose that is correct but too dense. It packs every
+        147 +fact into as few words as possible, by stacking clauses, parentheticals, and
+        148 +compound nouns into one sentence. The reader then has to unpack it, often by
+        149 +reading it twice. Spend the words instead. Three easy sentences are better than
+        150 +one hard one.
+        151 +
+        152 +If that makes the doc too long, cut background, not the explanation.
+        153 +
+        154 +### Showing
+        155 +
+        156 +- Show before you generalize. Open the Background with a small, concrete
+        157 +  example of how things work today, such as an input and what the code makes
+        158 +  of it. Then show the example that breaks, and point to a real instance of
+        159 +  it in the code or the docs.
+        160 +- Show the same example under the old design and the new one, so that the
+        161 +  reader can compare them. Give an example a name if you'll refer back to it.
+        162 +- Show valid and invalid inputs side by side, with the reason inline:
+        163 +  "(invalid because 'x' started above without a glossary term)".
+        164 +- Show a proposed data type as code. If it nests, annotate what each layer
+        165 +  means, with a small ASCII sketch under it.
+        166 +- Use a table to map one set of things onto another, such as HTML elements
+        167 +  onto the new markers. Include the rows that need nothing, and say why.
+        168 +
+        169 +### Pace
+        170 +
+        171 +- Give each paragraph one idea. Several short paragraphs read better than one
+        172 +  long one.
+        173 +- Say the problem from the point of view of whoever it hurts, such as the
+        174 +  reader of the output, or the user of a command: "they have to manually
+        175 +  search for the line label link in the text." Then say why it matters, in
+        176 +  one plain sentence.
+        177 +- Name each constraint as a short rule in its heading, such as "Keep IDs
+        178 +  unique", and explain it in the body. In the Solution Design, say which part
+        179 +  of the design satisfies it, and link to it.
+        180 +- Name a new idea when you introduce it, in italics, and then use the name
+        181 +  consistently: "Let's call this the *uniformity* rule." If it resembles
+        182 +  something the code already does, say so: "It's similar to the rule we
+        183 +  already have about ..."
+        184 +- Say what a rule is for: "The point of this rule is to ..."
+        185 +- Sketch the implementation in prose, in the order the code would run:
+        186 +  "Whenever we enter a new level, we can ... Then when we parse the next cell,
+        187 +  ..." Link to the functions and types it touches.
+        188 +- Answer an objection that a reader is likely to raise, and name the hard
+        189 +  part: "The tricky part is ...". If a point is still hard after you've made
+        190 +  it once, say it again in plainer words, starting with "In other words".
+        191 +
+        192 +### Alternatives
+        193 +
+        194 +- Name each alternative in its heading by what it does: "Use LCI pairs to
+        195 +  record glossary group ranges", not "Option B".
+        196 +- Describe it as if you were going to build it: what it is, a sketch of the
+        197 +  code if that helps, and what's good about it. Then turn with "However," to
+        198 +  the concrete case that breaks it, with an example if you can show one.
+        199 +- End with an explicit verdict: "so this approach has been rejected." If it
+        200 +  lost to a principle, name the principle: "Keeping state during weaving is
+        201 +  an anti-pattern".
+        202 +- If several smaller concerns add up, list them, and end with "For these
+        203 +  reasons, ...".
+        204 +
+        205 +### Voice
+        206 +
+        207 +- Write "we" for the people who work on the project. Write what we propose
+        208 +  as what we can do or want to do: "We can use ...", "we'd have to remember
+        209 +  some state at each level", "What we want is ...".
+        210 +- Describe the code at the doc's base in the present tense, with "currently"
+        211 +  where it helps. The doc is a snapshot, so this stays true.
+        212 +- Be relaxed and plain, in moderation: "Simply put", "(well, force)". Say
+        213 +  plainly what the project values, if the problem goes against it: "Mystery is
+        214 +  the opposite of what we want from Literate Programming!"
+        215 +- Never make up the user's opinions, feelings, or stories. A candid aside must
+        216 +  come from what the user said or what happened in the session.
+        217 +- Be honest about uncertainty, but only where it's real: "It may be the case
+        218 +  that ...", "It would be nice to ...". In Future work, say how an unrelated
+        219 +  idea came up: "This idea was discovered in the process of writing this
+        220 +  design."
+        221 +- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+        222 +  full stop, a colon, or parentheses (or `---` in Org).
+        223 +- Use bold at most once per section, for the phrase that carries its main
+        224 +  point. Don't start a paragraph with a bold label such as "**Why:**" or
+        225 +  "**Note:**", except for the Q and A pairs under "Open questions".
+        226 +
+        227 +### Sentences
+        228 +
+        229 +Read each sentence once, at normal speed, and check that it parses on that
+        230 +first pass.
+        231 +
+        232 +- Prefer several short sentences to one long sentence with many clauses.
+        233 +- Use at most one parenthetical per sentence, and never put one inside another.
+        234 +  Give a second aside its own sentence.
+        235 +- Keep "that" or "which" before a relative clause: "the blocks that we
+        236 +  expand", not "the blocks we expand". Use at most one relative clause per
+        237 +  sentence, and never nest them.
+        238 +- Give every verb a subject that really does it. In "The parser skips the line
+        239 +  and warns the user", the parser doesn't warn anyone, we do.
+        240 +- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+        241 +  stale"). Give it its own subject and its own sentence.
+        242 +- Unpack stacked jargon into a plain description: "the list of cells after we
+        243 +  remove the hidden blocks", not "the post-hidden-block-removal cell list".
+        244 +
+        245 +Don't overcorrect, though:
+        246 +
+        247 +- Keep a pronoun whose referent is clear, instead of repeating a long noun.
+        248 +- Keep a real sequence of steps with one subject in one sentence.
+        249 +- Don't add connectives such as "As a result" or "Therefore" that the logic
+        250 +  didn't need.
+        251 +
+        252 +### Prose or lists
+        253 +
+        254 +Most of a design doc is paragraphs. Use a list only for items that the reader
+        255 +meets separately, such as use cases, the pieces of new data, or the concerns
+        256 +that sink an alternative.
+        257 +
+        258 +- Introduce the list with a sentence that says something ("We just need to
+        259 +  record two new bits of information:"), not with a label such as "Changes:".
+        260 +- Make each item a sentence or a clause, not a fragment.
+        261 +- Don't break an explanation into a list just to make it look organized. If the
+        262 +  items lean on each other with "because", "so", or "then", write them as
+        263 +  prose.
+        264 +
+        265 +### What to cut
+        266 +
+        267 +- Background that the reader doesn't need to follow the Problem or the
+        268 +  Solution Design.
+        269 +- Restating code that the doc links to. Say what the reader can't see in it:
+        270 +  why it's that way, the case it handles, or what's wrong with it.
+        271 +- Detail that only matters once the code is written, such as every function
+        272 +  that will gain a parameter.
+        273 +
+        274 +When a draft runs long, cut whole thoughts that don't help. Don't cut the words
+        275 +that connect the thoughts that do. Never shorten a sentence by dropping its
+        276 +"because", its subject, or its example.
+        277 +
+        278 +### Checking a draft
+        279 +
+        280 +1) Read each sentence once, at normal speed. Fix the ones that don't parse on
+        281 +   that pass, using the rules under "Sentences".
+        282 +2) Read the doc as a reviewer who hasn't seen this code. Check that each
+        283 +   section shows an example before it generalizes, and that each alternative
+        284 +   ends with why it lost.
+        285 +3) Check that every claim about the existing code has a permalink.
+        286 +
+        287 +### Examples
+        288 +
+        289 +These are real passages from Lilac's design docs, converted from Org to
+        290 +Markdown and lightly edited to follow the rules above. Each one shows
+        291 +something different.
+        292 +
+        293 +Too dense. This version is made up, to show the failure:
+        294 +
+        295 +```markdown
+        296 +## Alternatives considered
+        297 +
+        298 +- `size` field on `GlossaryTerm`: avoids changing `OrgDoc.glossary` but
+        299 +  forces stateful weaving (anti-pattern). Rejected.
+        300 +```
+        301 +
+        302 +The real passage, which says the same thing so that a reader can follow it:
+        303 +
+        304 +````markdown
+        305 +### Include a `size` field for the `GlossaryTerm` type
+        306 +
+        307 +Add a `size` field to encode how many cells (that follow) are part of the
+        308 +definition of the glossary term:
+        309 +
+        310 +```haskell
+        311 +data GlossaryTerm = GlossaryTerm
+        312 +  { term :: Prose,
+        313 +    definition :: Prose,
+        314 +    size :: Int
+        315 +  }
+        316 +```
+        317 +
+        318 +Here the `size` is just the total number of extra cells that come after the
+        319 +initial paragraph cell. Now we don't have to change `OrgDoc.glossary`,
+        320 +because that can continue to store the starting cell index. Once we have
+        321 +that, we can do a lookup inside the `GlossaryTerm` to figure out its `size`.
+        322 +Now we have enough information to grab all glossary terms and their
+        323 +definitions, even if their definitions go beyond just the required
+        324 +paragraph.
+        325 +
+        326 +One big downside now, though, is that the weaving would have to be
+        327 +stateful. That's because after we go past the first `GlossaryTerm` cell, we
+        328 +still have to know whether we've finished with the glossary or not. (We need
+        329 +to know when to put in a raw `</div>` to enclose a single glossary term.) We
+        330 +have to keep a running counter and figure out when we've hit the `size`, in
+        331 +order to know that we're at the end of the glossary term definition.
+        332 +
+        333 +Keeping state during weaving is an anti-pattern, because weaving shouldn't
+        334 +need to be stateful. So this approach has been rejected.
+        335 +````
+        336 +
+        337 +A Background that shows how things work today, then the example that breaks:
+        338 +
+        339 +````markdown
+        340 +## Background
+        341 +
+        342 +Org mode allows defining glossary terms with the `::` syntax in list
+        343 +elements, like this:
+        344 +
+        345 +```org
+        346 +- a :: 1
+        347 +
+        348 +- b :: 2
+        349 +```
+        350 +
+        351 +Lilac parses the above as a mixture of `ListMarker` cells and
+        352 +`GlossaryTerm` cells. However, consider the example below:
+        353 +
+        354 +```org
+        355 +- a :: 1
+        356 +
+        357 +  Foo
+        358 +
+        359 +- b :: 2
+        360 +```
+        361 +
+        362 +The "Foo" paragraph will not be part of the `a` glossary term, because
+        363 +currently we only allow a glossary term to be defined with just one
+        364 +paragraph. For example, see the "offsets" glossary term in the Archives
+        365 +document, which uses two paragraphs. Currently the second paragraph is left
+        366 +out of the glossary definition.
+        367 +````
+        368 +
+        369 +A Problem, from the point of view of the reader it hurts:
+        370 +
+        371 +```markdown
+        372 +## Problem
+        373 +
+        374 +Line labels, backlinks, and footnotes are all unidirectional, when in
+        375 +practice they should be bidirectional, so that you can start from either
+        376 +end of the link. The lack of bidirectionality currently makes some links a
+        377 +bit mysterious for the reader. Mystery is the opposite of what we want from
+        378 +Literate Programming!
+        379 +```
+        380 +
+        381 +A new rule, with a name, valid and invalid inputs, what it's for, and a
+        382 +sketch of the implementation:
+        383 +
+        384 +````markdown
+        385 +### Uniformity of list items that define glossary terms
+        386 +
+        387 +We can have a rule that says if a list level begins without a glossary
+        388 +term, no glossary terms are allowed at that same level for the remainder of
+        389 +that level. Conversely, if the list level begins with a glossary term, all
+        390 +subsequent items at that level must be glossary terms.
+        391 +
+        392 +```
+        393 +- x
+        394 +
+        395 +- a :: 1 (invalid because 'x' started above without a glossary term)
+        396 +```
+        397 +
+        398 +```
+        399 +- a
+        400 +
+        401 +    - x :: 0
+        402 +
+        403 +    - y :: 1 (OK because this is in its own level)
+        404 +```
+        405 +
+        406 +Let's call this the *uniformity* rule. It's similar to the rule we already
+        407 +have about not mixing ordered and unordered lists at the same level. The
+        408 +point of this rule is to encourage (well, force) the user to adopt a
+        409 +uniform style.
+        410 +
+        411 +In terms of implementation, we'd have to remember some state at each level.
+        412 +Whenever we enter a new level (in `listItemNester`), we can mark it as
+        413 +`Nothing`, which means undecided. Then when we parse the next cell, if it's
+        414 +a glossary term we can set it to `Just True` to mean "glossary only", and
+        415 +if it's anything else we can set it to `Just False`. This state can be a
+        416 +single field in the existing `Level` type. Then whenever we create a new
+        417 +list item at the same level, we can check whether the level expects the
+        418 +item to start with a glossary term.
+        419 +````
+        420 +
+  139   421  ## Status and lifecycle
+  140   422  
+  141   423  A design doc's status is one of:
+
+@@ doc/claude.org (4 of 4) @@
+  247   247  :ID:       96d8559c-51e5-4599-9ea4-c64e800b6935
+  248   248  :END:
+  249   249  
+  250       -Several of the skills below have Claude write prose for people to read,
+  251       -such as commit messages and the prose in Lilac documents. Each of these
+        250 +Several of the skills below have Claude write prose for people to read:
+        251 +commit messages, the prose in Lilac documents, and design docs. Each of these
+  252   252  skills has its own style guide, because each kind of writing has its own
+  253       -habits. A commit message starts from the kind of change, and the prose in a
+  254       -Lilac document walks through the code in the order that the reader meets
+  255       -it. But some rules are the same for all of them, such as how to keep a
+  256       -sentence easy to parse. Those rules are
+        253 +habits. A commit message starts from the kind of change, and a design doc
+        254 +shows an example before it generalizes. But some rules are the same for all
+        255 +of them, such as how to keep a sentence easy to parse. Those rules are
+  257   256  written once here, and each skill pulls them in with a Noweb reference.
+  258   257  
+  259   258  We could have put these rules in a skill of their own instead. But a skill
+
+commit 3 of 3: b5b591d
+    1  claude: add a style guide for prose to the living docs skill
+    2  
+    3  The living docs skill said what each doc holds, but nothing about how
+    4  its prose should read. It was the last of our skills that write prose
+    5  for people without a style guide.
+    6  
+    7  Add a "Writing the prose" section, built on the rules that the skills
+    8  share. What it adds is specific to living docs: readers look up one
+    9  entry at a time, so each claim gets its own sentence and link, says why
+   10  it matters, and uses the code's names. The voice is plainer than in a
+   11  commit message or a design doc, and the history of the code stays out.
+   12  
+   13  The section only covers what a refresh writes or rewrites, so that it
+   14  doesn't become a reason to reword true claims and grow the diff.
+   15  
+   16  We have no living docs from before Claude, so the dense example is made
+   17  up. It avoids the kv store of the skills' tests, so that it doesn't give
+   18  away what the tests look for.
+   19  
+   20  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   21  Reviewed-by: Linus Arver <linus@ucla.edu>
+   22  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+  248   248  :END:
+  249   249  
+  250   250  Several of the skills below have Claude write prose for people to read:
+  251       -commit messages, the prose in Lilac documents, and design docs. Each of these
+        251 +commit messages, the prose in Lilac documents, design docs, and living docs.
+        252 +Each of these
+  252   253  skills has its own style guide, because each kind of writing has its own
+  253   254  habits. A commit message starts from the kind of change, and a design doc
+  254   255  shows an example before it generalizes. But some rules are the same for all
+
+@@ doc/claude.org @@
+ 2648  2649  refresh that rewrote the invariant to match would hide a bug, so it reports
+ 2649  2650  the bug to us instead.
+ 2650  2651  
+       2652 +The skill's section on writing the prose builds on the [[id:96d8559c-51e5-4599-9ea4-c64e800b6935][rules shared]] with the
+       2653 +other skills that write prose, and adds what is different about living docs.
+       2654 +A reader comes to them to look something up, usually one entry, so each claim
+       2655 +has to stand on its own, and each claim gets its own sentence and link, so
+       2656 +that a refresh can change one without touching the rest. They describe the
+       2657 +code as it is, so the history and the relaxed asides of a commit message stay
+       2658 +out. We have no living docs from before Claude to learn from, so the first
+       2659 +example is made up. It is about session IDs, not the ~kv~ store that the
+       2660 +skills are tested on below, so that it doesn't give away what the tests
+       2661 +look for. The second is adapted from Lilac's own documents.
+       2662 +
+       2663 +The section only applies to what a refresh writes or rewrites. A refresh
+       2664 +that reworded true claims for style would make its diff harder to review,
+       2665 +which is the opposite of what we want.
+       2666 +
+ 2651  2667  #+header: :tangle claude/skills/fresh-living-docs/SKILL.md
+ 2652  2668  #+begin_src markdown
+ 2653  2669  ---
+
+@@ doc/claude.org @@
+ 2814  2830  a link to the identifier that implements it. Note where the code's name
+ 2815  2831  differs from the domain's.
+ 2816  2832  
+       2833 +## Writing the prose
+       2834 +
+       2835 +Write each claim the way you would explain that part of the code to a
+       2836 +colleague who is reviewing a change to it. They know the language, but not
+       2837 +this code, and they come to the doc to check whether the change breaks
+       2838 +something. Most of them jump straight to one section, or to one entry, so
+       2839 +each entry has to make sense on its own.
+       2840 +
+       2841 +<<prose:too-dense>>
+       2842 +
+       2843 +These rules are for the claims that you write or rewrite. They are not a
+       2844 +reason to reword a claim that is still true, because a refresh keeps its diff
+       2845 +small (see "Refreshing the docs").
+       2846 +
+       2847 +### Claims
+       2848 +
+       2849 +- Make one claim per sentence, with its own link, so that a refresh can
+       2850 +  check it, and change it, without touching its neighbors.
+       2851 +- Say why it matters. For an invariant or a sharp edge, name what goes wrong
+       2852 +  if someone breaks it: "We never log a session ID, because anyone who can
+       2853 +  read the log could take over that session." For a convention, say when to
+       2854 +  use it.
+       2855 +- Name things the way the code does, and use a term from the glossary the
+       2856 +  same way every time. Don't switch to a synonym for variety, because a
+       2857 +  reader will take it for a different thing.
+       2858 +- Describe the code as it is, in the present tense. Don't write "now", "no
+       2859 +  longer", "new", or "currently". The story of a change belongs in its
+       2860 +  commit message or design doc.
+       2861 +- State only what you've checked in the code. Don't hedge a claim to cover
+       2862 +  for not checking it. Read the code, or leave the claim out.
+       2863 +- Show a flow as a numbered path through the pieces, with one step per item,
+       2864 +  and say why a step is there if a reader wouldn't guess it.
+       2865 +
+       2866 +### Voice
+       2867 +
+       2868 +- Write "we" for the people who work on the project, and "you" for the
+       2869 +  reader.
+       2870 +- Be plain. These docs are for looking things up, so keep the relaxed asides
+       2871 +  of a commit message or a design doc out of them.
+       2872 +<<prose:no-made-up-stories>>
+       2873 +- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+       2874 +  full stop, a colon, or parentheses (or `---` in Org).
+       2875 +
+       2876 +### Sentences
+       2877 +
+       2878 +Read each sentence once, at normal speed, and check that it parses on that
+       2879 +first pass.
+       2880 +
+       2881 +<<prose:sentences>>
+       2882 +
+       2883 +### Prose or lists
+       2884 +
+       2885 +Most entries are a sentence or two under a heading or a list item, so lists
+       2886 +are more common here than in other prose. Use them for entries that the
+       2887 +reader meets separately, such as invariants, terms, or the steps of a flow.
+       2888 +
+       2889 +- Introduce a list inside a section with a sentence that says something
+       2890 +  ("Each request goes through three pieces:"), not with a label such as
+       2891 +  "Steps:".
+       2892 +<<prose:lists>>
+       2893 +
+       2894 +### What to cut
+       2895 +
+       2896 +- Detail that a reviewer wouldn't need in order to notice a broken change.
+       2897 +  Leave it to the code.
+       2898 +- Restating the code that a claim links to. Say what the reader can't see
+       2899 +  in it: its reason, the case it handles, or the trap it hides.
+       2900 +- History, and plans for the code.
+       2901 +
+       2902 +<<prose:cut>>
+       2903 +
+       2904 +### Examples
+       2905 +
+       2906 +These examples leave out the links that real entries would have.
+       2907 +
+       2908 +Too dense. This entry is made up, to show the failure:
+       2909 +
+       2910 +```markdown
+       2911 +- Session IDs: 128-bit, CSPRNG (`new_session_id`); never logged raw
+       2912 +  (`redact` in `log_request`, not `log_error`).
+       2913 +```
+       2914 +
+       2915 +The same entry, written so that a reader can follow it:
+       2916 +
+       2917 +```markdown
+       2918 +- A session ID is 128 random bits from the system's secure random number
+       2919 +  generator (`new_session_id`), because anyone who can guess one can take
+       2920 +  over that session.
+       2921 +- We never log a session ID as it is, for the same reason. `log_request`
+       2922 +  passes it through `redact`, but `log_error` doesn't, so an error message
+       2923 +  must never include one.
+       2924 +```
+       2925 +
+       2926 +A flow, adapted from Lilac's own documents, where each step is one item
+       2927 +and the step that a reader might not expect says why it's there:
+       2928 +
+       2929 +```markdown
+       2930 +Tangling has three steps:
+       2931 +
+       2932 +1) Find every block that has a `:tangle` header. We call these *root
+       2933 +   blocks*.
+       2934 +2) Expand the Noweb references in each root block, until none are left.
+       2935 +3) Write each file to disk, but only if it differs from what's on the disk
+       2936 +   already. Otherwise its modification time would change, and Make, which
+       2937 +   uses those times to decide what to rebuild, would rebuild it for nothing.
+       2938 +```
+       2939 +
+ 2817  2940  ## Creating the docs
+ 2818  2941  
+ 2819  2942  When a doc doesn't exist yet, read the code and write it from scratch, with
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+  162   162  a link to the identifier that implements it. Note where the code's name
+  163   163  differs from the domain's.
+  164   164  
+        165 +## Writing the prose
+        166 +
+        167 +Write each claim the way you would explain that part of the code to a
+        168 +colleague who is reviewing a change to it. They know the language, but not
+        169 +this code, and they come to the doc to check whether the change breaks
+        170 +something. Most of them jump straight to one section, or to one entry, so
+        171 +each entry has to make sense on its own.
+        172 +
+        173 +The most common failure is prose that is correct but too dense. It packs every
+        174 +fact into as few words as possible, by stacking clauses, parentheticals, and
+        175 +compound nouns into one sentence. The reader then has to unpack it, often by
+        176 +reading it twice. Spend the words instead. Three easy sentences are better than
+        177 +one hard one.
+        178 +
+        179 +These rules are for the claims that you write or rewrite. They are not a
+        180 +reason to reword a claim that is still true, because a refresh keeps its diff
+        181 +small (see "Refreshing the docs").
+        182 +
+        183 +### Claims
+        184 +
+        185 +- Make one claim per sentence, with its own link, so that a refresh can
+        186 +  check it, and change it, without touching its neighbors.
+        187 +- Say why it matters. For an invariant or a sharp edge, name what goes wrong
+        188 +  if someone breaks it: "We never log a session ID, because anyone who can
+        189 +  read the log could take over that session." For a convention, say when to
+        190 +  use it.
+        191 +- Name things the way the code does, and use a term from the glossary the
+        192 +  same way every time. Don't switch to a synonym for variety, because a
+        193 +  reader will take it for a different thing.
+        194 +- Describe the code as it is, in the present tense. Don't write "now", "no
+        195 +  longer", "new", or "currently". The story of a change belongs in its
+        196 +  commit message or design doc.
+        197 +- State only what you've checked in the code. Don't hedge a claim to cover
+        198 +  for not checking it. Read the code, or leave the claim out.
+        199 +- Show a flow as a numbered path through the pieces, with one step per item,
+        200 +  and say why a step is there if a reader wouldn't guess it.
+        201 +
+        202 +### Voice
+        203 +
+        204 +- Write "we" for the people who work on the project, and "you" for the
+        205 +  reader.
+        206 +- Be plain. These docs are for looking things up, so keep the relaxed asides
+        207 +  of a commit message or a design doc out of them.
+        208 +- Never make up the user's opinions, feelings, or stories. A candid aside must
+        209 +  come from what the user said or what happened in the session.
+        210 +- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+        211 +  full stop, a colon, or parentheses (or `---` in Org).
+        212 +
+        213 +### Sentences
+        214 +
+        215 +Read each sentence once, at normal speed, and check that it parses on that
+        216 +first pass.
+        217 +
+        218 +- Prefer several short sentences to one long sentence with many clauses.
+        219 +- Use at most one parenthetical per sentence, and never put one inside another.
+        220 +  Give a second aside its own sentence.
+        221 +- Keep "that" or "which" before a relative clause: "the blocks that we
+        222 +  expand", not "the blocks we expand". Use at most one relative clause per
+        223 +  sentence, and never nest them.
+        224 +- Give every verb a subject that really does it. In "The parser skips the line
+        225 +  and warns the user", the parser doesn't warn anyone, we do.
+        226 +- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+        227 +  stale"). Give it its own subject and its own sentence.
+        228 +- Unpack stacked jargon into a plain description: "the list of cells after we
+        229 +  remove the hidden blocks", not "the post-hidden-block-removal cell list".
+        230 +
+        231 +Don't overcorrect, though:
+        232 +
+        233 +- Keep a pronoun whose referent is clear, instead of repeating a long noun.
+        234 +- Keep a real sequence of steps with one subject in one sentence.
+        235 +- Don't add connectives such as "As a result" or "Therefore" that the logic
+        236 +  didn't need.
+        237 +
+        238 +### Prose or lists
+        239 +
+        240 +Most entries are a sentence or two under a heading or a list item, so lists
+        241 +are more common here than in other prose. Use them for entries that the
+        242 +reader meets separately, such as invariants, terms, or the steps of a flow.
+        243 +
+        244 +- Introduce a list inside a section with a sentence that says something
+        245 +  ("Each request goes through three pieces:"), not with a label such as
+        246 +  "Steps:".
+        247 +- Make each item a sentence or a clause, not a fragment.
+        248 +- Don't break an explanation into a list just to make it look organized. If the
+        249 +  items lean on each other with "because", "so", or "then", write them as
+        250 +  prose.
+        251 +
+        252 +### What to cut
+        253 +
+        254 +- Detail that a reviewer wouldn't need in order to notice a broken change.
+        255 +  Leave it to the code.
+        256 +- Restating the code that a claim links to. Say what the reader can't see
+        257 +  in it: its reason, the case it handles, or the trap it hides.
+        258 +- History, and plans for the code.
+        259 +
+        260 +When a draft runs long, cut whole thoughts that don't help. Don't cut the words
+        261 +that connect the thoughts that do. Never shorten a sentence by dropping its
+        262 +"because", its subject, or its example.
+        263 +
+        264 +### Examples
+        265 +
+        266 +These examples leave out the links that real entries would have.
+        267 +
+        268 +Too dense. This entry is made up, to show the failure:
+        269 +
+        270 +```markdown
+        271 +- Session IDs: 128-bit, CSPRNG (`new_session_id`); never logged raw
+        272 +  (`redact` in `log_request`, not `log_error`).
+        273 +```
+        274 +
+        275 +The same entry, written so that a reader can follow it:
+        276 +
+        277 +```markdown
+        278 +- A session ID is 128 random bits from the system's secure random number
+        279 +  generator (`new_session_id`), because anyone who can guess one can take
+        280 +  over that session.
+        281 +- We never log a session ID as it is, for the same reason. `log_request`
+        282 +  passes it through `redact`, but `log_error` doesn't, so an error message
+        283 +  must never include one.
+        284 +```
+        285 +
+        286 +A flow, adapted from Lilac's own documents, where each step is one item
+        287 +and the step that a reader might not expect says why it's there:
+        288 +
+        289 +```markdown
+        290 +Tangling has three steps:
+        291 +
+        292 +1) Find every block that has a `:tangle` header. We call these *root
+        293 +   blocks*.
+        294 +2) Expand the Noweb references in each root block, until none are left.
+        295 +3) Write each file to disk, but only if it differs from what's on the disk
+        296 +   already. Otherwise its modification time would change, and Make, which
+        297 +   uses those times to decide what to rebuild, would rebuild it for nothing.
+        298 +```
+        299 +
+  165   300  ## Creating the docs
+  166   301  
+  167   302  When a doc doesn't exist yet, read the code and write it from scratch, with
