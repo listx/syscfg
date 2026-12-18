@@ -1,0 +1,97 @@
+From 330e673cfb4e041ca6278e07b314a4616b52808c Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 04:55:42 +0000
+Subject: [PATCH] claude: keep release notes out of series
+
+Nothing stopped a session working on a series from editing a repo's
+release notes, and Lilac's own release-notes skill even asks for an
+entry per change. Entries written per series conflict, because series
+merge in any order, and they describe changes that may be reworked or
+dropped before the release.
+
+Add a rule to the user instructions, which every session loads, that a
+series never touches the release notes, whatever a repo's own skills
+say. The notes are written only when preparing a release, from the
+commits since the last one. Keep the rule apart from the living docs,
+which describe the code for us rather than what changed for users.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org   | 22 ++++++++++++++++++++++
+ claude/CLAUDE.md | 10 ++++++++++
+ 2 files changed, 32 insertions(+)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 9169b952..5f0751c6 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -121,10 +121,22 @@ The skill's [[check-docs.bb][check script]] lists those changes. The docs belong
+ Claude leaves them alone during other work, apart from the minimal edits that
+ the skill allows. Claude also checks its own changes against the invariants
+ that they touch, and does the same when it reviews someone else's change, since
+ an invariant is a list of things a reviewer should look for.
+ 
++Release notes are kept apart from the living docs, though both get updated
++outside series. The living docs describe the code as it is now, for us and for
++Claude. The release notes tell users what changed between two releases. They are
++written once per release, when we draft them from the history since the last
++tag, so a series has no reason to touch them. If it did, entries written for
++each series would conflict in the same way as broad edits to the living docs,
++because series merge in any order. They would also describe changes that might
++be reworked or dropped before the release. So this rule also overrides a repo's
++own skill that tells Claude to add an entry for each change. The commit
++messages, and the cover letters that ~ddx merge~ copies into merge commits,
++already record everything the drafting needs.
++
+ #+header: :tangle claude/CLAUDE.md
+ #+begin_src markdown
+ # One Claude session per repo
+ 
+ Each repo has at most one Claude Code session that owns it. Other sessions send
+@@ -214,10 +226,20 @@ of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
+   `fresh-living-docs` skill). If your change makes a claim in them wrong,
+   list it in the series' cover letter instead (see the `ddx-series` skill).
+ - Before committing a change to code that an invariant links to, check that
+   the invariant still holds, and run its test if it has one. When reviewing
+   someone else's change, do the same, and report any invariant that it breaks.
++
++# Release notes
++
++Some repos keep release notes, such as `release-notes.org`, `CHANGELOG.md`,
++`NEWS`, or a `relnotes/` directory. Never change them as part of a series,
++even if a repo's own instructions or skills say to add an entry for each
++change. Write them only when the user asks you to prepare a release, from the
++commits since the last release. If your change is something users would
++notice, say so in the commit message, so that whoever drafts the notes can
++find it there.
+ #+end_src
+ 
+ * Skills
+ 
+ ** Literate programming with Lilac
+diff --git a/claude/CLAUDE.md b/claude/CLAUDE.md
+index 4305541d..0d55f41c 100644
+--- a/claude/CLAUDE.md
++++ b/claude/CLAUDE.md
+@@ -87,5 +87,15 @@ of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
+   `fresh-living-docs` skill). If your change makes a claim in them wrong,
+   list it in the series' cover letter instead (see the `ddx-series` skill).
+ - Before committing a change to code that an invariant links to, check that
+   the invariant still holds, and run its test if it has one. When reviewing
+   someone else's change, do the same, and report any invariant that it breaks.
++
++# Release notes
++
++Some repos keep release notes, such as `release-notes.org`, `CHANGELOG.md`,
++`NEWS`, or a `relnotes/` directory. Never change them as part of a series,
++even if a repo's own instructions or skills say to add an entry for each
++change. Write them only when the user asks you to prepare a release, from the
++commits since the last release. If your change is something users would
++notice, say so in the commit message, so that whoever drafts the notes can
++find it there.
+
+base-commit: 6b3f87528dd4c12c624c5c8a54aa2ebf0841d385
+-- 
+2.56.1
+

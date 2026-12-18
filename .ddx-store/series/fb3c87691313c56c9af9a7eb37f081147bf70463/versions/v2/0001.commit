@@ -1,0 +1,21 @@
+tree d54086db7c5db660a83c34a104104583405f1e43
+parent 6b3f87528dd4c12c624c5c8a54aa2ebf0841d385
+author Linus Arver <linus@ucla.edu> 1797569742 +0000
+committer Linus Arver <linus@ucla.edu> 1797569742 +0000
+
+claude: keep release notes out of series
+
+Nothing stopped a session working on a series from editing a repo's
+release notes, and Lilac's own release-notes skill even asks for an
+entry per change. Entries written per series conflict, because series
+merge in any order, and they describe changes that may be reworked or
+dropped before the release.
+
+Add a rule to the user instructions, which every session loads, that a
+series never touches the release notes, whatever a repo's own skills
+say. The notes are written only when preparing a release, from the
+commits since the last one. Keep the rule apart from the living docs,
+which describe the code for us rather than what changed for users.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

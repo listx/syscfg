@@ -1,0 +1,121 @@
+From 6d6e56e38c48e75e812ee5002792edb6f5083998 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 15:55:58 +1100
+Subject: [PATCH] claude: draft release-note entries in ddx cover letters
+
+Whoever drafts a release's notes reads the merge commits since the last
+release, and has to work out from them which changes users would notice,
+although each series' author already knew.
+
+Have a cover letter end with a "Release notes:" draft entry when the
+series changes something users would notice. ddx merge copies it into
+the merge commit, where the drafting finds it. Unlike the living-docs
+list, leave it out when there is nothing to say, since most series
+change nothing users see.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                    | 21 ++++++++++++++++++++-
+ claude/skills/ddx-series/SKILL.md | 12 +++++++++++-
+ 2 files changed, 31 insertions(+), 2 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 5f0751c6..50bc8ce4 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1114,10 +1114,19 @@ in them it breaks. So the cover letter lists those claims, and the refresh after
+ the merge reads them along with the commit messages. The list includes any
+ minimal edit that the series does make to a doc, so that the refresh checks it.
+ This also puts the list in front of the reviewer, who can catch a doc that the
+ author forgot.
+ 
++The release notes get the same kind of help, for the same reason. A series
++never edits them (see the [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]]), but whoever drafts them for a
++release reads the merge commits since the last one. So when a series changes
++something users would notice, its cover letter says so in a line or two that
++can become a draft entry. Unlike the list of living docs, this one is left out
++when there's nothing to say, because most series in a repo with release notes
++change nothing that users see, and a ~none~ line in each of them would help no
++one.
++
+ #+header: :tangle claude/skills/ddx-series/SKILL.md
+ #+begin_src markdown
+ ---
+ name: ddx-series
+ description: >-
+@@ -1193,11 +1202,12 @@ Cover these in order, skipping any that don't apply:
+    optional. "[patch 2] is the interesting one; [patch 1] is a cleanup that it
+    needs."
+ 4) What the series leaves out on purpose, and the follow-ups it suggests, one
+    plain sentence each.
+ 5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
+-   that the series makes wrong or incomplete, just before the commit list.
++   that the series makes wrong or incomplete, near the end, before the
++   commit list.
+    Give one line per claim, naming the doc:
+ 
+        Living docs:
+          architecture: sync now depends on cache ([patch 3])
+          glossary: new term "fetch window" ([patch 2])
+@@ -1207,10 +1217,19 @@ Cover these in order, skipping any that don't apply:
+    starts from this list after the merge, except for a minimal edit that
+    the series can't do without (see "Rules for both" in the
+    `fresh-living-docs` skill). List such an edit here too. Keep the list
+    current in later versions. A series of one commit that affects a living
+    doc still needs a cover letter, for this list.
++6) In a repo with release notes, if the series changes something users
++   would notice, a draft of its entry, just before the commit list:
++
++       Release notes:
++         Add a --dry-run option to sync ([patch 2])
++
++   Leave this out when users would notice nothing. Don't edit the release
++   notes themselves; they're written when preparing a release, from these
++   drafts and the commit messages.
+ 
+ In a long series, group the commits by their role and give each group a
+ sentence, instead of giving each commit one. Such a note can also go in the
+ commit list, indented under the group it describes.
+ 
+diff --git a/claude/skills/ddx-series/SKILL.md b/claude/skills/ddx-series/SKILL.md
+index 3380a589..d2a3b4b9 100644
+--- a/claude/skills/ddx-series/SKILL.md
++++ b/claude/skills/ddx-series/SKILL.md
+@@ -73,11 +73,12 @@ Cover these in order, skipping any that don't apply:
+    optional. "[patch 2] is the interesting one; [patch 1] is a cleanup that it
+    needs."
+ 4) What the series leaves out on purpose, and the follow-ups it suggests, one
+    plain sentence each.
+ 5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
+-   that the series makes wrong or incomplete, just before the commit list.
++   that the series makes wrong or incomplete, near the end, before the
++   commit list.
+    Give one line per claim, naming the doc:
+ 
+        Living docs:
+          architecture: sync now depends on cache ([patch 3])
+          glossary: new term "fetch window" ([patch 2])
+@@ -87,10 +88,19 @@ Cover these in order, skipping any that don't apply:
+    starts from this list after the merge, except for a minimal edit that
+    the series can't do without (see "Rules for both" in the
+    `fresh-living-docs` skill). List such an edit here too. Keep the list
+    current in later versions. A series of one commit that affects a living
+    doc still needs a cover letter, for this list.
++6) In a repo with release notes, if the series changes something users
++   would notice, a draft of its entry, just before the commit list:
++
++       Release notes:
++         Add a --dry-run option to sync ([patch 2])
++
++   Leave this out when users would notice nothing. Don't edit the release
++   notes themselves; they're written when preparing a release, from these
++   drafts and the commit messages.
+ 
+ In a long series, group the commits by their role and give each group a
+ sentence, instead of giving each commit one. Such a note can also go in the
+ commit list, indented under the group it describes.
+ 
+-- 
+2.56.1
+

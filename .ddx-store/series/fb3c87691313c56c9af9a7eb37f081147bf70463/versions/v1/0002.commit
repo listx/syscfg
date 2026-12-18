@@ -1,0 +1,20 @@
+tree 45fd9becace991476aa941015d9a46f0a2027f13
+parent 3f06c388cef2ef010658c7ef63dcfcdd125c4900
+author Linus Arver <linus@ucla.edu> 1797569758 +1100
+committer Linus Arver <linus@ucla.edu> 1797569758 +1100
+change-id nynmmtxnkonvokonypnkoxoqqvzoknqp
+
+claude: draft release-note entries in ddx cover letters
+
+Whoever drafts a release's notes reads the merge commits since the last
+release, and has to work out from them which changes users would notice,
+although each series' author already knew.
+
+Have a cover letter end with a "Release notes:" draft entry when the
+series changes something users would notice. ddx merge copies it into
+the merge commit, where the drafting finds it. Unlike the living-docs
+list, leave it out when there is nothing to say, since most series
+change nothing users see.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,258 @@
+series fb3c87691313c56c9af9a7eb37f081147bf70463
+author noreply@anthropic.com
+
+v1 on 6b3f875
+  cover letter:
+    claude: keep release notes out of series
+    
+    Nothing in our skills said anything about release notes, so a session
+    working on a series could edit them, and Lilac's own release-notes
+    skill even asks it to, once per change. We want the notes written only
+    when preparing a release, outside any series.
+    
+    [patch 1] is what this series is for: a rule in the user instructions,
+    kept apart from the living-docs rules, since the two serve different
+    readers. [patch 2] is optional. It gives the person drafting the notes
+    a head start, through draft entries in cover letters that ddx merge
+    copies into merge commits.
+    
+    The series leaves Lilac's release-notes skill alone, because the
+    session that owns that repo should change it. It has been asked to.
+    
+    Living docs: none affected
+    
+      [patch 1] claude: keep release notes out of series
+      [patch 2] claude: draft release-note entries in ddx cover letters
+  1 3f06c38
+  2 6d6e56e
+
+v2 on 6b3f875
+  cover letter:
+    claude: keep release notes out of series
+    
+    Nothing in our skills said anything about release notes, so a session
+    working on a series could edit them, and Lilac's own release-notes
+    skill even asks it to, once per change. We want the notes written only
+    when preparing a release, outside any series.
+    
+    [patch 1] is what this series is for: a rule in the user instructions,
+    kept apart from the living-docs rules, since the two serve different
+    readers. [patch 2] is optional. It gives the person drafting the notes
+    a head start, through draft entries in cover letters that ddx merge
+    copies into merge commits.
+    
+    The series leaves Lilac's release-notes skill alone, because the
+    session that owns that repo should change it. It has been asked to.
+    
+    Living docs: none affected
+    
+      [patch 1] claude: keep release notes out of series
+      [patch 2] claude: draft release-note entries in ddx cover letters
+    
+    v2 adds the trailers given on v1.
+  1 330e673
+  2 73bf04f
+
+verdicts
+  v1 1:3f06c38 message: good from linus@ucla.edu
+  v1 1:3f06c38 entry 1: good from linus@ucla.edu
+  v1 1:3f06c38 entry 2: good from linus@ucla.edu
+  v1 1:3f06c38 entry 3: good from linus@ucla.edu
+  v1 2:6d6e56e message: good from linus@ucla.edu
+  v1 2:6d6e56e entry 1: good from linus@ucla.edu
+  v1 2:6d6e56e entry 3: good from linus@ucla.edu
+  v1 2:6d6e56e entry 4: good from linus@ucla.edu
+  v1 2:6d6e56e entry 5: good from linus@ucla.edu
+  v1 2:6d6e56e entry 6: good from linus@ucla.edu
+  v1 2:6d6e56e: Reviewed-by from linus@ucla.edu
+
+v2 of fb3c876, by noreply@anthropic.com
+
+cover letter
+    1  claude: keep release notes out of series
+    2  
+    3  Nothing in our skills said anything about release notes, so a session
+    4  working on a series could edit them, and Lilac's own release-notes
+    5  skill even asks it to, once per change. We want the notes written only
+    6  when preparing a release, outside any series.
+    7  
+    8  [patch 1] is what this series is for: a rule in the user instructions,
+    9  kept apart from the living-docs rules, since the two serve different
+   10  readers. [patch 2] is optional. It gives the person drafting the notes
+   11  a head start, through draft entries in cover letters that ddx merge
+   12  copies into merge commits.
+   13  
+   14  The series leaves Lilac's release-notes skill alone, because the
+   15  session that owns that repo should change it. It has been asked to.
+   16  
+   17  Living docs: none affected
+   18  
+   19    [patch 1] claude: keep release notes out of series
+   20    [patch 2] claude: draft release-note entries in ddx cover letters
+   21  
+   22  v2 adds the trailers given on v1.
+
+commit 1 of 2: 330e673
+    1  claude: keep release notes out of series
+    2  
+    3  Nothing stopped a session working on a series from editing a repo's
+    4  release notes, and Lilac's own release-notes skill even asks for an
+    5  entry per change. Entries written per series conflict, because series
+    6  merge in any order, and they describe changes that may be reworked or
+    7  dropped before the release.
+    8  
+    9  Add a rule to the user instructions, which every session loads, that a
+   10  series never touches the release notes, whatever a repo's own skills
+   11  say. The notes are written only when preparing a release, from the
+   12  commits since the last one. Keep the rule apart from the living docs,
+   13  which describe the code for us rather than what changed for users.
+   14  
+   15  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   16  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+  123   123  that they touch, and does the same when it reviews someone else's change, since
+  124   124  an invariant is a list of things a reviewer should look for.
+  125   125  
+        126 +Release notes are kept apart from the living docs, though both get updated
+        127 +outside series. The living docs describe the code as it is now, for us and for
+        128 +Claude. The release notes tell users what changed between two releases. They are
+        129 +written once per release, when we draft them from the history since the last
+        130 +tag, so a series has no reason to touch them. If it did, entries written for
+        131 +each series would conflict in the same way as broad edits to the living docs,
+        132 +because series merge in any order. They would also describe changes that might
+        133 +be reworked or dropped before the release. So this rule also overrides a repo's
+        134 +own skill that tells Claude to add an entry for each change. The commit
+        135 +messages, and the cover letters that ~ddx merge~ copies into merge commits,
+        136 +already record everything the drafting needs.
+        137 +
+  126   138  #+header: :tangle claude/CLAUDE.md
+  127   139  #+begin_src markdown
+  128   140  # One Claude session per repo
+
+@@ doc/claude.org @@
+  216   228  - Before committing a change to code that an invariant links to, check that
+  217   229    the invariant still holds, and run its test if it has one. When reviewing
+  218   230    someone else's change, do the same, and report any invariant that it breaks.
+        231 +
+        232 +# Release notes
+        233 +
+        234 +Some repos keep release notes, such as `release-notes.org`, `CHANGELOG.md`,
+        235 +`NEWS`, or a `relnotes/` directory. Never change them as part of a series,
+        236 +even if a repo's own instructions or skills say to add an entry for each
+        237 +change. Write them only when the user asks you to prepare a release, from the
+        238 +commits since the last release. If your change is something users would
+        239 +notice, say so in the commit message, so that whoever drafts the notes can
+        240 +find it there.
+  219   241  #+end_src
+  220   242  
+  221   243  * Skills
+
+@@ claude/CLAUDE.md @@
+   89    89  - Before committing a change to code that an invariant links to, check that
+   90    90    the invariant still holds, and run its test if it has one. When reviewing
+   91    91    someone else's change, do the same, and report any invariant that it breaks.
+         92 +
+         93 +# Release notes
+         94 +
+         95 +Some repos keep release notes, such as `release-notes.org`, `CHANGELOG.md`,
+         96 +`NEWS`, or a `relnotes/` directory. Never change them as part of a series,
+         97 +even if a repo's own instructions or skills say to add an entry for each
+         98 +change. Write them only when the user asks you to prepare a release, from the
+         99 +commits since the last release. If your change is something users would
+        100 +notice, say so in the commit message, so that whoever drafts the notes can
+        101 +find it there.
+
+commit 2 of 2: 73bf04f
+    1  claude: draft release-note entries in ddx cover letters
+    2  
+    3  Whoever drafts a release's notes reads the merge commits since the last
+    4  release, and has to work out from them which changes users would notice,
+    5  although each series' author already knew.
+    6  
+    7  Have a cover letter end with a "Release notes:" draft entry when the
+    8  series changes something users would notice. ddx merge copies it into
+    9  the merge commit, where the drafting finds it. Unlike the living-docs
+   10  list, leave it out when there is nothing to say, since most series
+   11  change nothing users see.
+   12  
+   13  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   14  Reviewed-by: Linus Arver <linus@ucla.edu>
+   15  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 3) @@
+ 1116  1116  This also puts the list in front of the reviewer, who can catch a doc that the
+ 1117  1117  author forgot.
+ 1118  1118  
+       1119 +The release notes get the same kind of help, for the same reason. A series
+       1120 +never edits them (see the [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]]), but whoever drafts them for a
+       1121 +release reads the merge commits since the last one. So when a series changes
+       1122 +something users would notice, its cover letter says so in a line or two that
+       1123 +can become a draft entry. Unlike the list of living docs, this one is left out
+       1124 +when there's nothing to say, because most series in a repo with release notes
+       1125 +change nothing that users see, and a ~none~ line in each of them would help no
+       1126 +one.
+       1127 +
+ 1119  1128  #+header: :tangle claude/skills/ddx-series/SKILL.md
+ 1120  1129  #+begin_src markdown
+ 1121  1130  ---
+
+The only change in meaning to item 5 is where its list goes: "near the
+end" instead of "just before the commit list", since item 6 now takes
+that spot.
+
+@@ doc/claude.org (2 of 3) @@
+ 1195  1204  4) What the series leaves out on purpose, and the follow-ups it suggests, one
+ 1196  1205     plain sentence each.
+ 1197  1206  5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
+ 1198       -   that the series makes wrong or incomplete, just before the commit list.
+       1207 +   that the series makes wrong or incomplete, near the end, before the
+       1208 +   commit list.
+ 1199  1209     Give one line per claim, naming the doc:
+ 1200  1210  
+ 1201  1211         Living docs:
+
+@@ claude/skills/ddx-series/SKILL.md (1 of 2) @@
+   75    75  4) What the series leaves out on purpose, and the follow-ups it suggests, one
+   76    76     plain sentence each.
+   77    77  5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
+   78       -   that the series makes wrong or incomplete, just before the commit list.
+         78 +   that the series makes wrong or incomplete, near the end, before the
+         79 +   commit list.
+   79    80     Give one line per claim, naming the doc:
+   80    81  
+   81    82         Living docs:
+
+@@ doc/claude.org (3 of 3) @@
+ 1209  1219     `fresh-living-docs` skill). List such an edit here too. Keep the list
+ 1210  1220     current in later versions. A series of one commit that affects a living
+ 1211  1221     doc still needs a cover letter, for this list.
+       1222 +6) In a repo with release notes, if the series changes something users
+       1223 +   would notice, a draft of its entry, just before the commit list:
+       1224 +
+       1225 +       Release notes:
+       1226 +         Add a --dry-run option to sync ([patch 2])
+       1227 +
+       1228 +   Leave this out when users would notice nothing. Don't edit the release
+       1229 +   notes themselves; they're written when preparing a release, from these
+       1230 +   drafts and the commit messages.
+ 1212  1231  
+ 1213  1232  In a long series, group the commits by their role and give each group a
+ 1214  1233  sentence, instead of giving each commit one. Such a note can also go in the
+
+@@ claude/skills/ddx-series/SKILL.md (2 of 2) @@
+   89    90     `fresh-living-docs` skill). List such an edit here too. Keep the list
+   90    91     current in later versions. A series of one commit that affects a living
+   91    92     doc still needs a cover letter, for this list.
+         93 +6) In a repo with release notes, if the series changes something users
+         94 +   would notice, a draft of its entry, just before the commit list:
+         95 +
+         96 +       Release notes:
+         97 +         Add a --dry-run option to sync ([patch 2])
+         98 +
+         99 +   Leave this out when users would notice nothing. Don't edit the release
+        100 +   notes themselves; they're written when preparing a release, from these
+        101 +   drafts and the commit messages.
+   92   102  
+   93   103  In a long series, group the commits by their role and give each group a
+   94   104  sentence, instead of giving each commit one. Such a note can also go in the
