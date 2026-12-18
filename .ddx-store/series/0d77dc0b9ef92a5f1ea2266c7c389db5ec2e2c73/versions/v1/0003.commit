@@ -1,0 +1,19 @@
+tree 9198e26c80fea37b75f3f6a2542f772b0fb2df63
+parent 90995d1e4513ad2e056a9252a0bb0b95ffdc47a7
+author Linus Arver <linus@ucla.edu> 1797609180 +1100
+committer Linus Arver <linus@ucla.edu> 1797609195 +1100
+change-id qsqkkpxszmntzksqlsmpvmvrzqpquvpu
+
+claude: render the living docs' diagrams as small figures
+
+The skill kept diagrams as source only, with up to a dozen nodes. In
+the review of the ddx living docs we asked for them to be rendered as
+figures, sent the figure of entities back to be split twice, drew
+people as ovals, and dropped a custom font that SVGs shown as images
+can't load.
+
+Move the rules for diagrams into a section of their own in
+fresh-living-docs, which says all of that, and have a refresh render
+the diagrams that it changes.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>

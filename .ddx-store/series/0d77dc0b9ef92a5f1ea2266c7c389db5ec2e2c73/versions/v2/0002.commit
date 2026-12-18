@@ -1,0 +1,18 @@
+tree 50ddf600d1ffe449a9791568b885ea373354d1f2
+parent bdeebaf02fbbc02cfbdaa24e7901d3514730ad01
+author Linus Arver <linus@ucla.edu> 1797609146 +0000
+committer Linus Arver <linus@ucla.edu> 1797609146 +0000
+
+claude: ask the living docs to link liberally
+
+The ddx living docs named much of their code without linking to it. In
+review we asked for links everywhere, about 240 of them in the end,
+including Lilac line labels for lines that no block covers, and links
+to the web docs of outside tools.
+
+Say so in fresh-living-docs: link each piece of code that an entry
+names, how to link what has no block, and what may stay plain.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

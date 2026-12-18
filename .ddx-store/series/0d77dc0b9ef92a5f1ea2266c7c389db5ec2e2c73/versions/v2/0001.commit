@@ -1,0 +1,21 @@
+tree 825ffd3bff56a2237bdba04edf8f91206120ff30
+parent c926c9ed2c3b03831f762137ad6b9875ada9a305
+author Linus Arver <linus@ucla.edu> 1797609123 +0000
+committer Linus Arver <linus@ucla.edu> 1797609123 +0000
+
+claude: give the living docs a directory and a reading order
+
+The first living docs written with this skill, in ddx, sat beside its
+design docs, and its starting page described the project much as the
+overview did. In review we moved them into a directory of their own,
+with an index that says which to read for which task, and pointed the
+starting page at the overview.
+
+Teach fresh-living-docs to do the same: put the docs in living/, give
+it an index with a reading order in the style of Knuth's algorithms,
+and link it from the starting page instead of repeating the overview
+there.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,104 @@
+From 397d975c12599120509c4b9241daf6260fc72f8b Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 15:55:29 +0000
+Subject: [PATCH] claude: audit the living docs' index, figures, and invariants
+
+The previous commits ask fresh-living-docs for an index of the living
+docs, rendered figures of about five nodes, and invariants with rules
+under them as evidence. Have audit-living-docs check each of these
+mechanically, so that a refresh that skips one gets caught.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                           | 16 ++++++++++++----
+ claude/skills/audit-living-docs/SKILL.md | 16 ++++++++++++----
+ 2 files changed, 24 insertions(+), 8 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 2e9d1785..2bafeca5 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -3619,14 +3619,15 @@ it toward flagging claims that are true.
+ #+begin_src markdown
+ ---
+ name: audit-living-docs
+ description: >-
+   Audit a repo's living docs (overview, architecture, data and state,
+-  conventions, decisions, invariants and sharp edges, glossary) against the
+-  code, independently of how they were last refreshed. Use this when the
+-  user asks to audit, verify, or double-check the high-level docs, or when a
+-  scheduled audit runs, such as a monthly one.
++  conventions, architectural decisions, invariants and sharp edges,
++  glossary) against the code, independently of how they were last
++  refreshed. Use this when the user asks to audit, verify, or double-check
++  the high-level docs, or when a scheduled audit runs, such as a monthly
++  one.
+ ---
+ 
+ # Auditing living docs
+ 
+ The `fresh-living-docs` skill keeps the living docs current by trusting the
+@@ -3696,10 +3697,17 @@ repo's root:
+ 5. Every node in every diagram names something that exists in the code.
+ 6. Every test that an invariant names still exists. Run those tests if the
+    repo's test runner makes that cheap.
+ 7. Each convention's canonical example still follows the convention.
+ 8. The design docs' index matches the docs' own Status lines.
++9. Every living doc is listed in the index of `living/`, and the repo's
++   starting page links to that index.
++10. Every diagram has its source in the doc and a rendered SVG, and
++    rendering the source again leaves the SVG unchanged. Report a diagram
++    with more than about five nodes.
++11. Every invariant has rules under it as its evidence. If the repo keeps
++    a list of TODOs, every unchecked invariant or rule has one there.
+ 
+ ## Check every claim
+ 
+ For each claim in each doc, read the code that it links to at the audit
+ commit, plus what that code calls or is called by if the claim is about a
+diff --git a/claude/skills/audit-living-docs/SKILL.md b/claude/skills/audit-living-docs/SKILL.md
+index 5a3fb0a7..df87a38f 100644
+--- a/claude/skills/audit-living-docs/SKILL.md
++++ b/claude/skills/audit-living-docs/SKILL.md
+@@ -1,13 +1,14 @@
+ ---
+ name: audit-living-docs
+ description: >-
+   Audit a repo's living docs (overview, architecture, data and state,
+-  conventions, decisions, invariants and sharp edges, glossary) against the
+-  code, independently of how they were last refreshed. Use this when the
+-  user asks to audit, verify, or double-check the high-level docs, or when a
+-  scheduled audit runs, such as a monthly one.
++  conventions, architectural decisions, invariants and sharp edges,
++  glossary) against the code, independently of how they were last
++  refreshed. Use this when the user asks to audit, verify, or double-check
++  the high-level docs, or when a scheduled audit runs, such as a monthly
++  one.
+ ---
+ 
+ # Auditing living docs
+ 
+ The `fresh-living-docs` skill keeps the living docs current by trusting the
+@@ -77,10 +78,17 @@ repo's root:
+ 5. Every node in every diagram names something that exists in the code.
+ 6. Every test that an invariant names still exists. Run those tests if the
+    repo's test runner makes that cheap.
+ 7. Each convention's canonical example still follows the convention.
+ 8. The design docs' index matches the docs' own Status lines.
++9. Every living doc is listed in the index of `living/`, and the repo's
++   starting page links to that index.
++10. Every diagram has its source in the doc and a rendered SVG, and
++    rendering the source again leaves the SVG unchanged. Report a diagram
++    with more than about five nodes.
++11. Every invariant has rules under it as its evidence. If the repo keeps
++    a list of TODOs, every unchecked invariant or rule has one there.
+ 
+ ## Check every claim
+ 
+ For each claim in each doc, read the code that it links to at the audit
+ commit, plus what that code calls or is called by if the claim is about a
+-- 
+2.56.1
+

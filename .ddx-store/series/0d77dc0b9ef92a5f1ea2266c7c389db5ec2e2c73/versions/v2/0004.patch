@@ -1,0 +1,275 @@
+From 61d95f1c73f238c4e5d5ced8fe50734228ba5020 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 15:53:52 +0000
+Subject: [PATCH] claude: shape the architecture, data, and ADR docs after
+ ddx's review
+
+Most threads in the review of the ddx living docs asked the same few
+things of these three docs. The architecture used words such as
+"version", "draft", and "syncing" before saying what they meant, and
+its two or three flows left out reviewing. The doc of data and state
+listed where state lives by medium rather than by meaning, and didn't
+say what "commit" meant for its own refs. The index of ADRs and the
+index of design docs didn't link to each other.
+
+Ask for each of these in fresh-living-docs: a section of words at the
+top of the architecture, a flow per main user action, the state named
+by meaning and grouped by who sees it, and ADRs titled "Architectural
+decisions" and linked both ways with the design docs.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                           | 66 ++++++++++++++++++------
+ claude/skills/fresh-living-docs/SKILL.md | 56 ++++++++++++++------
+ 2 files changed, 89 insertions(+), 33 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index edd442a2..c784b6e7 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2590,11 +2590,12 @@ which must always describe the code as it is now:
+      it.
+ 
+   4) Conventions: the idioms and patterns the code uses, each with an
+      example to copy.
+ 
+-  5) Decisions: a log of lightweight ADRs, one per architectural decision.
++  5) Architectural decisions: a log of lightweight ADRs, one per
++     architectural decision.
+ 
+   6) Invariants and sharp edges: what must stay true, and the traps.
+ 
+   7) Glossary: domain terms mapped to code identifiers.
+ 
+@@ -2692,10 +2693,17 @@ the prose. We keep each diagram small, about five nodes, because the ddx
+ review sent its figure of entities back to be split twice. A figure with
+ ten nodes and their edges is something to decode, not to glance at. Figures keep Graphviz's default font. We tried Source Sans 3 to
+ match the woven site, but an SVG shown as an image can't load the site's
+ fonts, so readers without it installed got a fallback anyway.
+ 
++The architecture starts by defining its words, because the ddx review asked
++what a version, a series, a draft, and syncing were, one thread at a time.
++A reader who meets a term in a flow shouldn't have to guess it from
++context. It then follows one flow for each main thing that users do,
++rather than a fixed two or three, because the first ddx architecture left
++out reviewing, which is most of what its users do.
++
+ ADRs are the one living doc that grows instead of being rewritten. Each
+ entry is a record of an architectural decision, like a small design doc, so a reversed
+ decision gets a new entry that supersedes the old one. Like design docs'
+ statuses, accepting an ADR is our call, so Claude only proposes them.
+ 
+@@ -2724,12 +2732,13 @@ which is the opposite of what we want.
+ #+begin_src markdown
+ ---
+ name: fresh-living-docs
+ description: >-
+   Create or refresh a repo's living docs: the overview, architecture, data
+-  and state, conventions, decisions (ADRs), invariants and sharp edges, and
+-  glossary, which must always describe the code as it is now. Use this when
++  and state, conventions, architectural decisions (ADRs), invariants and
++  sharp edges, and glossary, which must always describe the code as it is
++  now. Use this when
+   the user asks to refresh, check, update, or write high-level docs, when
+   the default branch (main or master) moves, such as after merging a series
+   into it, when preparing a release, or when asked whether the docs still
+   match the code.
+ ---
+@@ -2872,22 +2881,36 @@ What the project is, who it's for, and the main problems it solves, each
+ linked to where the code handles it. Diagram: the system as one node, with
+ the users and external systems around it.
+ 
+ ### Architecture
+ 
+-The main pieces, what each is responsible for (linked to its code), and how
+-they depend on each other. Then two or three key flows, each a numbered
+-path through those pieces for one representative operation. Diagram: one
+-graph of the pieces and their dependencies, plus one copy per flow with
+-that flow's edges numbered and highlighted.
++Start with the words that the rest of the doc uses, such as the project's
++core nouns and verbs, each defined in a sentence or two before any piece or
++flow needs it. Then the main pieces, what each is responsible for (linked
++to its code), and how they depend on each other. Then one flow for each
++main thing that users do with the project, each a numbered path through
++those pieces. Diagram: one graph of the pieces and their dependencies,
++plus one copy per flow with that flow's edges numbered and highlighted.
+ 
+ ### Data and state
+ 
+-The main entities and how they relate, where state lives (database, files,
+-memory, caches), which piece owns and changes each part, and the lifecycle
+-of anything with one. Diagram: an entity-relationship graph, and a state
+-machine for each entity whose lifecycle matters.
++Say what an entity is in this project, and whether the doc lists all of
++them or only the main ones, with a link to where the rest are. Then the
++main entities and how they relate.
++
++Then where state lives. Name each kind of state first, by what it means to
++the project, and then where it's stored, such as a database, files,
++memory, or a cache. Group the entries by who can see them, such as shared
++with others, local to the machine, or only in memory. Say which piece owns
++and changes each part, and the lifecycle of anything with one. Where the
++project stores its state in something that has a general meaning, such as
++Git commits or refs of its own, say how its use differs from the usual one.
++
++Diagrams: the entities and their relations, split as "Diagrams" says, a
++figure of which store holds each kind of state, and a state machine for
++each entity whose lifecycle matters. Each state in the machine says where
++the entity lives while it's in that state.
+ 
+ ### Conventions
+ 
+ The recurring idioms and patterns, such as error handling, how modules are
+ laid out, naming, and design patterns like observers or builders. Give each
+@@ -2895,11 +2918,11 @@ a sentence on when to use it and a link to a canonical example to copy. If
+ the code is moving from one pattern to another, say which one new code
+ should use. It can also cover language-specific matters, such as the style
+ guide that the code follows for each language, and where it departs from
+ it.
+ 
+-### Decisions
++### Architectural decisions
+ 
+ One ADR per significant architectural decision: one that changes the shape
+ of the system, such as its pieces, their boundaries, how they communicate,
+ or where state lives. Number them in order, and never renumber them:
+ 
+@@ -2911,14 +2934,23 @@ or where state lives. Number them in order, and never renumber them:
+     Context: why a decision was needed.
+     Decision: what we chose.
+     Alternatives: what we rejected, and why, in a sentence each.
+     Consequences: what follows from it, good and bad.
+ 
+-Keep an index of all ADRs with their statuses. ADRs grow instead of being
+-rewritten: once accepted, an ADR's body doesn't change, and a reversed
+-decision gets a new ADR that supersedes the old one. Add new ADRs as
+-Proposed. Only the user accepts them.
++In Org, end the Status line with `\n`, or Lilac weaves the two lines as
++one.
++
++Keep an index of all ADRs with their statuses, titled "Architectural
++decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
++body doesn't change, and a reversed decision gets a new ADR that
++supersedes the old one. Add new ADRs as Proposed. Only the user accepts
++them.
++
++If the repo has design docs, link the ADR index and the design docs' index
++to each other, because an ADR often records what a design doc decided, and
++a reader of either should find the other. The design docs' index isn't a
++living doc, but the link has to go there.
+ 
+ ### Invariants and sharp edges
+ 
+ What must always stay true, and the non-obvious traps, such as an
+ initialization order that matters or code that looks dead but is loaded
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index d3b0e2a9..416cb158 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -1,11 +1,12 @@
+ ---
+ name: fresh-living-docs
+ description: >-
+   Create or refresh a repo's living docs: the overview, architecture, data
+-  and state, conventions, decisions (ADRs), invariants and sharp edges, and
+-  glossary, which must always describe the code as it is now. Use this when
++  and state, conventions, architectural decisions (ADRs), invariants and
++  sharp edges, and glossary, which must always describe the code as it is
++  now. Use this when
+   the user asks to refresh, check, update, or write high-level docs, when
+   the default branch (main or master) moves, such as after merging a series
+   into it, when preparing a release, or when asked whether the docs still
+   match the code.
+ ---
+@@ -148,22 +149,36 @@ What the project is, who it's for, and the main problems it solves, each
+ linked to where the code handles it. Diagram: the system as one node, with
+ the users and external systems around it.
+ 
+ ### Architecture
+ 
+-The main pieces, what each is responsible for (linked to its code), and how
+-they depend on each other. Then two or three key flows, each a numbered
+-path through those pieces for one representative operation. Diagram: one
+-graph of the pieces and their dependencies, plus one copy per flow with
+-that flow's edges numbered and highlighted.
++Start with the words that the rest of the doc uses, such as the project's
++core nouns and verbs, each defined in a sentence or two before any piece or
++flow needs it. Then the main pieces, what each is responsible for (linked
++to its code), and how they depend on each other. Then one flow for each
++main thing that users do with the project, each a numbered path through
++those pieces. Diagram: one graph of the pieces and their dependencies,
++plus one copy per flow with that flow's edges numbered and highlighted.
+ 
+ ### Data and state
+ 
+-The main entities and how they relate, where state lives (database, files,
+-memory, caches), which piece owns and changes each part, and the lifecycle
+-of anything with one. Diagram: an entity-relationship graph, and a state
+-machine for each entity whose lifecycle matters.
++Say what an entity is in this project, and whether the doc lists all of
++them or only the main ones, with a link to where the rest are. Then the
++main entities and how they relate.
++
++Then where state lives. Name each kind of state first, by what it means to
++the project, and then where it's stored, such as a database, files,
++memory, or a cache. Group the entries by who can see them, such as shared
++with others, local to the machine, or only in memory. Say which piece owns
++and changes each part, and the lifecycle of anything with one. Where the
++project stores its state in something that has a general meaning, such as
++Git commits or refs of its own, say how its use differs from the usual one.
++
++Diagrams: the entities and their relations, split as "Diagrams" says, a
++figure of which store holds each kind of state, and a state machine for
++each entity whose lifecycle matters. Each state in the machine says where
++the entity lives while it's in that state.
+ 
+ ### Conventions
+ 
+ The recurring idioms and patterns, such as error handling, how modules are
+ laid out, naming, and design patterns like observers or builders. Give each
+@@ -171,11 +186,11 @@ a sentence on when to use it and a link to a canonical example to copy. If
+ the code is moving from one pattern to another, say which one new code
+ should use. It can also cover language-specific matters, such as the style
+ guide that the code follows for each language, and where it departs from
+ it.
+ 
+-### Decisions
++### Architectural decisions
+ 
+ One ADR per significant architectural decision: one that changes the shape
+ of the system, such as its pieces, their boundaries, how they communicate,
+ or where state lives. Number them in order, and never renumber them:
+ 
+@@ -187,14 +202,23 @@ or where state lives. Number them in order, and never renumber them:
+     Context: why a decision was needed.
+     Decision: what we chose.
+     Alternatives: what we rejected, and why, in a sentence each.
+     Consequences: what follows from it, good and bad.
+ 
+-Keep an index of all ADRs with their statuses. ADRs grow instead of being
+-rewritten: once accepted, an ADR's body doesn't change, and a reversed
+-decision gets a new ADR that supersedes the old one. Add new ADRs as
+-Proposed. Only the user accepts them.
++In Org, end the Status line with `\n`, or Lilac weaves the two lines as
++one.
++
++Keep an index of all ADRs with their statuses, titled "Architectural
++decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
++body doesn't change, and a reversed decision gets a new ADR that
++supersedes the old one. Add new ADRs as Proposed. Only the user accepts
++them.
++
++If the repo has design docs, link the ADR index and the design docs' index
++to each other, because an ADR often records what a design doc decided, and
++a reader of either should find the other. The design docs' index isn't a
++living doc, but the link has to go there.
+ 
+ ### Invariants and sharp edges
+ 
+ What must always stay true, and the non-obvious traps, such as an
+ initialization order that matters or code that looks dead but is loaded
+-- 
+2.56.1
+

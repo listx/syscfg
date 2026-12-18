@@ -1,0 +1,23 @@
+tree 682a7344928ec97933ed3b17b0dc8a727d3b766d
+parent d83cdac5561c606cd62a645791c30e897a4a90eb
+author Linus Arver <linus@ucla.edu> 1797609232 +0000
+committer Linus Arver <linus@ucla.edu> 1797609232 +0000
+
+claude: shape the architecture, data, and ADR docs after ddx's review
+
+Most threads in the review of the ddx living docs asked the same few
+things of these three docs. The architecture used words such as
+"version", "draft", and "syncing" before saying what they meant, and
+its two or three flows left out reviewing. The doc of data and state
+listed where state lives by medium rather than by meaning, and didn't
+say what "commit" meant for its own refs. The index of ADRs and the
+index of design docs didn't link to each other.
+
+Ask for each of these in fresh-living-docs: a section of words at the
+top of the architecture, a flow per main user action, the state named
+by meaning and grouped by who sees it, and ADRs titled "Architectural
+decisions" and linked both ways with the design docs.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,19 @@
+tree 496304357e0f51daed114d67ec1cb39a41c6f179
+parent df8304fcbc7657fff4038c494715e33b623e8f2d
+author Linus Arver <linus@ucla.edu> 1797609277 +1100
+committer Linus Arver <linus@ucla.edu> 1797609277 +1100
+change-id yqrqmwznuqzylrryyvzylkwprskkssuy
+
+claude: make living invariants promises, with rules as evidence
+
+The ddx invariants doc listed rules of review data and storage, each
+pinned down by one test. Asked whether these were the most important
+ones, we found that they read like a list of tests, and agreed to
+redraft the doc around a few promises in the spirit of the kernel's
+"never break userspace", with the rules under them as evidence.
+
+Teach fresh-living-docs to write invariants that way, to drop rules
+that support no promise, and to add a TODO for each unchecked one to
+the repo's plan, which the review also asked for.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>

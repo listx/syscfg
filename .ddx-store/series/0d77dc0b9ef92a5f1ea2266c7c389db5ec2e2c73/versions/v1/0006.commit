@@ -1,0 +1,18 @@
+tree 2ee650e976e3ced2de2e73b30522e68d93a24e22
+parent cab33ff500daf1f9972e8e711a46339a3c89e171
+author Linus Arver <linus@ucla.edu> 1797609302 +1100
+committer Linus Arver <linus@ucla.edu> 1797609302 +1100
+change-id yuslvrzpswoqmyzlsmzssyrrmyonmmrl
+
+claude: answer a newcomer's questions in living docs' prose
+
+Most threads in the review of the ddx living docs asked what a word
+meant ("edit script", "envelope", "frames"), why a detail was there
+("never pushed", "without a worktree"), or what a Rust idiom was ("a
+module of the binary"). One objected to an invented phrase, "extra
+context", for something that the code already names.
+
+Add rules for each of these to fresh-living-docs, and stop assuming
+that the reader knows the finer points of the language.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>

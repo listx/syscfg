@@ -1,0 +1,15 @@
+tree 8e58fa0afba1c28d008a790b16dfeb26c537ee22
+parent e5c5e29910de1622af2468d57f44fdc93e081e37
+author Linus Arver <linus@ucla.edu> 1797609329 +0000
+committer Linus Arver <linus@ucla.edu> 1797609329 +0000
+
+claude: audit the living docs' index, figures, and invariants
+
+The previous commits ask fresh-living-docs for an index of the living
+docs, rendered figures of about five nodes, and invariants with rules
+under them as evidence. Have audit-living-docs check each of these
+mechanically, so that a refresh that skips one gets caught.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

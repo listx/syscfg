@@ -1,0 +1,1132 @@
+series 0d77dc0b9ef92a5f1ea2266c7c389db5ec2e2c73
+author noreply@anthropic.com
+
+v1 on c926c9e
+  cover letter:
+    claude: teach the living docs skills what ddx's review settled
+    
+    Series c8eb5cc, ddx's first living docs, went through nine versions of
+    review. Most of its threads asked for things that any repo's living
+    docs would need, and the skill didn't ask for them. This series folds
+    what those threads settled into fresh-living-docs, one theme per
+    commit, and teaches audit-living-docs to check the parts that it can
+    check mechanically.
+    
+    [patch 5] matters most. It turns invariants from rules that one test
+    pins down into a few promises, such as "never break userspace", with
+    the rules under them as evidence. [patch 1] and [patch 3] are the
+    judgment calls. The reading order in [patch 1] is written as a
+    Knuth-style algorithm, which may suit ddx better than repos in
+    general. The limit of about five nodes in [patch 3] is the size that
+    we settled on when ddx split its figure of entities for the second
+    time.
+    
+    The rest follow the threads directly. [patch 2] asks for links
+    everywhere. [patch 4] shapes the architecture, data, and ADR docs.
+    [patch 6] adds rules for the questions that a newcomer asked in the
+    threads. [patch 7] keeps code changes out of a docs series, and
+    [patch 8] adds the audit's checks.
+    
+    The skill eval fixture under claude/evals/living-docs still has a
+    single rule-level invariant, in docs/ rather than living/. Both are
+    fine under the skill, which follows a repo's existing layout and
+    keeps a refresh's diff small, so I left the fixture alone.
+    
+      [patch 1] claude: give the living docs a directory and a reading order
+      [patch 2] claude: ask the living docs to link liberally
+      [patch 3] claude: render the living docs' diagrams as small figures
+      [patch 4] claude: shape the architecture, data, and ADR docs after ddx's review
+      [patch 5] claude: make living invariants promises, with rules as evidence
+      [patch 6] claude: answer a newcomer's questions in living docs' prose
+      [patch 7] claude: keep code changes out of a living docs series
+      [patch 8] claude: audit the living docs' index, figures, and invariants
+  1 d1f0781
+  2 90995d1
+  3 dbd130a
+  4 df8304f
+  5 cab33ff
+  6 05b30f9
+  7 e08ed52
+  8 b01ac3e
+
+v2 on c926c9e
+  cover letter:
+    claude: teach the living docs skills what ddx's review settled
+    
+    Series c8eb5cc, ddx's first living docs, went through nine versions of
+    review. Most of its threads asked for things that any repo's living
+    docs would need, and the skill didn't ask for them. This series folds
+    what those threads settled into fresh-living-docs, one theme per
+    commit, and teaches audit-living-docs to check the parts that it can
+    check mechanically.
+    
+    [patch 5] matters most. It turns invariants from rules that one test
+    pins down into a few promises, such as "never break userspace", with
+    the rules under them as evidence. [patch 1] and [patch 3] are the
+    judgment calls. The reading order in [patch 1] is written as a
+    Knuth-style algorithm, which may suit ddx better than repos in
+    general. The limit of about five nodes in [patch 3] is the size that
+    we settled on when ddx split its figure of entities for the second
+    time.
+    
+    The rest follow the threads directly. [patch 2] asks for links
+    everywhere. [patch 4] shapes the architecture, data, and ADR docs.
+    [patch 6] adds rules for the questions that a newcomer asked in the
+    threads. [patch 7] keeps code changes out of a docs series, and
+    [patch 8] adds the audit's checks.
+    
+    The skill eval fixture under claude/evals/living-docs still has a
+    single rule-level invariant, in docs/ rather than living/. Both are
+    fine under the skill, which follows a repo's existing layout and
+    keeps a refresh's diff small, so I left the fixture alone.
+    
+      [patch 1] claude: give the living docs a directory and a reading order
+      [patch 2] claude: ask the living docs to link liberally
+      [patch 3] claude: render the living docs' diagrams as small figures
+      [patch 4] claude: shape the architecture, data, and ADR docs after ddx's review
+      [patch 5] claude: make living invariants promises, with rules as evidence
+      [patch 6] claude: answer a newcomer's questions in living docs' prose
+      [patch 7] claude: keep code changes out of a living docs series
+      [patch 8] claude: audit the living docs' index, figures, and invariants
+    
+    v2 adds the trailers given on v1.
+  1 bdeebaf
+  2 9bed110
+  3 d83cdac
+  4 61d95f1
+  5 39661b4
+  6 6be4056
+  7 e5c5e29
+  8 397d975
+
+verdicts
+  v1: Reviewed-by from linus@ucla.edu
+  v1 1:d1f0781: Reviewed-by from linus@ucla.edu
+  v1 as a whole: good from linus@ucla.edu
+
+v2 of 0d77dc0, by noreply@anthropic.com
+
+cover letter
+    1  claude: teach the living docs skills what ddx's review settled
+    2  
+    3  Series c8eb5cc, ddx's first living docs, went through nine versions of
+    4  review. Most of its threads asked for things that any repo's living
+    5  docs would need, and the skill didn't ask for them. This series folds
+    6  what those threads settled into fresh-living-docs, one theme per
+    7  commit, and teaches audit-living-docs to check the parts that it can
+    8  check mechanically.
+    9  
+   10  [patch 5] matters most. It turns invariants from rules that one test
+   11  pins down into a few promises, such as "never break userspace", with
+   12  the rules under them as evidence. [patch 1] and [patch 3] are the
+   13  judgment calls. The reading order in [patch 1] is written as a
+   14  Knuth-style algorithm, which may suit ddx better than repos in
+   15  general. The limit of about five nodes in [patch 3] is the size that
+   16  we settled on when ddx split its figure of entities for the second
+   17  time.
+   18  
+   19  The rest follow the threads directly. [patch 2] asks for links
+   20  everywhere. [patch 4] shapes the architecture, data, and ADR docs.
+   21  [patch 6] adds rules for the questions that a newcomer asked in the
+   22  threads. [patch 7] keeps code changes out of a docs series, and
+   23  [patch 8] adds the audit's checks.
+   24  
+   25  The skill eval fixture under claude/evals/living-docs still has a
+   26  single rule-level invariant, in docs/ rather than living/. Both are
+   27  fine under the skill, which follows a repo's existing layout and
+   28  keeps a refresh's diff small, so I left the fixture alone.
+   29  
+   30    [patch 1] claude: give the living docs a directory and a reading order
+   31    [patch 2] claude: ask the living docs to link liberally
+   32    [patch 3] claude: render the living docs' diagrams as small figures
+   33    [patch 4] claude: shape the architecture, data, and ADR docs after ddx's review
+   34    [patch 5] claude: make living invariants promises, with rules as evidence
+   35    [patch 6] claude: answer a newcomer's questions in living docs' prose
+   36    [patch 7] claude: keep code changes out of a living docs series
+   37    [patch 8] claude: audit the living docs' index, figures, and invariants
+   38  
+   39  v2 adds the trailers given on v1.
+
+commit 1 of 8: bdeebaf
+    1  claude: give the living docs a directory and a reading order
+    2  
+    3  The first living docs written with this skill, in ddx, sat beside its
+    4  design docs, and its starting page described the project much as the
+    5  overview did. In review we moved them into a directory of their own,
+    6  with an index that says which to read for which task, and pointed the
+    7  starting page at the overview.
+    8  
+    9  Teach fresh-living-docs to do the same: put the docs in living/, give
+   10  it an index with a reading order in the style of Knuth's algorithms,
+   11  and link it from the starting page instead of repeating the overview
+   12  there.
+   13  
+   14  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   15  Reviewed-by: Linus Arver <linus@ucla.edu>
+   16  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 3) @@
+ 2603  2603  make the doc true again. Only what each doc holds differs, and that fits in
+ 2604  2604  a short section per doc.
+ 2605  2605  
+       2606 +The living docs get a directory of their own, with an index, so that a
+       2607 +reader finds them together, apart from the design docs, which they read
+       2608 +differently. The index also says which docs to read for which task, as a
+       2609 +short algorithm in the style of Knuth's, because a newcomer otherwise
+       2610 +doesn't know where to start, and seven docs are too many to read for every
+       2611 +task. Its steps are questions about the task, such as "Are you writing
+       2612 +code?", so a reader skips what they don't need. The repo's starting page
+       2613 +links to the index, and to the overview for what the project is, instead
+       2614 +of saying it twice.
+       2615 +
+ 2606  2616  We refresh the living docs only for the default branch (~main~ or
+ 2607  2617  ~master~), not in every series. Series are reviewed and merged in any
+ 2608  2618  order, so each would have its own view of the docs, and an integration
+
+@@ doc/claude.org (2 of 3) @@
+ 2753  2763  ## Where the docs live
+ 2754  2764  
+ 2755  2765  1. Follow the repo's existing convention if it has one.
+ 2756       -2. Otherwise put them beside the repo's other docs (at the top level if it
+ 2757       -   has none), as `overview`, `architecture`, `data`, `conventions`,
+ 2758       -   `invariants`, and `glossary`, plus a `decisions` directory with one file
+ 2759       -   per ADR and an index. Use `.md`, or `.org` in a literate repo.
+ 2760       -3. In a literate repo (one with a `Lilac.toml`), follow the
+       2766 +2. Otherwise put them in a directory of their own, `living/`, beside the
+       2767 +   repo's other docs (at the top level if it has none). Name them
+       2768 +   `overview`, `architecture`, `data`, `conventions`, `invariants`, and
+       2769 +   `glossary`, plus a `decisions` directory with one file per ADR and an
+       2770 +   index. Use `.md`, or `.org` in a literate repo.
+       2771 +3. Give `living/` an index of its own. It says what sets the living docs
+       2772 +   apart: they describe the code as it is, as of their `Freshness` commit.
+       2773 +   It lists each doc with a line on what it holds. Then it says which docs
+       2774 +   to read, and in what order (see "The reading order").
+       2775 +4. Link that index from the repo's starting page, such as its README. If
+       2776 +   the starting page says what the project is, keep that to a sentence or
+       2777 +   two, and link to the overview for the rest, instead of repeating it.
+       2778 +5. In a literate repo (one with a `Lilac.toml`), follow the
+ 2761  2779     `lilac-literate-programming` skill. Unlike design docs, living docs are
+ 2762       -   current, so list them in the `index` block of their `index.org`, where
+ 2763       -   they appear in the site contents. If the repo already has a glossary
+ 2764       -   (such as Org glossary terms in its docs), extend that instead of starting
+ 2765       -   a new one.
+       2780 +   current, so list `living` in the `index` block of the top-level
+       2781 +   `index.org`, and each doc in the `index` block of `living/index.org`.
+       2782 +   The site contents then show them under a heading of their own. Check in
+       2783 +   the woven site that every doc is reachable from the start page. If the
+       2784 +   repo already has a glossary (such as Org glossary terms in its docs),
+       2785 +   extend that instead of starting a new one.
+       2786 +
+       2787 +### The reading order
+       2788 +
+       2789 +Write the reading order as a short algorithm in Knuth's style, adapted to
+       2790 +the repo. Give each step a name in brackets, and phrase each step that
+       2791 +depends on the reader's task as a question:
+       2792 +
+       2793 +    Algorithm R (Read the living docs). Given a task in <project>, this
+       2794 +    tells you which living docs to read, and in what order.
+       2795 +
+       2796 +    R1. [Overview.] Read the overview, to learn what <project> is for, and
+       2797 +        who uses it.
+       2798 +    R2. [Pieces.] Read the architecture: the pieces, and the flow that
+       2799 +        your task goes through.
+       2800 +    R3. [Data?] If the task touches stored data or state, read the doc of
+       2801 +        data and state.
+       2802 +    R4. [Writing?] If you'll write code, read the conventions.
+       2803 +    R5. [Reviewing?] If you're reviewing a change to <project> itself, read
+       2804 +        the invariants, and check each one that the change could break.
+       2805 +    R6. [Why?] Before changing something that looks odd, look for an ADR
+       2806 +        that explains it. Write a new ADR only if your change goes against
+       2807 +        an existing one. The new ADR supersedes it.
+       2808 +
+       2809 +    Look words up in the glossary whenever you meet one you don't know,
+       2810 +    at any step.
+ 2766  2811  
+ 2767  2812  ## The Freshness line and links
+ 2768  2813  
+
+@@ claude/skills/fresh-living-docs/SKILL.md (1 of 2) @@
+   55    55  ## Where the docs live
+   56    56  
+   57    57  1. Follow the repo's existing convention if it has one.
+   58       -2. Otherwise put them beside the repo's other docs (at the top level if it
+   59       -   has none), as `overview`, `architecture`, `data`, `conventions`,
+   60       -   `invariants`, and `glossary`, plus a `decisions` directory with one file
+   61       -   per ADR and an index. Use `.md`, or `.org` in a literate repo.
+   62       -3. In a literate repo (one with a `Lilac.toml`), follow the
+         58 +2. Otherwise put them in a directory of their own, `living/`, beside the
+         59 +   repo's other docs (at the top level if it has none). Name them
+         60 +   `overview`, `architecture`, `data`, `conventions`, `invariants`, and
+         61 +   `glossary`, plus a `decisions` directory with one file per ADR and an
+         62 +   index. Use `.md`, or `.org` in a literate repo.
+         63 +3. Give `living/` an index of its own. It says what sets the living docs
+         64 +   apart: they describe the code as it is, as of their `Freshness` commit.
+         65 +   It lists each doc with a line on what it holds. Then it says which docs
+         66 +   to read, and in what order (see "The reading order").
+         67 +4. Link that index from the repo's starting page, such as its README. If
+         68 +   the starting page says what the project is, keep that to a sentence or
+         69 +   two, and link to the overview for the rest, instead of repeating it.
+         70 +5. In a literate repo (one with a `Lilac.toml`), follow the
+   63    71     `lilac-literate-programming` skill. Unlike design docs, living docs are
+   64       -   current, so list them in the `index` block of their `index.org`, where
+   65       -   they appear in the site contents. If the repo already has a glossary
+   66       -   (such as Org glossary terms in its docs), extend that instead of starting
+   67       -   a new one.
+         72 +   current, so list `living` in the `index` block of the top-level
+         73 +   `index.org`, and each doc in the `index` block of `living/index.org`.
+         74 +   The site contents then show them under a heading of their own. Check in
+         75 +   the woven site that every doc is reachable from the start page. If the
+         76 +   repo already has a glossary (such as Org glossary terms in its docs),
+         77 +   extend that instead of starting a new one.
+         78 +
+         79 +### The reading order
+         80 +
+         81 +Write the reading order as a short algorithm in Knuth's style, adapted to
+         82 +the repo. Give each step a name in brackets, and phrase each step that
+         83 +depends on the reader's task as a question:
+         84 +
+         85 +    Algorithm R (Read the living docs). Given a task in <project>, this
+         86 +    tells you which living docs to read, and in what order.
+         87 +
+         88 +    R1. [Overview.] Read the overview, to learn what <project> is for, and
+         89 +        who uses it.
+         90 +    R2. [Pieces.] Read the architecture: the pieces, and the flow that
+         91 +        your task goes through.
+         92 +    R3. [Data?] If the task touches stored data or state, read the doc of
+         93 +        data and state.
+         94 +    R4. [Writing?] If you'll write code, read the conventions.
+         95 +    R5. [Reviewing?] If you're reviewing a change to <project> itself, read
+         96 +        the invariants, and check each one that the change could break.
+         97 +    R6. [Why?] Before changing something that looks odd, look for an ADR
+         98 +        that explains it. Write a new ADR only if your change goes against
+         99 +        an existing one. The new ADR supersedes it.
+        100 +
+        101 +    Look words up in the glossary whenever you meet one you don't know,
+        102 +    at any step.
+   68   103  
+   69   104  ## The Freshness line and links
+   70   105  
+
+@@ doc/claude.org (3 of 3) @@
+ 2974  3019  user asks for the docs at another time, use the commit that they name,
+ 2975  3020  which must be on the remote. Read the design docs too: they
+ 2976  3021  explain decisions that the code can't. Write the docs in the order above,
+ 2977       -since each later one leans on the pieces that the architecture names. Show
+ 2978       -the user each doc before committing it.
+       3022 +since each later one leans on the pieces that the architecture names. Write
+       3023 +the index of `living/` along with the overview, and add each doc's entry to
+       3024 +it with the doc. Show the user each doc before committing it.
+ 2979  3025  
+ 2980  3026  ## Refreshing the docs
+ 2981  3027  
+
+@@ claude/skills/fresh-living-docs/SKILL.md (2 of 2) @@
+  304   339  user asks for the docs at another time, use the commit that they name,
+  305   340  which must be on the remote. Read the design docs too: they
+  306   341  explain decisions that the code can't. Write the docs in the order above,
+  307       -since each later one leans on the pieces that the architecture names. Show
+  308       -the user each doc before committing it.
+        342 +since each later one leans on the pieces that the architecture names. Write
+        343 +the index of `living/` along with the overview, and add each doc's entry to
+        344 +it with the doc. Show the user each doc before committing it.
+  309   345  
+  310   346  ## Refreshing the docs
+  311   347  
+
+commit 2 of 8: 9bed110
+    1  claude: ask the living docs to link liberally
+    2  
+    3  The ddx living docs named much of their code without linking to it. In
+    4  review we asked for links everywhere, about 240 of them in the end,
+    5  including Lilac line labels for lines that no block covers, and links
+    6  to the web docs of outside tools.
+    7  
+    8  Say so in fresh-living-docs: link each piece of code that an entry
+    9  names, how to link what has no block, and what may stay plain.
+   10  
+   11  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   12  Reviewed-by: Linus Arver <linus@ucla.edu>
+   13  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+ 2654  2654  could have made false. The same SHA pins every permalink in the doc, so a
+ 2655  2655  link always shows the code that the doc was checked against.
+ 2656  2656  
+       2657 +The skill asks for many links, one in each entry that names a piece of
+       2658 +code, even though more links mean more to fix in each refresh. That cost is
+       2659 +what we want. A link that no longer resolves, or that points at moved code,
+       2660 +flags the claim beside it for the refresh to check, while a name without a
+       2661 +link goes stale silently.
+       2662 +
+ 2657  2663  Claude reads those commits' messages and the lists of files they changed,
+ 2658  2664  not their diffs. The
+ 2659  2665  [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]] already has every message say why the change was made
+
+@@ doc/claude.org @@
+ 2827  2833    literate repo, link to blocks with Org `id:` links instead.
+ 2828  2834  - Bump the SHA on every refresh, even when nothing else in the doc changes.
+ 2829  2835  
+       2836 +Link liberally. Links are what make a claim quick to check, and a reader
+       2837 +who jumps to one entry can't rely on a link in another.
+       2838 +
+       2839 +- Link each function, type, constant, file, or command that an entry
+       2840 +  names, in every entry that names it.
+       2841 +- Link outside tools and libraries, such as `git push` or a crate that the
+       2842 +  code depends on, to their own docs on the web.
+       2843 +- In a literate repo, if no block covers the line that a claim needs, such
+       2844 +  as one variant of an enum, add a Lilac line label to that line and link
+       2845 +  to the label. Labels change the code's Org source, so add them in a
+       2846 +  commit of their own, before the docs.
+       2847 +- Leave plain only what has nothing to link to: the project's own name,
+       2848 +  branch names such as `main`, placeholders such as `<id>`, and generic
+       2849 +  words such as "error".
+       2850 +
+       2851 +Links break when the code moves, and that's the point: a refresh finds each
+       2852 +broken link, and checks the claim beside it.
+       2853 +
+ 2830  2854  ## The seven docs
+ 2831  2855  
+ 2832  2856  Describe something only if a reviewer of a change would need it to notice
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+  119   119    literate repo, link to blocks with Org `id:` links instead.
+  120   120  - Bump the SHA on every refresh, even when nothing else in the doc changes.
+  121   121  
+        122 +Link liberally. Links are what make a claim quick to check, and a reader
+        123 +who jumps to one entry can't rely on a link in another.
+        124 +
+        125 +- Link each function, type, constant, file, or command that an entry
+        126 +  names, in every entry that names it.
+        127 +- Link outside tools and libraries, such as `git push` or a crate that the
+        128 +  code depends on, to their own docs on the web.
+        129 +- In a literate repo, if no block covers the line that a claim needs, such
+        130 +  as one variant of an enum, add a Lilac line label to that line and link
+        131 +  to the label. Labels change the code's Org source, so add them in a
+        132 +  commit of their own, before the docs.
+        133 +- Leave plain only what has nothing to link to: the project's own name,
+        134 +  branch names such as `main`, placeholders such as `<id>`, and generic
+        135 +  words such as "error".
+        136 +
+        137 +Links break when the code moves, and that's the point: a refresh finds each
+        138 +broken link, and checks the claim beside it.
+        139 +
+  122   140  ## The seven docs
+  123   141  
+  124   142  Describe something only if a reviewer of a change would need it to notice
+
+commit 3 of 8: d83cdac
+    1  claude: render the living docs' diagrams as small figures
+    2  
+    3  The skill kept diagrams as source only, with up to a dozen nodes. In
+    4  the review of the ddx living docs we asked for them to be rendered as
+    5  figures, sent the figure of entities back to be split twice, drew
+    6  people as ovals, and dropped a custom font that SVGs shown as images
+    7  can't load.
+    8  
+    9  Move the rules for diagrams into a section of their own in
+   10  fresh-living-docs, which says all of that, and have a refresh render
+   11  the diagrams that it changes.
+   12  
+   13  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   14  Reviewed-by: Linus Arver <linus@ucla.edu>
+   15  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 4) @@
+ 2684  2684  read the commit messages a second time, asking for each doc what it should
+ 2685  2685  now say that it doesn't.
+ 2686  2686  
+       2687 +Diagrams are rendered and shown as figures, not left as source for the
+       2688 +reader to picture. The first ddx docs kept them as source only, and the
+       2689 +first thing that we asked for in review was to render them. The source
+       2690 +still lives in the doc, beside the figure, so that a refresh edits it like
+       2691 +the prose. We keep each diagram small, about five nodes, because the ddx
+       2692 +review sent its figure of entities back to be split twice. A figure with
+       2693 +ten nodes and their edges is something to decode, not to glance at. Figures keep Graphviz's default font. We tried Source Sans 3 to
+       2694 +match the woven site, but an SVG shown as an image can't load the site's
+       2695 +fonts, so readers without it installed got a fallback anyway.
+       2696 +
+ 2687  2697  ADRs are the one living doc that grows instead of being rewritten. Each
+ 2688  2698  entry is a record of an architectural decision, like a small design doc, so a reversed
+ 2689  2699  decision gets a new entry that supersedes the old one. Like design docs'
+
+@@ doc/claude.org (2 of 4) @@
+ 2854  2864  ## The seven docs
+ 2855  2865  
+ 2856  2866  Describe something only if a reviewer of a change would need it to notice
+ 2857       -that the change broke something. Keep diagrams as source in the doc, in the
+ 2858       -diagram language the repo already uses, otherwise Graphviz DOT, under about
+ 2859       -a dozen nodes each, with nodes named as the code names them.
+       2867 +that the change broke something. Draw diagrams as "Diagrams" below says.
+ 2860  2868  
+ 2861  2869  ### Overview
+ 2862  2870  
+
+@@ claude/skills/fresh-living-docs/SKILL.md (1 of 3) @@
+  140   140  ## The seven docs
+  141   141  
+  142   142  Describe something only if a reviewer of a change would need it to notice
+  143       -that the change broke something. Keep diagrams as source in the doc, in the
+  144       -diagram language the repo already uses, otherwise Graphviz DOT, under about
+  145       -a dozen nodes each, with nodes named as the code names them.
+        143 +that the change broke something. Draw diagrams as "Diagrams" below says.
+  146   144  
+  147   145  ### Overview
+  148   146  
+
+@@ doc/claude.org (3 of 4) @@
+ 2929  2937  a link to the identifier that implements it. Note where the code's name
+ 2930  2938  differs from the domain's.
+ 2931  2939  
+       2940 +## Diagrams
+       2941 +
+       2942 +Draw diagrams in the diagram language that the repo already uses,
+       2943 +otherwise Graphviz DOT. Show each one as a rendered figure, with its source
+       2944 +next to it.
+       2945 +
+       2946 +- Keep the source in the doc, so that a refresh changes it along with the
+       2947 +  prose. In a literate repo, tangle it to a file, such as
+       2948 +  `image/<name>.dot`, from a collapsed block just below the figure.
+       2949 +  Elsewhere, put it in a collapsed `<details>` block below the figure.
+       2950 +- Render it to SVG with the repo's build, and commit the SVG, so that the
+       2951 +  figure shows on the forge and in an editor without a build. If the build
+       2952 +  can't render diagrams yet, add a rule for it in a commit of its own,
+       2953 +  before the docs.
+       2954 +- Give each figure a caption that says what it shows.
+       2955 +- Keep each diagram to about five nodes. If it needs more, split it at a
+       2956 +  node that both parts share, and say before each part which part of the
+       2957 +  whole it shows. A reader takes in a small figure at a glance, but has to
+       2958 +  trace a big one edge by edge.
+       2959 +- Name nodes as the code names them. Label each edge so that it reads as a
+       2960 +  sentence with its two nodes, such as "Log holds 0 or more Action".
+       2961 +- Draw people in a shape of their own, such as ovals, with boxes for the
+       2962 +  system and its pieces.
+       2963 +- Keep the renderer's default font. A browser shows an SVG as an image,
+       2964 +  which can't use the site's web fonts, so a named font falls back to
+       2965 +  whatever the reader's machine has.
+       2966 +
+ 2932  2967  ## Writing the prose
+ 2933  2968  
+ 2934  2969  Write each claim the way you would explain that part of the code to a
+
+@@ claude/skills/fresh-living-docs/SKILL.md (2 of 3) @@
+  215   213  a link to the identifier that implements it. Note where the code's name
+  216   214  differs from the domain's.
+  217   215  
+        216 +## Diagrams
+        217 +
+        218 +Draw diagrams in the diagram language that the repo already uses,
+        219 +otherwise Graphviz DOT. Show each one as a rendered figure, with its source
+        220 +next to it.
+        221 +
+        222 +- Keep the source in the doc, so that a refresh changes it along with the
+        223 +  prose. In a literate repo, tangle it to a file, such as
+        224 +  `image/<name>.dot`, from a collapsed block just below the figure.
+        225 +  Elsewhere, put it in a collapsed `<details>` block below the figure.
+        226 +- Render it to SVG with the repo's build, and commit the SVG, so that the
+        227 +  figure shows on the forge and in an editor without a build. If the build
+        228 +  can't render diagrams yet, add a rule for it in a commit of its own,
+        229 +  before the docs.
+        230 +- Give each figure a caption that says what it shows.
+        231 +- Keep each diagram to about five nodes. If it needs more, split it at a
+        232 +  node that both parts share, and say before each part which part of the
+        233 +  whole it shows. A reader takes in a small figure at a glance, but has to
+        234 +  trace a big one edge by edge.
+        235 +- Name nodes as the code names them. Label each edge so that it reads as a
+        236 +  sentence with its two nodes, such as "Log holds 0 or more Action".
+        237 +- Draw people in a shape of their own, such as ovals, with boxes for the
+        238 +  system and its pieces.
+        239 +- Keep the renderer's default font. A browser shows an SVG as an image,
+        240 +  which can't use the site's web fonts, so a named font falls back to
+        241 +  whatever the reader's machine has.
+        242 +
+  218   243  ## Writing the prose
+  219   244  
+  220   245  Write each claim the way you would explain that part of the code to a
+
+@@ doc/claude.org (4 of 4) @@
+ 3117  3152  
+ 3118  3153  7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+ 3119  3154     Keep the existing order of nodes and edges in the source, so that the
+ 3120       -   diagram's diff shows only real changes.
+       3155 +   diagram's diff shows only real changes. Render each changed diagram
+       3156 +   again, and split one that grew past the limit in "Diagrams".
+ 3121  3157  
+ 3122  3158  8. **Propose ADRs.** For each architectural decision made in the range that
+ 3123  3159     no ADR records, whether a design doc or a commit made it, add a Proposed
+
+@@ claude/skills/fresh-living-docs/SKILL.md (3 of 3) @@
+  431   456  
+  432   457  7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+  433   458     Keep the existing order of nodes and edges in the source, so that the
+  434       -   diagram's diff shows only real changes.
+        459 +   diagram's diff shows only real changes. Render each changed diagram
+        460 +   again, and split one that grew past the limit in "Diagrams".
+  435   461  
+  436   462  8. **Propose ADRs.** For each architectural decision made in the range that
+  437   463     no ADR records, whether a design doc or a commit made it, add a Proposed
+
+commit 4 of 8: 61d95f1
+    1  claude: shape the architecture, data, and ADR docs after ddx's review
+    2  
+    3  Most threads in the review of the ddx living docs asked the same few
+    4  things of these three docs. The architecture used words such as
+    5  "version", "draft", and "syncing" before saying what they meant, and
+    6  its two or three flows left out reviewing. The doc of data and state
+    7  listed where state lives by medium rather than by meaning, and didn't
+    8  say what "commit" meant for its own refs. The index of ADRs and the
+    9  index of design docs didn't link to each other.
+   10  
+   11  Ask for each of these in fresh-living-docs: a section of words at the
+   12  top of the architecture, a flow per main user action, the state named
+   13  by meaning and grouped by who sees it, and ADRs titled "Architectural
+   14  decisions" and linked both ways with the design docs.
+   15  
+   16  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   17  Reviewed-by: Linus Arver <linus@ucla.edu>
+   18  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 6) @@
+ 2592  2592    4) Conventions: the idioms and patterns the code uses, each with an
+ 2593  2593       example to copy.
+ 2594  2594  
+ 2595       -  5) Decisions: a log of lightweight ADRs, one per architectural decision.
+       2595 +  5) Architectural decisions: a log of lightweight ADRs, one per
+       2596 +     architectural decision.
+ 2596  2597  
+ 2597  2598    6) Invariants and sharp edges: what must stay true, and the traps.
+ 2598  2599  
+
+@@ doc/claude.org (2 of 6) @@
+ 2694  2695  match the woven site, but an SVG shown as an image can't load the site's
+ 2695  2696  fonts, so readers without it installed got a fallback anyway.
+ 2696  2697  
+       2698 +The architecture starts by defining its words, because the ddx review asked
+       2699 +what a version, a series, a draft, and syncing were, one thread at a time.
+       2700 +A reader who meets a term in a flow shouldn't have to guess it from
+       2701 +context. It then follows one flow for each main thing that users do,
+       2702 +rather than a fixed two or three, because the first ddx architecture left
+       2703 +out reviewing, which is most of what its users do.
+       2704 +
+ 2697  2705  ADRs are the one living doc that grows instead of being rewritten. Each
+ 2698  2706  entry is a record of an architectural decision, like a small design doc, so a reversed
+ 2699  2707  decision gets a new entry that supersedes the old one. Like design docs'
+
+@@ doc/claude.org (3 of 6) @@
+ 2726  2734  name: fresh-living-docs
+ 2727  2735  description: >-
+ 2728  2736    Create or refresh a repo's living docs: the overview, architecture, data
+ 2729       -  and state, conventions, decisions (ADRs), invariants and sharp edges, and
+ 2730       -  glossary, which must always describe the code as it is now. Use this when
+       2737 +  and state, conventions, architectural decisions (ADRs), invariants and
+       2738 +  sharp edges, and glossary, which must always describe the code as it is
+       2739 +  now. Use this when
+ 2731  2740    the user asks to refresh, check, update, or write high-level docs, when
+ 2732  2741    the default branch (main or master) moves, such as after merging a series
+ 2733  2742    into it, when preparing a release, or when asked whether the docs still
+
+@@ claude/skills/fresh-living-docs/SKILL.md (1 of 4) @@
+    2     2  name: fresh-living-docs
+    3     3  description: >-
+    4     4    Create or refresh a repo's living docs: the overview, architecture, data
+    5       -  and state, conventions, decisions (ADRs), invariants and sharp edges, and
+    6       -  glossary, which must always describe the code as it is now. Use this when
+          5 +  and state, conventions, architectural decisions (ADRs), invariants and
+          6 +  sharp edges, and glossary, which must always describe the code as it is
+          7 +  now. Use this when
+    7     8    the user asks to refresh, check, update, or write high-level docs, when
+    8     9    the default branch (main or master) moves, such as after merging a series
+    9    10    into it, when preparing a release, or when asked whether the docs still
+
+@@ doc/claude.org (4 of 6) @@
+ 2874  2883  
+ 2875  2884  ### Architecture
+ 2876  2885  
+ 2877       -The main pieces, what each is responsible for (linked to its code), and how
+ 2878       -they depend on each other. Then two or three key flows, each a numbered
+ 2879       -path through those pieces for one representative operation. Diagram: one
+ 2880       -graph of the pieces and their dependencies, plus one copy per flow with
+ 2881       -that flow's edges numbered and highlighted.
+       2886 +Start with the words that the rest of the doc uses, such as the project's
+       2887 +core nouns and verbs, each defined in a sentence or two before any piece or
+       2888 +flow needs it. Then the main pieces, what each is responsible for (linked
+       2889 +to its code), and how they depend on each other. Then one flow for each
+       2890 +main thing that users do with the project, each a numbered path through
+       2891 +those pieces. Diagram: one graph of the pieces and their dependencies,
+       2892 +plus one copy per flow with that flow's edges numbered and highlighted.
+ 2882  2893  
+ 2883  2894  ### Data and state
+ 2884  2895  
+ 2885       -The main entities and how they relate, where state lives (database, files,
+ 2886       -memory, caches), which piece owns and changes each part, and the lifecycle
+ 2887       -of anything with one. Diagram: an entity-relationship graph, and a state
+ 2888       -machine for each entity whose lifecycle matters.
+       2896 +Say what an entity is in this project, and whether the doc lists all of
+       2897 +them or only the main ones, with a link to where the rest are. Then the
+       2898 +main entities and how they relate.
+       2899 +
+       2900 +Then where state lives. Name each kind of state first, by what it means to
+       2901 +the project, and then where it's stored, such as a database, files,
+       2902 +memory, or a cache. Group the entries by who can see them, such as shared
+       2903 +with others, local to the machine, or only in memory. Say which piece owns
+       2904 +and changes each part, and the lifecycle of anything with one. Where the
+       2905 +project stores its state in something that has a general meaning, such as
+       2906 +Git commits or refs of its own, say how its use differs from the usual one.
+       2907 +
+       2908 +Diagrams: the entities and their relations, split as "Diagrams" says, a
+       2909 +figure of which store holds each kind of state, and a state machine for
+       2910 +each entity whose lifecycle matters. Each state in the machine says where
+       2911 +the entity lives while it's in that state.
+ 2889  2912  
+ 2890  2913  ### Conventions
+ 2891  2914  
+
+@@ claude/skills/fresh-living-docs/SKILL.md (2 of 4) @@
+  150   151  
+  151   152  ### Architecture
+  152   153  
+  153       -The main pieces, what each is responsible for (linked to its code), and how
+  154       -they depend on each other. Then two or three key flows, each a numbered
+  155       -path through those pieces for one representative operation. Diagram: one
+  156       -graph of the pieces and their dependencies, plus one copy per flow with
+  157       -that flow's edges numbered and highlighted.
+        154 +Start with the words that the rest of the doc uses, such as the project's
+        155 +core nouns and verbs, each defined in a sentence or two before any piece or
+        156 +flow needs it. Then the main pieces, what each is responsible for (linked
+        157 +to its code), and how they depend on each other. Then one flow for each
+        158 +main thing that users do with the project, each a numbered path through
+        159 +those pieces. Diagram: one graph of the pieces and their dependencies,
+        160 +plus one copy per flow with that flow's edges numbered and highlighted.
+  158   161  
+  159   162  ### Data and state
+  160   163  
+  161       -The main entities and how they relate, where state lives (database, files,
+  162       -memory, caches), which piece owns and changes each part, and the lifecycle
+  163       -of anything with one. Diagram: an entity-relationship graph, and a state
+  164       -machine for each entity whose lifecycle matters.
+        164 +Say what an entity is in this project, and whether the doc lists all of
+        165 +them or only the main ones, with a link to where the rest are. Then the
+        166 +main entities and how they relate.
+        167 +
+        168 +Then where state lives. Name each kind of state first, by what it means to
+        169 +the project, and then where it's stored, such as a database, files,
+        170 +memory, or a cache. Group the entries by who can see them, such as shared
+        171 +with others, local to the machine, or only in memory. Say which piece owns
+        172 +and changes each part, and the lifecycle of anything with one. Where the
+        173 +project stores its state in something that has a general meaning, such as
+        174 +Git commits or refs of its own, say how its use differs from the usual one.
+        175 +
+        176 +Diagrams: the entities and their relations, split as "Diagrams" says, a
+        177 +figure of which store holds each kind of state, and a state machine for
+        178 +each entity whose lifecycle matters. Each state in the machine says where
+        179 +the entity lives while it's in that state.
+  165   180  
+  166   181  ### Conventions
+  167   182  
+
+@@ doc/claude.org (5 of 6) @@
+ 2897  2920  guide that the code follows for each language, and where it departs from
+ 2898  2921  it.
+ 2899  2922  
+ 2900       -### Decisions
+       2923 +### Architectural decisions
+ 2901  2924  
+ 2902  2925  One ADR per significant architectural decision: one that changes the shape
+ 2903  2926  of the system, such as its pieces, their boundaries, how they communicate,
+
+@@ claude/skills/fresh-living-docs/SKILL.md (3 of 4) @@
+  173   188  guide that the code follows for each language, and where it departs from
+  174   189  it.
+  175   190  
+  176       -### Decisions
+        191 +### Architectural decisions
+  177   192  
+  178   193  One ADR per significant architectural decision: one that changes the shape
+  179   194  of the system, such as its pieces, their boundaries, how they communicate,
+
+@@ doc/claude.org (6 of 6) @@
+ 2913  2936      Alternatives: what we rejected, and why, in a sentence each.
+ 2914  2937      Consequences: what follows from it, good and bad.
+ 2915  2938  
+ 2916       -Keep an index of all ADRs with their statuses. ADRs grow instead of being
+ 2917       -rewritten: once accepted, an ADR's body doesn't change, and a reversed
+ 2918       -decision gets a new ADR that supersedes the old one. Add new ADRs as
+ 2919       -Proposed. Only the user accepts them.
+       2939 +In Org, end the Status line with `\n`, or Lilac weaves the two lines as
+       2940 +one.
+       2941 +
+       2942 +Keep an index of all ADRs with their statuses, titled "Architectural
+       2943 +decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+       2944 +body doesn't change, and a reversed decision gets a new ADR that
+       2945 +supersedes the old one. Add new ADRs as Proposed. Only the user accepts
+       2946 +them.
+       2947 +
+       2948 +If the repo has design docs, link the ADR index and the design docs' index
+       2949 +to each other, because an ADR often records what a design doc decided, and
+       2950 +a reader of either should find the other. The design docs' index isn't a
+       2951 +living doc, but the link has to go there.
+ 2920  2952  
+ 2921  2953  ### Invariants and sharp edges
+ 2922  2954  
+
+@@ claude/skills/fresh-living-docs/SKILL.md (4 of 4) @@
+  189   204      Alternatives: what we rejected, and why, in a sentence each.
+  190   205      Consequences: what follows from it, good and bad.
+  191   206  
+  192       -Keep an index of all ADRs with their statuses. ADRs grow instead of being
+  193       -rewritten: once accepted, an ADR's body doesn't change, and a reversed
+  194       -decision gets a new ADR that supersedes the old one. Add new ADRs as
+  195       -Proposed. Only the user accepts them.
+        207 +In Org, end the Status line with `\n`, or Lilac weaves the two lines as
+        208 +one.
+        209 +
+        210 +Keep an index of all ADRs with their statuses, titled "Architectural
+        211 +decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+        212 +body doesn't change, and a reversed decision gets a new ADR that
+        213 +supersedes the old one. Add new ADRs as Proposed. Only the user accepts
+        214 +them.
+        215 +
+        216 +If the repo has design docs, link the ADR index and the design docs' index
+        217 +to each other, because an ADR often records what a design doc decided, and
+        218 +a reader of either should find the other. The design docs' index isn't a
+        219 +living doc, but the link has to go there.
+  196   220  
+  197   221  ### Invariants and sharp edges
+  198   222  
+
+commit 5 of 8: 39661b4
+    1  claude: make living invariants promises, with rules as evidence
+    2  
+    3  The ddx invariants doc listed rules of review data and storage, each
+    4  pinned down by one test. Asked whether these were the most important
+    5  ones, we found that they read like a list of tests, and agreed to
+    6  redraft the doc around a few promises in the spirit of the kernel's
+    7  "never break userspace", with the rules under them as evidence.
+    8  
+    9  Teach fresh-living-docs to write invariants that way, to drop rules
+   10  that support no promise, and to add a TODO for each unchecked one to
+   11  the repo's plan, which the review also asked for.
+   12  
+   13  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   14  Reviewed-by: Linus Arver <linus@ucla.edu>
+   15  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+ 2713  2713  refresh that rewrote the invariant to match would hide a bug, so it reports
+ 2714  2714  the bug to us instead.
+ 2715  2715  
+       2716 +An invariant is also more than a rule with a test. The first ddx invariants
+       2717 +were mostly rules that a single test pinned down, such as "only a log's
+       2718 +first create-series counts", and a test already says such a rule better
+       2719 +than a doc can. What the doc can say that no test does is a promise that
+       2720 +many rules keep together, such as "never break old review data". So an
+       2721 +invariant is such a promise, and the rules under it are its evidence.
+       2722 +
+ 2716  2723  The skill's section on writing the prose builds on the [[id:96d8559c-51e5-4599-9ea4-c64e800b6935][rules shared]] with the
+ 2717  2724  other skills that write prose, and adds what is different about living docs.
+ 2718  2725  A reader comes to them to look something up, usually one entry, so each claim
+
+@@ doc/claude.org @@
+ 2952  2959  
+ 2953  2960  ### Invariants and sharp edges
+ 2954  2961  
+ 2955       -What must always stay true, and the non-obvious traps, such as an
+ 2956       -initialization order that matters or code that looks dead but is loaded
+ 2957       -dynamically. Link each one to the code that upholds it, and to the test that
+ 2958       -checks it if there is one. Mark those without a test as unchecked, so that
+ 2959       -they're candidates for one.
+       2962 +An invariant is a promise that the project makes to its users, such as
+       2963 +the Linux kernel's "never break userspace". Many pieces of code keep it
+       2964 +together, so a change can break it without failing any one test. Breaking
+       2965 +one hurts users, not just a test. Start the doc by saying so, and keep the
+       2966 +list to a handful.
+       2967 +
+       2968 +For each invariant, say what we promise, why, and how the code keeps it.
+       2969 +Under it, list the rules that keep it, each linked to the code that
+       2970 +upholds it, and to the test that checks it if there is one. A rule that one
+       2971 +test pins down belongs in the doc only as evidence under an invariant. If
+       2972 +it supports none, leave it out, because its test already records it.
+       2973 +
+       2974 +Mark each invariant, or rule under one, that no test checks as unchecked.
+       2975 +If the repo keeps a list of TODOs, such as a plan doc, add one for each
+       2976 +unchecked item, in a commit of its own. Say what a test would have to set
+       2977 +up, and link to the invariant.
+       2978 +
+       2979 +Then the sharp edges: the non-obvious traps, such as an initialization
+       2980 +order that matters or code that looks dead but is loaded dynamically. Link
+       2981 +each one to the code that has it.
+ 2960  2982  
+ 2961  2983  Performance targets are invariants too, such as how long the test suite may
+ 2962  2984  take in CI, how many milliseconds a frame may take to render, or how long a
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+  220   220  
+  221   221  ### Invariants and sharp edges
+  222   222  
+  223       -What must always stay true, and the non-obvious traps, such as an
+  224       -initialization order that matters or code that looks dead but is loaded
+  225       -dynamically. Link each one to the code that upholds it, and to the test that
+  226       -checks it if there is one. Mark those without a test as unchecked, so that
+  227       -they're candidates for one.
+        223 +An invariant is a promise that the project makes to its users, such as
+        224 +the Linux kernel's "never break userspace". Many pieces of code keep it
+        225 +together, so a change can break it without failing any one test. Breaking
+        226 +one hurts users, not just a test. Start the doc by saying so, and keep the
+        227 +list to a handful.
+        228 +
+        229 +For each invariant, say what we promise, why, and how the code keeps it.
+        230 +Under it, list the rules that keep it, each linked to the code that
+        231 +upholds it, and to the test that checks it if there is one. A rule that one
+        232 +test pins down belongs in the doc only as evidence under an invariant. If
+        233 +it supports none, leave it out, because its test already records it.
+        234 +
+        235 +Mark each invariant, or rule under one, that no test checks as unchecked.
+        236 +If the repo keeps a list of TODOs, such as a plan doc, add one for each
+        237 +unchecked item, in a commit of its own. Say what a test would have to set
+        238 +up, and link to the invariant.
+        239 +
+        240 +Then the sharp edges: the non-obvious traps, such as an initialization
+        241 +order that matters or code that looks dead but is loaded dynamically. Link
+        242 +each one to the code that has it.
+  228   243  
+  229   244  Performance targets are invariants too, such as how long the test suite may
+  230   245  take in CI, how many milliseconds a frame may take to render, or how long a
+
+commit 6 of 8: 6be4056
+    1  claude: answer a newcomer's questions in living docs' prose
+    2  
+    3  Most threads in the review of the ddx living docs asked what a word
+    4  meant ("edit script", "envelope", "frames"), why a detail was there
+    5  ("never pushed", "without a worktree"), or what a Rust idiom was ("a
+    6  module of the binary"). One objected to an invented phrase, "extra
+    7  context", for something that the code already names.
+    8  
+    9  Add rules for each of these to fresh-living-docs, and stop assuming
+   10  that the reader knows the finer points of the language.
+   11  
+   12  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   13  Reviewed-by: Linus Arver <linus@ucla.edu>
+   14  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 3) @@
+ 2735  2735  that reworded true claims for style would make its diff harder to review,
+ 2736  2736  which is the opposite of what we want.
+ 2737  2737  
+       2738 +Most threads in the review of the ddx living docs were a reader's questions
+       2739 +that the doc should have answered: what a word meant, why something was
+       2740 +"never pushed", or what "a module of the binary" is to someone new to
+       2741 +Rust. So the rules for claims ask Claude to define each term, give each
+       2742 +qualifier its reason, and explain the finer points of the language, and
+       2743 +not to coin a phrase where a name exists.
+       2744 +
+ 2738  2745  #+header: :tangle claude/skills/fresh-living-docs/SKILL.md
+ 2739  2746  #+begin_src markdown
+ 2740  2747  ---
+
+@@ doc/claude.org (2 of 3) @@
+ 3021  3028  ## Writing the prose
+ 3022  3029  
+ 3023  3030  Write each claim the way you would explain that part of the code to a
+ 3024       -colleague who is reviewing a change to it. They know the language, but not
+ 3025       -this code, and they come to the doc to check whether the change breaks
+ 3026       -something. Most of them jump straight to one section, or to one entry, so
+ 3027       -each entry has to make sense on its own.
+       3031 +colleague who is reviewing a change to it. They know the basics of the
+       3032 +language, but not its finer points, and not this code. They come to the doc
+       3033 +to check whether the change breaks something. Most of them jump straight to
+       3034 +one section, or to one entry, so each entry has to make sense on its own.
+ 3028  3035  
+ 3029  3036  <<prose:too-dense>>
+ 3030  3037  
+
+@@ claude/skills/fresh-living-docs/SKILL.md (1 of 2) @@
+  282   282  ## Writing the prose
+  283   283  
+  284   284  Write each claim the way you would explain that part of the code to a
+  285       -colleague who is reviewing a change to it. They know the language, but not
+  286       -this code, and they come to the doc to check whether the change breaks
+  287       -something. Most of them jump straight to one section, or to one entry, so
+  288       -each entry has to make sense on its own.
+        285 +colleague who is reviewing a change to it. They know the basics of the
+        286 +language, but not its finer points, and not this code. They come to the doc
+        287 +to check whether the change breaks something. Most of them jump straight to
+        288 +one section, or to one entry, so each entry has to make sense on its own.
+  289   289  
+  290   290  The most common failure is prose that is correct but too dense. It packs every
+  291   291  fact into as few words as possible, by stacking clauses, parentheticals, and
+
+@@ doc/claude.org (3 of 3) @@
+ 3040  3047    if someone breaks it: "We never log a session ID, because anyone who can
+ 3041  3048    read the log could take over that session." For a convention, say when to
+ 3042  3049    use it.
+       3050 +- Give each qualifier its reason too. "Never pushed", "without a worktree",
+       3051 +  or "kept in a cache" each make the reader ask why, so say why, or leave
+       3052 +  the qualifier out.
+       3053 +- Define each term the first time a doc uses it, in a sentence or with a
+       3054 +  link to the glossary. That includes a general word that the project uses
+       3055 +  in its own way, such as "commit" for a commit in its own storage, and a
+       3056 +  word that means two things, such as "base".
+       3057 +- Explain a feature of the language or a library in a sentence the first
+       3058 +  time a claim leans on it, such as how a Rust crate's binary differs from
+       3059 +  its library.
+       3060 +- Don't invent a phrase for something that already has a name. Use the
+       3061 +  usual term, or the code's name with a sentence that explains it, such as
+       3062 +  "context entry" for `Entry::Context`, not "extra context".
+ 3043  3063  - Name things the way the code does, and use a term from the glossary the
+ 3044  3064    same way every time. Don't switch to a synonym for variety, because a
+ 3045  3065    reader will take it for a different thing.
+
+@@ claude/skills/fresh-living-docs/SKILL.md (2 of 2) @@
+  305   305    if someone breaks it: "We never log a session ID, because anyone who can
+  306   306    read the log could take over that session." For a convention, say when to
+  307   307    use it.
+        308 +- Give each qualifier its reason too. "Never pushed", "without a worktree",
+        309 +  or "kept in a cache" each make the reader ask why, so say why, or leave
+        310 +  the qualifier out.
+        311 +- Define each term the first time a doc uses it, in a sentence or with a
+        312 +  link to the glossary. That includes a general word that the project uses
+        313 +  in its own way, such as "commit" for a commit in its own storage, and a
+        314 +  word that means two things, such as "base".
+        315 +- Explain a feature of the language or a library in a sentence the first
+        316 +  time a claim leans on it, such as how a Rust crate's binary differs from
+        317 +  its library.
+        318 +- Don't invent a phrase for something that already has a name. Use the
+        319 +  usual term, or the code's name with a sentence that explains it, such as
+        320 +  "context entry" for `Entry::Context`, not "extra context".
+  308   321  - Name things the way the code does, and use a term from the glossary the
+  309   322    same way every time. Don't switch to a synonym for variety, because a
+  310   323    reader will take it for a different thing.
+
+commit 7 of 8: e5c5e29
+    1  claude: keep code changes out of a living docs series
+    2  
+    3  The review of the ddx living docs asked for a dozen renames and other
+    4  changes to the code, such as calling a Thread a DThread. The series
+    5  collected them in a TODO in ddx's plan instead of making them, and
+    6  kept its Freshness lines on its base through nine versions.
+    7  
+    8  Say both in fresh-living-docs, so that the next docs series does the
+    9  same without being asked.
+   10  
+   11  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   12  Reviewed-by: Linus Arver <linus@ucla.edu>
+   13  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+ 2627  2627  it moves instead. Either way, as maintainers, we may review, approve, or
+ 2628  2628  write these updates ourselves, without the usual series review.
+ 2629  2629  
+       2630 +Reviewing the docs tends to turn up changes that we want in the code, such
+       2631 +as a type whose name means something else to most programmers. The docs'
+       2632 +series doesn't make them, because it would then mix code with docs, and
+       2633 +the docs would describe code that isn't merged yet. So it collects them in
+       2634 +the repo's TODO list instead, where a later series picks them up.
+       2635 +
+ 2630  2636  So the docs belong to the refresh, which we run in its own session, with its
+ 2631  2637  own context and maybe another model. A session working on a series doesn't
+ 2632  2638  own them, and leaves them alone, listing the claims that its series breaks
+
+@@ doc/claude.org @@
+ 2798  2804  - The user is the maintainer of the docs. They may review the refresh as a
+ 2799  2805    series, approve it directly, or write it themselves. Ask which, if they
+ 2800  2806    haven't said.
+       2807 +- While you rewrite such a series in review, keep each `Freshness` line on
+       2808 +  the target. It moves only if the series is rebased onto a newer one.
+       2809 +- A review of the docs may ask for changes to the code, such as a rename.
+       2810 +  Don't make them in the docs' series, and don't describe them in the docs,
+       2811 +  which describe the code as it is. Add them to the repo's list of TODOs,
+       2812 +  such as a plan doc, in one commit of their own at the end of the series.
+       2813 +  Say which review thread each one came from.
+ 2801  2814  
+ 2802  2815  ## Where the docs live
+ 2803  2816  
+
+@@ claude/skills/fresh-living-docs/SKILL.md @@
+   52    52  - The user is the maintainer of the docs. They may review the refresh as a
+   53    53    series, approve it directly, or write it themselves. Ask which, if they
+   54    54    haven't said.
+         55 +- While you rewrite such a series in review, keep each `Freshness` line on
+         56 +  the target. It moves only if the series is rebased onto a newer one.
+         57 +- A review of the docs may ask for changes to the code, such as a rename.
+         58 +  Don't make them in the docs' series, and don't describe them in the docs,
+         59 +  which describe the code as it is. Add them to the repo's list of TODOs,
+         60 +  such as a plan doc, in one commit of their own at the end of the series.
+         61 +  Say which review thread each one came from.
+   55    62  
+   56    63  ## Where the docs live
+   57    64  
+
+commit 8 of 8: 397d975
+    1  claude: audit the living docs' index, figures, and invariants
+    2  
+    3  The previous commits ask fresh-living-docs for an index of the living
+    4  docs, rendered figures of about five nodes, and invariants with rules
+    5  under them as evidence. Have audit-living-docs check each of these
+    6  mechanically, so that a refresh that skips one gets caught.
+    7  
+    8  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+    9  Reviewed-by: Linus Arver <linus@ucla.edu>
+   10  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 2) @@
+ 3621  3621  name: audit-living-docs
+ 3622  3622  description: >-
+ 3623  3623    Audit a repo's living docs (overview, architecture, data and state,
+ 3624       -  conventions, decisions, invariants and sharp edges, glossary) against the
+ 3625       -  code, independently of how they were last refreshed. Use this when the
+ 3626       -  user asks to audit, verify, or double-check the high-level docs, or when a
+ 3627       -  scheduled audit runs, such as a monthly one.
+       3624 +  conventions, architectural decisions, invariants and sharp edges,
+       3625 +  glossary) against the code, independently of how they were last
+       3626 +  refreshed. Use this when the user asks to audit, verify, or double-check
+       3627 +  the high-level docs, or when a scheduled audit runs, such as a monthly
+       3628 +  one.
+ 3628  3629  ---
+ 3629  3630  
+ 3630  3631  # Auditing living docs
+
+@@ claude/skills/audit-living-docs/SKILL.md (1 of 2) @@
+    2     2  name: audit-living-docs
+    3     3  description: >-
+    4     4    Audit a repo's living docs (overview, architecture, data and state,
+    5       -  conventions, decisions, invariants and sharp edges, glossary) against the
+    6       -  code, independently of how they were last refreshed. Use this when the
+    7       -  user asks to audit, verify, or double-check the high-level docs, or when a
+    8       -  scheduled audit runs, such as a monthly one.
+          5 +  conventions, architectural decisions, invariants and sharp edges,
+          6 +  glossary) against the code, independently of how they were last
+          7 +  refreshed. Use this when the user asks to audit, verify, or double-check
+          8 +  the high-level docs, or when a scheduled audit runs, such as a monthly
+          9 +  one.
+    9    10  ---
+   10    11  
+   11    12  # Auditing living docs
+
+@@ doc/claude.org (2 of 2) @@
+ 3698  3699     repo's test runner makes that cheap.
+ 3699  3700  7. Each convention's canonical example still follows the convention.
+ 3700  3701  8. The design docs' index matches the docs' own Status lines.
+       3702 +9. Every living doc is listed in the index of `living/`, and the repo's
+       3703 +   starting page links to that index.
+       3704 +10. Every diagram has its source in the doc and a rendered SVG, and
+       3705 +    rendering the source again leaves the SVG unchanged. Report a diagram
+       3706 +    with more than about five nodes.
+       3707 +11. Every invariant has rules under it as its evidence. If the repo keeps
+       3708 +    a list of TODOs, every unchecked invariant or rule has one there.
+ 3701  3709  
+ 3702  3710  ## Check every claim
+ 3703  3711  
+
+@@ claude/skills/audit-living-docs/SKILL.md (2 of 2) @@
+   79    80     repo's test runner makes that cheap.
+   80    81  7. Each convention's canonical example still follows the convention.
+   81    82  8. The design docs' index matches the docs' own Status lines.
+         83 +9. Every living doc is listed in the index of `living/`, and the repo's
+         84 +   starting page links to that index.
+         85 +10. Every diagram has its source in the doc and a rendered SVG, and
+         86 +    rendering the source again leaves the SVG unchanged. Report a diagram
+         87 +    with more than about five nodes.
+         88 +11. Every invariant has rules under it as its evidence. If the repo keeps
+         89 +    a list of TODOs, every unchecked invariant or rule has one there.
+   82    90  
+   83    91  ## Check every claim
+   84    92  

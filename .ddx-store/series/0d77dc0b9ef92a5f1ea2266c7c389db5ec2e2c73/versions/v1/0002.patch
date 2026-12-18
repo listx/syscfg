@@ -1,0 +1,105 @@
+From 90995d1e4513ad2e056a9252a0bb0b95ffdc47a7 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 19 Dec 2026 02:52:26 +1100
+Subject: [PATCH] claude: ask the living docs to link liberally
+
+The ddx living docs named much of their code without linking to it. In
+review we asked for links everywhere, about 240 of them in the end,
+including Lilac line labels for lines that no block covers, and links
+to the web docs of outside tools.
+
+Say so in fresh-living-docs: link each piece of code that an entry
+names, how to link what has no block, and what may stay plain.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                           | 24 ++++++++++++++++++++++++
+ claude/skills/fresh-living-docs/SKILL.md | 18 ++++++++++++++++++
+ 2 files changed, 42 insertions(+)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 719341c9..71f3403f 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2652,10 +2652,16 @@ Each doc records the commit it was last checked against. That SHA is what
+ makes a refresh cheap: instead of rereading the whole codebase, Claude
+ reads the commits since then, and checks only the claims that those commits
+ could have made false. The same SHA pins every permalink in the doc, so a
+ link always shows the code that the doc was checked against.
+ 
++The skill asks for many links, one in each entry that names a piece of
++code, even though more links mean more to fix in each refresh. That cost is
++what we want. A link that no longer resolves, or that points at moved code,
++flags the claim beside it for the refresh to check, while a name without a
++link goes stale silently.
++
+ Claude reads those commits' messages and the lists of files they changed,
+ not their diffs. The
+ [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]] already has every message say why the change was made
+ and what it decided, which is the level that the living docs work at, while
+ a diff is mostly detail below it. Most commits touch no living doc at all,
+@@ -2825,10 +2831,28 @@ correctly, and that commit's date:
+ - Pin every permalink in the doc to that SHA, linking to the smallest range
+   that supports the claim, as the `design-docs` skill describes. In a
+   literate repo, link to blocks with Org `id:` links instead.
+ - Bump the SHA on every refresh, even when nothing else in the doc changes.
+ 
++Link liberally. Links are what make a claim quick to check, and a reader
++who jumps to one entry can't rely on a link in another.
++
++- Link each function, type, constant, file, or command that an entry
++  names, in every entry that names it.
++- Link outside tools and libraries, such as `git push` or a crate that the
++  code depends on, to their own docs on the web.
++- In a literate repo, if no block covers the line that a claim needs, such
++  as one variant of an enum, add a Lilac line label to that line and link
++  to the label. Labels change the code's Org source, so add them in a
++  commit of their own, before the docs.
++- Leave plain only what has nothing to link to: the project's own name,
++  branch names such as `main`, placeholders such as `<id>`, and generic
++  words such as "error".
++
++Links break when the code moves, and that's the point: a refresh finds each
++broken link, and checks the claim beside it.
++
+ ## The seven docs
+ 
+ Describe something only if a reviewer of a change would need it to notice
+ that the change broke something. Keep diagrams as source in the doc, in the
+ diagram language the repo already uses, otherwise Graphviz DOT, under about
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 0f0986a6..686730af 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -117,10 +117,28 @@ correctly, and that commit's date:
+ - Pin every permalink in the doc to that SHA, linking to the smallest range
+   that supports the claim, as the `design-docs` skill describes. In a
+   literate repo, link to blocks with Org `id:` links instead.
+ - Bump the SHA on every refresh, even when nothing else in the doc changes.
+ 
++Link liberally. Links are what make a claim quick to check, and a reader
++who jumps to one entry can't rely on a link in another.
++
++- Link each function, type, constant, file, or command that an entry
++  names, in every entry that names it.
++- Link outside tools and libraries, such as `git push` or a crate that the
++  code depends on, to their own docs on the web.
++- In a literate repo, if no block covers the line that a claim needs, such
++  as one variant of an enum, add a Lilac line label to that line and link
++  to the label. Labels change the code's Org source, so add them in a
++  commit of their own, before the docs.
++- Leave plain only what has nothing to link to: the project's own name,
++  branch names such as `main`, placeholders such as `<id>`, and generic
++  words such as "error".
++
++Links break when the code moves, and that's the point: a refresh finds each
++broken link, and checks the claim beside it.
++
+ ## The seven docs
+ 
+ Describe something only if a reviewer of a change would need it to notice
+ that the change broke something. Keep diagrams as source in the doc, in the
+ diagram language the repo already uses, otherwise Graphviz DOT, under about
+-- 
+2.56.1
+

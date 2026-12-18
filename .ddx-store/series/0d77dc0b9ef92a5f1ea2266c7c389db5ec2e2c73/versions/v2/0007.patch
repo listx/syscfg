@@ -1,0 +1,85 @@
+From e5c5e29910de1622af2468d57f44fdc93e081e37 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 15:55:16 +0000
+Subject: [PATCH] claude: keep code changes out of a living docs series
+
+The review of the ddx living docs asked for a dozen renames and other
+changes to the code, such as calling a Thread a DThread. The series
+collected them in a TODO in ddx's plan instead of making them, and
+kept its Freshness lines on its base through nine versions.
+
+Say both in fresh-living-docs, so that the next docs series does the
+same without being asked.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                           | 13 +++++++++++++
+ claude/skills/fresh-living-docs/SKILL.md |  7 +++++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 80ce13c3..2e9d1785 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2625,10 +2625,16 @@ and once they look good, fast-forward ~main~ to it. A fast-forward keeps the
+ SHAs, so the links pinned to the release candidate end up on ~main~. A repo
+ without release candidates refreshes on the tip of its default branch after
+ it moves instead. Either way, as maintainers, we may review, approve, or
+ write these updates ourselves, without the usual series review.
+ 
++Reviewing the docs tends to turn up changes that we want in the code, such
++as a type whose name means something else to most programmers. The docs'
++series doesn't make them, because it would then mix code with docs, and
++the docs would describe code that isn't merged yet. So it collects them in
++the repo's TODO list instead, where a later series picks them up.
++
+ So the docs belong to the refresh, which we run in its own session, with its
+ own context and maybe another model. A session working on a series doesn't
+ own them, and leaves them alone, listing the claims that its series breaks
+ in the cover letter instead. We still allow one exception, because a series
+ sometimes can't do without a doc change, such as an invariant that it
+@@ -2796,10 +2802,17 @@ Rules for both:
+   edit in the cover letter too. When in doubt, list it there and don't
+   edit.
+ - The user is the maintainer of the docs. They may review the refresh as a
+   series, approve it directly, or write it themselves. Ask which, if they
+   haven't said.
++- While you rewrite such a series in review, keep each `Freshness` line on
++  the target. It moves only if the series is rebased onto a newer one.
++- A review of the docs may ask for changes to the code, such as a rename.
++  Don't make them in the docs' series, and don't describe them in the docs,
++  which describe the code as it is. Add them to the repo's list of TODOs,
++  such as a plan doc, in one commit of their own at the end of the series.
++  Say which review thread each one came from.
+ 
+ ## Where the docs live
+ 
+ 1. Follow the repo's existing convention if it has one.
+ 2. Otherwise put them in a directory of their own, `living/`, beside the
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 06292805..9cb45500 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -50,10 +50,17 @@ Rules for both:
+   edit in the cover letter too. When in doubt, list it there and don't
+   edit.
+ - The user is the maintainer of the docs. They may review the refresh as a
+   series, approve it directly, or write it themselves. Ask which, if they
+   haven't said.
++- While you rewrite such a series in review, keep each `Freshness` line on
++  the target. It moves only if the series is rebased onto a newer one.
++- A review of the docs may ask for changes to the code, such as a rename.
++  Don't make them in the docs' series, and don't describe them in the docs,
++  which describe the code as it is. Add them to the repo's list of TODOs,
++  such as a plan doc, in one commit of their own at the end of the series.
++  Say which review thread each one came from.
+ 
+ ## Where the docs live
+ 
+ 1. Follow the repo's existing convention if it has one.
+ 2. Otherwise put them in a directory of their own, `living/`, beside the
+-- 
+2.56.1
+

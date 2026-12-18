@@ -1,0 +1,137 @@
+From 6be40567a7939df0f9e5dcaef45b776c12a43b5f Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 15:55:02 +0000
+Subject: [PATCH] claude: answer a newcomer's questions in living docs' prose
+
+Most threads in the review of the ddx living docs asked what a word
+meant ("edit script", "envelope", "frames"), why a detail was there
+("never pushed", "without a worktree"), or what a Rust idiom was ("a
+module of the binary"). One objected to an invented phrase, "extra
+context", for something that the code already names.
+
+Add rules for each of these to fresh-living-docs, and stop assuming
+that the reader knows the finer points of the language.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                           | 28 ++++++++++++++++++++----
+ claude/skills/fresh-living-docs/SKILL.md | 21 ++++++++++++++----
+ 2 files changed, 41 insertions(+), 8 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 1403ad95..80ce13c3 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2733,10 +2733,17 @@ look for. The second is adapted from Lilac's own documents.
+ 
+ The section only applies to what a refresh writes or rewrites. A refresh
+ that reworded true claims for style would make its diff harder to review,
+ which is the opposite of what we want.
+ 
++Most threads in the review of the ddx living docs were a reader's questions
++that the doc should have answered: what a word meant, why something was
++"never pushed", or what "a module of the binary" is to someone new to
++Rust. So the rules for claims ask Claude to define each term, give each
++qualifier its reason, and explain the finer points of the language, and
++not to coin a phrase where a name exists.
++
+ #+header: :tangle claude/skills/fresh-living-docs/SKILL.md
+ #+begin_src markdown
+ ---
+ name: fresh-living-docs
+ description: >-
+@@ -3019,14 +3026,14 @@ next to it.
+   whatever the reader's machine has.
+ 
+ ## Writing the prose
+ 
+ Write each claim the way you would explain that part of the code to a
+-colleague who is reviewing a change to it. They know the language, but not
+-this code, and they come to the doc to check whether the change breaks
+-something. Most of them jump straight to one section, or to one entry, so
+-each entry has to make sense on its own.
++colleague who is reviewing a change to it. They know the basics of the
++language, but not its finer points, and not this code. They come to the doc
++to check whether the change breaks something. Most of them jump straight to
++one section, or to one entry, so each entry has to make sense on its own.
+ 
+ <<prose:too-dense>>
+ 
+ These rules are for the claims that you write or rewrite. They are not a
+ reason to reword a claim that is still true, because a refresh keeps its diff
+@@ -3038,10 +3045,23 @@ small (see "Refreshing the docs").
+   check it, and change it, without touching its neighbors.
+ - Say why it matters. For an invariant or a sharp edge, name what goes wrong
+   if someone breaks it: "We never log a session ID, because anyone who can
+   read the log could take over that session." For a convention, say when to
+   use it.
++- Give each qualifier its reason too. "Never pushed", "without a worktree",
++  or "kept in a cache" each make the reader ask why, so say why, or leave
++  the qualifier out.
++- Define each term the first time a doc uses it, in a sentence or with a
++  link to the glossary. That includes a general word that the project uses
++  in its own way, such as "commit" for a commit in its own storage, and a
++  word that means two things, such as "base".
++- Explain a feature of the language or a library in a sentence the first
++  time a claim leans on it, such as how a Rust crate's binary differs from
++  its library.
++- Don't invent a phrase for something that already has a name. Use the
++  usual term, or the code's name with a sentence that explains it, such as
++  "context entry" for `Entry::Context`, not "extra context".
+ - Name things the way the code does, and use a term from the glossary the
+   same way every time. Don't switch to a synonym for variety, because a
+   reader will take it for a different thing.
+ - Describe the code as it is, in the present tense. Don't write "now", "no
+   longer", "new", or "currently". The story of a change belongs in its
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 5d4aeeb5..06292805 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -280,14 +280,14 @@ next to it.
+   whatever the reader's machine has.
+ 
+ ## Writing the prose
+ 
+ Write each claim the way you would explain that part of the code to a
+-colleague who is reviewing a change to it. They know the language, but not
+-this code, and they come to the doc to check whether the change breaks
+-something. Most of them jump straight to one section, or to one entry, so
+-each entry has to make sense on its own.
++colleague who is reviewing a change to it. They know the basics of the
++language, but not its finer points, and not this code. They come to the doc
++to check whether the change breaks something. Most of them jump straight to
++one section, or to one entry, so each entry has to make sense on its own.
+ 
+ The most common failure is prose that is correct but too dense. It packs every
+ fact into as few words as possible, by stacking clauses, parentheticals, and
+ compound nouns into one sentence. The reader then has to unpack it, often by
+ reading it twice. Spend the words instead. Three easy sentences are better than
+@@ -303,10 +303,23 @@ small (see "Refreshing the docs").
+   check it, and change it, without touching its neighbors.
+ - Say why it matters. For an invariant or a sharp edge, name what goes wrong
+   if someone breaks it: "We never log a session ID, because anyone who can
+   read the log could take over that session." For a convention, say when to
+   use it.
++- Give each qualifier its reason too. "Never pushed", "without a worktree",
++  or "kept in a cache" each make the reader ask why, so say why, or leave
++  the qualifier out.
++- Define each term the first time a doc uses it, in a sentence or with a
++  link to the glossary. That includes a general word that the project uses
++  in its own way, such as "commit" for a commit in its own storage, and a
++  word that means two things, such as "base".
++- Explain a feature of the language or a library in a sentence the first
++  time a claim leans on it, such as how a Rust crate's binary differs from
++  its library.
++- Don't invent a phrase for something that already has a name. Use the
++  usual term, or the code's name with a sentence that explains it, such as
++  "context entry" for `Entry::Context`, not "extra context".
+ - Name things the way the code does, and use a term from the glossary the
+   same way every time. Don't switch to a synonym for variety, because a
+   reader will take it for a different thing.
+ - Describe the code as it is, in the present tense. Don't write "now", "no
+   longer", "new", or "currently". The story of a change belongs in its
+-- 
+2.56.1
+

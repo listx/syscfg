@@ -1,0 +1,218 @@
+From d1f07812e9a93efb42d85e6d51db48e62c1237bf Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 19 Dec 2026 02:52:03 +1100
+Subject: [PATCH] claude: give the living docs a directory and a reading order
+
+The first living docs written with this skill, in ddx, sat beside its
+design docs, and its starting page described the project much as the
+overview did. In review we moved them into a directory of their own,
+with an index that says which to read for which task, and pointed the
+starting page at the overview.
+
+Teach fresh-living-docs to do the same: put the docs in living/, give
+it an index with a reading order in the style of Knuth's algorithms,
+and link it from the starting page instead of repeating the overview
+there.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                           | 68 ++++++++++++++++++++----
+ claude/skills/fresh-living-docs/SKILL.md | 58 ++++++++++++++++----
+ 2 files changed, 104 insertions(+), 22 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 4a060d95..719341c9 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2601,10 +2601,20 @@ which must always describe the code as it is now:
+ One skill covers all seven, because keeping them fresh is the same job for
+ each: find what changed in the code since the doc was last checked, and
+ make the doc true again. Only what each doc holds differs, and that fits in
+ a short section per doc.
+ 
++The living docs get a directory of their own, with an index, so that a
++reader finds them together, apart from the design docs, which they read
++differently. The index also says which docs to read for which task, as a
++short algorithm in the style of Knuth's, because a newcomer otherwise
++doesn't know where to start, and seven docs are too many to read for every
++task. Its steps are questions about the task, such as "Are you writing
++code?", so a reader skips what they don't need. The repo's starting page
++links to the index, and to the overview for what the project is, instead
++of saying it twice.
++
+ We refresh the living docs only for the default branch (~main~ or
+ ~master~), not in every series. Series are reviewed and merged in any
+ order, so each would have its own view of the docs, and an integration
+ branch such as ~next~ that merges several of them would be full of
+ conflicts in the docs. The default branch moves one merge at a time, so it
+@@ -2751,20 +2761,55 @@ Rules for both:
+   haven't said.
+ 
+ ## Where the docs live
+ 
+ 1. Follow the repo's existing convention if it has one.
+-2. Otherwise put them beside the repo's other docs (at the top level if it
+-   has none), as `overview`, `architecture`, `data`, `conventions`,
+-   `invariants`, and `glossary`, plus a `decisions` directory with one file
+-   per ADR and an index. Use `.md`, or `.org` in a literate repo.
+-3. In a literate repo (one with a `Lilac.toml`), follow the
++2. Otherwise put them in a directory of their own, `living/`, beside the
++   repo's other docs (at the top level if it has none). Name them
++   `overview`, `architecture`, `data`, `conventions`, `invariants`, and
++   `glossary`, plus a `decisions` directory with one file per ADR and an
++   index. Use `.md`, or `.org` in a literate repo.
++3. Give `living/` an index of its own. It says what sets the living docs
++   apart: they describe the code as it is, as of their `Freshness` commit.
++   It lists each doc with a line on what it holds. Then it says which docs
++   to read, and in what order (see "The reading order").
++4. Link that index from the repo's starting page, such as its README. If
++   the starting page says what the project is, keep that to a sentence or
++   two, and link to the overview for the rest, instead of repeating it.
++5. In a literate repo (one with a `Lilac.toml`), follow the
+    `lilac-literate-programming` skill. Unlike design docs, living docs are
+-   current, so list them in the `index` block of their `index.org`, where
+-   they appear in the site contents. If the repo already has a glossary
+-   (such as Org glossary terms in its docs), extend that instead of starting
+-   a new one.
++   current, so list `living` in the `index` block of the top-level
++   `index.org`, and each doc in the `index` block of `living/index.org`.
++   The site contents then show them under a heading of their own. Check in
++   the woven site that every doc is reachable from the start page. If the
++   repo already has a glossary (such as Org glossary terms in its docs),
++   extend that instead of starting a new one.
++
++### The reading order
++
++Write the reading order as a short algorithm in Knuth's style, adapted to
++the repo. Give each step a name in brackets, and phrase each step that
++depends on the reader's task as a question:
++
++    Algorithm R (Read the living docs). Given a task in <project>, this
++    tells you which living docs to read, and in what order.
++
++    R1. [Overview.] Read the overview, to learn what <project> is for, and
++        who uses it.
++    R2. [Pieces.] Read the architecture: the pieces, and the flow that
++        your task goes through.
++    R3. [Data?] If the task touches stored data or state, read the doc of
++        data and state.
++    R4. [Writing?] If you'll write code, read the conventions.
++    R5. [Reviewing?] If you're reviewing a change to <project> itself, read
++        the invariants, and check each one that the change could break.
++    R6. [Why?] Before changing something that looks odd, look for an ADR
++        that explains it. Write a new ADR only if your change goes against
++        an existing one. The new ADR supersedes it.
++
++    Look words up in the glossary whenever you meet one you don't know,
++    at any step.
+ 
+ ## The Freshness line and links
+ 
+ Each living doc starts with a line naming the commit that it last described
+ correctly, and that commit's date:
+@@ -2972,12 +3017,13 @@ Tangling has three steps:
+ When a doc doesn't exist yet, read the code and write it from scratch, with
+ the target as its `Freshness` commit (see "When to refresh"). If the
+ user asks for the docs at another time, use the commit that they name,
+ which must be on the remote. Read the design docs too: they
+ explain decisions that the code can't. Write the docs in the order above,
+-since each later one leans on the pieces that the architecture names. Show
+-the user each doc before committing it.
++since each later one leans on the pieces that the architecture names. Write
++the index of `living/` along with the overview, and add each doc's entry to
++it with the doc. Show the user each doc before committing it.
+ 
+ ## Refreshing the docs
+ 
+ 1. **Find the range.** For each doc, take its `Freshness` SHA as the old
+    commit, and the target as the new one.
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 15351eb1..0f0986a6 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -53,20 +53,55 @@ Rules for both:
+   haven't said.
+ 
+ ## Where the docs live
+ 
+ 1. Follow the repo's existing convention if it has one.
+-2. Otherwise put them beside the repo's other docs (at the top level if it
+-   has none), as `overview`, `architecture`, `data`, `conventions`,
+-   `invariants`, and `glossary`, plus a `decisions` directory with one file
+-   per ADR and an index. Use `.md`, or `.org` in a literate repo.
+-3. In a literate repo (one with a `Lilac.toml`), follow the
++2. Otherwise put them in a directory of their own, `living/`, beside the
++   repo's other docs (at the top level if it has none). Name them
++   `overview`, `architecture`, `data`, `conventions`, `invariants`, and
++   `glossary`, plus a `decisions` directory with one file per ADR and an
++   index. Use `.md`, or `.org` in a literate repo.
++3. Give `living/` an index of its own. It says what sets the living docs
++   apart: they describe the code as it is, as of their `Freshness` commit.
++   It lists each doc with a line on what it holds. Then it says which docs
++   to read, and in what order (see "The reading order").
++4. Link that index from the repo's starting page, such as its README. If
++   the starting page says what the project is, keep that to a sentence or
++   two, and link to the overview for the rest, instead of repeating it.
++5. In a literate repo (one with a `Lilac.toml`), follow the
+    `lilac-literate-programming` skill. Unlike design docs, living docs are
+-   current, so list them in the `index` block of their `index.org`, where
+-   they appear in the site contents. If the repo already has a glossary
+-   (such as Org glossary terms in its docs), extend that instead of starting
+-   a new one.
++   current, so list `living` in the `index` block of the top-level
++   `index.org`, and each doc in the `index` block of `living/index.org`.
++   The site contents then show them under a heading of their own. Check in
++   the woven site that every doc is reachable from the start page. If the
++   repo already has a glossary (such as Org glossary terms in its docs),
++   extend that instead of starting a new one.
++
++### The reading order
++
++Write the reading order as a short algorithm in Knuth's style, adapted to
++the repo. Give each step a name in brackets, and phrase each step that
++depends on the reader's task as a question:
++
++    Algorithm R (Read the living docs). Given a task in <project>, this
++    tells you which living docs to read, and in what order.
++
++    R1. [Overview.] Read the overview, to learn what <project> is for, and
++        who uses it.
++    R2. [Pieces.] Read the architecture: the pieces, and the flow that
++        your task goes through.
++    R3. [Data?] If the task touches stored data or state, read the doc of
++        data and state.
++    R4. [Writing?] If you'll write code, read the conventions.
++    R5. [Reviewing?] If you're reviewing a change to <project> itself, read
++        the invariants, and check each one that the change could break.
++    R6. [Why?] Before changing something that looks odd, look for an ADR
++        that explains it. Write a new ADR only if your change goes against
++        an existing one. The new ADR supersedes it.
++
++    Look words up in the glossary whenever you meet one you don't know,
++    at any step.
+ 
+ ## The Freshness line and links
+ 
+ Each living doc starts with a line naming the commit that it last described
+ correctly, and that commit's date:
+@@ -302,12 +337,13 @@ Tangling has three steps:
+ When a doc doesn't exist yet, read the code and write it from scratch, with
+ the target as its `Freshness` commit (see "When to refresh"). If the
+ user asks for the docs at another time, use the commit that they name,
+ which must be on the remote. Read the design docs too: they
+ explain decisions that the code can't. Write the docs in the order above,
+-since each later one leans on the pieces that the architecture names. Show
+-the user each doc before committing it.
++since each later one leans on the pieces that the architecture names. Write
++the index of `living/` along with the overview, and add each doc's entry to
++it with the doc. Show the user each doc before committing it.
+ 
+ ## Refreshing the docs
+ 
+ 1. **Find the range.** For each doc, take its `Freshness` SHA as the old
+    commit, and the target as the new one.
+
+base-commit: c926c9ed2c3b03831f762137ad6b9875ada9a305
+-- 
+2.56.1
+

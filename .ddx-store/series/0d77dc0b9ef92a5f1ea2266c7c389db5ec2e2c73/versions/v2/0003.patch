@@ -1,0 +1,189 @@
+From d83cdac5561c606cd62a645791c30e897a4a90eb Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 15:53:00 +0000
+Subject: [PATCH] claude: render the living docs' diagrams as small figures
+
+The skill kept diagrams as source only, with up to a dozen nodes. In
+the review of the ddx living docs we asked for them to be rendered as
+figures, sent the figure of entities back to be split twice, drew
+people as ovals, and dropped a custom font that SVGs shown as images
+can't load.
+
+Move the rules for diagrams into a section of their own in
+fresh-living-docs, which says all of that, and have a refresh render
+the diagrams that it changes.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                           | 44 +++++++++++++++++++++---
+ claude/skills/fresh-living-docs/SKILL.md | 34 +++++++++++++++---
+ 2 files changed, 70 insertions(+), 8 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 71f3403f..edd442a2 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2682,10 +2682,20 @@ Checking what the docs say is the easy half. The hard half is noticing what
+ they don't say yet, such as a new component or a new kind of state, because
+ there's no sentence to compare against the code. So the skill makes Claude
+ read the commit messages a second time, asking for each doc what it should
+ now say that it doesn't.
+ 
++Diagrams are rendered and shown as figures, not left as source for the
++reader to picture. The first ddx docs kept them as source only, and the
++first thing that we asked for in review was to render them. The source
++still lives in the doc, beside the figure, so that a refresh edits it like
++the prose. We keep each diagram small, about five nodes, because the ddx
++review sent its figure of entities back to be split twice. A figure with
++ten nodes and their edges is something to decode, not to glance at. Figures keep Graphviz's default font. We tried Source Sans 3 to
++match the woven site, but an SVG shown as an image can't load the site's
++fonts, so readers without it installed got a fallback anyway.
++
+ ADRs are the one living doc that grows instead of being rewritten. Each
+ entry is a record of an architectural decision, like a small design doc, so a reversed
+ decision gets a new entry that supersedes the old one. Like design docs'
+ statuses, accepting an ADR is our call, so Claude only proposes them.
+ 
+@@ -2852,13 +2862,11 @@ Links break when the code moves, and that's the point: a refresh finds each
+ broken link, and checks the claim beside it.
+ 
+ ## The seven docs
+ 
+ Describe something only if a reviewer of a change would need it to notice
+-that the change broke something. Keep diagrams as source in the doc, in the
+-diagram language the repo already uses, otherwise Graphviz DOT, under about
+-a dozen nodes each, with nodes named as the code names them.
++that the change broke something. Draw diagrams as "Diagrams" below says.
+ 
+ ### Overview
+ 
+ What the project is, who it's for, and the main problems it solves, each
+ linked to where the code handles it. Diagram: the system as one node, with
+@@ -2927,10 +2935,37 @@ measures it.
+ 
+ Domain terms, in alphabetical order, each with a one-sentence definition and
+ a link to the identifier that implements it. Note where the code's name
+ differs from the domain's.
+ 
++## Diagrams
++
++Draw diagrams in the diagram language that the repo already uses,
++otherwise Graphviz DOT. Show each one as a rendered figure, with its source
++next to it.
++
++- Keep the source in the doc, so that a refresh changes it along with the
++  prose. In a literate repo, tangle it to a file, such as
++  `image/<name>.dot`, from a collapsed block just below the figure.
++  Elsewhere, put it in a collapsed `<details>` block below the figure.
++- Render it to SVG with the repo's build, and commit the SVG, so that the
++  figure shows on the forge and in an editor without a build. If the build
++  can't render diagrams yet, add a rule for it in a commit of its own,
++  before the docs.
++- Give each figure a caption that says what it shows.
++- Keep each diagram to about five nodes. If it needs more, split it at a
++  node that both parts share, and say before each part which part of the
++  whole it shows. A reader takes in a small figure at a glance, but has to
++  trace a big one edge by edge.
++- Name nodes as the code names them. Label each edge so that it reads as a
++  sentence with its two nodes, such as "Log holds 0 or more Action".
++- Draw people in a shape of their own, such as ovals, with boxes for the
++  system and its pieces.
++- Keep the renderer's default font. A browser shows an SVG as an image,
++  which can't use the site's web fonts, so a named font falls back to
++  whatever the reader's machine has.
++
+ ## Writing the prose
+ 
+ Write each claim the way you would explain that part of the code to a
+ colleague who is reviewing a change to it. They know the language, but not
+ this code, and they come to the doc to check whether the change breaks
+@@ -3115,11 +3150,12 @@ it with the doc. Show the user each doc before committing it.
+    new invariant or trap, a new term. Add only what clears the
+    bar under "The seven docs", and read the code before writing about it.
+ 
+ 7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+    Keep the existing order of nodes and edges in the source, so that the
+-   diagram's diff shows only real changes.
++   diagram's diff shows only real changes. Render each changed diagram
++   again, and split one that grew past the limit in "Diagrams".
+ 
+ 8. **Propose ADRs.** For each architectural decision made in the range that
+    no ADR records, whether a design doc or a commit made it, add a Proposed
+    ADR. Link it to the design doc, if one led to it.
+ 
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 686730af..d3b0e2a9 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -138,13 +138,11 @@ Links break when the code moves, and that's the point: a refresh finds each
+ broken link, and checks the claim beside it.
+ 
+ ## The seven docs
+ 
+ Describe something only if a reviewer of a change would need it to notice
+-that the change broke something. Keep diagrams as source in the doc, in the
+-diagram language the repo already uses, otherwise Graphviz DOT, under about
+-a dozen nodes each, with nodes named as the code names them.
++that the change broke something. Draw diagrams as "Diagrams" below says.
+ 
+ ### Overview
+ 
+ What the project is, who it's for, and the main problems it solves, each
+ linked to where the code handles it. Diagram: the system as one node, with
+@@ -213,10 +211,37 @@ measures it.
+ 
+ Domain terms, in alphabetical order, each with a one-sentence definition and
+ a link to the identifier that implements it. Note where the code's name
+ differs from the domain's.
+ 
++## Diagrams
++
++Draw diagrams in the diagram language that the repo already uses,
++otherwise Graphviz DOT. Show each one as a rendered figure, with its source
++next to it.
++
++- Keep the source in the doc, so that a refresh changes it along with the
++  prose. In a literate repo, tangle it to a file, such as
++  `image/<name>.dot`, from a collapsed block just below the figure.
++  Elsewhere, put it in a collapsed `<details>` block below the figure.
++- Render it to SVG with the repo's build, and commit the SVG, so that the
++  figure shows on the forge and in an editor without a build. If the build
++  can't render diagrams yet, add a rule for it in a commit of its own,
++  before the docs.
++- Give each figure a caption that says what it shows.
++- Keep each diagram to about five nodes. If it needs more, split it at a
++  node that both parts share, and say before each part which part of the
++  whole it shows. A reader takes in a small figure at a glance, but has to
++  trace a big one edge by edge.
++- Name nodes as the code names them. Label each edge so that it reads as a
++  sentence with its two nodes, such as "Log holds 0 or more Action".
++- Draw people in a shape of their own, such as ovals, with boxes for the
++  system and its pieces.
++- Keep the renderer's default font. A browser shows an SVG as an image,
++  which can't use the site's web fonts, so a named font falls back to
++  whatever the reader's machine has.
++
+ ## Writing the prose
+ 
+ Write each claim the way you would explain that part of the code to a
+ colleague who is reviewing a change to it. They know the language, but not
+ this code, and they come to the doc to check whether the change breaks
+@@ -429,11 +454,12 @@ it with the doc. Show the user each doc before committing it.
+    new invariant or trap, a new term. Add only what clears the
+    bar under "The seven docs", and read the code before writing about it.
+ 
+ 7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+    Keep the existing order of nodes and edges in the source, so that the
+-   diagram's diff shows only real changes.
++   diagram's diff shows only real changes. Render each changed diagram
++   again, and split one that grew past the limit in "Diagrams".
+ 
+ 8. **Propose ADRs.** For each architectural decision made in the range that
+    no ADR records, whether a design doc or a commit made it, add a Proposed
+    ADR. Link it to the design doc, if one led to it.
+ 
+-- 
+2.56.1
+

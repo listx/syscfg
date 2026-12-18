@@ -1,0 +1,18 @@
+tree cdb133af65920744921ff4811fad2fb5592ab965
+parent 6be40567a7939df0f9e5dcaef45b776c12a43b5f
+author Linus Arver <linus@ucla.edu> 1797609316 +0000
+committer Linus Arver <linus@ucla.edu> 1797609316 +0000
+
+claude: keep code changes out of a living docs series
+
+The review of the ddx living docs asked for a dozen renames and other
+changes to the code, such as calling a Thread a DThread. The series
+collected them in a TODO in ddx's plan instead of making them, and
+kept its Freshness lines on its base through nine versions.
+
+Say both in fresh-living-docs, so that the next docs series does the
+same without being asked.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>

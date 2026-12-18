@@ -1,0 +1,123 @@
+From cab33ff500daf1f9972e8e711a46339a3c89e171 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 19 Dec 2026 02:54:37 +1100
+Subject: [PATCH] claude: make living invariants promises, with rules as
+ evidence
+
+The ddx invariants doc listed rules of review data and storage, each
+pinned down by one test. Asked whether these were the most important
+ones, we found that they read like a list of tests, and agreed to
+redraft the doc around a few promises in the spirit of the kernel's
+"never break userspace", with the rules under them as evidence.
+
+Teach fresh-living-docs to write invariants that way, to drop rules
+that support no promise, and to add a TODO for each unchecked one to
+the repo's plan, which the review also asked for.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                           | 32 ++++++++++++++++++++----
+ claude/skills/fresh-living-docs/SKILL.md | 25 ++++++++++++++----
+ 2 files changed, 47 insertions(+), 10 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index c784b6e7..1403ad95 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2711,10 +2711,17 @@ Invariants are special in another way. Every other doc follows the code, so
+ when the two disagree, the doc is wrong. An invariant says what the code must
+ do, so when the code stops upholding one, the code is more likely wrong. A
+ refresh that rewrote the invariant to match would hide a bug, so it reports
+ the bug to us instead.
+ 
++An invariant is also more than a rule with a test. The first ddx invariants
++were mostly rules that a single test pinned down, such as "only a log's
++first create-series counts", and a test already says such a rule better
++than a doc can. What the doc can say that no test does is a promise that
++many rules keep together, such as "never break old review data". So an
++invariant is such a promise, and the rules under it are its evidence.
++
+ The skill's section on writing the prose builds on the [[id:96d8559c-51e5-4599-9ea4-c64e800b6935][rules shared]] with the
+ other skills that write prose, and adds what is different about living docs.
+ A reader comes to them to look something up, usually one entry, so each claim
+ has to stand on its own, and each claim gets its own sentence and link, so
+ that a refresh can change one without touching the rest. They describe the
+@@ -2950,15 +2957,30 @@ to each other, because an ADR often records what a design doc decided, and
+ a reader of either should find the other. The design docs' index isn't a
+ living doc, but the link has to go there.
+ 
+ ### Invariants and sharp edges
+ 
+-What must always stay true, and the non-obvious traps, such as an
+-initialization order that matters or code that looks dead but is loaded
+-dynamically. Link each one to the code that upholds it, and to the test that
+-checks it if there is one. Mark those without a test as unchecked, so that
+-they're candidates for one.
++An invariant is a promise that the project makes to its users, such as
++the Linux kernel's "never break userspace". Many pieces of code keep it
++together, so a change can break it without failing any one test. Breaking
++one hurts users, not just a test. Start the doc by saying so, and keep the
++list to a handful.
++
++For each invariant, say what we promise, why, and how the code keeps it.
++Under it, list the rules that keep it, each linked to the code that
++upholds it, and to the test that checks it if there is one. A rule that one
++test pins down belongs in the doc only as evidence under an invariant. If
++it supports none, leave it out, because its test already records it.
++
++Mark each invariant, or rule under one, that no test checks as unchecked.
++If the repo keeps a list of TODOs, such as a plan doc, add one for each
++unchecked item, in a commit of its own. Say what a test would have to set
++up, and link to the invariant.
++
++Then the sharp edges: the non-obvious traps, such as an initialization
++order that matters or code that looks dead but is loaded dynamically. Link
++each one to the code that has it.
+ 
+ Performance targets are invariants too, such as how long the test suite may
+ take in CI, how many milliseconds a frame may take to render, or how long a
+ server waits before timing out. Link each to the benchmark or check that
+ measures it.
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 416cb158..5d4aeeb5 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -218,15 +218,30 @@ to each other, because an ADR often records what a design doc decided, and
+ a reader of either should find the other. The design docs' index isn't a
+ living doc, but the link has to go there.
+ 
+ ### Invariants and sharp edges
+ 
+-What must always stay true, and the non-obvious traps, such as an
+-initialization order that matters or code that looks dead but is loaded
+-dynamically. Link each one to the code that upholds it, and to the test that
+-checks it if there is one. Mark those without a test as unchecked, so that
+-they're candidates for one.
++An invariant is a promise that the project makes to its users, such as
++the Linux kernel's "never break userspace". Many pieces of code keep it
++together, so a change can break it without failing any one test. Breaking
++one hurts users, not just a test. Start the doc by saying so, and keep the
++list to a handful.
++
++For each invariant, say what we promise, why, and how the code keeps it.
++Under it, list the rules that keep it, each linked to the code that
++upholds it, and to the test that checks it if there is one. A rule that one
++test pins down belongs in the doc only as evidence under an invariant. If
++it supports none, leave it out, because its test already records it.
++
++Mark each invariant, or rule under one, that no test checks as unchecked.
++If the repo keeps a list of TODOs, such as a plan doc, add one for each
++unchecked item, in a commit of its own. Say what a test would have to set
++up, and link to the invariant.
++
++Then the sharp edges: the non-obvious traps, such as an initialization
++order that matters or code that looks dead but is loaded dynamically. Link
++each one to the code that has it.
+ 
+ Performance targets are invariants too, such as how long the test suite may
+ take in CI, how many milliseconds a frame may take to render, or how long a
+ server waits before timing out. Link each to the benchmark or check that
+ measures it.
+-- 
+2.56.1
+
