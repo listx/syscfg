@@ -282,10 +282,10 @@ next to it.
 ## Writing the prose
 
 Write each claim the way you would explain that part of the code to a
-colleague who is reviewing a change to it. They know the language, but not
-this code, and they come to the doc to check whether the change breaks
-something. Most of them jump straight to one section, or to one entry, so
-each entry has to make sense on its own.
+colleague who is reviewing a change to it. They know the basics of the
+language, but not its finer points, and not this code. They come to the doc
+to check whether the change breaks something. Most of them jump straight to
+one section, or to one entry, so each entry has to make sense on its own.
 
 The most common failure is prose that is correct but too dense. It packs every
 fact into as few words as possible, by stacking clauses, parentheticals, and
@@ -305,6 +305,19 @@ small (see "Refreshing the docs").
   if someone breaks it: "We never log a session ID, because anyone who can
   read the log could take over that session." For a convention, say when to
   use it.
+- Give each qualifier its reason too. "Never pushed", "without a worktree",
+  or "kept in a cache" each make the reader ask why, so say why, or leave
+  the qualifier out.
+- Define each term the first time a doc uses it, in a sentence or with a
+  link to the glossary. That includes a general word that the project uses
+  in its own way, such as "commit" for a commit in its own storage, and a
+  word that means two things, such as "base".
+- Explain a feature of the language or a library in a sentence the first
+  time a claim leans on it, such as how a Rust crate's binary differs from
+  its library.
+- Don't invent a phrase for something that already has a name. Use the
+  usual term, or the code's name with a sentence that explains it, such as
+  "context entry" for `Entry::Context`, not "extra context".
 - Name things the way the code does, and use a term from the glossary the
   same way every time. Don't switch to a synonym for variety, because a
   reader will take it for a different thing.
