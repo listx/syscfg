@@ -3621,10 +3621,11 @@ it toward flagging claims that are true.
 name: audit-living-docs
 description: >-
   Audit a repo's living docs (overview, architecture, data and state,
-  conventions, decisions, invariants and sharp edges, glossary) against the
-  code, independently of how they were last refreshed. Use this when the
-  user asks to audit, verify, or double-check the high-level docs, or when a
-  scheduled audit runs, such as a monthly one.
+  conventions, architectural decisions, invariants and sharp edges,
+  glossary) against the code, independently of how they were last
+  refreshed. Use this when the user asks to audit, verify, or double-check
+  the high-level docs, or when a scheduled audit runs, such as a monthly
+  one.
 ---
 
 # Auditing living docs
@@ -3698,6 +3699,13 @@ repo's root:
    repo's test runner makes that cheap.
 7. Each convention's canonical example still follows the convention.
 8. The design docs' index matches the docs' own Status lines.
+9. Every living doc is listed in the index of `living/`, and the repo's
+   starting page links to that index.
+10. Every diagram has its source in the doc and a rendered SVG, and
+    rendering the source again leaves the SVG unchanged. Report a diagram
+    with more than about five nodes.
+11. Every invariant has rules under it as its evidence. If the repo keeps
+    a list of TODOs, every unchecked invariant or rule has one there.
 
 ## Check every claim
 
