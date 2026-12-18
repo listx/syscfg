@@ -2592,7 +2592,8 @@ which must always describe the code as it is now:
   4) Conventions: the idioms and patterns the code uses, each with an
      example to copy.
 
-  5) Decisions: a log of lightweight ADRs, one per architectural decision.
+  5) Architectural decisions: a log of lightweight ADRs, one per
+     architectural decision.
 
   6) Invariants and sharp edges: what must stay true, and the traps.
 
@@ -2602,6 +2603,16 @@ One skill covers all seven, because keeping them fresh is the same job for
 each: find what changed in the code since the doc was last checked, and
 make the doc true again. Only what each doc holds differs, and that fits in
 a short section per doc.
+
+The living docs get a directory of their own, with an index, so that a
+reader finds them together, apart from the design docs, which they read
+differently. The index also says which docs to read for which task, as a
+short algorithm in the style of Knuth's, because a newcomer otherwise
+doesn't know where to start, and seven docs are too many to read for every
+task. Its steps are questions about the task, such as "Are you writing
+code?", so a reader skips what they don't need. The repo's starting page
+links to the index, and to the overview for what the project is, instead
+of saying it twice.
 
 We refresh the living docs only for the default branch (~main~ or
 ~master~), not in every series. Series are reviewed and merged in any
@@ -2615,6 +2626,12 @@ SHAs, so the links pinned to the release candidate end up on ~main~. A repo
 without release candidates refreshes on the tip of its default branch after
 it moves instead. Either way, as maintainers, we may review, approve, or
 write these updates ourselves, without the usual series review.
+
+Reviewing the docs tends to turn up changes that we want in the code, such
+as a type whose name means something else to most programmers. The docs'
+series doesn't make them, because it would then mix code with docs, and
+the docs would describe code that isn't merged yet. So it collects them in
+the repo's TODO list instead, where a later series picks them up.
 
 So the docs belong to the refresh, which we run in its own session, with its
 own context and maybe another model. A session working on a series doesn't
@@ -2644,6 +2661,12 @@ reads the commits since then, and checks only the claims that those commits
 could have made false. The same SHA pins every permalink in the doc, so a
 link always shows the code that the doc was checked against.
 
+The skill asks for many links, one in each entry that names a piece of
+code, even though more links mean more to fix in each refresh. That cost is
+what we want. A link that no longer resolves, or that points at moved code,
+flags the claim beside it for the refresh to check, while a name without a
+link goes stale silently.
+
 Claude reads those commits' messages and the lists of files they changed,
 not their diffs. The
 [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit-messages skill]] already has every message say why the change was made
@@ -2668,6 +2691,23 @@ there's no sentence to compare against the code. So the skill makes Claude
 read the commit messages a second time, asking for each doc what it should
 now say that it doesn't.
 
+Diagrams are rendered and shown as figures, not left as source for the
+reader to picture. The first ddx docs kept them as source only, and the
+first thing that we asked for in review was to render them. The source
+still lives in the doc, beside the figure, so that a refresh edits it like
+the prose. We keep each diagram small, about five nodes, because the ddx
+review sent its figure of entities back to be split twice. A figure with
+ten nodes and their edges is something to decode, not to glance at. Figures keep Graphviz's default font. We tried Source Sans 3 to
+match the woven site, but an SVG shown as an image can't load the site's
+fonts, so readers without it installed got a fallback anyway.
+
+The architecture starts by defining its words, because the ddx review asked
+what a version, a series, a draft, and syncing were, one thread at a time.
+A reader who meets a term in a flow shouldn't have to guess it from
+context. It then follows one flow for each main thing that users do,
+rather than a fixed two or three, because the first ddx architecture left
+out reviewing, which is most of what its users do.
+
 ADRs are the one living doc that grows instead of being rewritten. Each
 entry is a record of an architectural decision, like a small design doc, so a reversed
 decision gets a new entry that supersedes the old one. Like design docs'
@@ -2678,6 +2718,13 @@ when the two disagree, the doc is wrong. An invariant says what the code must
 do, so when the code stops upholding one, the code is more likely wrong. A
 refresh that rewrote the invariant to match would hide a bug, so it reports
 the bug to us instead.
+
+An invariant is also more than a rule with a test. The first ddx invariants
+were mostly rules that a single test pinned down, such as "only a log's
+first create-series counts", and a test already says such a rule better
+than a doc can. What the doc can say that no test does is a promise that
+many rules keep together, such as "never break old review data". So an
+invariant is such a promise, and the rules under it are its evidence.
 
 The skill's section on writing the prose builds on the [[id:96d8559c-51e5-4599-9ea4-c64e800b6935][rules shared]] with the
 other skills that write prose, and adds what is different about living docs.
@@ -2694,14 +2741,22 @@ The section only applies to what a refresh writes or rewrites. A refresh
 that reworded true claims for style would make its diff harder to review,
 which is the opposite of what we want.
 
+Most threads in the review of the ddx living docs were a reader's questions
+that the doc should have answered: what a word meant, why something was
+"never pushed", or what "a module of the binary" is to someone new to
+Rust. So the rules for claims ask Claude to define each term, give each
+qualifier its reason, and explain the finer points of the language, and
+not to coin a phrase where a name exists.
+
 #+header: :tangle claude/skills/fresh-living-docs/SKILL.md
 #+begin_src markdown
 ---
 name: fresh-living-docs
 description: >-
   Create or refresh a repo's living docs: the overview, architecture, data
-  and state, conventions, decisions (ADRs), invariants and sharp edges, and
-  glossary, which must always describe the code as it is now. Use this when
+  and state, conventions, architectural decisions (ADRs), invariants and
+  sharp edges, and glossary, which must always describe the code as it is
+  now. Use this when
   the user asks to refresh, check, update, or write high-level docs, when
   the default branch (main or master) moves, such as after merging a series
   into it, when preparing a release, or when asked whether the docs still
@@ -2749,20 +2804,62 @@ Rules for both:
 - The user is the maintainer of the docs. They may review the refresh as a
   series, approve it directly, or write it themselves. Ask which, if they
   haven't said.
+- While you rewrite such a series in review, keep each `Freshness` line on
+  the target. It moves only if the series is rebased onto a newer one.
+- A review of the docs may ask for changes to the code, such as a rename.
+  Don't make them in the docs' series, and don't describe them in the docs,
+  which describe the code as it is. Add them to the repo's list of TODOs,
+  such as a plan doc, in one commit of their own at the end of the series.
+  Say which review thread each one came from.
 
 ## Where the docs live
 
 1. Follow the repo's existing convention if it has one.
-2. Otherwise put them beside the repo's other docs (at the top level if it
-   has none), as `overview`, `architecture`, `data`, `conventions`,
-   `invariants`, and `glossary`, plus a `decisions` directory with one file
-   per ADR and an index. Use `.md`, or `.org` in a literate repo.
-3. In a literate repo (one with a `Lilac.toml`), follow the
+2. Otherwise put them in a directory of their own, `living/`, beside the
+   repo's other docs (at the top level if it has none). Name them
+   `overview`, `architecture`, `data`, `conventions`, `invariants`, and
+   `glossary`, plus a `decisions` directory with one file per ADR and an
+   index. Use `.md`, or `.org` in a literate repo.
+3. Give `living/` an index of its own. It says what sets the living docs
+   apart: they describe the code as it is, as of their `Freshness` commit.
+   It lists each doc with a line on what it holds. Then it says which docs
+   to read, and in what order (see "The reading order").
+4. Link that index from the repo's starting page, such as its README. If
+   the starting page says what the project is, keep that to a sentence or
+   two, and link to the overview for the rest, instead of repeating it.
+5. In a literate repo (one with a `Lilac.toml`), follow the
    `lilac-literate-programming` skill. Unlike design docs, living docs are
-   current, so list them in the `index` block of their `index.org`, where
-   they appear in the site contents. If the repo already has a glossary
-   (such as Org glossary terms in its docs), extend that instead of starting
-   a new one.
+   current, so list `living` in the `index` block of the top-level
+   `index.org`, and each doc in the `index` block of `living/index.org`.
+   The site contents then show them under a heading of their own. Check in
+   the woven site that every doc is reachable from the start page. If the
+   repo already has a glossary (such as Org glossary terms in its docs),
+   extend that instead of starting a new one.
+
+### The reading order
+
+Write the reading order as a short algorithm in Knuth's style, adapted to
+the repo. Give each step a name in brackets, and phrase each step that
+depends on the reader's task as a question:
+
+    Algorithm R (Read the living docs). Given a task in <project>, this
+    tells you which living docs to read, and in what order.
+
+    R1. [Overview.] Read the overview, to learn what <project> is for, and
+        who uses it.
+    R2. [Pieces.] Read the architecture: the pieces, and the flow that
+        your task goes through.
+    R3. [Data?] If the task touches stored data or state, read the doc of
+        data and state.
+    R4. [Writing?] If you'll write code, read the conventions.
+    R5. [Reviewing?] If you're reviewing a change to <project> itself, read
+        the invariants, and check each one that the change could break.
+    R6. [Why?] Before changing something that looks odd, look for an ADR
+        that explains it. Write a new ADR only if your change goes against
+        an existing one. The new ADR supersedes it.
+
+    Look words up in the glossary whenever you meet one you don't know,
+    at any step.
 
 ## The Freshness line and links
 
@@ -2782,12 +2879,28 @@ correctly, and that commit's date:
   literate repo, link to blocks with Org `id:` links instead.
 - Bump the SHA on every refresh, even when nothing else in the doc changes.
 
+Link liberally. Links are what make a claim quick to check, and a reader
+who jumps to one entry can't rely on a link in another.
+
+- Link each function, type, constant, file, or command that an entry
+  names, in every entry that names it.
+- Link outside tools and libraries, such as `git push` or a crate that the
+  code depends on, to their own docs on the web.
+- In a literate repo, if no block covers the line that a claim needs, such
+  as one variant of an enum, add a Lilac line label to that line and link
+  to the label. Labels change the code's Org source, so add them in a
+  commit of their own, before the docs.
+- Leave plain only what has nothing to link to: the project's own name,
+  branch names such as `main`, placeholders such as `<id>`, and generic
+  words such as "error".
+
+Links break when the code moves, and that's the point: a refresh finds each
+broken link, and checks the claim beside it.
+
 ## The seven docs
 
 Describe something only if a reviewer of a change would need it to notice
-that the change broke something. Keep diagrams as source in the doc, in the
-diagram language the repo already uses, otherwise Graphviz DOT, under about
-a dozen nodes each, with nodes named as the code names them.
+that the change broke something. Draw diagrams as "Diagrams" below says.
 
 ### Overview
 
@@ -2797,18 +2910,32 @@ the users and external systems around it.
 
 ### Architecture
 
-The main pieces, what each is responsible for (linked to its code), and how
-they depend on each other. Then two or three key flows, each a numbered
-path through those pieces for one representative operation. Diagram: one
-graph of the pieces and their dependencies, plus one copy per flow with
-that flow's edges numbered and highlighted.
+Start with the words that the rest of the doc uses, such as the project's
+core nouns and verbs, each defined in a sentence or two before any piece or
+flow needs it. Then the main pieces, what each is responsible for (linked
+to its code), and how they depend on each other. Then one flow for each
+main thing that users do with the project, each a numbered path through
+those pieces. Diagram: one graph of the pieces and their dependencies,
+plus one copy per flow with that flow's edges numbered and highlighted.
 
 ### Data and state
 
-The main entities and how they relate, where state lives (database, files,
-memory, caches), which piece owns and changes each part, and the lifecycle
-of anything with one. Diagram: an entity-relationship graph, and a state
-machine for each entity whose lifecycle matters.
+Say what an entity is in this project, and whether the doc lists all of
+them or only the main ones, with a link to where the rest are. Then the
+main entities and how they relate.
+
+Then where state lives. Name each kind of state first, by what it means to
+the project, and then where it's stored, such as a database, files,
+memory, or a cache. Group the entries by who can see them, such as shared
+with others, local to the machine, or only in memory. Say which piece owns
+and changes each part, and the lifecycle of anything with one. Where the
+project stores its state in something that has a general meaning, such as
+Git commits or refs of its own, say how its use differs from the usual one.
+
+Diagrams: the entities and their relations, split as "Diagrams" says, a
+figure of which store holds each kind of state, and a state machine for
+each entity whose lifecycle matters. Each state in the machine says where
+the entity lives while it's in that state.
 
 ### Conventions
 
@@ -2820,7 +2947,7 @@ should use. It can also cover language-specific matters, such as the style
 guide that the code follows for each language, and where it departs from
 it.
 
-### Decisions
+### Architectural decisions
 
 One ADR per significant architectural decision: one that changes the shape
 of the system, such as its pieces, their boundaries, how they communicate,
@@ -2836,18 +2963,42 @@ or where state lives. Number them in order, and never renumber them:
     Alternatives: what we rejected, and why, in a sentence each.
     Consequences: what follows from it, good and bad.
 
-Keep an index of all ADRs with their statuses. ADRs grow instead of being
-rewritten: once accepted, an ADR's body doesn't change, and a reversed
-decision gets a new ADR that supersedes the old one. Add new ADRs as
-Proposed. Only the user accepts them.
+In Org, end the Status line with `\n`, or Lilac weaves the two lines as
+one.
+
+Keep an index of all ADRs with their statuses, titled "Architectural
+decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+body doesn't change, and a reversed decision gets a new ADR that
+supersedes the old one. Add new ADRs as Proposed. Only the user accepts
+them.
+
+If the repo has design docs, link the ADR index and the design docs' index
+to each other, because an ADR often records what a design doc decided, and
+a reader of either should find the other. The design docs' index isn't a
+living doc, but the link has to go there.
 
 ### Invariants and sharp edges
 
-What must always stay true, and the non-obvious traps, such as an
-initialization order that matters or code that looks dead but is loaded
-dynamically. Link each one to the code that upholds it, and to the test that
-checks it if there is one. Mark those without a test as unchecked, so that
-they're candidates for one.
+An invariant is a promise that the project makes to its users, such as
+the Linux kernel's "never break userspace". Many pieces of code keep it
+together, so a change can break it without failing any one test. Breaking
+one hurts users, not just a test. Start the doc by saying so, and keep the
+list to a handful.
+
+For each invariant, say what we promise, why, and how the code keeps it.
+Under it, list the rules that keep it, each linked to the code that
+upholds it, and to the test that checks it if there is one. A rule that one
+test pins down belongs in the doc only as evidence under an invariant. If
+it supports none, leave it out, because its test already records it.
+
+Mark each invariant, or rule under one, that no test checks as unchecked.
+If the repo keeps a list of TODOs, such as a plan doc, add one for each
+unchecked item, in a commit of its own. Say what a test would have to set
+up, and link to the invariant.
+
+Then the sharp edges: the non-obvious traps, such as an initialization
+order that matters or code that looks dead but is loaded dynamically. Link
+each one to the code that has it.
 
 Performance targets are invariants too, such as how long the test suite may
 take in CI, how many milliseconds a frame may take to render, or how long a
@@ -2860,13 +3011,40 @@ Domain terms, in alphabetical order, each with a one-sentence definition and
 a link to the identifier that implements it. Note where the code's name
 differs from the domain's.
 
+## Diagrams
+
+Draw diagrams in the diagram language that the repo already uses,
+otherwise Graphviz DOT. Show each one as a rendered figure, with its source
+next to it.
+
+- Keep the source in the doc, so that a refresh changes it along with the
+  prose. In a literate repo, tangle it to a file, such as
+  `image/<name>.dot`, from a collapsed block just below the figure.
+  Elsewhere, put it in a collapsed `<details>` block below the figure.
+- Render it to SVG with the repo's build, and commit the SVG, so that the
+  figure shows on the forge and in an editor without a build. If the build
+  can't render diagrams yet, add a rule for it in a commit of its own,
+  before the docs.
+- Give each figure a caption that says what it shows.
+- Keep each diagram to about five nodes. If it needs more, split it at a
+  node that both parts share, and say before each part which part of the
+  whole it shows. A reader takes in a small figure at a glance, but has to
+  trace a big one edge by edge.
+- Name nodes as the code names them. Label each edge so that it reads as a
+  sentence with its two nodes, such as "Log holds 0 or more Action".
+- Draw people in a shape of their own, such as ovals, with boxes for the
+  system and its pieces.
+- Keep the renderer's default font. A browser shows an SVG as an image,
+  which can't use the site's web fonts, so a named font falls back to
+  whatever the reader's machine has.
+
 ## Writing the prose
 
 Write each claim the way you would explain that part of the code to a
-colleague who is reviewing a change to it. They know the language, but not
-this code, and they come to the doc to check whether the change breaks
-something. Most of them jump straight to one section, or to one entry, so
-each entry has to make sense on its own.
+colleague who is reviewing a change to it. They know the basics of the
+language, but not its finer points, and not this code. They come to the doc
+to check whether the change breaks something. Most of them jump straight to
+one section, or to one entry, so each entry has to make sense on its own.
 
 <<prose:too-dense>>
 
@@ -2882,6 +3060,19 @@ small (see "Refreshing the docs").
   if someone breaks it: "We never log a session ID, because anyone who can
   read the log could take over that session." For a convention, say when to
   use it.
+- Give each qualifier its reason too. "Never pushed", "without a worktree",
+  or "kept in a cache" each make the reader ask why, so say why, or leave
+  the qualifier out.
+- Define each term the first time a doc uses it, in a sentence or with a
+  link to the glossary. That includes a general word that the project uses
+  in its own way, such as "commit" for a commit in its own storage, and a
+  word that means two things, such as "base".
+- Explain a feature of the language or a library in a sentence the first
+  time a claim leans on it, such as how a Rust crate's binary differs from
+  its library.
+- Don't invent a phrase for something that already has a name. Use the
+  usual term, or the code's name with a sentence that explains it, such as
+  "context entry" for `Entry::Context`, not "extra context".
 - Name things the way the code does, and use a term from the glossary the
   same way every time. Don't switch to a synonym for variety, because a
   reader will take it for a different thing.
@@ -2974,8 +3165,9 @@ the target as its `Freshness` commit (see "When to refresh"). If the
 user asks for the docs at another time, use the commit that they name,
 which must be on the remote. Read the design docs too: they
 explain decisions that the code can't. Write the docs in the order above,
-since each later one leans on the pieces that the architecture names. Show
-the user each doc before committing it.
+since each later one leans on the pieces that the architecture names. Write
+the index of `living/` along with the overview, and add each doc's entry to
+it with the doc. Show the user each doc before committing it.
 
 ## Refreshing the docs
 
@@ -3047,7 +3239,8 @@ the user each doc before committing it.
 
 7. **Redraw the diagrams.** Change only the nodes and edges that changed.
    Keep the existing order of nodes and edges in the source, so that the
-   diagram's diff shows only real changes.
+   diagram's diff shows only real changes. Render each changed diagram
+   again, and split one that grew past the limit in "Diagrams".
 
 8. **Propose ADRs.** For each architectural decision made in the range that
    no ADR records, whether a design doc or a commit made it, add a Proposed
@@ -3428,10 +3621,11 @@ it toward flagging claims that are true.
 name: audit-living-docs
 description: >-
   Audit a repo's living docs (overview, architecture, data and state,
-  conventions, decisions, invariants and sharp edges, glossary) against the
-  code, independently of how they were last refreshed. Use this when the
-  user asks to audit, verify, or double-check the high-level docs, or when a
-  scheduled audit runs, such as a monthly one.
+  conventions, architectural decisions, invariants and sharp edges,
+  glossary) against the code, independently of how they were last
+  refreshed. Use this when the user asks to audit, verify, or double-check
+  the high-level docs, or when a scheduled audit runs, such as a monthly
+  one.
 ---
 
 # Auditing living docs
@@ -3505,6 +3699,13 @@ repo's root:
    repo's test runner makes that cheap.
 7. Each convention's canonical example still follows the convention.
 8. The design docs' index matches the docs' own Status lines.
+9. Every living doc is listed in the index of `living/`, and the repo's
+   starting page links to that index.
+10. Every diagram has its source in the doc and a rendered SVG, and
+    rendering the source again leaves the SVG unchanged. Report a diagram
+    with more than about five nodes.
+11. Every invariant has rules under it as its evidence. If the repo keeps
+    a list of TODOs, every unchecked invariant or rule has one there.
 
 ## Check every claim
 
