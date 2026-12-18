@@ -64,9 +64,9 @@ repo's root:
 1. Every link resolves: the file exists at the link's SHA, the line range is
    inside it, and in a literate repo, the build passes (Lilac checks `id:`
    links).
-2. Every `Fresh-as-of` SHA is on the remote, and every link uses its doc's
+2. Every `Freshness` SHA is on the remote, and every link uses its doc's
    SHA.
-3. Every `Fresh-as-of` SHA is in the audit commit's history. The script also
+3. Every `Freshness` SHA is in the audit commit's history. The script also
    notes how many commits and days behind the audit commit each doc is. A
    doc should be behind only by its last refresh's own commits, and by a
    merge that hasn't been refreshed yet. Report anything more, because it
@@ -168,5 +168,5 @@ line naming the audit commit:
 
     Audited: <audit commit SHA>
 
-Leave each doc's `Fresh-as-of` line alone: it records what the last
+Leave each doc's `Freshness` line alone: it records what the last
 refresh read, and an audit of some sections doesn't vouch for the rest.

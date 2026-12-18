@@ -9,9 +9,9 @@
 (defn numbered [lines]
   (map-indexed (fn [i line] [(inc i) line]) lines))
 
-(defn fresh-as-of [lines]
+(defn freshness [lines]
   (some (fn [[n line]]
-          (when-let [[_ sha date] (re-find #"Fresh-as-of: ([0-9a-f]{40}) \((\d{4}-\d{2}-\d{2})\)" line)]
+          (when-let [[_ sha date] (re-find #"Freshness: ([0-9a-f]{40}) \((\d{4}-\d{2}-\d{2})\)" line)]
             {:line n :sha sha :date date}))
         (numbered lines)))
 
@@ -49,7 +49,7 @@
       (str "names commit " sha ", which doesn't exist")
 
       (and doc-sha (not= full doc-sha))
-      (str "is pinned to " short ", not to the doc's Fresh-as-of commit")
+      (str "is pinned to " short ", not to the doc's Freshness commit")
 
       (nil? (line-count full path))
       (str "names a file that doesn't exist at " short)
@@ -58,18 +58,18 @@
       (str "names lines " start "-" end ", but the file has "
            (line-count full path) " lines at " short))))
 
-(defn check-fresh-as-of [fresh]
+(defn check-freshness [fresh]
   (if-not fresh
-    [[1 "has no Fresh-as-of line"]]
+    [[1 "has no Freshness line"]]
     (let [{:keys [line sha date]} fresh]
       (if-not (run "git" "cat-file" "-e" (str sha "^{commit}"))
-        [[line (str "Fresh-as-of names commit " sha ", which doesn't exist")]]
+        [[line (str "Freshness names commit " sha ", which doesn't exist")]]
         (let [actual (str/trim (run "git" "show" "-s" "--format=%cs" sha))]
           (concat
            (when (str/blank? (run "git" "branch" "-r" "--contains" sha))
-             [[line "Fresh-as-of names a commit that isn't on any remote branch"]])
+             [[line "Freshness names a commit that isn't on any remote branch"]])
            (when (not= actual date)
-             [[line (str "Fresh-as-of gives the date " date
+             [[line (str "Freshness gives the date " date
                          ", but the commit's date is " actual)]])))))))
 
 (defn plural [n noun]
@@ -83,7 +83,7 @@
       {}
 
       (not (run "git" "merge-base" "--is-ancestor" sha target))
-      {:problems [[line (str "Fresh-as-of names a commit that isn't in the history of "
+      {:problems [[line (str "Freshness names a commit that isn't in the history of "
                              target)]]}
 
       :else
@@ -91,7 +91,7 @@
                                                (str sha ".." target))))
             days (quot (- (time target) (time sha)) 86400)]
         (when (pos? commits)
-          {:notes [[line (str "Fresh-as-of is " (plural commits "commit") " and "
+          {:notes [[line (str "Freshness is " (plural commits "commit") " and "
                               (plural days "day") " behind " target)]]})))))
 
 (defn touched [target fresh links]
@@ -113,10 +113,10 @@
 
 (defn check-doc [{:keys [target touched?]} doc]
   (let [lines (str/split-lines (slurp doc))
-        fresh (fresh-as-of lines)
+        fresh (freshness lines)
         lag (check-lag target fresh)
         problems (concat
-                  (check-fresh-as-of fresh)
+                  (check-freshness fresh)
                   (:problems lag)
                   (for [link (links lines)
                         :let [problem (check-link (:sha fresh) link)]

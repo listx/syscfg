@@ -72,11 +72,11 @@ asking.
 # Living docs
 
 Some repos keep living docs, such as an overview, an architecture, and a list
-of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
+of invariants, each starting with a `Freshness: <SHA>` line. In such a repo:
 
 - Read the overview and the architecture before a change that spans several
   parts of the code, and the conventions before writing new code.
-- A doc describes the code at its `Fresh-as-of` commit, not as it is now.
+- A doc describes the code at its `Freshness` commit, not as it is now.
   Before relying on a claim, check whether the code it links to changed since
   then, and if it did, read the code instead. This lists those changes:
 

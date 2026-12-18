@@ -1,6 +1,6 @@
 # Invariants and sharp edges
 
-Fresh-as-of: @BASE@ (@DATE@)
+Freshness: @BASE@ (@DATE@)
 
 - A key never contains `/`, because the store joins a namespace and a key
   with `/` to make the key that it stores (kv/store.sh:6-8@@SHORT@). `put`
