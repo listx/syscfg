@@ -203,6 +203,26 @@ own series, so the author must be Claude. Use the same identity for every later
 version (`--series <id>`), because ddx lets only the series author publish
 them. Don't change the user's Git config to do this.
 
+## Order the commits
+
+Order the commits so that the series reads as if it was planned that way:
+each commit builds on the ones before it, and none takes back what an
+earlier one added.
+
+- Put a refactor before the change in behavior that it prepares for, and
+  groundwork before the commits that use it.
+- If you find a refactor only after the commits that need it, such as code
+  that you've now copied into a second place, don't add it at the end as a
+  cleanup. Make it the first commit, and rebase the others onto it. In jj,
+  `jj new --insert-before <first commit> -m <message>` makes a new change
+  before them, and jj rebases them onto it as you work. Resolve any
+  conflicts in the commits that follow.
+- This holds for a later version too, even if the commits after it were
+  already reviewed. In the cover letter, say that the commits were
+  reordered, and whether the end result is the same.
+- A fix to a commit in the same series goes into that commit, not into a
+  commit of its own.
+
 ## Order the hunks
 
 - Group the hunks that belong together, and order the groups to match the order
