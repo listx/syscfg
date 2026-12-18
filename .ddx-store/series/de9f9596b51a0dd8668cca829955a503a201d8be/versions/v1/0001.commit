@@ -1,0 +1,26 @@
+tree 617c051722c2ea358c3d10df9a575dd61eba8e25
+parent bd0806d7d768112675e2d8fbf5f3bcbbf2a4e831
+author Linus Arver <linus@ucla.edu> 1797595451 +1100
+committer Linus Arver <linus@ucla.edu> 1797595451 +1100
+change-id qquwsolypmousnwmlylqvttnkrluzspl
+
+claude: add a style guide for prose to the Lilac skill
+
+When Claude writes the prose in a Lilac document, it tends to pack as
+many facts as it can into each sentence. The result is usually correct,
+but the reader has to unpack it, often by reading it twice. The Lilac
+skill had rules for how to lay out blocks and prose, but nothing about
+how the prose itself should read.
+
+Add a "Writing the prose" section to the skill. Its rules for sentences
+and voice come from the commit-messages skill. Its rules for pace (say
+why, show an example, name the tricky part, answer the likely
+objection) come from Lilac's own documents up to v0.2.0.3, before
+Claude helped write them. The examples are real passages from those
+documents, lightly edited.
+
+Also rename the existing "Style" section to "Structure", so that the two
+sections are easy to tell apart.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

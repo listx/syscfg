@@ -1,0 +1,518 @@
+From d1dad39278430eb5c75addf146fa484f681f77b7 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 18 Dec 2026 12:04:11 +0000
+Subject: [PATCH] claude: add a style guide for prose to the Lilac skill
+
+When Claude writes the prose in a Lilac document, it tends to pack as
+many facts as it can into each sentence. The result is usually correct,
+but the reader has to unpack it, often by reading it twice. The Lilac
+skill had rules for how to lay out blocks and prose, but nothing about
+how the prose itself should read.
+
+Add a "Writing the prose" section to the skill. Its rules for sentences
+and voice come from the commit-messages skill. Its rules for pace (say
+why, show an example, name the tricky part, answer the likely
+objection) come from Lilac's own documents up to v0.2.0.3, before
+Claude helped write them. The examples are real passages from those
+documents, lightly edited.
+
+Also rename the existing "Style" section to "Structure", so that the two
+sections are easy to tell apart.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Reviewed-by: Linus Arver <linus@ucla.edu>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                                | 220 +++++++++++++++++-
+ .../lilac-literate-programming/SKILL.md       | 201 +++++++++++++++-
+ 2 files changed, 419 insertions(+), 2 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 50bc8ce4..9a595217 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -245,10 +245,29 @@ find it there.
+ ** Literate programming with Lilac
+ :PROPERTIES:
+ :ID:       00a0db98-5605-4c05-886f-e85d3b2f2d65
+ :END:
+ 
++Below is a skill for working on literate programs written with [[https://lilac.funloop.org][Lilac]], such as
++this repo. Most of it covers Lilac's syntax and build pipeline, and how to lay
++out a change across blocks and prose.
++
++The section on writing the prose is there because Claude's prose, left alone,
++comes out too dense. It is usually correct, but it packs as many facts as it
++can into each sentence, so the reader has to unpack them. We based the section
++on two sources. The first is the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit messages]] skill, which already had
++rules for sentences and voice. The second is Lilac's own documents, up to
++version 0.2.0.3, which we wrote before Claude started helping with them. Those
++documents spend more words than Claude would, on reasons, examples, and the
++occasional "the tricky part is". The section turns those habits into rules.
++
++As in the commit messages skill, the examples at the end of the section are
++real passages, lightly edited. Claude tends to imitate an example more closely
++than it follows a rule. The first example sets a dense version, which we made
++up, against the real passage, because the contrast shows the failure more
++clearly than a rule can.
++
+ #+header: :tangle claude/skills/lilac-literate-programming/SKILL.md
+ #+header: :noweb off
+ #+begin_src markdown
+ ---
+ name: lilac-literate-programming
+@@ -393,11 +412,11 @@ removing a target breaks the build instead of silently leaving the prose stale.
+   within its own document.
+ - File that isn't a Lilac document: `[[file:path][shown text]]`. Lilac checks that
+   the file exists.
+ - Never link by heading text: `[[*Heading]]` is a broken link.
+ 
+-## Style: how to write a *literate* change
++## Structure: how to lay out a *literate* change
+ 
+ The point of the format is explanation. When adding or changing code:
+ 
+ 1. Introduce a block with brief prose before it, saying what problem it solves.
+    Put detailed prose that names the block's functions, variables, or other
+@@ -447,10 +466,209 @@ The point of the format is explanation. When adding or changing code:
+ 9. If an Org file needs overview or summary text at the top, put it under its
+    own "Introduction" or "Overview" heading, not as loose text before the first
+    heading, so that it has a place in the document's outline like every other
+    section.
+ 
++## Writing the prose
++
++The prose is what makes a literate program worth reading, so give it the same
++care as the code. Write it the way you would explain the code to a colleague
++who knows the language but has never seen this program. Imagine sitting next
++to them and walking them through it.
++
++The most common failure is prose that is correct but too dense. It packs every
++fact into as few words as possible, by stacking clauses, parentheticals, and
++compound nouns into one sentence. The reader then has to unpack it, often by
++reading it twice. Spend the words instead. Three easy sentences are better than
++one hard one.
++
++### Pace
++
++- Give each paragraph one idea. Several short paragraphs read better than one
++  long one.
++- Say why, with an explicit "because", "so", or "This way". Don't hide a reason
++  in a parenthetical or a trailing clause: "The third step only writes files if
++  they're different from what's on the disk, because otherwise their
++  modification timestamps would change."
++- Define a new term in italics the first time you use it, and then use it
++  consistently: "which we call /root blocks/".
++- Show what you mean with a small example, such as an input and what happens to
++  it, or two values that look alike but behave differently. If a test
++  demonstrates the behavior, link to it.
++- Walk through a block in the order the reader meets it, one point at a time.
++  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
++  also trim ...", "Finally ...". After a digression, say where you're going back
++  to: "Going back to [[f:prependExistingPrefix]], ...".
++- Name the hard part: "The tricky part is ...". If a point is still hard after
++  you've made it once, say it again in plainer words, starting with "In other
++  words".
++- Answer an objection that a reader is likely to raise: "It may sound a bit
++  surprising to ...", or "You may think we could ... However, ...". Mention an
++  alternative that was really considered, and say why it lost.
++- Be honest about limits: "Currently there is only a light theme."
++
++### Voice
++
++- Write "we" for the people who work on the project, and "you" for the reader:
++  "If you simply want to learn how to /use/ Lilac, read the User Manual."
++- Be relaxed and plain, in moderation: "This module is quite short", "OK, back
++  to ...".
++- Describe the code as it is now. The story of a change belongs in its commit
++  message, so don't write "now", "no longer", or "previously" about the change
++  you're making.
++- Never make up the user's opinions, feelings, or stories. A candid aside must
++  come from what the user said or what happened in the session.
++- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
++  weaves to an em dash, instead of a Unicode dash.
++- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
++  Write a sentence that says it instead: "Note that the inner monad is the
++  ~ReaderT~."
++
++### Sentences
++
++Read each sentence once, at normal speed, and check that it parses on that
++first pass.
++
++- Prefer several short sentences to one long sentence with many clauses.
++- Use at most one parenthetical per sentence, and never put one inside another.
++  Give a second aside its own sentence.
++- Keep "that" or "which" before a relative clause: "the blocks that we
++  expand", not "the blocks we expand". Use at most one relative clause per
++  sentence, and never nest them.
++- Give every verb a subject that really does it. In "The parser skips the line
++  and warns the user", the parser doesn't warn anyone, we do.
++- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
++  stale"). Give it its own subject and its own sentence.
++- Unpack stacked jargon into a plain description: "the list of cells after we
++  remove the hidden blocks", not "the post-hidden-block-removal cell list".
++
++Don't overcorrect, though:
++
++- Keep a pronoun whose referent is clear, instead of repeating a long noun.
++- Keep a real sequence of steps with one subject in one sentence.
++- Don't add connectives such as "As a result" or "Therefore" that the logic
++  didn't need.
++
++### Prose or lists
++
++Most explanation is paragraphs. Use a list only for items that the reader meets
++separately, such as the steps of an algorithm, a set of cases, or parallel
++reasons.
++
++- Introduce the list with a sentence that says something ("Tangling
++  essentially boils down to the following:"), not with a label such as
++  "Steps:".
++- Make each item a sentence or a clause, not a fragment.
++- Don't break an explanation into a list just to make it look organized. If the
++  items lean on each other with "because", "so", or "then", write them as
++  prose.
++
++### What to cut
++
++- Restating the code line by line. Explain what the reader can't see in the
++  code: the reason for it, the case that it handles, or what would surprise
++  them.
++- Speculation about what the code might do later, unless it explains why the
++  code is shaped the way it is now.
++
++When a draft runs long, cut whole thoughts that don't help. Don't cut the words
++that connect the thoughts that do. Never shorten a sentence by dropping its
++"because", its subject, or its example.
++
++### Checking a draft
++
++1) Read each sentence once, at normal speed. Fix the ones that don't parse on
++   that pass, using the rules under "Sentences".
++2) Read each paragraph as someone who hasn't seen this code. If you'd have to
++   reread it, unpack it: split the sentence, add the missing "because", or add
++   an example.
++3) Check that the prose around your change is still true.
++
++### Examples
++
++These are real passages from Lilac's own documents, lightly edited to follow
++the rules above. Each one shows something different.
++
++Too dense. This version is made up, to show the failure:
++
++```org
++[[f:prependExistingPrefix]] prefixes every line but the first (already
++prefixed by the outer block), splitting via ~T.split~ rather than ~T.lines~
++to preserve trailing-newline info.
++```
++
++The real passage, which says the same thing so that a reader can follow it:
++
++```org
++We need this function because given the text
++
++,#+header: :noweb off
++,#+begin_src txt
++xx<<a>>
++,#+end_src
++
++where ~xx~ is the prefix, we only want to give this prefix to the lines in
++~<<a>>~ after the first line. The first line of ~<<a>>~ already has the ~xx~
++prefix, because it comes from the outer block. This is what we do in
++[[f:prefixTailLines]], where we avoid adding the prefix to the "head", and
++instead only add it to the "tail".
++
++Going back to [[f:prependExistingPrefix]], we use ~T.intercalate~ and
++~T.split~, to avoid losing any information about the exact locations of
++newlines. If we used ~T.lines~, we would lose information about whether the
++last line actually had a trailing newline, because ~T.lines "a\nb"~ and
++~T.lines "a\nb\n"~ both give ~["a", "b"]~. For a demonstration of this lossy
++behavior, see the test case below.
++```
++
++A list of steps, followed by the reason for the step that a reader might not
++expect:
++
++```org
++Tangling essentially boils down to the following:
++
++  1) find all blocks that need to get tangled (they have
++     ~#+header: :tangle ...~ in their metadata), which we call /root blocks/,
++
++  2) for each of these blocks, expand any Noweb references in them until none
++     are left, and finally
++
++  3) write the files to disk (but only for those files that are different
++     from what we already have on disk).
++
++The first two steps are the bare minimum required to feed source code to the
++computer. The third step only writes files if they're different from what's on
++the disk, because otherwise their modification timestamps would change. This
++is bad if we use a Makefile, because Make uses those timestamps to decide
++whether a rule needs to run again.
++```
++
++A design choice, with the alternative that lost:
++
++```org
++This list-of-cells scheme is good for quickly making sense of the overall
++document structure in linear fashion, start to finish. It also simplifies the
++data structure --- we just parse one cell after the other. A tree of
++headings could be useful where we want to manipulate the tree, but we will
++never need to do that to weave the Org input into HTML (or any other format).
++Hence our preference for arranging the cells as a list instead of a tree.
++```
++
++An answer to an objection, which restates the hard point in other words:
++
++```org
++It may sound a bit surprising to let MathJax perform the numbering when we
++already have this numbering information on hand from
++[[f:mathFragmentNumberedParser]]. The thing that MathJax solves for us is
++placing the numbers on the page, so that we don't have to. Our parsers already
++follow the rules that MathJax uses for numbering equations (namely, that
++~\begin{equation}~ and ~\[~ start numbered and unnumbered equations). So the
++way we number equations and the way MathJax numbers them are the same. In
++other words, we can let MathJax number equations for us, and its numbers
++should line up with ours.
++```
++
+ ## Workflow checklist for a change
+ 
+ 1. Find the Org block that tangles to the target file (grep `:tangle`).
+ 2. Edit the Org source. Update nearby prose so it still tells the truth.
+ 3. Run the project's build (usually `make`) to compile, tangle, weave, and lint.
+diff --git a/claude/skills/lilac-literate-programming/SKILL.md b/claude/skills/lilac-literate-programming/SKILL.md
+index cc45abff..1165e2ac 100644
+--- a/claude/skills/lilac-literate-programming/SKILL.md
++++ b/claude/skills/lilac-literate-programming/SKILL.md
+@@ -141,11 +141,11 @@ removing a target breaks the build instead of silently leaving the prose stale.
+   within its own document.
+ - File that isn't a Lilac document: `[[file:path][shown text]]`. Lilac checks that
+   the file exists.
+ - Never link by heading text: `[[*Heading]]` is a broken link.
+ 
+-## Style: how to write a *literate* change
++## Structure: how to lay out a *literate* change
+ 
+ The point of the format is explanation. When adding or changing code:
+ 
+ 1. Introduce a block with brief prose before it, saying what problem it solves.
+    Put detailed prose that names the block's functions, variables, or other
+@@ -195,10 +195,209 @@ The point of the format is explanation. When adding or changing code:
+ 9. If an Org file needs overview or summary text at the top, put it under its
+    own "Introduction" or "Overview" heading, not as loose text before the first
+    heading, so that it has a place in the document's outline like every other
+    section.
+ 
++## Writing the prose
++
++The prose is what makes a literate program worth reading, so give it the same
++care as the code. Write it the way you would explain the code to a colleague
++who knows the language but has never seen this program. Imagine sitting next
++to them and walking them through it.
++
++The most common failure is prose that is correct but too dense. It packs every
++fact into as few words as possible, by stacking clauses, parentheticals, and
++compound nouns into one sentence. The reader then has to unpack it, often by
++reading it twice. Spend the words instead. Three easy sentences are better than
++one hard one.
++
++### Pace
++
++- Give each paragraph one idea. Several short paragraphs read better than one
++  long one.
++- Say why, with an explicit "because", "so", or "This way". Don't hide a reason
++  in a parenthetical or a trailing clause: "The third step only writes files if
++  they're different from what's on the disk, because otherwise their
++  modification timestamps would change."
++- Define a new term in italics the first time you use it, and then use it
++  consistently: "which we call /root blocks/".
++- Show what you mean with a small example, such as an input and what happens to
++  it, or two values that look alike but behave differently. If a test
++  demonstrates the behavior, link to it.
++- Walk through a block in the order the reader meets it, one point at a time.
++  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
++  also trim ...", "Finally ...". After a digression, say where you're going back
++  to: "Going back to [[f:prependExistingPrefix]], ...".
++- Name the hard part: "The tricky part is ...". If a point is still hard after
++  you've made it once, say it again in plainer words, starting with "In other
++  words".
++- Answer an objection that a reader is likely to raise: "It may sound a bit
++  surprising to ...", or "You may think we could ... However, ...". Mention an
++  alternative that was really considered, and say why it lost.
++- Be honest about limits: "Currently there is only a light theme."
++
++### Voice
++
++- Write "we" for the people who work on the project, and "you" for the reader:
++  "If you simply want to learn how to /use/ Lilac, read the User Manual."
++- Be relaxed and plain, in moderation: "This module is quite short", "OK, back
++  to ...".
++- Describe the code as it is now. The story of a change belongs in its commit
++  message, so don't write "now", "no longer", or "previously" about the change
++  you're making.
++- Never make up the user's opinions, feelings, or stories. A candid aside must
++  come from what the user said or what happened in the session.
++- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
++  weaves to an em dash, instead of a Unicode dash.
++- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
++  Write a sentence that says it instead: "Note that the inner monad is the
++  ~ReaderT~."
++
++### Sentences
++
++Read each sentence once, at normal speed, and check that it parses on that
++first pass.
++
++- Prefer several short sentences to one long sentence with many clauses.
++- Use at most one parenthetical per sentence, and never put one inside another.
++  Give a second aside its own sentence.
++- Keep "that" or "which" before a relative clause: "the blocks that we
++  expand", not "the blocks we expand". Use at most one relative clause per
++  sentence, and never nest them.
++- Give every verb a subject that really does it. In "The parser skips the line
++  and warns the user", the parser doesn't warn anyone, we do.
++- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
++  stale"). Give it its own subject and its own sentence.
++- Unpack stacked jargon into a plain description: "the list of cells after we
++  remove the hidden blocks", not "the post-hidden-block-removal cell list".
++
++Don't overcorrect, though:
++
++- Keep a pronoun whose referent is clear, instead of repeating a long noun.
++- Keep a real sequence of steps with one subject in one sentence.
++- Don't add connectives such as "As a result" or "Therefore" that the logic
++  didn't need.
++
++### Prose or lists
++
++Most explanation is paragraphs. Use a list only for items that the reader meets
++separately, such as the steps of an algorithm, a set of cases, or parallel
++reasons.
++
++- Introduce the list with a sentence that says something ("Tangling
++  essentially boils down to the following:"), not with a label such as
++  "Steps:".
++- Make each item a sentence or a clause, not a fragment.
++- Don't break an explanation into a list just to make it look organized. If the
++  items lean on each other with "because", "so", or "then", write them as
++  prose.
++
++### What to cut
++
++- Restating the code line by line. Explain what the reader can't see in the
++  code: the reason for it, the case that it handles, or what would surprise
++  them.
++- Speculation about what the code might do later, unless it explains why the
++  code is shaped the way it is now.
++
++When a draft runs long, cut whole thoughts that don't help. Don't cut the words
++that connect the thoughts that do. Never shorten a sentence by dropping its
++"because", its subject, or its example.
++
++### Checking a draft
++
++1) Read each sentence once, at normal speed. Fix the ones that don't parse on
++   that pass, using the rules under "Sentences".
++2) Read each paragraph as someone who hasn't seen this code. If you'd have to
++   reread it, unpack it: split the sentence, add the missing "because", or add
++   an example.
++3) Check that the prose around your change is still true.
++
++### Examples
++
++These are real passages from Lilac's own documents, lightly edited to follow
++the rules above. Each one shows something different.
++
++Too dense. This version is made up, to show the failure:
++
++```org
++[[f:prependExistingPrefix]] prefixes every line but the first (already
++prefixed by the outer block), splitting via ~T.split~ rather than ~T.lines~
++to preserve trailing-newline info.
++```
++
++The real passage, which says the same thing so that a reader can follow it:
++
++```org
++We need this function because given the text
++
++#+header: :noweb off
++#+begin_src txt
++xx<<a>>
++#+end_src
++
++where ~xx~ is the prefix, we only want to give this prefix to the lines in
++~<<a>>~ after the first line. The first line of ~<<a>>~ already has the ~xx~
++prefix, because it comes from the outer block. This is what we do in
++[[f:prefixTailLines]], where we avoid adding the prefix to the "head", and
++instead only add it to the "tail".
++
++Going back to [[f:prependExistingPrefix]], we use ~T.intercalate~ and
++~T.split~, to avoid losing any information about the exact locations of
++newlines. If we used ~T.lines~, we would lose information about whether the
++last line actually had a trailing newline, because ~T.lines "a\nb"~ and
++~T.lines "a\nb\n"~ both give ~["a", "b"]~. For a demonstration of this lossy
++behavior, see the test case below.
++```
++
++A list of steps, followed by the reason for the step that a reader might not
++expect:
++
++```org
++Tangling essentially boils down to the following:
++
++  1) find all blocks that need to get tangled (they have
++     ~#+header: :tangle ...~ in their metadata), which we call /root blocks/,
++
++  2) for each of these blocks, expand any Noweb references in them until none
++     are left, and finally
++
++  3) write the files to disk (but only for those files that are different
++     from what we already have on disk).
++
++The first two steps are the bare minimum required to feed source code to the
++computer. The third step only writes files if they're different from what's on
++the disk, because otherwise their modification timestamps would change. This
++is bad if we use a Makefile, because Make uses those timestamps to decide
++whether a rule needs to run again.
++```
++
++A design choice, with the alternative that lost:
++
++```org
++This list-of-cells scheme is good for quickly making sense of the overall
++document structure in linear fashion, start to finish. It also simplifies the
++data structure --- we just parse one cell after the other. A tree of
++headings could be useful where we want to manipulate the tree, but we will
++never need to do that to weave the Org input into HTML (or any other format).
++Hence our preference for arranging the cells as a list instead of a tree.
++```
++
++An answer to an objection, which restates the hard point in other words:
++
++```org
++It may sound a bit surprising to let MathJax perform the numbering when we
++already have this numbering information on hand from
++[[f:mathFragmentNumberedParser]]. The thing that MathJax solves for us is
++placing the numbers on the page, so that we don't have to. Our parsers already
++follow the rules that MathJax uses for numbering equations (namely, that
++~\begin{equation}~ and ~\[~ start numbered and unnumbered equations). So the
++way we number equations and the way MathJax numbers them are the same. In
++other words, we can let MathJax number equations for us, and its numbers
++should line up with ours.
++```
++
+ ## Workflow checklist for a change
+ 
+ 1. Find the Org block that tangles to the target file (grep `:tangle`).
+ 2. Edit the Org source. Update nearby prose so it still tells the truth.
+ 3. Run the project's build (usually `make`) to compile, tangle, weave, and lint.
+
+base-commit: bd0806d7d768112675e2d8fbf5f3bcbbf2a4e831
+-- 
+2.56.1
+

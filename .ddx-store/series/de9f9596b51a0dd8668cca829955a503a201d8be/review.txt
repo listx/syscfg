@@ -1,0 +1,525 @@
+series de9f9596b51a0dd8668cca829955a503a201d8be
+author noreply@anthropic.com
+
+v1 on bd0806d
+  1 f9a24b5
+
+v2 on bd0806d
+  1 cb8f70a
+
+v3 on bd0806d
+  cover letter:
+    claude: add a style guide for prose to the Lilac skill
+    
+    v3 adds the trailers given on v2.
+  1 d1dad39
+
+verdicts
+  v2 1:cb8f70a message: good from linus@ucla.edu
+  v2 1:cb8f70a entry 1: good from linus@ucla.edu
+  v2 1:cb8f70a entry 3: good from linus@ucla.edu
+  v2 1:cb8f70a entry 4: good from linus@ucla.edu
+  v2 1:cb8f70a entry 5: good from linus@ucla.edu
+  v2 1:cb8f70a entry 6: good from linus@ucla.edu
+  v2 1:cb8f70a: Reviewed-by from linus@ucla.edu
+
+v3 of de9f959, by noreply@anthropic.com
+
+cover letter
+    1  claude: add a style guide for prose to the Lilac skill
+    2  
+    3  v3 adds the trailers given on v2.
+
+commit 1 of 1: d1dad39
+    1  claude: add a style guide for prose to the Lilac skill
+    2  
+    3  When Claude writes the prose in a Lilac document, it tends to pack as
+    4  many facts as it can into each sentence. The result is usually correct,
+    5  but the reader has to unpack it, often by reading it twice. The Lilac
+    6  skill had rules for how to lay out blocks and prose, but nothing about
+    7  how the prose itself should read.
+    8  
+    9  Add a "Writing the prose" section to the skill. Its rules for sentences
+   10  and voice come from the commit-messages skill. Its rules for pace (say
+   11  why, show an example, name the tricky part, answer the likely
+   12  objection) come from Lilac's own documents up to v0.2.0.3, before
+   13  Claude helped write them. The examples are real passages from those
+   14  documents, lightly edited.
+   15  
+   16  Also rename the existing "Style" section to "Structure", so that the two
+   17  sections are easy to tell apart.
+   18  
+   19  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   20  Reviewed-by: Linus Arver <linus@ucla.edu>
+   21  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 3) @@
+  247   247  :ID:       00a0db98-5605-4c05-886f-e85d3b2f2d65
+  248   248  :END:
+  249   249  
+        250 +Below is a skill for working on literate programs written with [[https://lilac.funloop.org][Lilac]], such as
+        251 +this repo. Most of it covers Lilac's syntax and build pipeline, and how to lay
+        252 +out a change across blocks and prose.
+        253 +
+        254 +The section on writing the prose is there because Claude's prose, left alone,
+        255 +comes out too dense. It is usually correct, but it packs as many facts as it
+        256 +can into each sentence, so the reader has to unpack them. We based the section
+        257 +on two sources. The first is the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit messages]] skill, which already had
+        258 +rules for sentences and voice. The second is Lilac's own documents, up to
+        259 +version 0.2.0.3, which we wrote before Claude started helping with them. Those
+        260 +documents spend more words than Claude would, on reasons, examples, and the
+        261 +occasional "the tricky part is". The section turns those habits into rules.
+        262 +
+        263 +As in the commit messages skill, the examples at the end of the section are
+        264 +real passages, lightly edited. Claude tends to imitate an example more closely
+        265 +than it follows a rule. The first example sets a dense version, which we made
+        266 +up, against the real passage, because the contrast shows the failure more
+        267 +clearly than a rule can.
+        268 +
+  250   269  #+header: :tangle claude/skills/lilac-literate-programming/SKILL.md
+  251   270  #+header: :noweb off
+  252   271  #+begin_src markdown
+
+Changed since v1: the Voice rules now allow Org's "---" for a dash,
+as you asked, and the list-of-cells example keeps its original "---".
+
+The examples near the end of this hunk come from Lilac at 10cd3625,
+the last commit before October 2026. All four passages are unchanged
+at v0.2.0.3. My edits: I split the nested parentheses in the
+prependExistingPrefix passage, and shortened an id: link to a bare
+[[f:mathFragmentNumberedParser]]. The dense version in the first
+example is made up.
+
+@@ doc/claude.org (2 of 3) @@
+  449   468     heading, so that it has a place in the document's outline like every other
+  450   469     section.
+  451   470  
+        471 +## Writing the prose
+        472 +
+        473 +The prose is what makes a literate program worth reading, so give it the same
+        474 +care as the code. Write it the way you would explain the code to a colleague
+        475 +who knows the language but has never seen this program. Imagine sitting next
+        476 +to them and walking them through it.
+        477 +
+        478 +The most common failure is prose that is correct but too dense. It packs every
+        479 +fact into as few words as possible, by stacking clauses, parentheticals, and
+        480 +compound nouns into one sentence. The reader then has to unpack it, often by
+        481 +reading it twice. Spend the words instead. Three easy sentences are better than
+        482 +one hard one.
+        483 +
+        484 +### Pace
+        485 +
+        486 +- Give each paragraph one idea. Several short paragraphs read better than one
+        487 +  long one.
+        488 +- Say why, with an explicit "because", "so", or "This way". Don't hide a reason
+        489 +  in a parenthetical or a trailing clause: "The third step only writes files if
+        490 +  they're different from what's on the disk, because otherwise their
+        491 +  modification timestamps would change."
+        492 +- Define a new term in italics the first time you use it, and then use it
+        493 +  consistently: "which we call /root blocks/".
+        494 +- Show what you mean with a small example, such as an input and what happens to
+        495 +  it, or two values that look alike but behave differently. If a test
+        496 +  demonstrates the behavior, link to it.
+        497 +- Walk through a block in the order the reader meets it, one point at a time.
+        498 +  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
+        499 +  also trim ...", "Finally ...". After a digression, say where you're going back
+        500 +  to: "Going back to [[f:prependExistingPrefix]], ...".
+        501 +- Name the hard part: "The tricky part is ...". If a point is still hard after
+        502 +  you've made it once, say it again in plainer words, starting with "In other
+        503 +  words".
+        504 +- Answer an objection that a reader is likely to raise: "It may sound a bit
+        505 +  surprising to ...", or "You may think we could ... However, ...". Mention an
+        506 +  alternative that was really considered, and say why it lost.
+        507 +- Be honest about limits: "Currently there is only a light theme."
+        508 +
+        509 +### Voice
+        510 +
+        511 +- Write "we" for the people who work on the project, and "you" for the reader:
+        512 +  "If you simply want to learn how to /use/ Lilac, read the User Manual."
+        513 +- Be relaxed and plain, in moderation: "This module is quite short", "OK, back
+        514 +  to ...".
+        515 +- Describe the code as it is now. The story of a change belongs in its commit
+        516 +  message, so don't write "now", "no longer", or "previously" about the change
+        517 +  you're making.
+        518 +- Never make up the user's opinions, feelings, or stories. A candid aside must
+        519 +  come from what the user said or what happened in the session.
+        520 +- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
+        521 +  weaves to an em dash, instead of a Unicode dash.
+        522 +- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
+        523 +  Write a sentence that says it instead: "Note that the inner monad is the
+        524 +  ~ReaderT~."
+        525 +
+        526 +### Sentences
+        527 +
+        528 +Read each sentence once, at normal speed, and check that it parses on that
+        529 +first pass.
+        530 +
+        531 +- Prefer several short sentences to one long sentence with many clauses.
+        532 +- Use at most one parenthetical per sentence, and never put one inside another.
+        533 +  Give a second aside its own sentence.
+        534 +- Keep "that" or "which" before a relative clause: "the blocks that we
+        535 +  expand", not "the blocks we expand". Use at most one relative clause per
+        536 +  sentence, and never nest them.
+        537 +- Give every verb a subject that really does it. In "The parser skips the line
+        538 +  and warns the user", the parser doesn't warn anyone, we do.
+        539 +- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+        540 +  stale"). Give it its own subject and its own sentence.
+        541 +- Unpack stacked jargon into a plain description: "the list of cells after we
+        542 +  remove the hidden blocks", not "the post-hidden-block-removal cell list".
+        543 +
+        544 +Don't overcorrect, though:
+        545 +
+        546 +- Keep a pronoun whose referent is clear, instead of repeating a long noun.
+        547 +- Keep a real sequence of steps with one subject in one sentence.
+        548 +- Don't add connectives such as "As a result" or "Therefore" that the logic
+        549 +  didn't need.
+        550 +
+        551 +### Prose or lists
+        552 +
+        553 +Most explanation is paragraphs. Use a list only for items that the reader meets
+        554 +separately, such as the steps of an algorithm, a set of cases, or parallel
+        555 +reasons.
+        556 +
+        557 +- Introduce the list with a sentence that says something ("Tangling
+        558 +  essentially boils down to the following:"), not with a label such as
+        559 +  "Steps:".
+        560 +- Make each item a sentence or a clause, not a fragment.
+        561 +- Don't break an explanation into a list just to make it look organized. If the
+        562 +  items lean on each other with "because", "so", or "then", write them as
+        563 +  prose.
+        564 +
+        565 +### What to cut
+        566 +
+        567 +- Restating the code line by line. Explain what the reader can't see in the
+        568 +  code: the reason for it, the case that it handles, or what would surprise
+        569 +  them.
+        570 +- Speculation about what the code might do later, unless it explains why the
+        571 +  code is shaped the way it is now.
+        572 +
+        573 +When a draft runs long, cut whole thoughts that don't help. Don't cut the words
+        574 +that connect the thoughts that do. Never shorten a sentence by dropping its
+        575 +"because", its subject, or its example.
+        576 +
+        577 +### Checking a draft
+        578 +
+        579 +1) Read each sentence once, at normal speed. Fix the ones that don't parse on
+        580 +   that pass, using the rules under "Sentences".
+        581 +2) Read each paragraph as someone who hasn't seen this code. If you'd have to
+        582 +   reread it, unpack it: split the sentence, add the missing "because", or add
+        583 +   an example.
+        584 +3) Check that the prose around your change is still true.
+        585 +
+        586 +### Examples
+        587 +
+        588 +These are real passages from Lilac's own documents, lightly edited to follow
+        589 +the rules above. Each one shows something different.
+        590 +
+        591 +Too dense. This version is made up, to show the failure:
+        592 +
+        593 +```org
+        594 +[[f:prependExistingPrefix]] prefixes every line but the first (already
+        595 +prefixed by the outer block), splitting via ~T.split~ rather than ~T.lines~
+        596 +to preserve trailing-newline info.
+        597 +```
+        598 +
+        599 +The real passage, which says the same thing so that a reader can follow it:
+        600 +
+        601 +```org
+        602 +We need this function because given the text
+        603 +
+        604 +,#+header: :noweb off
+        605 +,#+begin_src txt
+        606 +xx<<a>>
+        607 +,#+end_src
+        608 +
+        609 +where ~xx~ is the prefix, we only want to give this prefix to the lines in
+        610 +~<<a>>~ after the first line. The first line of ~<<a>>~ already has the ~xx~
+        611 +prefix, because it comes from the outer block. This is what we do in
+        612 +[[f:prefixTailLines]], where we avoid adding the prefix to the "head", and
+        613 +instead only add it to the "tail".
+        614 +
+        615 +Going back to [[f:prependExistingPrefix]], we use ~T.intercalate~ and
+        616 +~T.split~, to avoid losing any information about the exact locations of
+        617 +newlines. If we used ~T.lines~, we would lose information about whether the
+        618 +last line actually had a trailing newline, because ~T.lines "a\nb"~ and
+        619 +~T.lines "a\nb\n"~ both give ~["a", "b"]~. For a demonstration of this lossy
+        620 +behavior, see the test case below.
+        621 +```
+        622 +
+        623 +A list of steps, followed by the reason for the step that a reader might not
+        624 +expect:
+        625 +
+        626 +```org
+        627 +Tangling essentially boils down to the following:
+        628 +
+        629 +  1) find all blocks that need to get tangled (they have
+        630 +     ~#+header: :tangle ...~ in their metadata), which we call /root blocks/,
+        631 +
+        632 +  2) for each of these blocks, expand any Noweb references in them until none
+        633 +     are left, and finally
+        634 +
+        635 +  3) write the files to disk (but only for those files that are different
+        636 +     from what we already have on disk).
+        637 +
+        638 +The first two steps are the bare minimum required to feed source code to the
+        639 +computer. The third step only writes files if they're different from what's on
+        640 +the disk, because otherwise their modification timestamps would change. This
+        641 +is bad if we use a Makefile, because Make uses those timestamps to decide
+        642 +whether a rule needs to run again.
+        643 +```
+        644 +
+        645 +A design choice, with the alternative that lost:
+        646 +
+        647 +```org
+        648 +This list-of-cells scheme is good for quickly making sense of the overall
+        649 +document structure in linear fashion, start to finish. It also simplifies the
+        650 +data structure --- we just parse one cell after the other. A tree of
+        651 +headings could be useful where we want to manipulate the tree, but we will
+        652 +never need to do that to weave the Org input into HTML (or any other format).
+        653 +Hence our preference for arranging the cells as a list instead of a tree.
+        654 +```
+        655 +
+        656 +An answer to an objection, which restates the hard point in other words:
+        657 +
+        658 +```org
+        659 +It may sound a bit surprising to let MathJax perform the numbering when we
+        660 +already have this numbering information on hand from
+        661 +[[f:mathFragmentNumberedParser]]. The thing that MathJax solves for us is
+        662 +placing the numbers on the page, so that we don't have to. Our parsers already
+        663 +follow the rules that MathJax uses for numbering equations (namely, that
+        664 +~\begin{equation}~ and ~\[~ start numbered and unnumbered equations). So the
+        665 +way we number equations and the way MathJax numbers them are the same. In
+        666 +other words, we can let MathJax number equations for us, and its numbers
+        667 +should line up with ours.
+        668 +```
+        669 +
+  452   670  ## Workflow checklist for a change
+  453   671  
+  454   672  1. Find the Org block that tangles to the target file (grep `:tangle`).
+
+@@ claude/skills/lilac-literate-programming/SKILL.md (1 of 2) @@
+  197   197     heading, so that it has a place in the document's outline like every other
+  198   198     section.
+  199   199  
+        200 +## Writing the prose
+        201 +
+        202 +The prose is what makes a literate program worth reading, so give it the same
+        203 +care as the code. Write it the way you would explain the code to a colleague
+        204 +who knows the language but has never seen this program. Imagine sitting next
+        205 +to them and walking them through it.
+        206 +
+        207 +The most common failure is prose that is correct but too dense. It packs every
+        208 +fact into as few words as possible, by stacking clauses, parentheticals, and
+        209 +compound nouns into one sentence. The reader then has to unpack it, often by
+        210 +reading it twice. Spend the words instead. Three easy sentences are better than
+        211 +one hard one.
+        212 +
+        213 +### Pace
+        214 +
+        215 +- Give each paragraph one idea. Several short paragraphs read better than one
+        216 +  long one.
+        217 +- Say why, with an explicit "because", "so", or "This way". Don't hide a reason
+        218 +  in a parenthetical or a trailing clause: "The third step only writes files if
+        219 +  they're different from what's on the disk, because otherwise their
+        220 +  modification timestamps would change."
+        221 +- Define a new term in italics the first time you use it, and then use it
+        222 +  consistently: "which we call /root blocks/".
+        223 +- Show what you mean with a small example, such as an input and what happens to
+        224 +  it, or two values that look alike but behave differently. If a test
+        225 +  demonstrates the behavior, link to it.
+        226 +- Walk through a block in the order the reader meets it, one point at a time.
+        227 +  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
+        228 +  also trim ...", "Finally ...". After a digression, say where you're going back
+        229 +  to: "Going back to [[f:prependExistingPrefix]], ...".
+        230 +- Name the hard part: "The tricky part is ...". If a point is still hard after
+        231 +  you've made it once, say it again in plainer words, starting with "In other
+        232 +  words".
+        233 +- Answer an objection that a reader is likely to raise: "It may sound a bit
+        234 +  surprising to ...", or "You may think we could ... However, ...". Mention an
+        235 +  alternative that was really considered, and say why it lost.
+        236 +- Be honest about limits: "Currently there is only a light theme."
+        237 +
+        238 +### Voice
+        239 +
+        240 +- Write "we" for the people who work on the project, and "you" for the reader:
+        241 +  "If you simply want to learn how to /use/ Lilac, read the User Manual."
+        242 +- Be relaxed and plain, in moderation: "This module is quite short", "OK, back
+        243 +  to ...".
+        244 +- Describe the code as it is now. The story of a change belongs in its commit
+        245 +  message, so don't write "now", "no longer", or "previously" about the change
+        246 +  you're making.
+        247 +- Never make up the user's opinions, feelings, or stories. A candid aside must
+        248 +  come from what the user said or what happened in the session.
+        249 +- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
+        250 +  weaves to an em dash, instead of a Unicode dash.
+        251 +- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
+        252 +  Write a sentence that says it instead: "Note that the inner monad is the
+        253 +  ~ReaderT~."
+        254 +
+        255 +### Sentences
+        256 +
+        257 +Read each sentence once, at normal speed, and check that it parses on that
+        258 +first pass.
+        259 +
+        260 +- Prefer several short sentences to one long sentence with many clauses.
+        261 +- Use at most one parenthetical per sentence, and never put one inside another.
+        262 +  Give a second aside its own sentence.
+        263 +- Keep "that" or "which" before a relative clause: "the blocks that we
+        264 +  expand", not "the blocks we expand". Use at most one relative clause per
+        265 +  sentence, and never nest them.
+        266 +- Give every verb a subject that really does it. In "The parser skips the line
+        267 +  and warns the user", the parser doesn't warn anyone, we do.
+        268 +- Don't end a sentence with a trailing "-ing" clause ("..., leaving the cache
+        269 +  stale"). Give it its own subject and its own sentence.
+        270 +- Unpack stacked jargon into a plain description: "the list of cells after we
+        271 +  remove the hidden blocks", not "the post-hidden-block-removal cell list".
+        272 +
+        273 +Don't overcorrect, though:
+        274 +
+        275 +- Keep a pronoun whose referent is clear, instead of repeating a long noun.
+        276 +- Keep a real sequence of steps with one subject in one sentence.
+        277 +- Don't add connectives such as "As a result" or "Therefore" that the logic
+        278 +  didn't need.
+        279 +
+        280 +### Prose or lists
+        281 +
+        282 +Most explanation is paragraphs. Use a list only for items that the reader meets
+        283 +separately, such as the steps of an algorithm, a set of cases, or parallel
+        284 +reasons.
+        285 +
+        286 +- Introduce the list with a sentence that says something ("Tangling
+        287 +  essentially boils down to the following:"), not with a label such as
+        288 +  "Steps:".
+        289 +- Make each item a sentence or a clause, not a fragment.
+        290 +- Don't break an explanation into a list just to make it look organized. If the
+        291 +  items lean on each other with "because", "so", or "then", write them as
+        292 +  prose.
+        293 +
+        294 +### What to cut
+        295 +
+        296 +- Restating the code line by line. Explain what the reader can't see in the
+        297 +  code: the reason for it, the case that it handles, or what would surprise
+        298 +  them.
+        299 +- Speculation about what the code might do later, unless it explains why the
+        300 +  code is shaped the way it is now.
+        301 +
+        302 +When a draft runs long, cut whole thoughts that don't help. Don't cut the words
+        303 +that connect the thoughts that do. Never shorten a sentence by dropping its
+        304 +"because", its subject, or its example.
+        305 +
+        306 +### Checking a draft
+        307 +
+        308 +1) Read each sentence once, at normal speed. Fix the ones that don't parse on
+        309 +   that pass, using the rules under "Sentences".
+        310 +2) Read each paragraph as someone who hasn't seen this code. If you'd have to
+        311 +   reread it, unpack it: split the sentence, add the missing "because", or add
+        312 +   an example.
+        313 +3) Check that the prose around your change is still true.
+        314 +
+        315 +### Examples
+        316 +
+        317 +These are real passages from Lilac's own documents, lightly edited to follow
+        318 +the rules above. Each one shows something different.
+        319 +
+        320 +Too dense. This version is made up, to show the failure:
+        321 +
+        322 +```org
+        323 +[[f:prependExistingPrefix]] prefixes every line but the first (already
+        324 +prefixed by the outer block), splitting via ~T.split~ rather than ~T.lines~
+        325 +to preserve trailing-newline info.
+        326 +```
+        327 +
+        328 +The real passage, which says the same thing so that a reader can follow it:
+        329 +
+        330 +```org
+        331 +We need this function because given the text
+        332 +
+        333 +#+header: :noweb off
+        334 +#+begin_src txt
+        335 +xx<<a>>
+        336 +#+end_src
+        337 +
+        338 +where ~xx~ is the prefix, we only want to give this prefix to the lines in
+        339 +~<<a>>~ after the first line. The first line of ~<<a>>~ already has the ~xx~
+        340 +prefix, because it comes from the outer block. This is what we do in
+        341 +[[f:prefixTailLines]], where we avoid adding the prefix to the "head", and
+        342 +instead only add it to the "tail".
+        343 +
+        344 +Going back to [[f:prependExistingPrefix]], we use ~T.intercalate~ and
+        345 +~T.split~, to avoid losing any information about the exact locations of
+        346 +newlines. If we used ~T.lines~, we would lose information about whether the
+        347 +last line actually had a trailing newline, because ~T.lines "a\nb"~ and
+        348 +~T.lines "a\nb\n"~ both give ~["a", "b"]~. For a demonstration of this lossy
+        349 +behavior, see the test case below.
+        350 +```
+        351 +
+        352 +A list of steps, followed by the reason for the step that a reader might not
+        353 +expect:
+        354 +
+        355 +```org
+        356 +Tangling essentially boils down to the following:
+        357 +
+        358 +  1) find all blocks that need to get tangled (they have
+        359 +     ~#+header: :tangle ...~ in their metadata), which we call /root blocks/,
+        360 +
+        361 +  2) for each of these blocks, expand any Noweb references in them until none
+        362 +     are left, and finally
+        363 +
+        364 +  3) write the files to disk (but only for those files that are different
+        365 +     from what we already have on disk).
+        366 +
+        367 +The first two steps are the bare minimum required to feed source code to the
+        368 +computer. The third step only writes files if they're different from what's on
+        369 +the disk, because otherwise their modification timestamps would change. This
+        370 +is bad if we use a Makefile, because Make uses those timestamps to decide
+        371 +whether a rule needs to run again.
+        372 +```
+        373 +
+        374 +A design choice, with the alternative that lost:
+        375 +
+        376 +```org
+        377 +This list-of-cells scheme is good for quickly making sense of the overall
+        378 +document structure in linear fashion, start to finish. It also simplifies the
+        379 +data structure --- we just parse one cell after the other. A tree of
+        380 +headings could be useful where we want to manipulate the tree, but we will
+        381 +never need to do that to weave the Org input into HTML (or any other format).
+        382 +Hence our preference for arranging the cells as a list instead of a tree.
+        383 +```
+        384 +
+        385 +An answer to an objection, which restates the hard point in other words:
+        386 +
+        387 +```org
+        388 +It may sound a bit surprising to let MathJax perform the numbering when we
+        389 +already have this numbering information on hand from
+        390 +[[f:mathFragmentNumberedParser]]. The thing that MathJax solves for us is
+        391 +placing the numbers on the page, so that we don't have to. Our parsers already
+        392 +follow the rules that MathJax uses for numbering equations (namely, that
+        393 +~\begin{equation}~ and ~\[~ start numbered and unnumbered equations). So the
+        394 +way we number equations and the way MathJax numbers them are the same. In
+        395 +other words, we can let MathJax number equations for us, and its numbers
+        396 +should line up with ours.
+        397 +```
+        398 +
+  200   399  ## Workflow checklist for a change
+  201   400  
+  202   401  1. Find the Org block that tangles to the target file (grep `:tangle`).
+
+@@ doc/claude.org (3 of 3) @@
+  395   414    the file exists.
+  396   415  - Never link by heading text: `[[*Heading]]` is a broken link.
+  397   416  
+  398       -## Style: how to write a *literate* change
+        417 +## Structure: how to lay out a *literate* change
+  399   418  
+  400   419  The point of the format is explanation. When adding or changing code:
+  401   420  
+
+@@ claude/skills/lilac-literate-programming/SKILL.md (2 of 2) @@
+  143   143    the file exists.
+  144   144  - Never link by heading text: `[[*Heading]]` is a broken link.
+  145   145  
+  146       -## Style: how to write a *literate* change
+        146 +## Structure: how to lay out a *literate* change
+  147   147  
+  148   148  The point of the format is explanation. When adding or changing code:
+  149   149  
