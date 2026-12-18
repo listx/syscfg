@@ -140,9 +140,7 @@ broken link, and checks the claim beside it.
 ## The seven docs
 
 Describe something only if a reviewer of a change would need it to notice
-that the change broke something. Keep diagrams as source in the doc, in the
-diagram language the repo already uses, otherwise Graphviz DOT, under about
-a dozen nodes each, with nodes named as the code names them.
+that the change broke something. Draw diagrams as "Diagrams" below says.
 
 ### Overview
 
@@ -214,6 +212,33 @@ measures it.
 Domain terms, in alphabetical order, each with a one-sentence definition and
 a link to the identifier that implements it. Note where the code's name
 differs from the domain's.
+
+## Diagrams
+
+Draw diagrams in the diagram language that the repo already uses,
+otherwise Graphviz DOT. Show each one as a rendered figure, with its source
+next to it.
+
+- Keep the source in the doc, so that a refresh changes it along with the
+  prose. In a literate repo, tangle it to a file, such as
+  `image/<name>.dot`, from a collapsed block just below the figure.
+  Elsewhere, put it in a collapsed `<details>` block below the figure.
+- Render it to SVG with the repo's build, and commit the SVG, so that the
+  figure shows on the forge and in an editor without a build. If the build
+  can't render diagrams yet, add a rule for it in a commit of its own,
+  before the docs.
+- Give each figure a caption that says what it shows.
+- Keep each diagram to about five nodes. If it needs more, split it at a
+  node that both parts share, and say before each part which part of the
+  whole it shows. A reader takes in a small figure at a glance, but has to
+  trace a big one edge by edge.
+- Name nodes as the code names them. Label each edge so that it reads as a
+  sentence with its two nodes, such as "Log holds 0 or more Action".
+- Draw people in a shape of their own, such as ovals, with boxes for the
+  system and its pieces.
+- Keep the renderer's default font. A browser shows an SVG as an image,
+  which can't use the site's web fonts, so a named font falls back to
+  whatever the reader's machine has.
 
 ## Writing the prose
 
@@ -431,7 +456,8 @@ it with the doc. Show the user each doc before committing it.
 
 7. **Redraw the diagrams.** Change only the nodes and edges that changed.
    Keep the existing order of nodes and edges in the source, so that the
-   diagram's diff shows only real changes.
+   diagram's diff shows only real changes. Render each changed diagram
+   again, and split one that grew past the limit in "Diagrams".
 
 8. **Propose ADRs.** For each architectural decision made in the range that
    no ADR records, whether a design doc or a commit made it, add a Proposed
