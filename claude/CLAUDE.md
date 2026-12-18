@@ -89,3 +89,13 @@ of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
 - Before committing a change to code that an invariant links to, check that
   the invariant still holds, and run its test if it has one. When reviewing
   someone else's change, do the same, and report any invariant that it breaks.
+
+# Release notes
+
+Some repos keep release notes, such as `release-notes.org`, `CHANGELOG.md`,
+`NEWS`, or a `relnotes/` directory. Never change them as part of a series,
+even if a repo's own instructions or skills say to add an entry for each
+change. Write them only when the user asks you to prepare a release, from the
+commits since the last release. If your change is something users would
+notice, say so in the commit message, so that whoever drafts the notes can
+find it there.

@@ -123,6 +123,18 @@ the skill allows. Claude also checks its own changes against the invariants
 that they touch, and does the same when it reviews someone else's change, since
 an invariant is a list of things a reviewer should look for.
 
+Release notes are kept apart from the living docs, though both get updated
+outside series. The living docs describe the code as it is now, for us and for
+Claude. The release notes tell users what changed between two releases. They are
+written once per release, when we draft them from the history since the last
+tag, so a series has no reason to touch them. If it did, entries written for
+each series would conflict in the same way as broad edits to the living docs,
+because series merge in any order. They would also describe changes that might
+be reworked or dropped before the release. So this rule also overrides a repo's
+own skill that tells Claude to add an entry for each change. The commit
+messages, and the cover letters that ~ddx merge~ copies into merge commits,
+already record everything the drafting needs.
+
 #+header: :tangle claude/CLAUDE.md
 #+begin_src markdown
 # One Claude session per repo
@@ -216,6 +228,16 @@ of invariants, each starting with a `Fresh-as-of: <SHA>` line. In such a repo:
 - Before committing a change to code that an invariant links to, check that
   the invariant still holds, and run its test if it has one. When reviewing
   someone else's change, do the same, and report any invariant that it breaks.
+
+# Release notes
+
+Some repos keep release notes, such as `release-notes.org`, `CHANGELOG.md`,
+`NEWS`, or a `relnotes/` directory. Never change them as part of a series,
+even if a repo's own instructions or skills say to add an entry for each
+change. Write them only when the user asks you to prepare a release, from the
+commits since the last release. If your change is something users would
+notice, say so in the commit message, so that whoever drafts the notes can
+find it there.
 #+end_src
 
 * Skills
@@ -1094,6 +1116,15 @@ minimal edit that the series does make to a doc, so that the refresh checks it.
 This also puts the list in front of the reviewer, who can catch a doc that the
 author forgot.
 
+The release notes get the same kind of help, for the same reason. A series
+never edits them (see the [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]]), but whoever drafts them for a
+release reads the merge commits since the last one. So when a series changes
+something users would notice, its cover letter says so in a line or two that
+can become a draft entry. Unlike the list of living docs, this one is left out
+when there's nothing to say, because most series in a repo with release notes
+change nothing that users see, and a ~none~ line in each of them would help no
+one.
+
 #+header: :tangle claude/skills/ddx-series/SKILL.md
 #+begin_src markdown
 ---
@@ -1173,7 +1204,8 @@ Cover these in order, skipping any that don't apply:
 4) What the series leaves out on purpose, and the follow-ups it suggests, one
    plain sentence each.
 5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
-   that the series makes wrong or incomplete, just before the commit list.
+   that the series makes wrong or incomplete, near the end, before the
+   commit list.
    Give one line per claim, naming the doc:
 
        Living docs:
@@ -1187,6 +1219,15 @@ Cover these in order, skipping any that don't apply:
    `fresh-living-docs` skill). List such an edit here too. Keep the list
    current in later versions. A series of one commit that affects a living
    doc still needs a cover letter, for this list.
+6) In a repo with release notes, if the series changes something users
+   would notice, a draft of its entry, just before the commit list:
+
+       Release notes:
+         Add a --dry-run option to sync ([patch 2])
+
+   Leave this out when users would notice nothing. Don't edit the release
+   notes themselves; they're written when preparing a release, from these
+   drafts and the commit messages.
 
 In a long series, group the commits by their role and give each group a
 sentence, instead of giving each commit one. Such a note can also go in the
