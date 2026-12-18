@@ -75,7 +75,8 @@ Cover these in order, skipping any that don't apply:
 4) What the series leaves out on purpose, and the follow-ups it suggests, one
    plain sentence each.
 5) In a repo with living docs (see the `fresh-living-docs` skill), the docs
-   that the series makes wrong or incomplete, just before the commit list.
+   that the series makes wrong or incomplete, near the end, before the
+   commit list.
    Give one line per claim, naming the doc:
 
        Living docs:
@@ -89,6 +90,15 @@ Cover these in order, skipping any that don't apply:
    `fresh-living-docs` skill). List such an edit here too. Keep the list
    current in later versions. A series of one commit that affects a living
    doc still needs a cover letter, for this list.
+6) In a repo with release notes, if the series changes something users
+   would notice, a draft of its entry, just before the commit list:
+
+       Release notes:
+         Add a --dry-run option to sync ([patch 2])
+
+   Leave this out when users would notice nothing. Don't edit the release
+   notes themselves; they're written when preparing a release, from these
+   drafts and the commit messages.
 
 In a long series, group the commits by their role and give each group a
 sentence, instead of giving each commit one. Such a note can also go in the
