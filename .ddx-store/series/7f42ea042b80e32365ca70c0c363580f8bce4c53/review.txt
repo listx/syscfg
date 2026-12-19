@@ -1,0 +1,286 @@
+series 7f42ea042b80e32365ca70c0c363580f8bce4c53
+author noreply@anthropic.com
+
+v1 on 32efe09
+  1 9017e9f
+
+v2 on 32efe09
+  1 50c5bcf
+
+v3 on 32efe09
+  cover letter:
+    claude: give the living docs' overview a map of the repo
+    
+    v3 adds the trailers given on v2.
+  1 7d67663
+
+verdicts
+  v2 1:50c5bcf message: good from linus@ucla.edu
+  v2 1:50c5bcf entry 1: good from linus@ucla.edu
+  v2 1:50c5bcf entry 2: good from linus@ucla.edu
+  v2 1:50c5bcf entry 4: good from linus@ucla.edu
+  v2 1:50c5bcf entry 5: good from linus@ucla.edu
+  v2 1:50c5bcf entry 6: good from linus@ucla.edu
+  v2 1:50c5bcf entry 7: good from linus@ucla.edu
+  v2 1:50c5bcf entry 8: good from linus@ucla.edu
+  v2 1:50c5bcf entry 9: good from linus@ucla.edu
+  v2 1:50c5bcf entry 10: good from linus@ucla.edu
+  v2 1:50c5bcf entry 11: good from linus@ucla.edu
+  v2 1:50c5bcf entry 12: good from linus@ucla.edu
+  v2 1:50c5bcf entry 13: good from linus@ucla.edu
+  v2 1:50c5bcf: Reviewed-by from linus@ucla.edu
+  v2 as a whole: good from linus@ucla.edu
+
+v3 of 7f42ea0, by noreply@anthropic.com
+
+cover letter
+    1  claude: give the living docs' overview a map of the repo
+    2  
+    3  v3 adds the trailers given on v2.
+
+commit 1 of 1: 7d67663
+    1  claude: give the living docs' overview a map of the repo
+    2  
+    3  A newcomer to a repo often asks first where something lives. The living
+    4  docs answer that only for the pieces that the architecture names, so a
+    5  reader still has to browse the tree to see what each top-level directory
+    6  and major file is for.
+    7  
+    8  Have the overview end with a map: a tree of the top-level directories
+    9  and the files that matter, with a few words on each. Since a code block
+   10  can't hold links, also teach the refresh to look for commits that add,
+   11  delete, or rename mapped paths, and the audit to compare the map with
+   12  git ls-tree.
+   13  
+   14  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   15  Reviewed-by: Linus Arver <linus@ucla.edu>
+   16  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 7) @@
+ 2581  2581  changes after the fact. This skill covers the other seven, the living docs,
+ 2582  2582  which must always describe the code as it is now:
+ 2583  2583  
+ 2584       -  1) Overview: what the project does, and the main problems it solves.
+       2584 +  1) Overview: what the project does, the main problems it solves, and a
+       2585 +     map of the repo.
+ 2585  2586  
+ 2586  2587    2) Architecture: the main pieces, how they depend on each other, and a few
+ 2587  2588       key flows through them.
+
+@@ doc/claude.org (2 of 7) @@
+ 2701  2702  match the woven site, but an SVG shown as an image can't load the site's
+ 2702  2703  fonts, so readers without it installed got a fallback anyway.
+ 2703  2704  
+       2705 +The overview ends with a map of the repo: its top-level directories and the
+       2706 +few files that matter, drawn as a tree like the output of ~tree~, with a
+       2707 +few words on each. A newcomer's first question is often where something
+       2708 +lives, and the architecture answers it only for the pieces that it names.
+       2709 +The map is a code block, not a diagram, because a tree of paths with a
+       2710 +comment on each line is more compact than any figure. It keeps ~tree~'s
+       2711 +box-drawing lines, the one exception to the docs' ASCII only, because
+       2712 +they show the nesting more clearly than ASCII's ~|--~ and backquotes. It lists only what
+       2713 +matters, because ~git ls-files~ already lists everything, and a map of
+       2714 +every file is too long to take in at a glance. A code block can't hold
+       2715 +links, so the map is the one place in the living docs that names files
+       2716 +without linking them. Nothing then breaks when a path moves, so a refresh
+       2717 +looks for commits that add, delete, or rename files instead.
+       2718 +
+ 2704  2719  The architecture starts by defining its words, because the ddx review asked
+ 2705  2720  what a version, a series, a draft, and syncing were, one thread at a time.
+ 2706  2721  A reader who meets a term in a flow shouldn't have to guess it from
+
+Changed since v1: the map uses tree's default box-drawing lines
+instead of `tree --charset=ascii`, as you asked. The Voice rule below
+now makes them the one exception to ASCII only.
+
+@@ doc/claude.org (3 of 7) @@
+ 2908  2923  linked to where the code handles it. Diagram: the system as one node, with
+ 2909  2924  the users and external systems around it.
+ 2910  2925  
+       2926 +End with a map of the repo, so that a reader sees at a glance where things
+       2927 +live. Draw it as a tree in a code block, with the box-drawing lines of
+       2928 +`tree`'s default output and a comment of a few words on each entry:
+       2929 +
+       2930 +    .
+       2931 +    ├── docs/
+       2932 +    │   ├── design/      Design docs.
+       2933 +    │   └── living/      These living docs.
+       2934 +    ├── src/             The library and the CLI.
+       2935 +    │   ├── store/       Storage of logs on disk.
+       2936 +    │   └── main.rs      The CLI's entry point.
+       2937 +    ├── tests/           Integration tests, one file per command.
+       2938 +    ├── Cargo.toml       The build manifest.
+       2939 +    └── README.md        The starting page.
+       2940 +
+       2941 +- List every top-level directory, and each top-level file that a newcomer
+       2942 +  would open, such as the build manifest or the starting page. Leave out
+       2943 +  boilerplate such as `.gitignore`, unless the project uses it in an
+       2944 +  unusual way.
+       2945 +- Go one level deeper only where a directory holds pieces that the
+       2946 +  architecture names, or files that a newcomer would look for. Never list
+       2947 +  every tracked file. The map is for finding your way, and `git ls-files`
+       2948 +  lists the rest.
+       2949 +- Say what each entry holds, not how it works, and name the doc that says
+       2950 +  more where one does. Line the comments up in one column.
+       2951 +- List directories before files, each in alphabetical order, with a
+       2952 +  trailing `/` on each directory.
+       2953 +- In a literate repo, mark each entry that is tangled output, such as with
+       2954 +  "(tangled)", because a reader has to change its Org source instead.
+       2955 +- A code block can't hold links, so the map names paths without linking
+       2956 +  them, unlike the rest of the docs.
+       2957 +- The box-drawing characters are the one exception to ASCII only (see
+       2958 +  "Voice").
+       2959 +
+ 2911  2960  ### Architecture
+ 2912  2961  
+ 2913  2962  Start with the words that the rest of the doc uses, such as the project's
+
+@@ claude/skills/fresh-living-docs/SKILL.md (1 of 4) @@
+  156   156  linked to where the code handles it. Diagram: the system as one node, with
+  157   157  the users and external systems around it.
+  158   158  
+        159 +End with a map of the repo, so that a reader sees at a glance where things
+        160 +live. Draw it as a tree in a code block, with the box-drawing lines of
+        161 +`tree`'s default output and a comment of a few words on each entry:
+        162 +
+        163 +    .
+        164 +    ├── docs/
+        165 +    │   ├── design/      Design docs.
+        166 +    │   └── living/      These living docs.
+        167 +    ├── src/             The library and the CLI.
+        168 +    │   ├── store/       Storage of logs on disk.
+        169 +    │   └── main.rs      The CLI's entry point.
+        170 +    ├── tests/           Integration tests, one file per command.
+        171 +    ├── Cargo.toml       The build manifest.
+        172 +    └── README.md        The starting page.
+        173 +
+        174 +- List every top-level directory, and each top-level file that a newcomer
+        175 +  would open, such as the build manifest or the starting page. Leave out
+        176 +  boilerplate such as `.gitignore`, unless the project uses it in an
+        177 +  unusual way.
+        178 +- Go one level deeper only where a directory holds pieces that the
+        179 +  architecture names, or files that a newcomer would look for. Never list
+        180 +  every tracked file. The map is for finding your way, and `git ls-files`
+        181 +  lists the rest.
+        182 +- Say what each entry holds, not how it works, and name the doc that says
+        183 +  more where one does. Line the comments up in one column.
+        184 +- List directories before files, each in alphabetical order, with a
+        185 +  trailing `/` on each directory.
+        186 +- In a literate repo, mark each entry that is tangled output, such as with
+        187 +  "(tangled)", because a reader has to change its Org source instead.
+        188 +- A code block can't hold links, so the map names paths without linking
+        189 +  them, unlike the rest of the docs.
+        190 +- The box-drawing characters are the one exception to ASCII only (see
+        191 +  "Voice").
+        192 +
+  159   193  ### Architecture
+  160   194  
+  161   195  Start with the words that the rest of the doc uses, such as the project's
+
+@@ doc/claude.org (4 of 7) @@
+ 3091  3140  - Be plain. These docs are for looking things up, so keep the relaxed asides
+ 3092  3141    of a commit message or a design doc out of them.
+ 3093  3142  <<prose:no-made-up-stories>>
+ 3094       -- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+ 3095       -  full stop, a colon, or parentheses (or `---` in Org).
+       3143 +- Use American spelling, and ASCII only, apart from the lines of the map in
+       3144 +  the overview. Where you'd reach for a dash, use a full stop, a colon, or
+       3145 +  parentheses (or `---` in Org).
+ 3096  3146  
+ 3097  3147  ### Sentences
+ 3098  3148  
+
+@@ claude/skills/fresh-living-docs/SKILL.md (2 of 4) @@
+  344   378    of a commit message or a design doc out of them.
+  345   379  - Never make up the user's opinions, feelings, or stories. A candid aside must
+  346   380    come from what the user said or what happened in the session.
+  347       -- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+  348       -  full stop, a colon, or parentheses (or `---` in Org).
+        381 +- Use American spelling, and ASCII only, apart from the lines of the map in
+        382 +  the overview. Where you'd reach for a dash, use a full stop, a colon, or
+        383 +  parentheses (or `---` in Org).
+  349   384  
+  350   385  ### Sentences
+  351   386  
+
+@@ doc/claude.org (5 of 7) @@
+ 3213  3263  
+ 3214  3264         git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
+ 3215  3265  
+       3266 +   The overview's map has no links either. Add to the overview every commit
+       3267 +   that adds, deletes, or renames a top-level path or one that the map
+       3268 +   lists:
+       3269 +
+       3270 +       git log --name-status --diff-filter=ADR <old>..<new>
+       3271 +
+ 3216  3272  4. **Check what the docs say.** For each claim that a sorted commit could
+ 3217  3273     have made false, read the code at the new commit, and decide whether the
+ 3218  3274     claim still holds. Rewrite it if it doesn't, or remove it if the thing is
+
+@@ claude/skills/fresh-living-docs/SKILL.md (3 of 4) @@
+  489   524  
+  490   525         git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
+  491   526  
+        527 +   The overview's map has no links either. Add to the overview every commit
+        528 +   that adds, deletes, or renames a top-level path or one that the map
+        529 +   lists:
+        530 +
+        531 +       git log --name-status --diff-filter=ADR <old>..<new>
+        532 +
+  492   533  4. **Check what the docs say.** For each claim that a sorted commit could
+  493   534     have made false, read the code at the new commit, and decide whether the
+  494   535     claim still holds. Rewrite it if it doesn't, or remove it if the thing is
+
+@@ doc/claude.org (6 of 7) @@
+ 3232  3288     without linking to it, such as one that a series added.
+ 3233  3289  
+ 3234  3290  6. **Look for what's missing.** Read the messages again, and for each doc ask
+ 3235       -   what it should now say that it doesn't: a new piece or dependency, a new
+ 3236       -   entity or kind of state, a new pattern, a new architectural decision, a
+ 3237       -   new invariant or trap, a new term. Add only what clears the
+ 3238       -   bar under "The seven docs", and read the code before writing about it.
+       3291 +   what it should now say that it doesn't: a new directory for the map, a
+       3292 +   new piece or dependency, a new entity or kind of state, a new pattern, a
+       3293 +   new architectural decision, a new invariant or trap, a new term. Add only
+       3294 +   what clears the bar under "The seven docs", and read the code before
+       3295 +   writing about it.
+ 3239  3296  
+ 3240  3297  7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+ 3241  3298     Keep the existing order of nodes and edges in the source, so that the
+
+@@ claude/skills/fresh-living-docs/SKILL.md (4 of 4) @@
+  508   549     without linking to it, such as one that a series added.
+  509   550  
+  510   551  6. **Look for what's missing.** Read the messages again, and for each doc ask
+  511       -   what it should now say that it doesn't: a new piece or dependency, a new
+  512       -   entity or kind of state, a new pattern, a new architectural decision, a
+  513       -   new invariant or trap, a new term. Add only what clears the
+  514       -   bar under "The seven docs", and read the code before writing about it.
+        552 +   what it should now say that it doesn't: a new directory for the map, a
+        553 +   new piece or dependency, a new entity or kind of state, a new pattern, a
+        554 +   new architectural decision, a new invariant or trap, a new term. Add only
+        555 +   what clears the bar under "The seven docs", and read the code before
+        556 +   writing about it.
+  515   557  
+  516   558  7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+  517   559     Keep the existing order of nodes and edges in the source, so that the
+
+@@ doc/claude.org (7 of 7) @@
+ 3735  3792    significant one should appear in the docs, or be part of something that
+ 3736  3793    does. Where a tool can list dependencies between modules (such as
+ 3737  3794    `cargo tree`, or grepping imports), compare its edges with the diagram's.
+       3795 +  Compare the overview's map with `git ls-tree --name-only <commit>`: each
+       3796 +  top-level directory should be in it, and each path in it should exist.
+ 3738  3797  - **Data and state**: find where state is stored (schemas, migrations,
+ 3739  3798    files the code writes, caches), and check that each store is in the doc.
+ 3740  3799  - **Conventions**: for each convention, look for code that does the same job
+
+@@ claude/skills/audit-living-docs/SKILL.md @@
+  116   116    significant one should appear in the docs, or be part of something that
+  117   117    does. Where a tool can list dependencies between modules (such as
+  118   118    `cargo tree`, or grepping imports), compare its edges with the diagram's.
+        119 +  Compare the overview's map with `git ls-tree --name-only <commit>`: each
+        120 +  top-level directory should be in it, and each path in it should exist.
+  119   121  - **Data and state**: find where state is stored (schemas, migrations,
+  120   122    files the code writes, caches), and check that each store is in the doc.
+  121   123  - **Conventions**: for each convention, look for code that does the same job

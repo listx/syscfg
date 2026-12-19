@@ -1,0 +1,301 @@
+From 50c5bcf43dc10dc493752c6e4e7002817b040248 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 19 Dec 2026 11:54:18 +1100
+Subject: [PATCH] claude: give the living docs' overview a map of the repo
+
+A newcomer to a repo often asks first where something lives. The living
+docs answer that only for the pieces that the architecture names, so a
+reader still has to browse the tree to see what each top-level directory
+and major file is for.
+
+Have the overview end with a map: a tree of the top-level directories
+and the files that matter, with a few words on each. Since a code block
+can't hold links, also teach the refresh to look for commits that add,
+delete, or rename mapped paths, and the audit to compare the map with
+git ls-tree.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/claude.org                           | 73 +++++++++++++++++++++---
+ claude/skills/audit-living-docs/SKILL.md |  2 +
+ claude/skills/fresh-living-docs/SKILL.md | 54 ++++++++++++++++--
+ 3 files changed, 116 insertions(+), 13 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 2bafeca5..ecee5283 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2579,11 +2579,12 @@ ADRs line.
+ 
+ The [[id:a5fa31fd-3382-4544-b59b-202f51e54f53][design-docs skill]] covers the one kind of high-level doc that never
+ changes after the fact. This skill covers the other seven, the living docs,
+ which must always describe the code as it is now:
+ 
+-  1) Overview: what the project does, and the main problems it solves.
++  1) Overview: what the project does, the main problems it solves, and a
++     map of the repo.
+ 
+   2) Architecture: the main pieces, how they depend on each other, and a few
+      key flows through them.
+ 
+   3) Data and state: the main entities, where state lives, and who changes
+@@ -2699,10 +2700,24 @@ the prose. We keep each diagram small, about five nodes, because the ddx
+ review sent its figure of entities back to be split twice. A figure with
+ ten nodes and their edges is something to decode, not to glance at. Figures keep Graphviz's default font. We tried Source Sans 3 to
+ match the woven site, but an SVG shown as an image can't load the site's
+ fonts, so readers without it installed got a fallback anyway.
+ 
++The overview ends with a map of the repo: its top-level directories and the
++few files that matter, drawn as a tree like the output of ~tree~, with a
++few words on each. A newcomer's first question is often where something
++lives, and the architecture answers it only for the pieces that it names.
++The map is a code block, not a diagram, because a tree of paths with a
++comment on each line is more compact than any figure. It keeps ~tree~'s
++box-drawing lines, the one exception to the docs' ASCII only, because
++they show the nesting more clearly than ASCII's ~|--~ and backquotes. It lists only what
++matters, because ~git ls-files~ already lists everything, and a map of
++every file is too long to take in at a glance. A code block can't hold
++links, so the map is the one place in the living docs that names files
++without linking them. Nothing then breaks when a path moves, so a refresh
++looks for commits that add, delete, or rename files instead.
++
+ The architecture starts by defining its words, because the ddx review asked
+ what a version, a series, a draft, and syncing were, one thread at a time.
+ A reader who meets a term in a flow shouldn't have to guess it from
+ context. It then follows one flow for each main thing that users do,
+ rather than a fixed two or three, because the first ddx architecture left
+@@ -2906,10 +2921,44 @@ that the change broke something. Draw diagrams as "Diagrams" below says.
+ 
+ What the project is, who it's for, and the main problems it solves, each
+ linked to where the code handles it. Diagram: the system as one node, with
+ the users and external systems around it.
+ 
++End with a map of the repo, so that a reader sees at a glance where things
++live. Draw it as a tree in a code block, with the box-drawing lines of
++`tree`'s default output and a comment of a few words on each entry:
++
++    .
++    ├── docs/
++    │   ├── design/      Design docs.
++    │   └── living/      These living docs.
++    ├── src/             The library and the CLI.
++    │   ├── store/       Storage of logs on disk.
++    │   └── main.rs      The CLI's entry point.
++    ├── tests/           Integration tests, one file per command.
++    ├── Cargo.toml       The build manifest.
++    └── README.md        The starting page.
++
++- List every top-level directory, and each top-level file that a newcomer
++  would open, such as the build manifest or the starting page. Leave out
++  boilerplate such as `.gitignore`, unless the project uses it in an
++  unusual way.
++- Go one level deeper only where a directory holds pieces that the
++  architecture names, or files that a newcomer would look for. Never list
++  every tracked file. The map is for finding your way, and `git ls-files`
++  lists the rest.
++- Say what each entry holds, not how it works, and name the doc that says
++  more where one does. Line the comments up in one column.
++- List directories before files, each in alphabetical order, with a
++  trailing `/` on each directory.
++- In a literate repo, mark each entry that is tangled output, such as with
++  "(tangled)", because a reader has to change its Org source instead.
++- A code block can't hold links, so the map names paths without linking
++  them, unlike the rest of the docs.
++- The box-drawing characters are the one exception to ASCII only (see
++  "Voice").
++
+ ### Architecture
+ 
+ Start with the words that the rest of the doc uses, such as the project's
+ core nouns and verbs, each defined in a sentence or two before any piece or
+ flow needs it. Then the main pieces, what each is responsible for (linked
+@@ -3089,12 +3138,13 @@ small (see "Refreshing the docs").
+ - Write "we" for the people who work on the project, and "you" for the
+   reader.
+ - Be plain. These docs are for looking things up, so keep the relaxed asides
+   of a commit message or a design doc out of them.
+ <<prose:no-made-up-stories>>
+-- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+-  full stop, a colon, or parentheses (or `---` in Org).
++- Use American spelling, and ASCII only, apart from the lines of the map in
++  the overview. Where you'd reach for a dash, use a full stop, a colon, or
++  parentheses (or `---` in Org).
+ 
+ ### Sentences
+ 
+ Read each sentence once, at normal speed, and check that it parses on that
+ first pass.
+@@ -3211,10 +3261,16 @@ it with the doc. Show the user each doc before committing it.
+    It skips Org `id:` links, so in a literate repo, find the commits that
+    changed each linked block yourself:
+ 
+        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
+ 
++   The overview's map has no links either. Add to the overview every commit
++   that adds, deletes, or renames a top-level path or one that the map
++   lists:
++
++       git log --name-status --diff-filter=ADR <old>..<new>
++
+ 4. **Check what the docs say.** For each claim that a sorted commit could
+    have made false, read the code at the new commit, and decide whether the
+    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
+    gone.
+ 
+@@ -3230,14 +3286,15 @@ it with the doc. Show the user each doc before committing it.
+    link to the new SHA. If it did, find where the linked code is now, and
+    point the link there. Give permalinks to any claim that names code
+    without linking to it, such as one that a series added.
+ 
+ 6. **Look for what's missing.** Read the messages again, and for each doc ask
+-   what it should now say that it doesn't: a new piece or dependency, a new
+-   entity or kind of state, a new pattern, a new architectural decision, a
+-   new invariant or trap, a new term. Add only what clears the
+-   bar under "The seven docs", and read the code before writing about it.
++   what it should now say that it doesn't: a new directory for the map, a
++   new piece or dependency, a new entity or kind of state, a new pattern, a
++   new architectural decision, a new invariant or trap, a new term. Add only
++   what clears the bar under "The seven docs", and read the code before
++   writing about it.
+ 
+ 7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+    Keep the existing order of nodes and edges in the source, so that the
+    diagram's diff shows only real changes. Render each changed diagram
+    again, and split one that grew past the limit in "Diagrams".
+@@ -3733,10 +3790,12 @@ Compare the docs with the code's own structure, not with the history:
+   directories, the build targets, and the external dependencies in the build
+   manifest (such as `Cargo.toml`, `package.json`, or a Nix file). Each
+   significant one should appear in the docs, or be part of something that
+   does. Where a tool can list dependencies between modules (such as
+   `cargo tree`, or grepping imports), compare its edges with the diagram's.
++  Compare the overview's map with `git ls-tree --name-only <commit>`: each
++  top-level directory should be in it, and each path in it should exist.
+ - **Data and state**: find where state is stored (schemas, migrations,
+   files the code writes, caches), and check that each store is in the doc.
+ - **Conventions**: for each convention, look for code that does the same job
+   another way. If the other way is common, the doc should say which is
+   preferred.
+diff --git a/claude/skills/audit-living-docs/SKILL.md b/claude/skills/audit-living-docs/SKILL.md
+index df87a38f..de6d1325 100644
+--- a/claude/skills/audit-living-docs/SKILL.md
++++ b/claude/skills/audit-living-docs/SKILL.md
+@@ -114,10 +114,12 @@ Compare the docs with the code's own structure, not with the history:
+   directories, the build targets, and the external dependencies in the build
+   manifest (such as `Cargo.toml`, `package.json`, or a Nix file). Each
+   significant one should appear in the docs, or be part of something that
+   does. Where a tool can list dependencies between modules (such as
+   `cargo tree`, or grepping imports), compare its edges with the diagram's.
++  Compare the overview's map with `git ls-tree --name-only <commit>`: each
++  top-level directory should be in it, and each path in it should exist.
+ - **Data and state**: find where state is stored (schemas, migrations,
+   files the code writes, caches), and check that each store is in the doc.
+ - **Conventions**: for each convention, look for code that does the same job
+   another way. If the other way is common, the doc should say which is
+   preferred.
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 9cb45500..017cae94 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -154,10 +154,44 @@ that the change broke something. Draw diagrams as "Diagrams" below says.
+ 
+ What the project is, who it's for, and the main problems it solves, each
+ linked to where the code handles it. Diagram: the system as one node, with
+ the users and external systems around it.
+ 
++End with a map of the repo, so that a reader sees at a glance where things
++live. Draw it as a tree in a code block, with the box-drawing lines of
++`tree`'s default output and a comment of a few words on each entry:
++
++    .
++    ├── docs/
++    │   ├── design/      Design docs.
++    │   └── living/      These living docs.
++    ├── src/             The library and the CLI.
++    │   ├── store/       Storage of logs on disk.
++    │   └── main.rs      The CLI's entry point.
++    ├── tests/           Integration tests, one file per command.
++    ├── Cargo.toml       The build manifest.
++    └── README.md        The starting page.
++
++- List every top-level directory, and each top-level file that a newcomer
++  would open, such as the build manifest or the starting page. Leave out
++  boilerplate such as `.gitignore`, unless the project uses it in an
++  unusual way.
++- Go one level deeper only where a directory holds pieces that the
++  architecture names, or files that a newcomer would look for. Never list
++  every tracked file. The map is for finding your way, and `git ls-files`
++  lists the rest.
++- Say what each entry holds, not how it works, and name the doc that says
++  more where one does. Line the comments up in one column.
++- List directories before files, each in alphabetical order, with a
++  trailing `/` on each directory.
++- In a literate repo, mark each entry that is tangled output, such as with
++  "(tangled)", because a reader has to change its Org source instead.
++- A code block can't hold links, so the map names paths without linking
++  them, unlike the rest of the docs.
++- The box-drawing characters are the one exception to ASCII only (see
++  "Voice").
++
+ ### Architecture
+ 
+ Start with the words that the rest of the doc uses, such as the project's
+ core nouns and verbs, each defined in a sentence or two before any piece or
+ flow needs it. Then the main pieces, what each is responsible for (linked
+@@ -342,12 +376,13 @@ small (see "Refreshing the docs").
+   reader.
+ - Be plain. These docs are for looking things up, so keep the relaxed asides
+   of a commit message or a design doc out of them.
+ - Never make up the user's opinions, feelings, or stories. A candid aside must
+   come from what the user said or what happened in the session.
+-- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+-  full stop, a colon, or parentheses (or `---` in Org).
++- Use American spelling, and ASCII only, apart from the lines of the map in
++  the overview. Where you'd reach for a dash, use a full stop, a colon, or
++  parentheses (or `---` in Org).
+ 
+ ### Sentences
+ 
+ Read each sentence once, at normal speed, and check that it parses on that
+ first pass.
+@@ -487,10 +522,16 @@ it with the doc. Show the user each doc before committing it.
+    It skips Org `id:` links, so in a literate repo, find the commits that
+    changed each linked block yourself:
+ 
+        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
+ 
++   The overview's map has no links either. Add to the overview every commit
++   that adds, deletes, or renames a top-level path or one that the map
++   lists:
++
++       git log --name-status --diff-filter=ADR <old>..<new>
++
+ 4. **Check what the docs say.** For each claim that a sorted commit could
+    have made false, read the code at the new commit, and decide whether the
+    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
+    gone.
+ 
+@@ -506,14 +547,15 @@ it with the doc. Show the user each doc before committing it.
+    link to the new SHA. If it did, find where the linked code is now, and
+    point the link there. Give permalinks to any claim that names code
+    without linking to it, such as one that a series added.
+ 
+ 6. **Look for what's missing.** Read the messages again, and for each doc ask
+-   what it should now say that it doesn't: a new piece or dependency, a new
+-   entity or kind of state, a new pattern, a new architectural decision, a
+-   new invariant or trap, a new term. Add only what clears the
+-   bar under "The seven docs", and read the code before writing about it.
++   what it should now say that it doesn't: a new directory for the map, a
++   new piece or dependency, a new entity or kind of state, a new pattern, a
++   new architectural decision, a new invariant or trap, a new term. Add only
++   what clears the bar under "The seven docs", and read the code before
++   writing about it.
+ 
+ 7. **Redraw the diagrams.** Change only the nodes and edges that changed.
+    Keep the existing order of nodes and edges in the source, so that the
+    diagram's diff shows only real changes. Render each changed diagram
+    again, and split one that grew past the limit in "Diagrams".
+
+base-commit: 32efe0998b20ece61b65bdb2b1f20eb0a30c2cb9
+-- 
+2.56.1
+

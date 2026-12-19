@@ -1,0 +1,20 @@
+tree c6c4dbc36011a3e04cad1dc90e31e369f56e9e85
+parent 32efe0998b20ece61b65bdb2b1f20eb0a30c2cb9
+author Linus Arver <linus@ucla.edu> 1797641658 +1100
+committer Linus Arver <linus@ucla.edu> 1797641658 +1100
+change-id sutlzrnzysovwqymxqmzyrusnqsknrnn
+
+claude: give the living docs' overview a map of the repo
+
+A newcomer to a repo often asks first where something lives. The living
+docs answer that only for the pieces that the architecture names, so a
+reader still has to browse the tree to see what each top-level directory
+and major file is for.
+
+Have the overview end with a map: an ASCII tree of the top-level
+directories and the files that matter, with a few words on each. Since a
+code block can't hold links, also teach the refresh to look for commits
+that add, delete, or rename mapped paths, and the audit to compare the
+map with git ls-tree.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
