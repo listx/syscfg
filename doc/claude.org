@@ -1929,9 +1929,11 @@ block anything.
 (defn done [] (System/exit 0))
 #+end_src
 
-The hook only acts in a Git repository that already has ddx data (refs under
-~refs/ddx~) and a ~main~ branch, because the skill bases every series on
-~main~. Claude Code sets ~stop_hook_active~ when Claude is trying to stop again
+The hook only acts in a Git repository that uses ddx and has a ~main~ branch,
+because the skill bases every series on ~main~. A repo uses ddx if it already
+has ddx data (refs under ~refs/ddx~), or if ~ddx init~ has set its ~ddx.remote~.
+~ddx init~ creates no refs, so the setting is how a repo with no series yet
+opts in. Claude Code sets ~stop_hook_active~ when Claude is trying to stop again
 after a hook blocked it. We let that second try through, so that the hook can
 never keep Claude going in a loop.
 
@@ -1939,7 +1941,9 @@ never keep Claude going in a loop.
 #+begin_src clojure
 (when (:stop_hook_active input) (done))
 (when-not (run "git" "rev-parse" "--git-dir") (done))
-(when (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx")) (done))
+(when (and (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx"))
+           (not (run "git" "config" "--local" "--get" "ddx.remote")))
+  (done))
 (when-not (run "git" "rev-parse" "--verify" "--quiet" "refs/heads/main") (done))
 #+end_src
 

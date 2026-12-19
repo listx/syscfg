@@ -15,7 +15,9 @@
 
 (when (:stop_hook_active input) (done))
 (when-not (run "git" "rev-parse" "--git-dir") (done))
-(when (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx")) (done))
+(when (and (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx"))
+           (not (run "git" "config" "--local" "--get" "ddx.remote")))
+  (done))
 (when-not (run "git" "rev-parse" "--verify" "--quiet" "refs/heads/main") (done))
 
 (def ddx (some-> (run "sh" "-c" "command -v ddx") str/trim not-empty))
