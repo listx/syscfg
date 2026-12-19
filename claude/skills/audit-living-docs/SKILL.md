@@ -116,6 +116,8 @@ Compare the docs with the code's own structure, not with the history:
   significant one should appear in the docs, or be part of something that
   does. Where a tool can list dependencies between modules (such as
   `cargo tree`, or grepping imports), compare its edges with the diagram's.
+  Compare the overview's map with `git ls-tree --name-only <commit>`: each
+  top-level directory should be in it, and each path in it should exist.
 - **Data and state**: find where state is stored (schemas, migrations,
   files the code writes, caches), and check that each store is in the doc.
 - **Conventions**: for each convention, look for code that does the same job

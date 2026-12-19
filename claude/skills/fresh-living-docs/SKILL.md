@@ -156,6 +156,40 @@ What the project is, who it's for, and the main problems it solves, each
 linked to where the code handles it. Diagram: the system as one node, with
 the users and external systems around it.
 
+End with a map of the repo, so that a reader sees at a glance where things
+live. Draw it as a tree in a code block, with the box-drawing lines of
+`tree`'s default output and a comment of a few words on each entry:
+
+    .
+    ├── docs/
+    │   ├── design/      Design docs.
+    │   └── living/      These living docs.
+    ├── src/             The library and the CLI.
+    │   ├── store/       Storage of logs on disk.
+    │   └── main.rs      The CLI's entry point.
+    ├── tests/           Integration tests, one file per command.
+    ├── Cargo.toml       The build manifest.
+    └── README.md        The starting page.
+
+- List every top-level directory, and each top-level file that a newcomer
+  would open, such as the build manifest or the starting page. Leave out
+  boilerplate such as `.gitignore`, unless the project uses it in an
+  unusual way.
+- Go one level deeper only where a directory holds pieces that the
+  architecture names, or files that a newcomer would look for. Never list
+  every tracked file. The map is for finding your way, and `git ls-files`
+  lists the rest.
+- Say what each entry holds, not how it works, and name the doc that says
+  more where one does. Line the comments up in one column.
+- List directories before files, each in alphabetical order, with a
+  trailing `/` on each directory.
+- In a literate repo, mark each entry that is tangled output, such as with
+  "(tangled)", because a reader has to change its Org source instead.
+- A code block can't hold links, so the map names paths without linking
+  them, unlike the rest of the docs.
+- The box-drawing characters are the one exception to ASCII only (see
+  "Voice").
+
 ### Architecture
 
 Start with the words that the rest of the doc uses, such as the project's
@@ -344,8 +378,9 @@ small (see "Refreshing the docs").
   of a commit message or a design doc out of them.
 - Never make up the user's opinions, feelings, or stories. A candid aside must
   come from what the user said or what happened in the session.
-- Use American spelling, and ASCII only. Where you'd reach for a dash, use a
-  full stop, a colon, or parentheses (or `---` in Org).
+- Use American spelling, and ASCII only, apart from the lines of the map in
+  the overview. Where you'd reach for a dash, use a full stop, a colon, or
+  parentheses (or `---` in Org).
 
 ### Sentences
 
@@ -489,6 +524,12 @@ it with the doc. Show the user each doc before committing it.
 
        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
 
+   The overview's map has no links either. Add to the overview every commit
+   that adds, deletes, or renames a top-level path or one that the map
+   lists:
+
+       git log --name-status --diff-filter=ADR <old>..<new>
+
 4. **Check what the docs say.** For each claim that a sorted commit could
    have made false, read the code at the new commit, and decide whether the
    claim still holds. Rewrite it if it doesn't, or remove it if the thing is
@@ -508,10 +549,11 @@ it with the doc. Show the user each doc before committing it.
    without linking to it, such as one that a series added.
 
 6. **Look for what's missing.** Read the messages again, and for each doc ask
-   what it should now say that it doesn't: a new piece or dependency, a new
-   entity or kind of state, a new pattern, a new architectural decision, a
-   new invariant or trap, a new term. Add only what clears the
-   bar under "The seven docs", and read the code before writing about it.
+   what it should now say that it doesn't: a new directory for the map, a
+   new piece or dependency, a new entity or kind of state, a new pattern, a
+   new architectural decision, a new invariant or trap, a new term. Add only
+   what clears the bar under "The seven docs", and read the code before
+   writing about it.
 
 7. **Redraw the diagrams.** Change only the nodes and edges that changed.
    Keep the existing order of nodes and edges in the source, so that the
