@@ -1,0 +1,20 @@
+tree 9e147c79704f49291a505fed32dec1649df716fc
+parent 0c90c877dc2031aac3e20773834d07a012f19b02
+author Linus Arver <linus@ucla.edu> 1797658471 +1100
+committer Linus Arver <linus@ucla.edu> 1797658677 +1100
+change-id wkxnnournzyyxpzpzqytvnvwwsmqwunp
+
+claude: let ddx init opt a repo in to the ddx-series hook
+
+The ddx-series Stop hook skipped every repo with nothing under refs/ddx.
+So it never reminded a session to publish the first series in a repo,
+such as Lilac, which has no series yet. Running `ddx init` doesn't help,
+because it creates no refs. All it does is set `ddx.remote` in the
+repo's local Git config.
+
+Let a repo through if it has ddx refs or has `ddx.remote` set, so that
+`ddx init` opts in a repo with no series yet. The lilac-b3 session asked
+for this, and ran `ddx init u` in Lilac.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,72 @@
+series 095a41a194db970a9ed8cb2f649208f92c2aaba6
+author noreply@anthropic.com
+
+v1 on 0c90c87
+  1 7100b7f
+
+verdicts
+  v1 1:7100b7f message: good from linus@ucla.edu
+  v1 1:7100b7f entry 1: good from linus@ucla.edu
+  v1 1:7100b7f entry 2: good from linus@ucla.edu
+  v1 1:7100b7f entry 3: good from linus@ucla.edu
+  v1 as a whole: good from linus@ucla.edu
+
+v1 of 095a41a, by noreply@anthropic.com
+
+cover letter
+
+commit 1 of 1: 7100b7f
+    1  claude: let ddx init opt a repo in to the ddx-series hook
+    2  
+    3  The ddx-series Stop hook skipped every repo with nothing under refs/ddx.
+    4  So it never reminded a session to publish the first series in a repo,
+    5  such as Lilac, which has no series yet. Running `ddx init` doesn't help,
+    6  because it creates no refs. All it does is set `ddx.remote` in the
+    7  repo's local Git config.
+    8  
+    9  Let a repo through if it has ddx refs or has `ddx.remote` set, so that
+   10  `ddx init` opts in a repo with no series yet. The lilac-b3 session asked
+   11  for this, and ran `ddx init u` in Lilac.
+   12  
+   13  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   14  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+ 1929  1929  (defn done [] (System/exit 0))
+ 1930  1930  #+end_src
+ 1931  1931  
+ 1932       -The hook only acts in a Git repository that already has ddx data (refs under
+ 1933       -~refs/ddx~) and a ~main~ branch, because the skill bases every series on
+ 1934       -~main~. Claude Code sets ~stop_hook_active~ when Claude is trying to stop again
+       1932 +The hook only acts in a Git repository that uses ddx and has a ~main~ branch,
+       1933 +because the skill bases every series on ~main~. A repo uses ddx if it already
+       1934 +has ddx data (refs under ~refs/ddx~), or if ~ddx init~ has set its ~ddx.remote~.
+       1935 +~ddx init~ creates no refs, so the setting is how a repo with no series yet
+       1936 +opts in. Claude Code sets ~stop_hook_active~ when Claude is trying to stop again
+ 1935  1937  after a hook blocked it. We let that second try through, so that the hook can
+ 1936  1938  never keep Claude going in a loop.
+ 1937  1939  
+
+@@ doc/claude.org @@
+ 1939  1941  #+begin_src clojure
+ 1940  1942  (when (:stop_hook_active input) (done))
+ 1941  1943  (when-not (run "git" "rev-parse" "--git-dir") (done))
+ 1942       -(when (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx")) (done))
+       1944 +(when (and (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx"))
+       1945 +           (not (run "git" "config" "--local" "--get" "ddx.remote")))
+       1946 +  (done))
+ 1943  1947  (when-not (run "git" "rev-parse" "--verify" "--quiet" "refs/heads/main") (done))
+ 1944  1948  #+end_src
+ 1945  1949  
+
+@@ claude/hooks/ddx-series-check.bb @@
+   15    15  
+   16    16  (when (:stop_hook_active input) (done))
+   17    17  (when-not (run "git" "rev-parse" "--git-dir") (done))
+   18       -(when (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx")) (done))
+         18 +(when (and (str/blank? (run "git" "for-each-ref" "--count=1" "refs/ddx"))
+         19 +           (not (run "git" "config" "--local" "--get" "ddx.remote")))
+         20 +  (done))
+   19    21  (when-not (run "git" "rev-parse" "--verify" "--quiet" "refs/heads/main") (done))
+   20    22  
+   21    23  (def ddx (some-> (run "sh" "-c" "command -v ddx") str/trim not-empty))
