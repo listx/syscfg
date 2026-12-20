@@ -1,0 +1,126 @@
+series e17e61732fa6e16900c792d93e4ea6f808acdd36
+author noreply@anthropic.com
+
+v1 on 0c90c87
+  cover letter:
+    bump lilac to v0.4.0.0
+    
+    Lilac v0.4.0.0 parses documents more strictly, and fails for Org syntax
+    that it doesn't support. The only such syntax here was the Babel block
+    that generates Emacs's colors, which [patch 1] drops in favor of a
+    script that we run by hand. [patch 2] is the bump itself.
+    
+    The other breaking change in v0.4.0.0, that tangle, weave, and lint
+    take exactly one archive, doesn't affect us: the Makefile already
+    gives them one.
+    
+      [patch 1] emacs: stop using Babel to generate the colors
+      [patch 2] bump lilac to v0.4.0.0
+  1 9142d41
+  2 137afa9
+
+verdicts
+  v1 2:137afa9 message: good from linus@ucla.edu
+  v1 2:137afa9 entry 1: good from linus@ucla.edu
+  v1 2:137afa9 entry 2: good from linus@ucla.edu
+  v1 2:137afa9 entry 3: good from linus@ucla.edu
+  v1 1:9142d41 message: good from linus@ucla.edu
+  v1 1:9142d41 entry 1: good from linus@ucla.edu
+  v1 1:9142d41 entry 2: good from linus@ucla.edu
+  v1 as a whole: good from linus@ucla.edu
+
+v1 of e17e617, by noreply@anthropic.com
+
+cover letter
+    1  bump lilac to v0.4.0.0
+    2  
+    3  Lilac v0.4.0.0 parses documents more strictly, and fails for Org syntax
+    4  that it doesn't support. The only such syntax here was the Babel block
+    5  that generates Emacs's colors, which [patch 1] drops in favor of a
+    6  script that we run by hand. [patch 2] is the bump itself.
+    7  
+    8  The other breaking change in v0.4.0.0, that tangle, weave, and lint
+    9  take exactly one archive, doesn't affect us: the Makefile already
+   10  gives them one.
+   11  
+   12    [patch 1] emacs: stop using Babel to generate the colors
+   13    [patch 2] bump lilac to v0.4.0.0
+
+commit 1 of 2: 9142d41
+    1  emacs: stop using Babel to generate the colors
+    2  
+    3  The colors-generator block ran the Dhall script under Org Babel, and
+    4  Babel wrote its output into colors-generated with a "#+RESULTS"
+    5  keyword. Lilac v0.4.0.0 fails for both, with
+    6  
+    7      unknown block header ":exports"; the known headers are :collapsed, :hidden, :line-label, :noweb, :shebang, :tangle
+    8  
+    9  and so can't compile emacs.org.
+   10  
+   11  Drop the Babel headers and the "#+RESULTS" keyword, and say in the prose
+   12  how to update the colors by hand. Also mark colors-generated as Elisp,
+   13  which it is, rather than Bash.
+   14  
+   15  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   16  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/emacs.org @@
+ 1756  1756  The colors loaded by doom-themes can be inspected with the =doom-themes--colors=
+ 1757  1757  variable.
+ 1758  1758  
+       1759 +The colors themselves come from the same Dhall theme as the terminal's.
+       1760 +[[colors-generator]] prints them as Elisp, and [[colors-generated]] is a copy of
+       1761 +its output. After changing the theme, run the script and paste its output over
+       1762 +[[colors-generated]]. We used to let Org Babel do this, with ~#+RESULTS~, but
+       1763 +Lilac doesn't allow Babel's keywords or block headers.
+       1764 +
+ 1759  1765  #+name: colors-generator
+ 1760       -#+header: :exports code
+ 1761       -#+header: :results output
+ 1762       -#+header: :results code
+ 1763       -#+header: :noweb yes
+ 1764  1766  #+begin_src bash
+ 1765  1767  cd $HOME/syscfg/script/terminal-themes
+ 1766  1768  echo "; Colors taken from PastelDark.dhall."
+
+@@ doc/emacs.org @@
+ 1768  1770  #+end_src
+ 1769  1771  
+ 1770  1772  #+name: colors-generated
+ 1771       -#+RESULTS: colors-generator
+ 1772       -#+begin_src bash
+       1773 +#+begin_src elisp
+ 1773  1774  ; Colors taken from PastelDark.dhall.
+ 1774  1775  (setq l/color-text "#000000")
+ 1775  1776  (setq l/color-cursor "#ffffff")
+
+commit 2 of 2: 137afa9
+    1  bump lilac to v0.4.0.0
+    2  
+    3  v0.4.0.0 makes each file tangled with a ":shebang" header executable,
+    4  which here changes only bash/.bashrc.
+    5  
+    6  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+    7  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ shell.nix @@
+   33    33    };
+   34    34    lilacSrc = builtins.fetchGit {
+   35    35      url = "https://github.com/listx/lilac";
+   36       -    ref = "refs/tags/v0.3.0.0";
+         36 +    ref = "refs/tags/v0.4.0.0";
+   37    37      name = "lilac";
+   38    38      submodules = true;
+   39    39    };
+
+@@ bash/.bashrc (mode 100644 to 100755) @@
+
+@@ doc/index.org @@
+  287   287  #+name: lilac-version
+  288   288  #+begin_src nix
+  289   289  url = "https://github.com/listx/lilac";
+  290       -ref = "refs/tags/v0.3.0.0";
+        290 +ref = "refs/tags/v0.4.0.0";
+  291   291  #+end_src
+  292   292  
+  293   293  #+header: :tangle shell.nix

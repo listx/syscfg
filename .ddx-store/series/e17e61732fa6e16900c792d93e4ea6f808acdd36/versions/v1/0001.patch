@@ -1,0 +1,64 @@
+From 9142d41851060636a7a79926ecb021e02f9886ef Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Mon, 21 Dec 2026 00:45:50 +1100
+Subject: [PATCH] emacs: stop using Babel to generate the colors
+
+The colors-generator block ran the Dhall script under Org Babel, and
+Babel wrote its output into colors-generated with a "#+RESULTS"
+keyword. Lilac v0.4.0.0 fails for both, with
+
+    unknown block header ":exports"; the known headers are :collapsed, :hidden, :line-label, :noweb, :shebang, :tangle
+
+and so can't compile emacs.org.
+
+Drop the Babel headers and the "#+RESULTS" keyword, and say in the prose
+how to update the colors by hand. Also mark colors-generated as Elisp,
+which it is, rather than Bash.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/emacs.org | 13 +++++++------
+ 1 file changed, 7 insertions(+), 6 deletions(-)
+
+diff --git a/doc/emacs.org b/doc/emacs.org
+index 57504e7f..122f9684 100644
+--- a/doc/emacs.org
++++ b/doc/emacs.org
+@@ -1754,24 +1754,25 @@ generic ~+~ and ~-~ rules for lines like ~+++ b/foo~.
+ #+end_src
+ 
+ The colors loaded by doom-themes can be inspected with the =doom-themes--colors=
+ variable.
+ 
++The colors themselves come from the same Dhall theme as the terminal's.
++[[colors-generator]] prints them as Elisp, and [[colors-generated]] is a copy of
++its output. After changing the theme, run the script and paste its output over
++[[colors-generated]]. We used to let Org Babel do this, with ~#+RESULTS~, but
++Lilac doesn't allow Babel's keywords or block headers.
++
+ #+name: colors-generator
+-#+header: :exports code
+-#+header: :results output
+-#+header: :results code
+-#+header: :noweb yes
+ #+begin_src bash
+ cd $HOME/syscfg/script/terminal-themes
+ echo "; Colors taken from PastelDark.dhall."
+ dhall text <<< "./listColorsForEmacs.dhall ./themes/PastelDark.dhall"
+ #+end_src
+ 
+ #+name: colors-generated
+-#+RESULTS: colors-generator
+-#+begin_src bash
++#+begin_src elisp
+ ; Colors taken from PastelDark.dhall.
+ (setq l/color-text "#000000")
+ (setq l/color-cursor "#ffffff")
+ (setq l/color-background "#343c48")
+ (setq l/color-foreground "#e5e7ea")
+
+base-commit: 0c90c877dc2031aac3e20773834d07a012f19b02
+-- 
+2.56.1
+

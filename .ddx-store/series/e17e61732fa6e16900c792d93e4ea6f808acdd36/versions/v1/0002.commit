@@ -1,0 +1,13 @@
+tree 62d6883989647347fac5ed58e1c014ecd30dd44c
+parent 9142d41851060636a7a79926ecb021e02f9886ef
+author Linus Arver <linus@ucla.edu> 1797774350 +1100
+committer Linus Arver <linus@ucla.edu> 1797774478 +1100
+change-id wnvkwpsrozsltrztlmnpqmkltloqrmox
+
+bump lilac to v0.4.0.0
+
+v0.4.0.0 makes each file tangled with a ":shebang" header executable,
+which here changes only bash/.bashrc.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

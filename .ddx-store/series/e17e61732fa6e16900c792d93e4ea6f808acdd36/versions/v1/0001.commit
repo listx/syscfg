@@ -1,0 +1,22 @@
+tree e9cdfe9aa122d6f928c5c82730fa27fac5f9621d
+parent 0c90c877dc2031aac3e20773834d07a012f19b02
+author Linus Arver <linus@ucla.edu> 1797774350 +1100
+committer Linus Arver <linus@ucla.edu> 1797774478 +1100
+change-id qrqzsqwyqlmwluzypxzouqumllqyvyuw
+
+emacs: stop using Babel to generate the colors
+
+The colors-generator block ran the Dhall script under Org Babel, and
+Babel wrote its output into colors-generated with a "#+RESULTS"
+keyword. Lilac v0.4.0.0 fails for both, with
+
+    unknown block header ":exports"; the known headers are :collapsed, :hidden, :line-label, :noweb, :shebang, :tangle
+
+and so can't compile emacs.org.
+
+Drop the Babel headers and the "#+RESULTS" keyword, and say in the prose
+how to update the colors by hand. Also mark colors-generated as Elisp,
+which it is, rather than Bash.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
