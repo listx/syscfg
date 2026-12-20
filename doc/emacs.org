@@ -1756,11 +1756,13 @@ generic ~+~ and ~-~ rules for lines like ~+++ b/foo~.
 The colors loaded by doom-themes can be inspected with the =doom-themes--colors=
 variable.
 
+The colors themselves come from the same Dhall theme as the terminal's.
+[[colors-generator]] prints them as Elisp, and [[colors-generated]] is a copy of
+its output. After changing the theme, run the script and paste its output over
+[[colors-generated]]. We used to let Org Babel do this, with ~#+RESULTS~, but
+Lilac doesn't allow Babel's keywords or block headers.
+
 #+name: colors-generator
-#+header: :exports code
-#+header: :results output
-#+header: :results code
-#+header: :noweb yes
 #+begin_src bash
 cd $HOME/syscfg/script/terminal-themes
 echo "; Colors taken from PastelDark.dhall."
@@ -1768,8 +1770,7 @@ dhall text <<< "./listColorsForEmacs.dhall ./themes/PastelDark.dhall"
 #+end_src
 
 #+name: colors-generated
-#+RESULTS: colors-generator
-#+begin_src bash
+#+begin_src elisp
 ; Colors taken from PastelDark.dhall.
 (setq l/color-text "#000000")
 (setq l/color-cursor "#ffffff")
