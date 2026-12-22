@@ -545,11 +545,22 @@ Rules that differ from vanilla Org (this is where agents usually go wrong):
   tangled output has a single blank line either way.
 - **Cross-file references** use `<<id:DOC-OR-HEADING-UUID::block-name>>`. The
   target file must also be compiled into the archive. Cycles are errors.
-- **Optional headers**: `#+header: :shebang #!/usr/bin/env bash` prepends a
-  shebang when tangling; `#+header: :collapsed true` makes the woven block
-  click-to-expand (good for figure-generating code that shouldn't dominate the
-  page). To show a literal `<<x>>` in the woven output without expanding it,
-  turn Noweb off for that block (check `parse.org` for the exact header).
+- **Block headers**: Lilac only understands the headers below, and fails to
+  compile a block with any other, such as `:mkdirp` or `:exports`. Each goes
+  on its own `#+header:` line above the block, never on the `#+begin_src` line
+  or in a `header-args` property. Every `#+begin_src` must name a language
+  (use `txt` for none).
+  - `:tangle path` makes a root block. The path is relative, without `..` or
+    a leading `~`, and unquoted. `:tangle no` and `:tangle yes` are errors.
+  - `:shebang #!/usr/bin/env bash` prepends a shebang when tangling.
+  - `:noweb off` (not Orgmode's `no`) stops `<<x>>` from being a reference, so
+    the block can show a literal `<<x>>`. To keep a single `<<` in a block
+    with Noweb on, write `@<<` instead (and `@@<<` for a literal `@<<`).
+  - `:line-label off` stops `(ref:name)` from being a line label, and
+    `:line-label tangle` keeps the label in the tangled file.
+  - `:collapsed true` makes the woven block click-to-expand (good for
+    figure-generating code that shouldn't dominate the page).
+  - `:hidden true` leaves the block out of the woven list of named blocks.
 - A root block with `:shebang` is tangled as an executable file (owner `+x`,
   the bit Git records), and `lilac tangle` restores that bit on every run.
   Releases before 0.4.0.0 don't set it, so with one of those, run `chmod +x`
