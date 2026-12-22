@@ -128,8 +128,19 @@ Other syntax constraints:
   verbatim. Use verbatim only when asked. Don't rewrite existing verbatim markup
   in text you aren't otherwise changing. To use a tilde inside code emphasis,
   escape it with a backslash, as paths often need: `~\~/.claude~`.
-- Not supported: `#+include`, radio links, TeX export, `+strike-through+`. Don't
-  use them.
+- Lilac fails to compile much of the Orgmode syntax that it doesn't support,
+  instead of dropping it. Don't use `#+include`, `#+setupfile`, macros
+  (`{{{x}}}`, `#+macro:`), `#+link:`, `#+html_head:` (use `htmlHead` in
+  `Lilac.toml`), `#+toc:`, inline source blocks (`src_sh{...}`), `#+call:` or
+  `#+results:`, old keyword spellings such as `#+headers:`, or LaTeX
+  environments other than `\begin{equation}`. Radio links, TeX export, and
+  `+strike-through+` aren't supported either. The user manual lists the rest.
+- Lilac also fails for anything given twice in a document, such as a
+  `#+title:`, an `:ID:`, a block name, a footnote, or a key of a properties
+  drawer. Every heading `:ID:` must be a UUID.
+- Keep the keywords of a block (`#+name:`, `#+header:`) right above it, with
+  no empty line or comment line between them, and leave an empty line between
+  a paragraph and the block, table, list, or keyword line after it.
 - Files may set `lilac_maxHeadingLevel` / `lilac_maxListLevel` limits; respect
   whatever the file declares. To allow deeper headings than the default, put
   `#+lilac_maxHeadingLevel: 5` (with the level you need) just below the
