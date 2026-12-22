@@ -290,6 +290,8 @@ in
 
   <<nixos/extra.nix-default-browser>>
 
+  <<nixos/extra.nix-nix-ld>>
+
   <<nix:melby-service>>
 
   virtualisation.virtualbox.host.enable = true;
@@ -327,6 +329,25 @@ This writes ~/etc/xdg/mimeapps.list~. A user's own ~\~/.config/mimeapps.list~
 takes precedence over it, and some applications write their own choices there.
 So if a link opens in the wrong browser, look for the types above in that file
 and remove them.
+
+*** Running generic Linux binaries
+
+Some programs download a prebuilt binary and run it, such as Claude Code's
+native installer, which fetches its own releases into ~\~/.claude/downloads/~
+and keeps them up to date by itself. These binaries are built for a generic
+Linux and ask for the dynamic loader at ~/lib64/ld-linux-x86-64.so.2~, which
+NixOS doesn't have. Instead NixOS puts a stub there that refuses to start them
+and points to [[https://nix.dev/permalink/stub-ld]].
+
+[[https://github.com/nix-community/nix-ld][nix-ld]] replaces that stub with a loader that finds the libraries in
+~/run/current-system/sw/share/nix-ld/lib~. Its default set of libraries
+includes glibc, which is all the Claude Code binary links against. If another
+binary needs more, add its libraries to ~programs.nix-ld.libraries~.
+
+#+name: nixos/extra.nix-nix-ld
+#+begin_src nix
+programs.nix-ld.enable = true;
+#+end_src
 
 *** Melby daemon
 
