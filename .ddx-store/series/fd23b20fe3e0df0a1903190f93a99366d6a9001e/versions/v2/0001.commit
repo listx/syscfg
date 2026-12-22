@@ -1,0 +1,15 @@
+tree bf395a49b6bd96dc45502ddb5088c33daeccb748
+parent 0c90c877dc2031aac3e20773834d07a012f19b02
+author Linus Arver <linus@ucla.edu> 1797978596 +0000
+committer Linus Arver <linus@ucla.edu> 1797978596 +0000
+
+nixos: enable nix-ld to run generic Linux binaries
+
+Claude Code's native installer downloads a prebuilt binary into
+~/.claude/downloads/ and runs it, but NixOS refuses to start
+dynamically linked binaries built for a generic Linux. nix-ld provides
+a loader for them, and its default libraries cover what Claude Code
+needs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

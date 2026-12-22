@@ -1,0 +1,85 @@
+series fd23b20fe3e0df0a1903190f93a99366d6a9001e
+author noreply@anthropic.com
+
+v1 on 0c90c87
+  1 1e1bf2b
+
+v2 on 0c90c87
+  cover letter:
+    nixos: enable nix-ld to run generic Linux binaries
+    
+    v2 adds the trailers given on v1.
+  1 b3c0c05
+
+v2 of fd23b20, by noreply@anthropic.com
+
+cover letter
+    1  nixos: enable nix-ld to run generic Linux binaries
+    2  
+    3  v2 adds the trailers given on v1.
+
+commit 1 of 1: b3c0c05
+    1  nixos: enable nix-ld to run generic Linux binaries
+    2  
+    3  Claude Code's native installer downloads a prebuilt binary into
+    4  ~/.claude/downloads/ and runs it, but NixOS refuses to start
+    5  dynamically linked binaries built for a generic Linux. nix-ld provides
+    6  a loader for them, and its default libraries cover what Claude Code
+    7  needs.
+    8  
+    9  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+   10  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+I tested this with make under the lilac that main pins in shell.nix
+(v0.3.0.0). The lilac on PATH is v0.4.0.0, from next, and main fails
+to build with it in emacs.org, which this commit doesn't touch.
+
+I haven't run nixos-rebuild or the Claude Code installer with this
+yet. That waits until you switch k0 to it.
+
+@@ doc/nix.org @@
+  328   330  So if a link opens in the wrong browser, look for the types above in that file
+  329   331  and remove them.
+  330   332  
+        333 +*** Running generic Linux binaries
+        334 +
+        335 +Some programs download a prebuilt binary and run it, such as Claude Code's
+        336 +native installer, which fetches its own releases into ~\~/.claude/downloads/~
+        337 +and keeps them up to date by itself. These binaries are built for a generic
+        338 +Linux and ask for the dynamic loader at ~/lib64/ld-linux-x86-64.so.2~, which
+        339 +NixOS doesn't have. Instead NixOS puts a stub there that refuses to start them
+        340 +and points to [[https://nix.dev/permalink/stub-ld]].
+        341 +
+        342 +[[https://github.com/nix-community/nix-ld][nix-ld]] replaces that stub with a loader that finds the libraries in
+        343 +~/run/current-system/sw/share/nix-ld/lib~. Its default set of libraries
+        344 +includes glibc, which is all the Claude Code binary links against. If another
+        345 +binary needs more, add its libraries to ~programs.nix-ld.libraries~.
+        346 +
+        347 +#+name: nixos/extra.nix-nix-ld
+        348 +#+begin_src nix
+        349 +programs.nix-ld.enable = true;
+        350 +#+end_src
+        351 +
+  331   352  *** Melby daemon
+  332   353  
+  333   354  Melby's own install instructions use ~nix-env -if ./release.nix~, which puts
+
+@@ doc/nix.org @@
+  290   290  
+  291   291    <<nixos/extra.nix-default-browser>>
+  292   292  
+        293 +  <<nixos/extra.nix-nix-ld>>
+        294 +
+  293   295    <<nix:melby-service>>
+  294   296  
+  295   297    virtualisation.virtualbox.host.enable = true;
+
+@@ nixos/extra.nix @@
+  146   146      "x-scheme-handler/https" = "firefox.desktop";
+  147   147    };
+  148   148  
+        149 +  programs.nix-ld.enable = true;
+        150 +
+  149   151    systemd.user.services.melby = {
+  150   152      description = "melby service";
+  151   153      after = [ "network.target" ];
