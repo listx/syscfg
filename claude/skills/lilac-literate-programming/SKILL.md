@@ -17,7 +17,7 @@ In a Lilac project the `.org` files are the source of truth. Source files like
 `src/Foo.hs` are *tangled* (extracted) output, and the HTML site is *woven*
 output. Editing generated files is wasted work: the next tangle overwrites them.
 
-Lilac is pre-1.0 (0.2.x at time of writing) and changes. When unsure about
+Lilac is pre-1.0 (0.4.x at time of writing) and changes. When unsure about
 syntax, read the live docs at https://lilac.funloop.org (each page is itself a
 Lilac document; `parse.org` covers syntax, `cli.org` the CLI, `user-manual.org`
 the differences from vanilla Org).
@@ -89,9 +89,9 @@ Rules that differ from vanilla Org (this is where agents usually go wrong):
   turn Noweb off for that block (check `parse.org` for the exact header).
 - A root block with `:shebang` is tangled as an executable file (owner `+x`,
   the bit Git records), and `lilac tangle` restores that bit on every run.
-  Lilac releases before this change didn't set it, so with an older `lilac`,
-  run `chmod +x` on a new script after the first tangle and commit that mode.
-  Other tangled files keep their existing mode when rewritten.
+  Releases before 0.4.0.0 don't set it, so with one of those, run `chmod +x`
+  on a new script after the first tangle and commit that mode. Other tangled
+  files keep their existing mode when rewritten.
 - Tangled files only get rewritten when their contents change, so `make`
   timestamps stay meaningful. Trailing whitespace that a block has is kept;
   Lilac only trims the spaces and tabs left at the end of a line by a Noweb
