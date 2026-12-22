@@ -36,7 +36,9 @@ the differences from vanilla Org).
 
 Org files go through `compile` (each `.org` to `.lobj`), then `archive` (all
 `.lobj` into one `.larc`), then `tangle`, `weave`, or `lint` run off the
-archive. `serve` hosts the woven site locally. A typical Makefile looks like:
+archive. `tangle`, `weave`, and `lint` each take exactly one archive. `serve`
+hosts the woven site on `127.0.0.1`, and only `--host` makes it reachable from
+other machines. A typical Makefile looks like:
 
 ```
 lilac compile $?
@@ -437,13 +439,15 @@ should line up with ours.
 
 Common keys: `name`, `homepage`, `repo`, `version`, `nonTangledPathspecs` (git
 pathspecs for files intentionally not generated from Org, such as images or
-LICENSE), `bibliography`, `citationStyle`, and `htmlHead` for customizing the
-page `<head>`. Add to `nonTangledPathspecs` rather than silencing lint any other
-way.
+LICENSE), `bibliography`, `citationStyle`, `htmlHead` for customizing the page
+`<head>`, and `repoFilePrefix`, a URL that woven `file:` links go to, followed
+by the file's path. Lilac fails for a key that it doesn't know, so check the
+user manual's table of keys instead of guessing one. Add to
+`nonTangledPathspecs` rather than silencing lint any other way.
 
 ## Setup (only if asked)
 
 `lilac init` in a repo generates a starter `Lilac.toml`, `index.org`, and
-`Makefile`. Installation is via Nix (with the funloop Cachix cache) or by
+`Makefile`, and refuses to run if any of them already exists. Installation is via Nix (with the funloop Cachix cache) or by
 building from the repo at github.com/listx/lilac; see the user manual's "Basic
 initial setup".
