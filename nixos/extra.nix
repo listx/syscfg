@@ -146,6 +146,8 @@ in
     "x-scheme-handler/https" = "firefox.desktop";
   };
 
+  programs.nix-ld.enable = true;
+
   systemd.user.services.melby = {
     description = "melby service";
     after = [ "network.target" ];
