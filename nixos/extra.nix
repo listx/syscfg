@@ -7,7 +7,7 @@ in
   imports = [ ./minimal.nix ];
 
   environment.systemPackages = with pkgs; [
-    babashka
+    babashka-unwrapped
     binutils
     bmon
     cachix
@@ -56,7 +56,6 @@ in
     lieer
 
     imagemagick
-    inkscape
 
     ffmpeg
     gnupg
@@ -94,9 +93,6 @@ in
 
     # Filesystem
     inotify-tools
-
-    # Image
-    gimp
 
     # Audio/Video
     mpv
@@ -136,6 +132,8 @@ in
 
   programs.nix-ld.enable = true;
 
+  services.speechd.enable = false;
+
   systemd.user.services.melby = {
     description = "melby service";
     after = [ "network.target" ];
@@ -166,8 +164,6 @@ in
     };
   };
 
-  virtualisation.virtualbox.host.enable = true;
-
   virtualisation.docker.enable = true;
   virtualisation.docker.storageDriver = "overlay2";
 
@@ -177,6 +173,5 @@ in
   users.extraUsers.l.extraGroups = [
     "wheel"
     "docker"
-    "vboxusers"
   ];
 }

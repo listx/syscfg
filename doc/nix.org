@@ -29,6 +29,8 @@ having to download all of the heavy packages).
   <<nix:shell>>
   <<nix:language-region>>
   <<nix:networking>>
+  <<nix:logs>>
+  <<nix:tmp>>
   <<nix:audio>>
   <<nix:fonts>>
 
@@ -143,6 +145,36 @@ services.openvpn.servers = {
 };
 #+end_src
 
+*** Logs
+
+By default, the systemd journal may grow to 10% of its filesystem, up to a
+maximum of 4 GiB. That is far more history than we ever look at, so we cap it at
+500 MiB. Once the journal reaches the cap, journald deletes the oldest entries by
+itself to make room for new ones.
+
+#+name: nix:logs
+#+begin_src nix
+services.journald.settings.Journal.SystemMaxUse = "500M";
+#+end_src
+
+*** Temporary files
+
+Our ~/tmp~ is an ordinary directory on the root filesystem, so its files survive
+a reboot. By default, NixOS only deletes the ones that nothing has used for 10
+days. That is too slow for programs that leave a lot behind, such as coding
+agents, whose scratch directories can hold several GiB of build output. So we
+also empty ~/tmp~ at every boot.
+
+#+name: nix:tmp
+#+begin_src nix
+boot.tmp.cleanOnBoot = true;
+#+end_src
+
+This means that anything worth keeping has to live somewhere else.
+
+An alternative is ~boot.tmp.useTmpfs~, which keeps ~/tmp~ in memory. However,
+then those same build outputs would use up our RAM until the next reboot.
+
 *** Audio
 
 #+name: nix:audio
@@ -251,9 +283,6 @@ in
     # Filesystem
     inotify-tools
 
-    # Image
-    gimp
-
     # Audio/Video
     mpv
     flac
@@ -288,9 +317,9 @@ in
 
   <<nixos/extra.nix-nix-ld>>
 
-  <<nix:melby-service>>
+  <<nixos/extra.nix-speech>>
 
-  virtualisation.virtualbox.host.enable = true;
+  <<nix:melby-service>>
 
   virtualisation.docker.enable = true;
   virtualisation.docker.storageDriver = "overlay2";
@@ -301,7 +330,6 @@ in
   users.extraUsers.l.extraGroups = [
     "wheel"
     "docker"
-    "vboxusers"
   ];
 }
 #+end_src
@@ -343,6 +371,17 @@ binary needs more, add its libraries to ~programs.nix-ld.libraries~.
 #+name: nixos/extra.nix-nix-ld
 #+begin_src nix
 programs.nix-ld.enable = true;
+#+end_src
+
+*** Speech synthesis
+
+NixOS turns on Speech Dispatcher for every graphical desktop, so that screen
+readers and browsers can read text aloud. We don't use it, and it takes up about
+700 MiB, because it comes with a large collection of voices. So we turn it off.
+
+#+name: nixos/extra.nix-speech
+#+begin_src nix
+services.speechd.enable = false;
 #+end_src
 
 *** Melby daemon
@@ -420,13 +459,17 @@ reach for Python to inspect or transform files and get stuck when it isn't on
 ~PATH~. Our zsh aliases ~python~ to ~python3~, so both names work in an
 interactive shell.
 
+~babashka-unwrapped~ is the plain ~bb~ binary, which is all that our scripts
+need. The usual ~babashka~ package wraps the same binary to add Clojure's
+command line tools and a JDK, and the JDK alone takes up more than 500 MiB.
+
 Emacs comes with [[id:100011e3-ba36-4078-975e-6136d25e60cc::spelling][jinx]], our spell checker, built in. jinx needs a C module
 linked against the enchant library, and nixpkgs' jinx package builds that
 module for us. Enchant finds the hunspell dictionaries in the system profile.
 
 #+name: pkgs:essentials
 #+begin_src nix
-babashka
+babashka-unwrapped
 binutils
 bmon
 cachix
@@ -487,10 +530,14 @@ lieer
 
 *** Images
 
+GIMP and Inkscape are missing here on purpose. Together they take up more than
+1 GiB, and we only need them now and then. When we do, ~nix-shell -p gimp~ or
+~nix-shell -p inkscape~ fetches them. The Mac still installs Inkscape, in
+[[nixpkgs/darwin-configuration.nix]].
+
 #+name: pkgs:image
 #+begin_src nix
 imagemagick
-inkscape
 #+end_src
 
 *** Miscellaneous common packages
@@ -1028,6 +1075,7 @@ in {
     gnugrep
     gnused
     gnutar
+    inkscape
     less
     procps
     texliveFull

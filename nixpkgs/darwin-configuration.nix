@@ -10,7 +10,7 @@ in {
 
   # List packages installed in system profile.
   environment.systemPackages = with pkgs; [
-    babashka
+    babashka-unwrapped
     binutils
     bmon
     cachix
@@ -75,7 +75,6 @@ in {
     lieer
 
     imagemagick
-    inkscape
 
     ffmpeg
     gnupg
@@ -91,6 +90,7 @@ in {
     gnugrep
     gnused
     gnutar
+    inkscape
     less
     procps
     texliveFull
