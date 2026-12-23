@@ -251,8 +251,11 @@ one.
 Keep an index of all ADRs with their statuses, titled "Architectural
 decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
 body doesn't change, and a reversed decision gets a new ADR that
-supersedes the old one. Add new ADRs as Proposed. Only the user accepts
-them.
+supersedes the old one. The exception is a change that refines the
+decision without reversing it, such as a new special case. Make that change
+in the same ADR, which keeps its number and status. Then tell the user
+which accepted ADR you changed, and how, because no change of status shows
+it. Add new ADRs as Proposed. Only the user accepts them.
 
 If the repo has design docs, link the ADR index and the design docs' index
 to each other, because an ADR often records what a design doc decided, and
@@ -562,7 +565,8 @@ it with the doc. Show the user each doc before committing it.
 
 8. **Propose ADRs.** For each architectural decision made in the range that
    no ADR records, whether a design doc or a commit made it, add a Proposed
-   ADR. Link it to the design doc, if one led to it.
+   ADR. Link it to the design doc, if one led to it. If the decision only
+   refines one that an ADR already records, update that ADR instead.
 
 9. **Bump every `Freshness` line** to the new commit and its date.
 
