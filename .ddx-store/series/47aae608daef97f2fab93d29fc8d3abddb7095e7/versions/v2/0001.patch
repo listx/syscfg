@@ -1,0 +1,101 @@
+From 2fc9cc7bc156c61e1493c21fee1711f6510c53d4 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Wed, 23 Dec 2026 22:08:22 +1100
+Subject: [PATCH] tmux: keep WAYLAND_DISPLAY when attaching over SSH
+
+After attaching to the tmux session on k0 over SSH, nvidia-settings
+stopped starting from new panes, even at the machine itself:
+
+    ERROR: The control display is undefined; please run `nvidia-settings --help` for usage information.
+
+The problem is that tmux's default "update-environment" includes
+WAYLAND_DISPLAY. The SSH client doesn't have this variable, so attaching
+removed it from the session.
+
+Take WAYLAND_DISPLAY out of the list, and leave the rest of tmux's
+defaults alone.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/tmux.org    | 29 +++++++++++++++++++++++++++++
+ tmux/.tmux.conf |  2 ++
+ 2 files changed, 31 insertions(+)
+
+diff --git a/doc/tmux.org b/doc/tmux.org
+index 73124703..debaa650 100644
+--- a/doc/tmux.org
++++ b/doc/tmux.org
+@@ -9,10 +9,11 @@
+ 
+ #+header: :tangle tmux/.tmux.conf
+ #+begin_src conf
+ <<keybindings>>
+ <<appearance>>
++<<update-environment>>
+ <<misc>>
+ #+end_src
+ 
+ * Keybindings
+ 
+@@ -977,10 +978,38 @@ Set colors for copy-mode selections.
+ #+name: appearance-copy-mode
+ #+begin_src conf
+ set -gw mode-style "fg=#343c48 bg=brightgreen bold"
+ #+end_src
+ 
++* Environment
++
++When a client attaches to a session, tmux copies the variables named in
++~update-environment~ from that client into the session, and new panes start with
++them. If the client doesn't have one of these variables, tmux removes it from
++the session instead.
++
++#+name: update-environment
++#+begin_src conf
++set -gF update-environment "#{s/WAYLAND_DISPLAY//:update-environment}"
++#+end_src
++
++This takes ~WAYLAND_DISPLAY~ out of the list and leaves the other names alone.
++The ~-F~ flag makes tmux expand the format before it sets the option. The format
++gives the current list as one string, and its ~s/WAYLAND_DISPLAY//~ part deletes
++the name from that string.
++
++We don't want ~WAYLAND_DISPLAY~ in the list because we sometimes attach over SSH
++to a session that we also use at the machine itself, under [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]]. The SSH
++client has no ~WAYLAND_DISPLAY~, so attaching would remove it from the session.
++Wayland programs such as ~nvidia-settings~ then couldn't find the display from
++any pane that we open afterwards, even at the machine itself.
++
++Without it in the list, panes get the ~WAYLAND_DISPLAY~ that the tmux server
++started with. The catch is that if we first start the server over SSH, or if
++niri comes back with a different socket name, we have to set the variable
++ourselves with ~tmux set-environment -g WAYLAND_DISPLAY <name>~.
++
+ * Miscellaneous
+ 
+ #+name: misc
+ #+begin_src conf
+ # Turn off wrapping when searching in copy-mode (mimic behavior in less(1)).
+diff --git a/tmux/.tmux.conf b/tmux/.tmux.conf
+index 42c09d0d..830564d7 100644
+--- a/tmux/.tmux.conf
++++ b/tmux/.tmux.conf
+@@ -184,10 +184,12 @@ set -g pane-border-style        "bg=black  fg=white"
+ set -gw window-active-style "bg=#343c48 fg=white"
+ set -gw window-style "bg=black fg=brightwhite"
+ 
+ set -gw mode-style "fg=#343c48 bg=brightgreen bold"
+ 
++set -gF update-environment "#{s/WAYLAND_DISPLAY//:update-environment}"
++
+ # Turn off wrapping when searching in copy-mode (mimic behavior in less(1)).
+ set -g wrap-search off
+ 
+ # Set history to 10K lines.
+ set -g history-limit 10000
+
+base-commit: c04be42c2b3d625a77886b66ff70581a91bd9a1a
+-- 
+2.56.1
+

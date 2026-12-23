@@ -1,0 +1,201 @@
+series 47aae608daef97f2fab93d29fc8d3abddb7095e7
+author noreply@anthropic.com
+
+v1 on c04be42
+  1 43ab703
+
+v2 on c04be42
+  1 2fc9cc7
+
+thread 2949b8d on v1 1:43ab703 doc/tmux.org:992 (new), answered
+  2949b8d linus@ucla.edu:
+  │ In [v1 patch 1:doc/tmux.org:992]:
+  │ > set -g update-environment "DISPLAY KRB5CCNAME MSYSTEM SSH_ASKPASS SSH_AUTH_SOCK SSH_AGENT_PID SSH_CONNECTION WINDOWID XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE"
+  │ 
+  │ Well, how is this list computed? Feels a bit wrong to name all of these
+  │ unrelated ones when we only care about the WAYLAND_DISPLAY in this commit...
+  └── fb1732f noreply@anthropic.com:
+      │ It isn't computed. I copied tmux 3.8's default list by hand and dropped
+      │ WAYLAND_DISPLAY from it. I agree that's wrong: it hides the one name
+      │ that we care about, and it would go stale if tmux changed its defaults.
+      │ 
+      │ In the next version I'll take the name out of whatever the list already
+      │ holds:
+      │ 
+      │     set -gF update-environment "#{s/WAYLAND_DISPLAY//:update-environment}"
+      │ 
+      │ "-F" expands the format before setting the option. The format gives the
+      │ current list as one string, and "s/WAYLAND_DISPLAY//" deletes the name
+      │ from it.
+      │ 
+      │ I tried this on a separate tmux 3.8 server. The result is the default
+      │ list without WAYLAND_DISPLAY, and it stays the same after reloading the
+      │ config.
+      │ 
+      │ An alternative is `set -gu "update-environment[7]"`, but that relies on
+      │ WAYLAND_DISPLAY staying at index 7.
+      │ 
+      │ I'll also change the prose after the block to explain this line instead
+      │ of saying that it's tmux's default list, and update the commit message
+      │ to match.
+      └── 8e2c8dc linus@ucla.edu:
+          │ noreply wrote:
+          │ > It isn't computed. I copied tmux 3.8's default list by hand and dropped
+          │ > WAYLAND_DISPLAY from it. I agree that's wrong: it hides the one name
+          │ > that we care about, and it would go stale if tmux changed its defaults.
+          │ >
+          │ > In the next version I'll take the name out of whatever the list already
+          │ > holds:
+          │ >
+          │ >     set -gF update-environment "#{s/WAYLAND_DISPLAY//:update-environment}"
+          │ >
+          │ > "-F" expands the format before setting the option. The format gives the
+          │ > current list as one string, and "s/WAYLAND_DISPLAY//" deletes the name
+          │ > from it.
+          │ 
+          │ SGTM
+          └── 2f3fa54 noreply@anthropic.com:
+                Done in v2, at [2fc9cc7bc156c61e1493c21fee1711f6510c53d4:doc/tmux.org:992]. The prose after the block and the
+                commit message are updated too.
+
+verdicts
+  v2 1:2fc9cc7 message: good from linus@ucla.edu
+  v2 1:2fc9cc7 entry 1: good from linus@ucla.edu
+  v2 1:2fc9cc7 entry 3: good from linus@ucla.edu
+  v2 1:2fc9cc7 entry 4: good from linus@ucla.edu
+  v2 as a whole: good from linus@ucla.edu
+
+v2 of 47aae60, by noreply@anthropic.com
+
+cover letter
+
+commit 1 of 1: 2fc9cc7
+    1  tmux: keep WAYLAND_DISPLAY when attaching over SSH
+    2  
+    3  After attaching to the tmux session on k0 over SSH, nvidia-settings
+    4  stopped starting from new panes, even at the machine itself:
+    5  
+    6      ERROR: The control display is undefined; please run `nvidia-settings --help` for usage information.
+    7  
+    8  The problem is that tmux's default "update-environment" includes
+    9  WAYLAND_DISPLAY. The SSH client doesn't have this variable, so attaching
+   10  removed it from the session.
+   11  
+   12  Take WAYLAND_DISPLAY out of the list, and leave the rest of tmux's
+   13  defaults alone.
+   14  
+   15  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+   16  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/tmux.org @@
+   11    11  #+begin_src conf
+   12    12  <<keybindings>>
+   13    13  <<appearance>>
+         14 +<<update-environment>>
+   14    15  <<misc>>
+   15    16  #+end_src
+   16    17  
+
+Changed since v1: we now remove only WAYLAND_DISPLAY from the current
+list, instead of spelling out every other name. The prose after the
+block and the commit message changed to match. The resulting list is the
+same as in v1.
+
+@@ doc/tmux.org @@
+  979   980  set -gw mode-style "fg=#343c48 bg=brightgreen bold"
+  980   981  #+end_src
+  981   982  
+        983 +* Environment
+        984 +
+        985 +When a client attaches to a session, tmux copies the variables named in
+        986 +~update-environment~ from that client into the session, and new panes start with
+        987 +them. If the client doesn't have one of these variables, tmux removes it from
+        988 +the session instead.
+        989 +
+        990 +#+name: update-environment
+        991 +#+begin_src conf
+        992 +set -gF update-environment "#{s/WAYLAND_DISPLAY//:update-environment}"
+        993 +#+end_src
+        994 +
+        995 +This takes ~WAYLAND_DISPLAY~ out of the list and leaves the other names alone.
+        996 +The ~-F~ flag makes tmux expand the format before it sets the option. The format
+        997 +gives the current list as one string, and its ~s/WAYLAND_DISPLAY//~ part deletes
+        998 +the name from that string.
+        999 +
+       1000 +We don't want ~WAYLAND_DISPLAY~ in the list because we sometimes attach over SSH
+       1001 +to a session that we also use at the machine itself, under [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]]. The SSH
+       1002 +client has no ~WAYLAND_DISPLAY~, so attaching would remove it from the session.
+       1003 +Wayland programs such as ~nvidia-settings~ then couldn't find the display from
+       1004 +any pane that we open afterwards, even at the machine itself.
+       1005 +
+       1006 +Without it in the list, panes get the ~WAYLAND_DISPLAY~ that the tmux server
+       1007 +started with. The catch is that if we first start the server over SSH, or if
+       1008 +niri comes back with a different socket name, we have to set the variable
+       1009 +ourselves with ~tmux set-environment -g WAYLAND_DISPLAY <name>~.
+       1010 +
+  982  1011  * Miscellaneous
+  983  1012  
+  984  1013  #+name: misc
+
+@@ tmux/.tmux.conf @@
+  186   186  
+  187   187  set -gw mode-style "fg=#343c48 bg=brightgreen bold"
+  188   188  
+        189 +set -gF update-environment "#{s/WAYLAND_DISPLAY//:update-environment}"
+        190 +
+  189   191  # Turn off wrapping when searching in copy-mode (mimic behavior in less(1)).
+  190   192  set -g wrap-search off
+  191   193  
+
+  threads on this commit in earlier versions
+
+    thread 2949b8d on v1 1:43ab703 doc/tmux.org:992 (new), answered
+      2949b8d linus@ucla.edu:
+      │ In [v1 patch 1:doc/tmux.org:992]:
+      │ > set -g update-environment "DISPLAY KRB5CCNAME MSYSTEM SSH_ASKPASS SSH_AUTH_SOCK SSH_AGENT_PID SSH_CONNECTION WINDOWID XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE"
+      │ 
+      │ Well, how is this list computed? Feels a bit wrong to name all of these
+      │ unrelated ones when we only care about the WAYLAND_DISPLAY in this commit...
+      └── fb1732f noreply@anthropic.com:
+          │ It isn't computed. I copied tmux 3.8's default list by hand and dropped
+          │ WAYLAND_DISPLAY from it. I agree that's wrong: it hides the one name
+          │ that we care about, and it would go stale if tmux changed its defaults.
+          │ 
+          │ In the next version I'll take the name out of whatever the list already
+          │ holds:
+          │ 
+          │     set -gF update-environment "#{s/WAYLAND_DISPLAY//:update-environment}"
+          │ 
+          │ "-F" expands the format before setting the option. The format gives the
+          │ current list as one string, and "s/WAYLAND_DISPLAY//" deletes the name
+          │ from it.
+          │ 
+          │ I tried this on a separate tmux 3.8 server. The result is the default
+          │ list without WAYLAND_DISPLAY, and it stays the same after reloading the
+          │ config.
+          │ 
+          │ An alternative is `set -gu "update-environment[7]"`, but that relies on
+          │ WAYLAND_DISPLAY staying at index 7.
+          │ 
+          │ I'll also change the prose after the block to explain this line instead
+          │ of saying that it's tmux's default list, and update the commit message
+          │ to match.
+          └── 8e2c8dc linus@ucla.edu:
+              │ noreply wrote:
+              │ > It isn't computed. I copied tmux 3.8's default list by hand and dropped
+              │ > WAYLAND_DISPLAY from it. I agree that's wrong: it hides the one name
+              │ > that we care about, and it would go stale if tmux changed its defaults.
+              │ >
+              │ > In the next version I'll take the name out of whatever the list already
+              │ > holds:
+              │ >
+              │ >     set -gF update-environment "#{s/WAYLAND_DISPLAY//:update-environment}"
+              │ >
+              │ > "-F" expands the format before setting the option. The format gives the
+              │ > current list as one string, and "s/WAYLAND_DISPLAY//" deletes the name
+              │ > from it.
+              │ 
+              │ SGTM
+              └── 2f3fa54 noreply@anthropic.com:
+                    Done in v2, at [2fc9cc7bc156c61e1493c21fee1711f6510c53d4:doc/tmux.org:992]. The prose after the block and the
+                    commit message are updated too.

@@ -1,0 +1,22 @@
+tree 85e31d9ddb671ff1addedd52ccf830059108b0c2
+parent c04be42c2b3d625a77886b66ff70581a91bd9a1a
+author Linus Arver <linus@ucla.edu> 1798024102 +1100
+committer Linus Arver <linus@ucla.edu> 1798027703 +1100
+change-id xyxsoxyzmrsqtsvvlnqsyztuwuzpnmwu
+
+tmux: keep WAYLAND_DISPLAY when attaching over SSH
+
+After attaching to the tmux session on k0 over SSH, nvidia-settings
+stopped starting from new panes, even at the machine itself:
+
+    ERROR: The control display is undefined; please run `nvidia-settings --help` for usage information.
+
+The problem is that tmux's default "update-environment" includes
+WAYLAND_DISPLAY. The SSH client doesn't have this variable, so attaching
+removed it from the session.
+
+Take WAYLAND_DISPLAY out of the list, and leave the rest of tmux's
+defaults alone.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
