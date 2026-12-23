@@ -1,0 +1,117 @@
+From 67c76fff5329238ceddecde0d0592a8b0f5b116f Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Wed, 23 Dec 2026 17:23:15 +1100
+Subject: [PATCH] claude: let a change refine an accepted ADR
+
+2ddd010d (claude: add a skill for keeping living docs fresh, 2026-12-16)
+said that an accepted ADR's body never changes. That turned out to be
+too strict in the ddx repo. Following the skill, Claude proposed a new
+ADR-8 there for what was only an exception to ADR-7: a series without
+comments can be merged without a review record. In review, we decided
+that it belonged in ADR-7 instead.
+
+Teach the fresh-living-docs skill to put a change that refines a
+decision into the ADR that already records it. Also say so in the step
+of a refresh that proposes ADRs, because that is where the extra ADR
+would come from.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                           | 16 +++++++++++-----
+ claude/skills/fresh-living-docs/SKILL.md |  9 ++++++---
+ 2 files changed, 17 insertions(+), 8 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 0cbe8998..b55401ba 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2753,12 +2753,15 @@ context. It then follows one flow for each main thing that users do,
+ rather than a fixed two or three, because the first ddx architecture left
+ out reviewing, which is most of what its users do.
+ 
+ ADRs are the one living doc that grows instead of being rewritten. Each
+ entry is a record of an architectural decision, like a small design doc, so a reversed
+-decision gets a new entry that supersedes the old one. Like design docs'
+-statuses, accepting an ADR is our call, so Claude only proposes them.
++decision gets a new entry that supersedes the old one. A change that only
++refines a decision, such as by adding an exception to it, goes into the same
++entry instead. Otherwise a reader would have to piece together one decision
++from several entries. Like design docs' statuses, accepting an ADR is our
++call, so Claude only proposes them.
+ 
+ Invariants are special in another way. Every other doc follows the code, so
+ when the two disagree, the doc is wrong. An invariant says what the code must
+ do, so when the code stops upholding one, the code is more likely wrong. A
+ refresh that rewrote the invariant to match would hide a bug, so it reports
+@@ -3046,12 +3049,14 @@ In Org, end the Status line with `\n`, or Lilac weaves the two lines as
+ one.
+ 
+ Keep an index of all ADRs with their statuses, titled "Architectural
+ decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+ body doesn't change, and a reversed decision gets a new ADR that
+-supersedes the old one. Add new ADRs as Proposed. Only the user accepts
+-them.
++supersedes the old one. The exception is a change that refines the
++decision without reversing it, such as a new special case. Make that change
++in the same ADR, which keeps its number and status. Add new ADRs as
++Proposed. Only the user accepts them.
+ 
+ If the repo has design docs, link the ADR index and the design docs' index
+ to each other, because an ADR often records what a design doc decided, and
+ a reader of either should find the other. The design docs' index isn't a
+ living doc, but the link has to go there.
+@@ -3329,11 +3334,12 @@ it with the doc. Show the user each doc before committing it.
+    diagram's diff shows only real changes. Render each changed diagram
+    again, and split one that grew past the limit in "Diagrams".
+ 
+ 8. **Propose ADRs.** For each architectural decision made in the range that
+    no ADR records, whether a design doc or a commit made it, add a Proposed
+-   ADR. Link it to the design doc, if one led to it.
++   ADR. Link it to the design doc, if one led to it. If the decision only
++   refines one that an ADR already records, update that ADR instead.
+ 
+ 9. **Bump every `Freshness` line** to the new commit and its date.
+ 
+ 10. **Run the check script** on the docs, from the repo's root:
+ 
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 017cae94..ec335fbb 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -249,12 +249,14 @@ In Org, end the Status line with `\n`, or Lilac weaves the two lines as
+ one.
+ 
+ Keep an index of all ADRs with their statuses, titled "Architectural
+ decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+ body doesn't change, and a reversed decision gets a new ADR that
+-supersedes the old one. Add new ADRs as Proposed. Only the user accepts
+-them.
++supersedes the old one. The exception is a change that refines the
++decision without reversing it, such as a new special case. Make that change
++in the same ADR, which keeps its number and status. Add new ADRs as
++Proposed. Only the user accepts them.
+ 
+ If the repo has design docs, link the ADR index and the design docs' index
+ to each other, because an ADR often records what a design doc decided, and
+ a reader of either should find the other. The design docs' index isn't a
+ living doc, but the link has to go there.
+@@ -560,11 +562,12 @@ it with the doc. Show the user each doc before committing it.
+    diagram's diff shows only real changes. Render each changed diagram
+    again, and split one that grew past the limit in "Diagrams".
+ 
+ 8. **Propose ADRs.** For each architectural decision made in the range that
+    no ADR records, whether a design doc or a commit made it, add a Proposed
+-   ADR. Link it to the design doc, if one led to it.
++   ADR. Link it to the design doc, if one led to it. If the decision only
++   refines one that an ADR already records, update that ADR instead.
+ 
+ 9. **Bump every `Freshness` line** to the new commit and its date.
+ 
+ 10. **Run the check script** on the docs, from the repo's root:
+ 
+
+base-commit: 6abc055cf0009e2db3259684d72660d6d8927b2f
+-- 
+2.56.1
+

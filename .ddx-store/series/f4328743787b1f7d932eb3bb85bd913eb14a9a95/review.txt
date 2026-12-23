@@ -1,0 +1,131 @@
+series f4328743787b1f7d932eb3bb85bd913eb14a9a95
+author noreply@anthropic.com
+
+v1 on 6abc055
+  1 67c76ff
+
+v2 on 6abc055
+  1 03e1d80
+
+thread abe2d09 on v1 1:67c76ff hunk message 1:3-4, answered
+  abe2d09 linus@ucla.edu:
+  │ In [v1 patch 1], hunk message 1:3-4:
+  │ > the series that contains it. Is that enough, or should Claude also point
+  │ > out such an edit to you?
+  │ 
+  │ Yes point it out.
+  └── 1756438 noreply@anthropic.com:
+        Done in v2, at [patch 1:doc/claude.org:3056-3058]: "Then tell the user
+        which accepted ADR you changed, and how, because no change of status
+        shows it."
+
+v2 of f432874, by noreply@anthropic.com
+
+cover letter
+
+commit 1 of 1: 03e1d80
+    1  claude: let a change refine an accepted ADR
+    2  
+    3  2ddd010d (claude: add a skill for keeping living docs fresh, 2026-12-16)
+    4  said that an accepted ADR's body never changes. That turned out to be
+    5  too strict in the ddx repo. Following the skill, Claude proposed a new
+    6  ADR-8 there for what was only an exception to ADR-7: a series without
+    7  comments can be merged without a review record. In review, we decided
+    8  that it belonged in ADR-7 instead.
+    9  
+   10  Teach the fresh-living-docs skill to put a change that refines a
+   11  decision into the ADR that already records it. Also say so in the step
+   12  of a refresh that proposes ADRs, because that is where the extra ADR
+   13  would come from.
+   14  
+   15  A refined ADR stays Accepted, so the user could miss that a decision they
+   16  accepted now says something else. Make Claude tell them about each such
+   17  edit.
+   18  
+   19  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+   20  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 3) @@
+ 2755  2755  
+ 2756  2756  ADRs are the one living doc that grows instead of being rewritten. Each
+ 2757  2757  entry is a record of an architectural decision, like a small design doc, so a reversed
+ 2758       -decision gets a new entry that supersedes the old one. Like design docs'
+ 2759       -statuses, accepting an ADR is our call, so Claude only proposes them.
+       2758 +decision gets a new entry that supersedes the old one. A change that only
+       2759 +refines a decision, such as by adding an exception to it, goes into the same
+       2760 +entry instead. Otherwise a reader would have to piece together one decision
+       2761 +from several entries. Like design docs' statuses, accepting an ADR is our
+       2762 +call, so Claude only proposes them.
+ 2760  2763  
+ 2761  2764  Invariants are special in another way. Every other doc follows the code, so
+ 2762  2765  when the two disagree, the doc is wrong. An invariant says what the code must
+
+Changed since v1: Claude now has to tell you which accepted ADR it
+changed, and how, as you asked in the review of v1. The last paragraph
+of the commit message is new for the same reason.
+
+@@ doc/claude.org (2 of 3) @@
+ 3048  3051  Keep an index of all ADRs with their statuses, titled "Architectural
+ 3049  3052  decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+ 3050  3053  body doesn't change, and a reversed decision gets a new ADR that
+ 3051       -supersedes the old one. Add new ADRs as Proposed. Only the user accepts
+ 3052       -them.
+       3054 +supersedes the old one. The exception is a change that refines the
+       3055 +decision without reversing it, such as a new special case. Make that change
+       3056 +in the same ADR, which keeps its number and status. Then tell the user
+       3057 +which accepted ADR you changed, and how, because no change of status shows
+       3058 +it. Add new ADRs as Proposed. Only the user accepts them.
+ 3053  3059  
+ 3054  3060  If the repo has design docs, link the ADR index and the design docs' index
+ 3055  3061  to each other, because an ADR often records what a design doc decided, and
+
+@@ claude/skills/fresh-living-docs/SKILL.md (1 of 2) @@
+  251   251  Keep an index of all ADRs with their statuses, titled "Architectural
+  252   252  decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+  253   253  body doesn't change, and a reversed decision gets a new ADR that
+  254       -supersedes the old one. Add new ADRs as Proposed. Only the user accepts
+  255       -them.
+        254 +supersedes the old one. The exception is a change that refines the
+        255 +decision without reversing it, such as a new special case. Make that change
+        256 +in the same ADR, which keeps its number and status. Then tell the user
+        257 +which accepted ADR you changed, and how, because no change of status shows
+        258 +it. Add new ADRs as Proposed. Only the user accepts them.
+  256   259  
+  257   260  If the repo has design docs, link the ADR index and the design docs' index
+  258   261  to each other, because an ADR often records what a design doc decided, and
+
+@@ doc/claude.org (3 of 3) @@
+ 3331  3337  
+ 3332  3338  8. **Propose ADRs.** For each architectural decision made in the range that
+ 3333  3339     no ADR records, whether a design doc or a commit made it, add a Proposed
+ 3334       -   ADR. Link it to the design doc, if one led to it.
+       3340 +   ADR. Link it to the design doc, if one led to it. If the decision only
+       3341 +   refines one that an ADR already records, update that ADR instead.
+ 3335  3342  
+ 3336  3343  9. **Bump every `Freshness` line** to the new commit and its date.
+ 3337  3344  
+
+@@ claude/skills/fresh-living-docs/SKILL.md (2 of 2) @@
+  562   565  
+  563   566  8. **Propose ADRs.** For each architectural decision made in the range that
+  564   567     no ADR records, whether a design doc or a commit made it, add a Proposed
+  565       -   ADR. Link it to the design doc, if one led to it.
+        568 +   ADR. Link it to the design doc, if one led to it. If the decision only
+        569 +   refines one that an ADR already records, update that ADR instead.
+  566   570  
+  567   571  9. **Bump every `Freshness` line** to the new commit and its date.
+  568   572  
+
+  threads on this commit in earlier versions
+
+    thread abe2d09 on v1 1:67c76ff hunk message 1:3-4, answered
+      abe2d09 linus@ucla.edu:
+      │ In [v1 patch 1], hunk message 1:3-4:
+      │ > the series that contains it. Is that enough, or should Claude also point
+      │ > out such an edit to you?
+      │ 
+      │ Yes point it out.
+      └── 1756438 noreply@anthropic.com:
+            Done in v2, at [patch 1:doc/claude.org:3056-3058]: "Then tell the user
+            which accepted ADR you changed, and how, because no change of status
+            shows it."

@@ -1,0 +1,22 @@
+tree 23b5603d1ff593fb6af09ad8d51642b9bda093d9
+parent 6abc055cf0009e2db3259684d72660d6d8927b2f
+author Linus Arver <linus@ucla.edu> 1798006995 +1100
+committer Linus Arver <linus@ucla.edu> 1798007009 +1100
+change-id zlonqvqlzrumopmynnrwksuwlnznsrxk
+
+claude: let a change refine an accepted ADR
+
+2ddd010d (claude: add a skill for keeping living docs fresh, 2026-12-16)
+said that an accepted ADR's body never changes. That turned out to be
+too strict in the ddx repo. Following the skill, Claude proposed a new
+ADR-8 there for what was only an exception to ADR-7: a series without
+comments can be merged without a review record. In review, we decided
+that it belonged in ADR-7 instead.
+
+Teach the fresh-living-docs skill to put a change that refines a
+decision into the ADR that already records it. Also say so in the step
+of a refresh that proposes ADRs, because that is where the extra ADR
+would come from.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
