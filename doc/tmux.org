@@ -11,6 +11,7 @@
 #+begin_src conf
 <<keybindings>>
 <<appearance>>
+<<update-environment>>
 <<misc>>
 #+end_src
 
@@ -978,6 +979,34 @@ Set colors for copy-mode selections.
 #+begin_src conf
 set -gw mode-style "fg=#343c48 bg=brightgreen bold"
 #+end_src
+
+* Environment
+
+When a client attaches to a session, tmux copies the variables named in
+~update-environment~ from that client into the session, and new panes start with
+them. If the client doesn't have one of these variables, tmux removes it from
+the session instead.
+
+#+name: update-environment
+#+begin_src conf
+set -gF update-environment "#{s/WAYLAND_DISPLAY//:update-environment}"
+#+end_src
+
+This takes ~WAYLAND_DISPLAY~ out of the list and leaves the other names alone.
+The ~-F~ flag makes tmux expand the format before it sets the option. The format
+gives the current list as one string, and its ~s/WAYLAND_DISPLAY//~ part deletes
+the name from that string.
+
+We don't want ~WAYLAND_DISPLAY~ in the list because we sometimes attach over SSH
+to a session that we also use at the machine itself, under [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]]. The SSH
+client has no ~WAYLAND_DISPLAY~, so attaching would remove it from the session.
+Wayland programs such as ~nvidia-settings~ then couldn't find the display from
+any pane that we open afterwards, even at the machine itself.
+
+Without it in the list, panes get the ~WAYLAND_DISPLAY~ that the tmux server
+started with. The catch is that if we first start the server over SSH, or if
+niri comes back with a different socket name, we have to set the variable
+ourselves with ~tmux set-environment -g WAYLAND_DISPLAY <name>~.
 
 * Miscellaneous
 
