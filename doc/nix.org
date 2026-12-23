@@ -251,9 +251,6 @@ in
     # Filesystem
     inotify-tools
 
-    # Image
-    gimp
-
     # Audio/Video
     mpv
     flac
@@ -504,10 +501,14 @@ lieer
 
 *** Images
 
+GIMP and Inkscape are missing here on purpose. Together they take up more than
+1 GiB, and we only need them now and then. When we do, ~nix-shell -p gimp~ or
+~nix-shell -p inkscape~ fetches them. The Mac still installs Inkscape, in
+[[nixpkgs/darwin-configuration.nix]].
+
 #+name: pkgs:image
 #+begin_src nix
 imagemagick
-inkscape
 #+end_src
 
 *** Miscellaneous common packages
@@ -1045,6 +1046,7 @@ in {
     gnugrep
     gnused
     gnutar
+    inkscape
     less
     procps
     texliveFull

@@ -56,7 +56,6 @@ in
     lieer
 
     imagemagick
-    inkscape
 
     ffmpeg
     gnupg
@@ -94,9 +93,6 @@ in
 
     # Filesystem
     inotify-tools
-
-    # Image
-    gimp
 
     # Audio/Video
     mpv
