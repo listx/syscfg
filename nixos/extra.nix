@@ -7,7 +7,7 @@ in
   imports = [ ./minimal.nix ];
 
   environment.systemPackages = with pkgs; [
-    babashka
+    babashka-unwrapped
     binutils
     bmon
     cachix

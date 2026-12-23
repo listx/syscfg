@@ -433,13 +433,17 @@ reach for Python to inspect or transform files and get stuck when it isn't on
 ~PATH~. Our zsh aliases ~python~ to ~python3~, so both names work in an
 interactive shell.
 
+~babashka-unwrapped~ is the plain ~bb~ binary, which is all that our scripts
+need. The usual ~babashka~ package wraps the same binary to add Clojure's
+command line tools and a JDK, and the JDK alone takes up more than 500 MiB.
+
 Emacs comes with [[id:100011e3-ba36-4078-975e-6136d25e60cc::spelling][jinx]], our spell checker, built in. jinx needs a C module
 linked against the enchant library, and nixpkgs' jinx package builds that
 module for us. Enchant finds the hunspell dictionaries in the system profile.
 
 #+name: pkgs:essentials
 #+begin_src nix
-babashka
+babashka-unwrapped
 binutils
 bmon
 cachix

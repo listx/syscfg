@@ -10,7 +10,7 @@ in {
 
   # List packages installed in system profile.
   environment.systemPackages = with pkgs; [
-    babashka
+    babashka-unwrapped
     binutils
     bmon
     cachix
