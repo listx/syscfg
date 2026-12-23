@@ -288,6 +288,8 @@ in
 
   <<nixos/extra.nix-nix-ld>>
 
+  <<nixos/extra.nix-speech>>
+
   <<nix:melby-service>>
 
   virtualisation.virtualbox.host.enable = true;
@@ -343,6 +345,17 @@ binary needs more, add its libraries to ~programs.nix-ld.libraries~.
 #+name: nixos/extra.nix-nix-ld
 #+begin_src nix
 programs.nix-ld.enable = true;
+#+end_src
+
+*** Speech synthesis
+
+NixOS turns on Speech Dispatcher for every graphical desktop, so that screen
+readers and browsers can read text aloud. We don't use it, and it takes up about
+700 MiB, because it comes with a large collection of voices. So we turn it off.
+
+#+name: nixos/extra.nix-speech
+#+begin_src nix
+services.speechd.enable = false;
 #+end_src
 
 *** Melby daemon

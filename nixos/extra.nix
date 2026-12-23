@@ -136,6 +136,8 @@ in
 
   programs.nix-ld.enable = true;
 
+  services.speechd.enable = false;
+
   systemd.user.services.melby = {
     description = "melby service";
     after = [ "network.target" ];
