@@ -17,7 +17,7 @@ In a Lilac project the `.org` files are the source of truth. Source files like
 `src/Foo.hs` are *tangled* (extracted) output, and the HTML site is *woven*
 output. Editing generated files is wasted work: the next tangle overwrites them.
 
-Lilac is pre-1.0 (0.2.x at time of writing) and changes. When unsure about
+Lilac is pre-1.0 (0.4.x at time of writing) and changes. When unsure about
 syntax, read the live docs at https://lilac.funloop.org (each page is itself a
 Lilac document; `parse.org` covers syntax, `cli.org` the CLI, `user-manual.org`
 the differences from vanilla Org).
@@ -36,7 +36,9 @@ the differences from vanilla Org).
 
 Org files go through `compile` (each `.org` to `.lobj`), then `archive` (all
 `.lobj` into one `.larc`), then `tangle`, `weave`, or `lint` run off the
-archive. `serve` hosts the woven site locally. A typical Makefile looks like:
+archive. `tangle`, `weave`, and `lint` each take exactly one archive. `serve`
+hosts the woven site on `127.0.0.1`, and only `--host` makes it reachable from
+other machines. A typical Makefile looks like:
 
 ```
 lilac compile $?
@@ -82,16 +84,27 @@ Rules that differ from vanilla Org (this is where agents usually go wrong):
   tangled output has a single blank line either way.
 - **Cross-file references** use `<<id:DOC-OR-HEADING-UUID::block-name>>`. The
   target file must also be compiled into the archive. Cycles are errors.
-- **Optional headers**: `#+header: :shebang #!/usr/bin/env bash` prepends a
-  shebang when tangling; `#+header: :collapsed true` makes the woven block
-  click-to-expand (good for figure-generating code that shouldn't dominate the
-  page). To show a literal `<<x>>` in the woven output without expanding it,
-  turn Noweb off for that block (check `parse.org` for the exact header).
+- **Block headers**: Lilac only understands the headers below, and fails to
+  compile a block with any other, such as `:mkdirp` or `:exports`. Each goes
+  on its own `#+header:` line above the block, never on the `#+begin_src` line
+  or in a `header-args` property. Every `#+begin_src` must name a language
+  (use `txt` for none).
+  - `:tangle path` makes a root block. The path is relative, without `..` or
+    a leading `~`, and unquoted. `:tangle no` and `:tangle yes` are errors.
+  - `:shebang #!/usr/bin/env bash` prepends a shebang when tangling.
+  - `:noweb off` (not Orgmode's `no`) stops `<<x>>` from being a reference, so
+    the block can show a literal `<<x>>`. To keep a single `<<` in a block
+    with Noweb on, write `@<<` instead (and `@@<<` for a literal `@<<`).
+  - `:line-label off` stops `(ref:name)` from being a line label, and
+    `:line-label tangle` keeps the label in the tangled file.
+  - `:collapsed true` makes the woven block click-to-expand (good for
+    figure-generating code that shouldn't dominate the page).
+  - `:hidden true` leaves the block out of the woven list of named blocks.
 - A root block with `:shebang` is tangled as an executable file (owner `+x`,
   the bit Git records), and `lilac tangle` restores that bit on every run.
-  Lilac releases before this change didn't set it, so with an older `lilac`,
-  run `chmod +x` on a new script after the first tangle and commit that mode.
-  Other tangled files keep their existing mode when rewritten.
+  Releases before 0.4.0.0 don't set it, so with one of those, run `chmod +x`
+  on a new script after the first tangle and commit that mode. Other tangled
+  files keep their existing mode when rewritten.
 - Tangled files only get rewritten when their contents change, so `make`
   timestamps stay meaningful. Trailing whitespace that a block has is kept;
   Lilac only trims the spaces and tabs left at the end of a line by a Noweb
@@ -117,8 +130,19 @@ Other syntax constraints:
   verbatim. Use verbatim only when asked. Don't rewrite existing verbatim markup
   in text you aren't otherwise changing. To use a tilde inside code emphasis,
   escape it with a backslash, as paths often need: `~\~/.claude~`.
-- Not supported: `#+include`, radio links, TeX export, `+strike-through+`. Don't
-  use them.
+- Lilac fails to compile much of the Orgmode syntax that it doesn't support,
+  instead of dropping it. Don't use `#+include`, `#+setupfile`, macros
+  (`{{{x}}}`, `#+macro:`), `#+link:`, `#+html_head:` (use `htmlHead` in
+  `Lilac.toml`), `#+toc:`, inline source blocks (`src_sh{...}`), `#+call:` or
+  `#+results:`, old keyword spellings such as `#+headers:`, or LaTeX
+  environments other than `\begin{equation}`. Radio links, TeX export, and
+  `+strike-through+` aren't supported either. The user manual lists the rest.
+- Lilac also fails for anything given twice in a document, such as a
+  `#+title:`, an `:ID:`, a block name, a footnote, or a key of a properties
+  drawer. Every heading `:ID:` must be a UUID.
+- Keep the keywords of a block (`#+name:`, `#+header:`) right above it, with
+  no empty line or comment line between them, and leave an empty line between
+  a paragraph and the block, table, list, or keyword line after it.
 - Files may set `lilac_maxHeadingLevel` / `lilac_maxListLevel` limits; respect
   whatever the file declares. To allow deeper headings than the default, put
   `#+lilac_maxHeadingLevel: 5` (with the level you need) just below the
@@ -415,13 +439,15 @@ should line up with ours.
 
 Common keys: `name`, `homepage`, `repo`, `version`, `nonTangledPathspecs` (git
 pathspecs for files intentionally not generated from Org, such as images or
-LICENSE), `bibliography`, `citationStyle`, and `htmlHead` for customizing the
-page `<head>`. Add to `nonTangledPathspecs` rather than silencing lint any other
-way.
+LICENSE), `bibliography`, `citationStyle`, `htmlHead` for customizing the page
+`<head>`, and `repoFilePrefix`, a URL that woven `file:` links go to, followed
+by the file's path. Lilac fails for a key that it doesn't know, so check the
+user manual's table of keys instead of guessing one. Add to
+`nonTangledPathspecs` rather than silencing lint any other way.
 
 ## Setup (only if asked)
 
 `lilac init` in a repo generates a starter `Lilac.toml`, `index.org`, and
-`Makefile`. Installation is via Nix (with the funloop Cachix cache) or by
+`Makefile`, and refuses to run if any of them already exists. Installation is via Nix (with the funloop Cachix cache) or by
 building from the repo at github.com/listx/lilac; see the user manual's "Basic
 initial setup".
