@@ -321,8 +321,6 @@ in
 
   <<nix:melby-service>>
 
-  virtualisation.virtualbox.host.enable = true;
-
   virtualisation.docker.enable = true;
   virtualisation.docker.storageDriver = "overlay2";
 
@@ -332,7 +330,6 @@ in
   users.extraUsers.l.extraGroups = [
     "wheel"
     "docker"
-    "vboxusers"
   ];
 }
 #+end_src

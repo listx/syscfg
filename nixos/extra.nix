@@ -164,8 +164,6 @@ in
     };
   };
 
-  virtualisation.virtualbox.host.enable = true;
-
   virtualisation.docker.enable = true;
   virtualisation.docker.storageDriver = "overlay2";
 
@@ -175,6 +173,5 @@ in
   users.extraUsers.l.extraGroups = [
     "wheel"
     "docker"
-    "vboxusers"
   ];
 }
