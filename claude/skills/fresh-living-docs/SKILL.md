@@ -518,7 +518,8 @@ it with the doc. Show the user each doc before committing it.
    A merge of a ddx series may carry a `Living docs:` list from its cover
    letter, in which the series' author names the claims it affects. Start
    from that list, but still sort the series' commits yourself: the author
-   may have missed one.
+   may have missed one. An `invariants` line may say that a promise still
+   holds. That's nothing to fix, but check its reason in step 4.
 
    Then add to each doc every commit that touched a file it links to,
    whatever the message says, because the claim behind the link may no
