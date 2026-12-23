@@ -3746,6 +3746,92 @@ script or a hook can act on the result, and with 2 if it was called wrongly.
   (System/exit (if (pos? (reduce + (map #(check-doc opts %) docs))) 1 0)))
 #+end_src
 
+*** Showing the invariants to every session
+
+The [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]] tell Claude to compare its plans with a repo's
+invariants, but Claude first has to notice that the repo has any. A skill
+wouldn't help, because a skill loads only when Claude decides that it applies.
+The dangerous change is the one where nobody suspects that an invariant is at
+stake. So a Claude Code /SessionStart hook/ shows every session the promises
+that its repo makes. Whatever such a hook prints becomes part of Claude's
+context. Claude Code also runs it again after it clears or compacts the
+context, so the promises come back when they would otherwise be lost.
+
+Like the [[ddx-series-check.bb][ddx hook]], its settings live in ~\~/.claude/settings.json~, which this repo
+doesn't manage. The command is ~\~/.claude/hooks/show-invariants.bb~.
+
+#+name: show-invariants.bb
+#+header: :tangle claude/hooks/show-invariants.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(require '[babashka.process :refer [shell]]
+         '[cheshire.core :as json]
+         '[clojure.java.io :as io]
+         '[clojure.string :as str])
+
+<<show-invariants:run>>
+<<show-invariants:docs>>
+<<show-invariants:headings>>
+<<show-invariants:print>>
+#+end_src
+
+The hook reads the session's directory from the ~cwd~ of the JSON object on
+standard input. A session can start in a subdirectory, so we look for the docs
+from the top of the repo. Outside a Git repo, ~root~ is ~nil~, and the hook
+prints nothing.
+
+#+name: show-invariants:run
+#+begin_src clojure
+(def cwd (or (:cwd (json/parse-string (slurp *in*) true)) "."))
+
+(defn run [dir & args]
+  (let [r (apply shell {:dir dir :out :string :err :string :continue true} args)]
+    (when (zero? (:exit r)) (:out r))))
+
+(def root (some-> (run cwd "git" "rev-parse" "--show-toplevel") str/trim not-empty))
+#+end_src
+
+The [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]] names the doc ~invariants~, but lets each repo choose
+its directory, so we search all the files that Git tracks. We only keep a file
+with a real ~Freshness~ line, because that's what makes it a living doc. This
+also leaves out the [[fixture:invariants.md][fixture's invariants]] in this repo, whose ~Freshness~ line holds a
+placeholder.
+
+#+name: show-invariants:docs
+#+begin_src clojure
+(def docs
+  (when root
+    (for [path (some-> (run root "git" "ls-files" "--"
+                            ":(glob)**/invariants.md" ":(glob)**/invariants.org")
+                       str/split-lines)
+          :let [file (io/file root path)]
+          :when (and (not (str/blank? path)) (.exists file))
+          :let [text (slurp file)]
+          :when (re-find #"(?m)^Freshness: [0-9a-f]{40}" text)]
+      {:path path :text text})))
+#+end_src
+
+We print only the headings, not the whole doc. Each invariant has a heading that
+states its promise, so the headings are enough to notice a conflict, and Claude
+can then read the rules under the one that matters. The whole doc is about
+2,000 words in both ddx and Lilac, which is a lot to add to every session,
+including those that never change the code.
+
+#+name: show-invariants:headings
+#+begin_src clojure
+(defn headings [text]
+  (filter #(re-find #"^(\*+|#+) " %) (str/split-lines text)))
+#+end_src
+
+#+name: show-invariants:print
+#+begin_src clojure
+(doseq [{:keys [path text]} docs]
+  (println (str "This repo's invariants, which no change may break without the user's "
+                "agreement, are in " path ". Read it before planning a change to how "
+                "the code behaves. Its headings:\n"))
+  (run! println (headings text)))
+#+end_src
+
 ** Auditing living docs
 :PROPERTIES:
 :ID:       f4fc0044-f54b-4595-acc5-58ff02719c31
