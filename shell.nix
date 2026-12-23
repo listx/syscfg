@@ -4,8 +4,8 @@ let
   pkgs = import sources.nixpkgs {
     overlays = [ rust-overlay ];
   };
-  rustToolchain = pkgs.rust-bin.stable.latest.default.override {
-    extensions = [ "rust-src" "rust-analyzer" "clippy" ];
+  rustToolchain = pkgs.rust-bin.stable.latest.minimal.override { #
+    extensions = [ "rustfmt" "clippy" "rust-src" "rust-analyzer" ];
   };
   git-hooks = import sources."git-hooks.nix";
 
