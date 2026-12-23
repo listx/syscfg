@@ -111,6 +111,12 @@
                                            commit))]]
         [(:line fresh) (str reference " touches " (str/join ", " changed))]))))
 
+(defn skipped-id-links [fresh lines]
+  (let [n (count (mapcat #(re-seq #"\[\[id:" %) lines))]
+    (when (pos? n)
+      [[(:line fresh 1) (str "--touched skipped " (plural n "Org id: link")
+                             ", so check the linked blocks by hand")]])))
+
 (defn check-doc [{:keys [target touched?]} doc]
   (let [lines (str/split-lines (slurp doc))
         fresh (freshness lines)
@@ -124,7 +130,8 @@
                     [(:line link) (str "link to " (:path link) " " problem)]))
         notes (concat
                (:notes lag)
-               (when touched? (touched target fresh (links lines))))]
+               (when touched? (touched target fresh (links lines)))
+               (when touched? (skipped-id-links fresh lines)))]
     (doseq [[line problem] problems]
       (println (str doc ":" line ": " problem)))
     (doseq [[line note] notes]

@@ -522,8 +522,8 @@ it with the doc. Show the user each doc before committing it.
 
        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
 
-   It skips Org `id:` links, so in a literate repo, find the commits that
-   changed each linked block yourself:
+   It skips Org `id:` links, and prints a note that counts them. So in a
+   literate repo, find the commits that changed each linked block yourself:
 
        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
 
