@@ -2089,7 +2089,9 @@ Of those, we keep the ones that Claude made in this session: committed since
 A commit is covered if any version of any series lists it, including series
 that the user has hidden. ~ddx show~ lists a version's commits as lines of a
 number and a short commit ID, so we collect those IDs and compare the first 7
-digits of each candidate against them.
+digits of each candidate against them. ddx can add a note after the ID, such as
+~(rewrites lines from patch 4)~, so we allow any text there, as long as a space
+separates it from the ID.
 
 #+name: ddx-check:covered
 #+begin_src clojure
@@ -2099,7 +2101,7 @@ digits of each candidate against them.
              :let [shown (run ddx "show" series)]
              :when shown
              line (str/split-lines shown)
-             :let [[_ short] (re-find #"^\s+\d+ ([0-9a-f]{7,})$" line)]
+             :let [[_ short] (re-find #"^\s+\d+ ([0-9a-f]{7,})(?:\s|$)" line)]
              :when short]
          short)))
 #+end_src
