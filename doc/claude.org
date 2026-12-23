@@ -119,9 +119,21 @@ them live here. A doc describes the code at its ~Freshness~ commit, not as it
 is now, so Claude treats a claim about code that has changed since as unchecked.
 The skill's [[check-docs.bb][check script]] lists those changes. The docs belong to the refresh, so
 Claude leaves them alone during other work, apart from the minimal edits that
-the skill allows. Claude also checks its own changes against the invariants
-that they touch, and does the same when it reviews someone else's change, since
-an invariant is a list of things a reviewer should look for.
+the skill allows.
+
+The invariants need the strictest rule, because breaking one hurts the people
+who use the project, and often no test fails. Claude reads them while it plans,
+since by the time it commits, a design that breaks one is already written. It
+also compares the change with every promise, and not only with those that link
+to the changed code. An invariant links to the code that keeps it, but new code
+can break it too. For example, a new command that pushes to a remote can lose
+data without touching the push that the invariant links to.
+
+A change that goes against an invariant is usually a bad idea, but sometimes
+the invariant is what should change. Claude can't tell which, because it
+depends on what we've promised and to whom. So it stops and asks us, instead of
+quietly working around the invariant or editing it to fit. Reviewers look for
+the same conflicts in other people's changes.
 
 Release notes are kept apart from the living docs, though both get updated
 outside series. The living docs describe the code as it is now, for us and for
@@ -225,9 +237,21 @@ of invariants, each starting with a `Freshness: <SHA>` line. In such a repo:
   edit that the change can't do without (see "Rules for both" in the
   `fresh-living-docs` skill). If your change makes a claim in them wrong,
   list it in the series' cover letter instead (see the `ddx-series` skill).
-- Before committing a change to code that an invariant links to, check that
-  the invariant still holds, and run its test if it has one. When reviewing
-  someone else's change, do the same, and report any invariant that it breaks.
+- Read the invariants before you plan any change to how the code behaves.
+  Compare the plan with each promise, not only with those that link to the
+  code you'll change, because new code can break a promise too.
+- If the best change that you can find goes against an invariant, stop and
+  ask the user before writing it. Name the invariant, say how the change
+  goes against it, and give both ways out: a change that keeps the
+  invariant, and what the invariant would have to say instead. Recommend
+  one. Never weaken an invariant, or work around it, on your own. If the
+  user agrees to change it, follow "Rules for both" in the
+  `fresh-living-docs` skill.
+- Before each commit, check again that every invariant the change comes near
+  still holds, and run its tests if it has any. Say so in the series' cover
+  letter (see the `ddx-series` skill).
+- When reviewing someone else's change, compare it with the invariants in
+  the same way, and report any that it breaks.
 
 # Release notes
 

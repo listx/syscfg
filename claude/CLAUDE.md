@@ -86,9 +86,21 @@ of invariants, each starting with a `Freshness: <SHA>` line. In such a repo:
   edit that the change can't do without (see "Rules for both" in the
   `fresh-living-docs` skill). If your change makes a claim in them wrong,
   list it in the series' cover letter instead (see the `ddx-series` skill).
-- Before committing a change to code that an invariant links to, check that
-  the invariant still holds, and run its test if it has one. When reviewing
-  someone else's change, do the same, and report any invariant that it breaks.
+- Read the invariants before you plan any change to how the code behaves.
+  Compare the plan with each promise, not only with those that link to the
+  code you'll change, because new code can break a promise too.
+- If the best change that you can find goes against an invariant, stop and
+  ask the user before writing it. Name the invariant, say how the change
+  goes against it, and give both ways out: a change that keeps the
+  invariant, and what the invariant would have to say instead. Recommend
+  one. Never weaken an invariant, or work around it, on your own. If the
+  user agrees to change it, follow "Rules for both" in the
+  `fresh-living-docs` skill.
+- Before each commit, check again that every invariant the change comes near
+  still holds, and run its tests if it has any. Say so in the series' cover
+  letter (see the `ddx-series` skill).
+- When reviewing someone else's change, compare it with the invariants in
+  the same way, and report any that it breaks.
 
 # Release notes
 
