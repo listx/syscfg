@@ -30,6 +30,7 @@ having to download all of the heavy packages).
   <<nix:language-region>>
   <<nix:networking>>
   <<nix:logs>>
+  <<nix:tmp>>
   <<nix:audio>>
   <<nix:fonts>>
 
@@ -155,6 +156,24 @@ itself to make room for new ones.
 #+begin_src nix
 services.journald.settings.Journal.SystemMaxUse = "500M";
 #+end_src
+
+*** Temporary files
+
+Our ~/tmp~ is an ordinary directory on the root filesystem, so its files survive
+a reboot. By default, NixOS only deletes the ones that nothing has used for 10
+days. That is too slow for programs that leave a lot behind, such as coding
+agents, whose scratch directories can hold several GiB of build output. So we
+also empty ~/tmp~ at every boot.
+
+#+name: nix:tmp
+#+begin_src nix
+boot.tmp.cleanOnBoot = true;
+#+end_src
+
+This means that anything worth keeping has to live somewhere else.
+
+An alternative is ~boot.tmp.useTmpfs~, which keeps ~/tmp~ in memory. However,
+then those same build outputs would use up our RAM until the next reboot.
 
 *** Audio
 
