@@ -1,0 +1,19 @@
+tree 55ce6da13e5cdf85ce096dd8a84a85f678ed16fa
+parent ff73abbc28e55448c371618be979a123fd8b7eb0
+author Linus Arver <linus@ucla.edu> 1797978901 +1100
+committer Linus Arver <linus@ucla.edu> 1797978928 +1100
+change-id mxxvlmvxotzqlnmvnwylnpxumonyvnzz
+
+claude: describe Lilac 0.4's CLI and configuration in the skill
+
+v0.4.0.0 changed what several Lilac commands accept. "tangle",
+"weave", and "lint" take exactly one archive. "serve" listens on
+the loopback address unless given "--host". "init" refuses to
+overwrite the files that it generates. Lilac.toml fails for unknown
+keys, and gained "repoFilePrefix".
+
+Say all of this in the Lilac skill, so that an agent doesn't guess at a
+key or expect the old behavior.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

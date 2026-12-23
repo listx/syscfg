@@ -1,0 +1,19 @@
+tree f28f048652342fc2aaf1b0527dea845de88f6bd6
+parent e60f12c7c2d0470dbbb831010c4e8b21cce4646a
+author Linus Arver <linus@ucla.edu> 1797978865 +1100
+committer Linus Arver <linus@ucla.edu> 1797978928 +1100
+change-id nxyymlyzolrtywzxloxorlsnxqmsuqpy
+
+claude: list every Lilac block header in the skill
+
+The Lilac skill named only ":shebang" and ":collapsed", and for the
+header that turns Noweb off, it told the reader to look it up in
+parse.org. Since v0.4.0.0, Lilac fails for any header that it doesn't
+understand, and for headers on the "#+begin_src" line. So a guess at
+the header, such as Orgmode's ":noweb no", now breaks the build.
+
+List all six headers that the user manual's table gives, with the values
+that they take, and the "@<<" escape that v0.4.0.0 added.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,349 @@
+series 133ae3f8fce60a6fdc2b198c85193b5d6ca9ff3c
+author noreply@anthropic.com
+
+v1 on 137afa9
+  cover letter:
+    claude: bring the Lilac skill up to Lilac 0.4
+    
+    We bumped Lilac to v0.4.0.0 in series e17e617, but the
+    lilac-literate-programming skill still describes 0.2.x. That matters
+    more than it did, because 0.4.0.0 parses strictly. Many things that
+    the skill leaves out or leaves vague (a guessed block header, an
+    unsupported Orgmode keyword, a duplicate ID, an unknown Lilac.toml
+    key) now fail the build instead of being dropped quietly.
+    
+    Each commit brings one part of the skill up to date. [patch 1] fixes
+    the version that the skill names. [patch 2] lists every block header.
+    [patch 3] lists the syntax that Lilac rejects. [patch 4] covers the
+    CLI and Lilac.toml. [patch 3] is the one to check hardest: it picks
+    the most likely cases from the user manual's long list instead of
+    copying all of it, which is a judgment call.
+    
+    The series is stacked on e17e617 (137afa90), not on main, because its
+    checks need Lilac 0.4: on main, tangling with 0.4 also makes
+    bash/.bashrc executable. e17e617 is already merged into next, so this
+    series can be merged after it.
+    
+    Living docs: none affected
+    
+      [patch 1] claude: name Lilac 0.4 as the version the skill describes
+      [patch 2] claude: list every Lilac block header in the skill
+      [patch 3] claude: list the Org syntax that Lilac 0.4 rejects
+      [patch 4] claude: describe Lilac 0.4's CLI and configuration in the skill
+  1 e60f12c
+  2 1857d4c
+  3 ff73abb
+  4 7965a89
+
+v1 of 133ae3f, by noreply@anthropic.com
+
+cover letter
+    1  claude: bring the Lilac skill up to Lilac 0.4
+    2  
+    3  We bumped Lilac to v0.4.0.0 in series e17e617, but the
+    4  lilac-literate-programming skill still describes 0.2.x. That matters
+    5  more than it did, because 0.4.0.0 parses strictly. Many things that
+    6  the skill leaves out or leaves vague (a guessed block header, an
+    7  unsupported Orgmode keyword, a duplicate ID, an unknown Lilac.toml
+    8  key) now fail the build instead of being dropped quietly.
+    9  
+   10  Each commit brings one part of the skill up to date. [patch 1] fixes
+   11  the version that the skill names. [patch 2] lists every block header.
+   12  [patch 3] lists the syntax that Lilac rejects. [patch 4] covers the
+   13  CLI and Lilac.toml. [patch 3] is the one to check hardest: it picks
+   14  the most likely cases from the user manual's long list instead of
+   15  copying all of it, which is a judgment call.
+   16  
+   17  The series is stacked on e17e617 (137afa90), not on main, because its
+   18  checks need Lilac 0.4: on main, tangling with 0.4 also makes
+   19  bash/.bashrc executable. e17e617 is already merged into next, so this
+   20  series can be merged after it.
+   21  
+   22  Living docs: none affected
+   23  
+   24    [patch 1] claude: name Lilac 0.4 as the version the skill describes
+   25    [patch 2] claude: list every Lilac block header in the skill
+   26    [patch 3] claude: list the Org syntax that Lilac 0.4 rejects
+   27    [patch 4] claude: describe Lilac 0.4's CLI and configuration in the skill
+
+commit 1 of 4: e60f12c
+    1  claude: name Lilac 0.4 as the version the skill describes
+    2  
+    3  The Lilac skill still said that it was written for 0.2.x, and its note
+    4  about executable scripts only spoke of "releases before this change".
+    5  Now that we use v0.4.0.0, which first set the executable bit for files
+    6  with a ":shebang" header, say 0.4.x, and name 0.4.0.0 in the note.
+    7  
+    8  We keep the note itself, because the skill also serves repos that may
+    9  still use an older release.
+   10  
+   11  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   12  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 2) @@
+  480   480  `src/Foo.hs` are *tangled* (extracted) output, and the HTML site is *woven*
+  481   481  output. Editing generated files is wasted work: the next tangle overwrites them.
+  482   482  
+  483       -Lilac is pre-1.0 (0.2.x at time of writing) and changes. When unsure about
+        483 +Lilac is pre-1.0 (0.4.x at time of writing) and changes. When unsure about
+  484   484  syntax, read the live docs at https://lilac.funloop.org (each page is itself a
+  485   485  Lilac document; `parse.org` covers syntax, `cli.org` the CLI, `user-manual.org`
+  486   486  the differences from vanilla Org).
+
+@@ claude/skills/lilac-literate-programming/SKILL.md (1 of 2) @@
+   17    17  `src/Foo.hs` are *tangled* (extracted) output, and the HTML site is *woven*
+   18    18  output. Editing generated files is wasted work: the next tangle overwrites them.
+   19    19  
+   20       -Lilac is pre-1.0 (0.2.x at time of writing) and changes. When unsure about
+         20 +Lilac is pre-1.0 (0.4.x at time of writing) and changes. When unsure about
+   21    21  syntax, read the live docs at https://lilac.funloop.org (each page is itself a
+   22    22  Lilac document; `parse.org` covers syntax, `cli.org` the CLI, `user-manual.org`
+   23    23  the differences from vanilla Org).
+
+This paragraph is reflowed. The only change in meaning is that it names
+the release, 0.4.0.0, instead of "before this change". I kept the
+note instead of dropping it, as the commit message says.
+
+@@ doc/claude.org (2 of 2) @@
+  552   552    turn Noweb off for that block (check `parse.org` for the exact header).
+  553   553  - A root block with `:shebang` is tangled as an executable file (owner `+x`,
+  554   554    the bit Git records), and `lilac tangle` restores that bit on every run.
+  555       -  Lilac releases before this change didn't set it, so with an older `lilac`,
+  556       -  run `chmod +x` on a new script after the first tangle and commit that mode.
+  557       -  Other tangled files keep their existing mode when rewritten.
+        555 +  Releases before 0.4.0.0 don't set it, so with one of those, run `chmod +x`
+        556 +  on a new script after the first tangle and commit that mode. Other tangled
+        557 +  files keep their existing mode when rewritten.
+  558   558  - Tangled files only get rewritten when their contents change, so `make`
+  559   559    timestamps stay meaningful. Trailing whitespace that a block has is kept;
+  560   560    Lilac only trims the spaces and tabs left at the end of a line by a Noweb
+
+@@ claude/skills/lilac-literate-programming/SKILL.md (2 of 2) @@
+   89    89    turn Noweb off for that block (check `parse.org` for the exact header).
+   90    90  - A root block with `:shebang` is tangled as an executable file (owner `+x`,
+   91    91    the bit Git records), and `lilac tangle` restores that bit on every run.
+   92       -  Lilac releases before this change didn't set it, so with an older `lilac`,
+   93       -  run `chmod +x` on a new script after the first tangle and commit that mode.
+   94       -  Other tangled files keep their existing mode when rewritten.
+         92 +  Releases before 0.4.0.0 don't set it, so with one of those, run `chmod +x`
+         93 +  on a new script after the first tangle and commit that mode. Other tangled
+         94 +  files keep their existing mode when rewritten.
+   95    95  - Tangled files only get rewritten when their contents change, so `make`
+   96    96    timestamps stay meaningful. Trailing whitespace that a block has is kept;
+   97    97    Lilac only trims the spaces and tabs left at the end of a line by a Noweb
+
+commit 2 of 4: 1857d4c
+    1  claude: list every Lilac block header in the skill
+    2  
+    3  The Lilac skill named only ":shebang" and ":collapsed", and for the
+    4  header that turns Noweb off, it told the reader to look it up in
+    5  parse.org. Since v0.4.0.0, Lilac fails for any header that it doesn't
+    6  understand, and for headers on the "#+begin_src" line. So a guess at
+    7  the header, such as Orgmode's ":noweb no", now breaks the build.
+    8  
+    9  List all six headers that the user manual's table gives, with the values
+   10  that they take, and the "@<<" escape that v0.4.0.0 added.
+   11  
+   12  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   13  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+  545   545    tangled output has a single blank line either way.
+  546   546  - **Cross-file references** use `<<id:DOC-OR-HEADING-UUID::block-name>>`. The
+  547   547    target file must also be compiled into the archive. Cycles are errors.
+  548       -- **Optional headers**: `#+header: :shebang #!/usr/bin/env bash` prepends a
+  549       -  shebang when tangling; `#+header: :collapsed true` makes the woven block
+  550       -  click-to-expand (good for figure-generating code that shouldn't dominate the
+  551       -  page). To show a literal `<<x>>` in the woven output without expanding it,
+  552       -  turn Noweb off for that block (check `parse.org` for the exact header).
+        548 +- **Block headers**: Lilac only understands the headers below, and fails to
+        549 +  compile a block with any other, such as `:mkdirp` or `:exports`. Each goes
+        550 +  on its own `#+header:` line above the block, never on the `#+begin_src` line
+        551 +  or in a `header-args` property. Every `#+begin_src` must name a language
+        552 +  (use `txt` for none).
+        553 +  - `:tangle path` makes a root block. The path is relative, without `..` or
+        554 +    a leading `~`, and unquoted. `:tangle no` and `:tangle yes` are errors.
+        555 +  - `:shebang #!/usr/bin/env bash` prepends a shebang when tangling.
+        556 +  - `:noweb off` (not Orgmode's `no`) stops `<<x>>` from being a reference, so
+        557 +    the block can show a literal `<<x>>`. To keep a single `<<` in a block
+        558 +    with Noweb on, write `@<<` instead (and `@@<<` for a literal `@<<`).
+        559 +  - `:line-label off` stops `(ref:name)` from being a line label, and
+        560 +    `:line-label tangle` keeps the label in the tangled file.
+        561 +  - `:collapsed true` makes the woven block click-to-expand (good for
+        562 +    figure-generating code that shouldn't dominate the page).
+        563 +  - `:hidden true` leaves the block out of the woven list of named blocks.
+  553   564  - A root block with `:shebang` is tangled as an executable file (owner `+x`,
+  554   565    the bit Git records), and `lilac tangle` restores that bit on every run.
+  555   566    Releases before 0.4.0.0 don't set it, so with one of those, run `chmod +x`
+
+@@ claude/skills/lilac-literate-programming/SKILL.md @@
+   82    82    tangled output has a single blank line either way.
+   83    83  - **Cross-file references** use `<<id:DOC-OR-HEADING-UUID::block-name>>`. The
+   84    84    target file must also be compiled into the archive. Cycles are errors.
+   85       -- **Optional headers**: `#+header: :shebang #!/usr/bin/env bash` prepends a
+   86       -  shebang when tangling; `#+header: :collapsed true` makes the woven block
+   87       -  click-to-expand (good for figure-generating code that shouldn't dominate the
+   88       -  page). To show a literal `<<x>>` in the woven output without expanding it,
+   89       -  turn Noweb off for that block (check `parse.org` for the exact header).
+         85 +- **Block headers**: Lilac only understands the headers below, and fails to
+         86 +  compile a block with any other, such as `:mkdirp` or `:exports`. Each goes
+         87 +  on its own `#+header:` line above the block, never on the `#+begin_src` line
+         88 +  or in a `header-args` property. Every `#+begin_src` must name a language
+         89 +  (use `txt` for none).
+         90 +  - `:tangle path` makes a root block. The path is relative, without `..` or
+         91 +    a leading `~`, and unquoted. `:tangle no` and `:tangle yes` are errors.
+         92 +  - `:shebang #!/usr/bin/env bash` prepends a shebang when tangling.
+         93 +  - `:noweb off` (not Orgmode's `no`) stops `<<x>>` from being a reference, so
+         94 +    the block can show a literal `<<x>>`. To keep a single `<<` in a block
+         95 +    with Noweb on, write `@<<` instead (and `@@<<` for a literal `@<<`).
+         96 +  - `:line-label off` stops `(ref:name)` from being a line label, and
+         97 +    `:line-label tangle` keeps the label in the tangled file.
+         98 +  - `:collapsed true` makes the woven block click-to-expand (good for
+         99 +    figure-generating code that shouldn't dominate the page).
+        100 +  - `:hidden true` leaves the block out of the woven list of named blocks.
+   90   101  - A root block with `:shebang` is tangled as an executable file (owner `+x`,
+   91   102    the bit Git records), and `lilac tangle` restores that bit on every run.
+   92   103    Releases before 0.4.0.0 don't set it, so with one of those, run `chmod +x`
+
+commit 3 of 4: ff73abb
+    1  claude: list the Org syntax that Lilac 0.4 rejects
+    2  
+    3  The Lilac skill listed four things that Lilac doesn't support. Since
+    4  v0.4.0.0, Lilac parses more strictly: it fails for much more Orgmode
+    5  syntax that it doesn't support, for anything given twice, and for
+    6  heading IDs that aren't UUIDs. It also fails where a paragraph runs
+    7  into the next element without an empty line.
+    8  
+    9  List the cases that an agent is most likely to write, and point to the
+   10  user manual for the rest, instead of copying its whole list.
+   11  
+   12  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   13  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+  591   591    verbatim. Use verbatim only when asked. Don't rewrite existing verbatim markup
+  592   592    in text you aren't otherwise changing. To use a tilde inside code emphasis,
+  593   593    escape it with a backslash, as paths often need: `~\~/.claude~`.
+  594       -- Not supported: `#+include`, radio links, TeX export, `+strike-through+`. Don't
+  595       -  use them.
+        594 +- Lilac fails to compile much of the Orgmode syntax that it doesn't support,
+        595 +  instead of dropping it. Don't use `#+include`, `#+setupfile`, macros
+        596 +  (`{{{x}}}`, `#+macro:`), `#+link:`, `#+html_head:` (use `htmlHead` in
+        597 +  `Lilac.toml`), `#+toc:`, inline source blocks (`src_sh{...}`), `#+call:` or
+        598 +  `#+results:`, old keyword spellings such as `#+headers:`, or LaTeX
+        599 +  environments other than `\begin{equation}`. Radio links, TeX export, and
+        600 +  `+strike-through+` aren't supported either. The user manual lists the rest.
+        601 +- Lilac also fails for anything given twice in a document, such as a
+        602 +  `#+title:`, an `:ID:`, a block name, a footnote, or a key of a properties
+        603 +  drawer. Every heading `:ID:` must be a UUID.
+        604 +- Keep the keywords of a block (`#+name:`, `#+header:`) right above it, with
+        605 +  no empty line or comment line between them, and leave an empty line between
+        606 +  a paragraph and the block, table, list, or keyword line after it.
+  596   607  - Files may set `lilac_maxHeadingLevel` / `lilac_maxListLevel` limits; respect
+  597   608    whatever the file declares. To allow deeper headings than the default, put
+  598   609    `#+lilac_maxHeadingLevel: 5` (with the level you need) just below the
+
+@@ claude/skills/lilac-literate-programming/SKILL.md @@
+  128   128    verbatim. Use verbatim only when asked. Don't rewrite existing verbatim markup
+  129   129    in text you aren't otherwise changing. To use a tilde inside code emphasis,
+  130   130    escape it with a backslash, as paths often need: `~\~/.claude~`.
+  131       -- Not supported: `#+include`, radio links, TeX export, `+strike-through+`. Don't
+  132       -  use them.
+        131 +- Lilac fails to compile much of the Orgmode syntax that it doesn't support,
+        132 +  instead of dropping it. Don't use `#+include`, `#+setupfile`, macros
+        133 +  (`{{{x}}}`, `#+macro:`), `#+link:`, `#+html_head:` (use `htmlHead` in
+        134 +  `Lilac.toml`), `#+toc:`, inline source blocks (`src_sh{...}`), `#+call:` or
+        135 +  `#+results:`, old keyword spellings such as `#+headers:`, or LaTeX
+        136 +  environments other than `\begin{equation}`. Radio links, TeX export, and
+        137 +  `+strike-through+` aren't supported either. The user manual lists the rest.
+        138 +- Lilac also fails for anything given twice in a document, such as a
+        139 +  `#+title:`, an `:ID:`, a block name, a footnote, or a key of a properties
+        140 +  drawer. Every heading `:ID:` must be a UUID.
+        141 +- Keep the keywords of a block (`#+name:`, `#+header:`) right above it, with
+        142 +  no empty line or comment line between them, and leave an empty line between
+        143 +  a paragraph and the block, table, list, or keyword line after it.
+  133   144  - Files may set `lilac_maxHeadingLevel` / `lilac_maxListLevel` limits; respect
+  134   145    whatever the file declares. To allow deeper headings than the default, put
+  135   146    `#+lilac_maxHeadingLevel: 5` (with the level you need) just below the
+
+commit 4 of 4: 7965a89
+    1  claude: describe Lilac 0.4's CLI and configuration in the skill
+    2  
+    3  v0.4.0.0 changed what several Lilac commands accept. "tangle",
+    4  "weave", and "lint" take exactly one archive. "serve" listens on
+    5  the loopback address unless given "--host". "init" refuses to
+    6  overwrite the files that it generates. Lilac.toml fails for unknown
+    7  keys, and gained "repoFilePrefix".
+    8  
+    9  Say all of this in the Lilac skill, so that an agent doesn't guess at a
+   10  key or expect the old behavior.
+   11  
+   12  Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+   13  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org (1 of 2) @@
+  499   499  
+  500   500  Org files go through `compile` (each `.org` to `.lobj`), then `archive` (all
+  501   501  `.lobj` into one `.larc`), then `tangle`, `weave`, or `lint` run off the
+  502       -archive. `serve` hosts the woven site locally. A typical Makefile looks like:
+        502 +archive. `tangle`, `weave`, and `lint` each take exactly one archive. `serve`
+        503 +hosts the woven site on `127.0.0.1`, and only `--host` makes it reachable from
+        504 +other machines. A typical Makefile looks like:
+  503   505  
+  504   506  ```
+  505   507  lilac compile $?
+
+@@ claude/skills/lilac-literate-programming/SKILL.md (1 of 2) @@
+   36    36  
+   37    37  Org files go through `compile` (each `.org` to `.lobj`), then `archive` (all
+   38    38  `.lobj` into one `.larc`), then `tangle`, `weave`, or `lint` run off the
+   39       -archive. `serve` hosts the woven site locally. A typical Makefile looks like:
+         39 +archive. `tangle`, `weave`, and `lint` each take exactly one archive. `serve`
+         40 +hosts the woven site on `127.0.0.1`, and only `--host` makes it reachable from
+         41 +other machines. A typical Makefile looks like:
+   40    42  
+   41    43  ```
+   42    44  lilac compile $?
+
+@@ doc/claude.org (2 of 2) @@
+  792   794  
+  793   795  Common keys: `name`, `homepage`, `repo`, `version`, `nonTangledPathspecs` (git
+  794   796  pathspecs for files intentionally not generated from Org, such as images or
+  795       -LICENSE), `bibliography`, `citationStyle`, and `htmlHead` for customizing the
+  796       -page `<head>`. Add to `nonTangledPathspecs` rather than silencing lint any other
+  797       -way.
+        797 +LICENSE), `bibliography`, `citationStyle`, `htmlHead` for customizing the page
+        798 +`<head>`, and `repoFilePrefix`, a URL that woven `file:` links go to, followed
+        799 +by the file's path. Lilac fails for a key that it doesn't know, so check the
+        800 +user manual's table of keys instead of guessing one. Add to
+        801 +`nonTangledPathspecs` rather than silencing lint any other way.
+  798   802  
+  799   803  ## Setup (only if asked)
+  800   804  
+  801   805  `lilac init` in a repo generates a starter `Lilac.toml`, `index.org`, and
+  802       -`Makefile`. Installation is via Nix (with the funloop Cachix cache) or by
+        806 +`Makefile`, and refuses to run if any of them already exists. Installation is via Nix (with the funloop Cachix cache) or by
+  803   807  building from the repo at github.com/listx/lilac; see the user manual's "Basic
+  804   808  initial setup".
+  805   809  #+end_src
+
+@@ claude/skills/lilac-literate-programming/SKILL.md (2 of 2) @@
+  437   439  
+  438   440  Common keys: `name`, `homepage`, `repo`, `version`, `nonTangledPathspecs` (git
+  439   441  pathspecs for files intentionally not generated from Org, such as images or
+  440       -LICENSE), `bibliography`, `citationStyle`, and `htmlHead` for customizing the
+  441       -page `<head>`. Add to `nonTangledPathspecs` rather than silencing lint any other
+  442       -way.
+        442 +LICENSE), `bibliography`, `citationStyle`, `htmlHead` for customizing the page
+        443 +`<head>`, and `repoFilePrefix`, a URL that woven `file:` links go to, followed
+        444 +by the file's path. Lilac fails for a key that it doesn't know, so check the
+        445 +user manual's table of keys instead of guessing one. Add to
+        446 +`nonTangledPathspecs` rather than silencing lint any other way.
+  443   447  
+  444   448  ## Setup (only if asked)
+  445   449  
+  446   450  `lilac init` in a repo generates a starter `Lilac.toml`, `index.org`, and
+  447       -`Makefile`. Installation is via Nix (with the funloop Cachix cache) or by
+        451 +`Makefile`, and refuses to run if any of them already exists. Installation is via Nix (with the funloop Cachix cache) or by
+  448   452  building from the repo at github.com/listx/lilac; see the user manual's "Basic
+  449   453  initial setup".

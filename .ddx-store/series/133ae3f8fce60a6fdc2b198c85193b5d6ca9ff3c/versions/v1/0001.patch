@@ -1,0 +1,93 @@
+From e60f12c7c2d0470dbbb831010c4e8b21cce4646a Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Wed, 23 Dec 2026 09:34:07 +1100
+Subject: [PATCH] claude: name Lilac 0.4 as the version the skill describes
+
+The Lilac skill still said that it was written for 0.2.x, and its note
+about executable scripts only spoke of "releases before this change".
+Now that we use v0.4.0.0, which first set the executable bit for files
+with a ":shebang" header, say 0.4.x, and name 0.4.0.0 in the note.
+
+We keep the note itself, because the skill also serves repos that may
+still use an older release.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                                    | 8 ++++----
+ claude/skills/lilac-literate-programming/SKILL.md | 8 ++++----
+ 2 files changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index ecee5283..8a04b69a 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -478,11 +478,11 @@ description: >-
+ 
+ In a Lilac project the `.org` files are the source of truth. Source files like
+ `src/Foo.hs` are *tangled* (extracted) output, and the HTML site is *woven*
+ output. Editing generated files is wasted work: the next tangle overwrites them.
+ 
+-Lilac is pre-1.0 (0.2.x at time of writing) and changes. When unsure about
++Lilac is pre-1.0 (0.4.x at time of writing) and changes. When unsure about
+ syntax, read the live docs at https://lilac.funloop.org (each page is itself a
+ Lilac document; `parse.org` covers syntax, `cli.org` the CLI, `user-manual.org`
+ the differences from vanilla Org).
+ 
+ ## First: detect and orient
+@@ -550,13 +550,13 @@ Rules that differ from vanilla Org (this is where agents usually go wrong):
+   click-to-expand (good for figure-generating code that shouldn't dominate the
+   page). To show a literal `<<x>>` in the woven output without expanding it,
+   turn Noweb off for that block (check `parse.org` for the exact header).
+ - A root block with `:shebang` is tangled as an executable file (owner `+x`,
+   the bit Git records), and `lilac tangle` restores that bit on every run.
+-  Lilac releases before this change didn't set it, so with an older `lilac`,
+-  run `chmod +x` on a new script after the first tangle and commit that mode.
+-  Other tangled files keep their existing mode when rewritten.
++  Releases before 0.4.0.0 don't set it, so with one of those, run `chmod +x`
++  on a new script after the first tangle and commit that mode. Other tangled
++  files keep their existing mode when rewritten.
+ - Tangled files only get rewritten when their contents change, so `make`
+   timestamps stay meaningful. Trailing whitespace that a block has is kept;
+   Lilac only trims the spaces and tabs left at the end of a line by a Noweb
+   prefix (as on an empty line) or by a `(ref:...)` line label that tangling
+   removes.
+diff --git a/claude/skills/lilac-literate-programming/SKILL.md b/claude/skills/lilac-literate-programming/SKILL.md
+index 1165e2ac..2f72991a 100644
+--- a/claude/skills/lilac-literate-programming/SKILL.md
++++ b/claude/skills/lilac-literate-programming/SKILL.md
+@@ -15,11 +15,11 @@ description: >-
+ 
+ In a Lilac project the `.org` files are the source of truth. Source files like
+ `src/Foo.hs` are *tangled* (extracted) output, and the HTML site is *woven*
+ output. Editing generated files is wasted work: the next tangle overwrites them.
+ 
+-Lilac is pre-1.0 (0.2.x at time of writing) and changes. When unsure about
++Lilac is pre-1.0 (0.4.x at time of writing) and changes. When unsure about
+ syntax, read the live docs at https://lilac.funloop.org (each page is itself a
+ Lilac document; `parse.org` covers syntax, `cli.org` the CLI, `user-manual.org`
+ the differences from vanilla Org).
+ 
+ ## First: detect and orient
+@@ -87,13 +87,13 @@ Rules that differ from vanilla Org (this is where agents usually go wrong):
+   click-to-expand (good for figure-generating code that shouldn't dominate the
+   page). To show a literal `<<x>>` in the woven output without expanding it,
+   turn Noweb off for that block (check `parse.org` for the exact header).
+ - A root block with `:shebang` is tangled as an executable file (owner `+x`,
+   the bit Git records), and `lilac tangle` restores that bit on every run.
+-  Lilac releases before this change didn't set it, so with an older `lilac`,
+-  run `chmod +x` on a new script after the first tangle and commit that mode.
+-  Other tangled files keep their existing mode when rewritten.
++  Releases before 0.4.0.0 don't set it, so with one of those, run `chmod +x`
++  on a new script after the first tangle and commit that mode. Other tangled
++  files keep their existing mode when rewritten.
+ - Tangled files only get rewritten when their contents change, so `make`
+   timestamps stay meaningful. Trailing whitespace that a block has is kept;
+   Lilac only trims the spaces and tabs left at the end of a line by a Noweb
+   prefix (as on an empty line) or by a `(ref:...)` line label that tangling
+   removes.
+
+base-commit: 137afa90b1cdca338e2b952951b828488eaf6758
+-- 
+2.56.1
+

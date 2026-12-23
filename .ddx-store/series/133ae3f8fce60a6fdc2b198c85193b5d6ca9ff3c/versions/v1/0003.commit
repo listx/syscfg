@@ -1,0 +1,19 @@
+tree 049e6dde3f3f3d6e1b343d436b49039e2f3ff1ac
+parent 1857d4ceb3e86bca8a305b61c9cbd64d4361619b
+author Linus Arver <linus@ucla.edu> 1797978885 +1100
+committer Linus Arver <linus@ucla.edu> 1797978928 +1100
+change-id kkzoxmlzoutoxnqyrysuvsqqksylmqwn
+
+claude: list the Org syntax that Lilac 0.4 rejects
+
+The Lilac skill listed four things that Lilac doesn't support. Since
+v0.4.0.0, Lilac parses more strictly: it fails for much more Orgmode
+syntax that it doesn't support, for anything given twice, and for
+heading IDs that aren't UUIDs. It also fails where a paragraph runs
+into the next element without an empty line.
+
+List the cases that an agent is most likely to write, and point to the
+user manual for the rest, instead of copying its whole list.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

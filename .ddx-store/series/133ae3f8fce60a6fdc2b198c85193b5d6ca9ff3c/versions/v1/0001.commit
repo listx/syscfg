@@ -1,0 +1,18 @@
+tree 29e608395faa4628adaaf8af27537b22bc46b0d5
+parent 137afa90b1cdca338e2b952951b828488eaf6758
+author Linus Arver <linus@ucla.edu> 1797978847 +1100
+committer Linus Arver <linus@ucla.edu> 1797978928 +1100
+change-id xytzxtwtwolqmspxyyzmstvztpnmzvqk
+
+claude: name Lilac 0.4 as the version the skill describes
+
+The Lilac skill still said that it was written for 0.2.x, and its note
+about executable scripts only spoke of "releases before this change".
+Now that we use v0.4.0.0, which first set the executable bit for files
+with a ":shebang" header, say 0.4.x, and name 0.4.0.0 in the note.
+
+We keep the note itself, because the skill also serves repos that may
+still use an older release.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

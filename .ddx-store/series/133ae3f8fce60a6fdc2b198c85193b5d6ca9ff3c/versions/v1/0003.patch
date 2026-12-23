@@ -1,0 +1,84 @@
+From ff73abbc28e55448c371618be979a123fd8b7eb0 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Wed, 23 Dec 2026 09:34:45 +1100
+Subject: [PATCH] claude: list the Org syntax that Lilac 0.4 rejects
+
+The Lilac skill listed four things that Lilac doesn't support. Since
+v0.4.0.0, Lilac parses more strictly: it fails for much more Orgmode
+syntax that it doesn't support, for anything given twice, and for
+heading IDs that aren't UUIDs. It also fails where a paragraph runs
+into the next element without an empty line.
+
+List the cases that an agent is most likely to write, and point to the
+user manual for the rest, instead of copying its whole list.
+
+Co-Authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                                    | 15 +++++++++++++--
+ claude/skills/lilac-literate-programming/SKILL.md | 15 +++++++++++++--
+ 2 files changed, 26 insertions(+), 4 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 8359f7c9..e733293b 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -589,12 +589,23 @@ Other syntax constraints:
+ - In new Org prose, mark up code, paths, and commands with code emphasis
+   (`~foo~`), not verbatim (`=foo=`), even where the surrounding text uses
+   verbatim. Use verbatim only when asked. Don't rewrite existing verbatim markup
+   in text you aren't otherwise changing. To use a tilde inside code emphasis,
+   escape it with a backslash, as paths often need: `~\~/.claude~`.
+-- Not supported: `#+include`, radio links, TeX export, `+strike-through+`. Don't
+-  use them.
++- Lilac fails to compile much of the Orgmode syntax that it doesn't support,
++  instead of dropping it. Don't use `#+include`, `#+setupfile`, macros
++  (`{{{x}}}`, `#+macro:`), `#+link:`, `#+html_head:` (use `htmlHead` in
++  `Lilac.toml`), `#+toc:`, inline source blocks (`src_sh{...}`), `#+call:` or
++  `#+results:`, old keyword spellings such as `#+headers:`, or LaTeX
++  environments other than `\begin{equation}`. Radio links, TeX export, and
++  `+strike-through+` aren't supported either. The user manual lists the rest.
++- Lilac also fails for anything given twice in a document, such as a
++  `#+title:`, an `:ID:`, a block name, a footnote, or a key of a properties
++  drawer. Every heading `:ID:` must be a UUID.
++- Keep the keywords of a block (`#+name:`, `#+header:`) right above it, with
++  no empty line or comment line between them, and leave an empty line between
++  a paragraph and the block, table, list, or keyword line after it.
+ - Files may set `lilac_maxHeadingLevel` / `lilac_maxListLevel` limits; respect
+   whatever the file declares. To allow deeper headings than the default, put
+   `#+lilac_maxHeadingLevel: 5` (with the level you need) just below the
+   document's title.
+ 
+diff --git a/claude/skills/lilac-literate-programming/SKILL.md b/claude/skills/lilac-literate-programming/SKILL.md
+index c34885b8..53f4fa3d 100644
+--- a/claude/skills/lilac-literate-programming/SKILL.md
++++ b/claude/skills/lilac-literate-programming/SKILL.md
+@@ -126,12 +126,23 @@ Other syntax constraints:
+ - In new Org prose, mark up code, paths, and commands with code emphasis
+   (`~foo~`), not verbatim (`=foo=`), even where the surrounding text uses
+   verbatim. Use verbatim only when asked. Don't rewrite existing verbatim markup
+   in text you aren't otherwise changing. To use a tilde inside code emphasis,
+   escape it with a backslash, as paths often need: `~\~/.claude~`.
+-- Not supported: `#+include`, radio links, TeX export, `+strike-through+`. Don't
+-  use them.
++- Lilac fails to compile much of the Orgmode syntax that it doesn't support,
++  instead of dropping it. Don't use `#+include`, `#+setupfile`, macros
++  (`{{{x}}}`, `#+macro:`), `#+link:`, `#+html_head:` (use `htmlHead` in
++  `Lilac.toml`), `#+toc:`, inline source blocks (`src_sh{...}`), `#+call:` or
++  `#+results:`, old keyword spellings such as `#+headers:`, or LaTeX
++  environments other than `\begin{equation}`. Radio links, TeX export, and
++  `+strike-through+` aren't supported either. The user manual lists the rest.
++- Lilac also fails for anything given twice in a document, such as a
++  `#+title:`, an `:ID:`, a block name, a footnote, or a key of a properties
++  drawer. Every heading `:ID:` must be a UUID.
++- Keep the keywords of a block (`#+name:`, `#+header:`) right above it, with
++  no empty line or comment line between them, and leave an empty line between
++  a paragraph and the block, table, list, or keyword line after it.
+ - Files may set `lilac_maxHeadingLevel` / `lilac_maxListLevel` limits; respect
+   whatever the file declares. To allow deeper headings than the default, put
+   `#+lilac_maxHeadingLevel: 5` (with the level you need) just below the
+   document's title.
+ 
+-- 
+2.56.1
+
