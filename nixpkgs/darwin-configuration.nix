@@ -13,13 +13,9 @@ in {
     babashka
     binutils
     bmon
-    bottom
     cachix
-    dhall
-    dhall-json
     difftastic
     dos2unix
-    editorconfig-core-c
     ((emacsPackagesFor emacs).emacsWithPackages (epkgs: [ epkgs.jinx ]))
     fd
     fzf
@@ -30,20 +26,16 @@ in {
     htop
     hunspellDicts.en_AU
     hunspellDicts.en_US
-    jjui
     jless
     jq
     jujutsu
-    lsof
     melby-release.melby-client
     melby-release.melby-daemon
-    meld
     ncdu
     neovim
     niv
     nix-diff
     parallel
-    pciutils # lspci
     protobuf
     python3
     ripgrep
