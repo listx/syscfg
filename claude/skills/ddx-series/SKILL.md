@@ -37,7 +37,7 @@ of the installed ddx and write data that the installed one can't read.
 Pass a cover letter with `--cover-letter <file>` when the version has more than
 one commit. For a single commit, leave it out, because the commit message
 already says everything a letter would, unless the commit affects living docs
-(see item 5 under "The first version").
+or comes near an invariant (see item 5 under "The first version").
 
 The cover letter is the message for the version as a whole, and reviewers give
 it a verdict like any commit message. A reviewer reads it first, to learn why
@@ -82,14 +82,25 @@ Cover these in order, skipping any that don't apply:
        Living docs:
          architecture: sync now depends on cache ([patch 3])
          glossary: new term "fetch window" ([patch 2])
+         invariants: "Never lose review data" still holds, because the new
+           push also retries when the remote moved ([patch 3])
 
-   Write `Living docs: none affected` when there are none, so that a refresh
-   can tell that you checked. Leave the docs to the next refresh, which
+   The `invariants` lines differ from the rest, because they also cover
+   promises that the series keeps. Give one to each invariant that the
+   series comes near, meaning that a mistake in the series could break it,
+   even in code that the invariant doesn't link to. Say why it still holds,
+   in terms that a reviewer can check, or name the commit that changes it
+   with the user's agreement.
+
+   Write `Living docs: none affected` when no claim is affected and the
+   series comes near no invariant, so that a refresh and a reviewer can tell
+   that you checked. Leave the docs to the next refresh, which
    starts from this list after the merge, except for a minimal edit that
    the series can't do without (see "Rules for both" in the
    `fresh-living-docs` skill). List such an edit here too. Keep the list
    current in later versions. A series of one commit that affects a living
-   doc still needs a cover letter, for this list.
+   doc, or comes near an invariant, still needs a cover letter, for this
+   list.
 6) In a repo with release notes, if the series changes something users
    would notice, a draft of its entry, just before the commit list:
 

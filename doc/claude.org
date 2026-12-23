@@ -119,9 +119,21 @@ them live here. A doc describes the code at its ~Freshness~ commit, not as it
 is now, so Claude treats a claim about code that has changed since as unchecked.
 The skill's [[check-docs.bb][check script]] lists those changes. The docs belong to the refresh, so
 Claude leaves them alone during other work, apart from the minimal edits that
-the skill allows. Claude also checks its own changes against the invariants
-that they touch, and does the same when it reviews someone else's change, since
-an invariant is a list of things a reviewer should look for.
+the skill allows.
+
+The invariants need the strictest rule, because breaking one hurts the people
+who use the project, and often no test fails. Claude reads them while it plans,
+since by the time it commits, a design that breaks one is already written. It
+also compares the change with every promise, and not only with those that link
+to the changed code. An invariant links to the code that keeps it, but new code
+can break it too. For example, a new command that pushes to a remote can lose
+data without touching the push that the invariant links to.
+
+A change that goes against an invariant is usually a bad idea, but sometimes
+the invariant is what should change. Claude can't tell which, because it
+depends on what we've promised and to whom. So it stops and asks us, instead of
+quietly working around the invariant or editing it to fit. Reviewers look for
+the same conflicts in other people's changes.
 
 Release notes are kept apart from the living docs, though both get updated
 outside series. The living docs describe the code as it is now, for us and for
@@ -225,9 +237,21 @@ of invariants, each starting with a `Freshness: <SHA>` line. In such a repo:
   edit that the change can't do without (see "Rules for both" in the
   `fresh-living-docs` skill). If your change makes a claim in them wrong,
   list it in the series' cover letter instead (see the `ddx-series` skill).
-- Before committing a change to code that an invariant links to, check that
-  the invariant still holds, and run its test if it has one. When reviewing
-  someone else's change, do the same, and report any invariant that it breaks.
+- Read the invariants before you plan any change to how the code behaves.
+  Compare the plan with each promise, not only with those that link to the
+  code you'll change, because new code can break a promise too.
+- If the best change that you can find goes against an invariant, stop and
+  ask the user before writing it. Name the invariant, say how the change
+  goes against it, and give both ways out: a change that keeps the
+  invariant, and what the invariant would have to say instead. Recommend
+  one. Never weaken an invariant, or work around it, on your own. If the
+  user agrees to change it, follow "Rules for both" in the
+  `fresh-living-docs` skill.
+- Before each commit, check again that every invariant the change comes near
+  still holds, and run its tests if it has any. Say so in the series' cover
+  letter (see the `ddx-series` skill).
+- When reviewing someone else's change, compare it with the invariants in
+  the same way, and report any that it breaks.
 
 # Release notes
 
@@ -1372,6 +1396,13 @@ to what it explains instead of only naming it. Reviewers can also comment on
 single lines of a hunk message, so the skill asks for hunk messages precise
 enough to be questioned that way.
 
+The letter also says which invariants the series comes near, and why each one
+still holds. Claude is supposed to check them anyway, but a check that leaves
+no trace looks the same as one that was skipped. A written reason is something
+that we can disagree with in review. These lines go in the letter's list of
+living docs, because the invariants are one of those docs, and the list is
+already sorted by doc.
+
 We act as maintainer and merge the series we approve into ~next~ one at a time.
 A series based on ~main~ can be reviewed and merged in any order, while one
 stacked on another unmerged series has to wait for it. So the skill has Claude
@@ -1486,7 +1517,7 @@ of the installed ddx and write data that the installed one can't read.
 Pass a cover letter with `--cover-letter <file>` when the version has more than
 one commit. For a single commit, leave it out, because the commit message
 already says everything a letter would, unless the commit affects living docs
-(see item 5 under "The first version").
+or comes near an invariant (see item 5 under "The first version").
 
 The cover letter is the message for the version as a whole, and reviewers give
 it a verdict like any commit message. A reviewer reads it first, to learn why
@@ -1531,14 +1562,25 @@ Cover these in order, skipping any that don't apply:
        Living docs:
          architecture: sync now depends on cache ([patch 3])
          glossary: new term "fetch window" ([patch 2])
+         invariants: "Never lose review data" still holds, because the new
+           push also retries when the remote moved ([patch 3])
 
-   Write `Living docs: none affected` when there are none, so that a refresh
-   can tell that you checked. Leave the docs to the next refresh, which
+   The `invariants` lines differ from the rest, because they also cover
+   promises that the series keeps. Give one to each invariant that the
+   series comes near, meaning that a mistake in the series could break it,
+   even in code that the invariant doesn't link to. Say why it still holds,
+   in terms that a reviewer can check, or name the commit that changes it
+   with the user's agreement.
+
+   Write `Living docs: none affected` when no claim is affected and the
+   series comes near no invariant, so that a refresh and a reviewer can tell
+   that you checked. Leave the docs to the next refresh, which
    starts from this list after the merge, except for a minimal edit that
    the series can't do without (see "Rules for both" in the
    `fresh-living-docs` skill). List such an edit here too. Keep the list
    current in later versions. A series of one commit that affects a living
-   doc still needs a cover letter, for this list.
+   doc, or comes near an invariant, still needs a cover letter, for this
+   list.
 6) In a repo with release notes, if the series changes something users
    would notice, a draft of its entry, just before the commit list:
 
@@ -2767,6 +2809,15 @@ do, so when the code stops upholding one, the code is more likely wrong. A
 refresh that rewrote the invariant to match would hide a bug, so it reports
 the bug to us instead.
 
+Sometimes a change that goes against an invariant is still a good idea, and
+then the invariant has to change. That's our call, because the promise is
+ours, and Claude can't know who relies on it. Once we agree, the series edits
+the invariant itself instead of leaving it to the refresh. Otherwise the code
+would break a promise that the docs still make, and the next refresh would
+report a bug. The edit gets a commit of its own, so that we review the new
+promise apart from the code, and so that its message records why the old one
+went away.
+
 An invariant is also more than a rule with a test. The first ddx invariants
 were mostly rules that a single test pinned down, such as "only a log's
 first create-series counts", and a test already says such a rule better
@@ -2843,12 +2894,17 @@ Rules for both:
   order, so broad doc changes in them would conflict. Don't change the docs
   on an integration branch outside a release candidate either.
 - The one exception is a minimal edit that the series can't do without,
-  such as an invariant that it introduces: one claim, in as few words as
-  possible. Don't reword, reorganize, redraw diagrams, or add ADRs, and
-  don't touch the `Freshness` line. Name code by its identifiers, not
-  permalinks, since the series' commits aren't on the remote yet. List the
-  edit in the cover letter too. When in doubt, list it there and don't
-  edit.
+  such as an invariant that it introduces, or one that the user has agreed
+  to change: one claim, in as few words as possible. Don't reword,
+  reorganize, redraw diagrams, or add ADRs, and don't touch the
+  `Freshness` line. Name code by its identifiers, not permalinks, since
+  the series' commits aren't on the remote yet. List the edit in the cover
+  letter too. When in doubt, list it there and don't edit.
+- Only the user can decide to change or drop an invariant. Once they have,
+  edit it in a commit of its own, before the code that relies on the
+  change. The commit message says what we promised, what we promise
+  instead, why, and who the change affects. A refresh looks for that
+  message to tell a dropped promise from a bug.
 - The user is the maintainer of the docs. They may review the refresh as a
   series, approve it directly, or write it themselves. Ask which, if they
   haven't said.
@@ -3285,7 +3341,8 @@ it with the doc. Show the user each doc before committing it.
    A merge of a ddx series may carry a `Living docs:` list from its cover
    letter, in which the series' author names the claims it affects. Start
    from that list, but still sort the series' commits yourself: the author
-   may have missed one.
+   may have missed one. An `invariants` line may say that a promise still
+   holds. That's nothing to fix, but check its reason in step 4.
 
    Then add to each doc every commit that touched a file it links to,
    whatever the message says, because the claim behind the link may no
@@ -3294,8 +3351,8 @@ it with the doc. Show the user each doc before committing it.
 
        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
 
-   It skips Org `id:` links, so in a literate repo, find the commits that
-   changed each linked block yourself:
+   It skips Org `id:` links, and prints a note that counts them. So in a
+   literate repo, find the commits that changed each linked block yourself:
 
        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
 
@@ -3413,6 +3470,7 @@ into ~\~/.claude~, so both skills can name it as
 <<check-docs:plural>>
 <<check-docs:check-lag>>
 <<check-docs:touched>>
+<<check-docs:id-links>>
 <<check-docs:check-doc>>
 <<check-docs:main>>
 #+end_src
@@ -3619,6 +3677,21 @@ default, and the commits that a merge brings in are in the range anyway.
         [(:line fresh) (str reference " touches " (str/join ", " changed))]))))
 #+end_src
 
+~touched~ only knows the files behind the links that [[check-docs:links][~links~]] finds, which
+leaves out Org ~id:~ links. In a literate repo, those are nearly all the links
+that a doc has. An empty list there looks the same as "nothing changed", when
+it really means that we didn't look. So ~skipped-id-links~ returns a note that
+counts them, and whoever runs the script knows to check those blocks by hand.
+
+#+name: check-docs:id-links
+#+begin_src clojure
+(defn skipped-id-links [fresh lines]
+  (let [n (count (mapcat #(re-seq #"\[\[id:" %) lines))]
+    (when (pos? n)
+      [[(:line fresh 1) (str "--touched skipped " (plural n "Org id: link")
+                             ", so check the linked blocks by hand")]])))
+#+end_src
+
 ~check-doc~ prints each problem in one doc as ~<doc>:<line>: <problem>~, the
 form that compilers use, so that an editor can jump to it, and each note the
 same way, with ~note:~ before it. It returns how many problems it found.
@@ -3638,7 +3711,8 @@ same way, with ~note:~ before it. It returns how many problems it found.
                     [(:line link) (str "link to " (:path link) " " problem)]))
         notes (concat
                (:notes lag)
-               (when touched? (touched target fresh (links lines))))]
+               (when touched? (touched target fresh (links lines)))
+               (when touched? (skipped-id-links fresh lines)))]
     (doseq [[line problem] problems]
       (println (str doc ":" line ": " problem)))
     (doseq [[line note] notes]
@@ -3670,6 +3744,92 @@ script or a hook can act on the result, and with 2 if it was called wrongly.
   (when (and target (not (run "git" "rev-parse" "--verify" "--quiet" (str target "^{commit}"))))
     (usage (str "check-docs.bb: " target " isn't a commit")))
   (System/exit (if (pos? (reduce + (map #(check-doc opts %) docs))) 1 0)))
+#+end_src
+
+*** Showing the invariants to every session
+
+The [[id:d49a474c-567d-4118-92f6-0d3e4db96426][user instructions]] tell Claude to compare its plans with a repo's
+invariants, but Claude first has to notice that the repo has any. A skill
+wouldn't help, because a skill loads only when Claude decides that it applies.
+The dangerous change is the one where nobody suspects that an invariant is at
+stake. So a Claude Code /SessionStart hook/ shows every session the promises
+that its repo makes. Whatever such a hook prints becomes part of Claude's
+context. Claude Code also runs it again after it clears or compacts the
+context, so the promises come back when they would otherwise be lost.
+
+Like the [[ddx-series-check.bb][ddx hook]], its settings live in ~\~/.claude/settings.json~, which this repo
+doesn't manage. The command is ~\~/.claude/hooks/show-invariants.bb~.
+
+#+name: show-invariants.bb
+#+header: :tangle claude/hooks/show-invariants.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(require '[babashka.process :refer [shell]]
+         '[cheshire.core :as json]
+         '[clojure.java.io :as io]
+         '[clojure.string :as str])
+
+<<show-invariants:run>>
+<<show-invariants:docs>>
+<<show-invariants:headings>>
+<<show-invariants:print>>
+#+end_src
+
+The hook reads the session's directory from the ~cwd~ of the JSON object on
+standard input. A session can start in a subdirectory, so we look for the docs
+from the top of the repo. Outside a Git repo, ~root~ is ~nil~, and the hook
+prints nothing.
+
+#+name: show-invariants:run
+#+begin_src clojure
+(def cwd (or (:cwd (json/parse-string (slurp *in*) true)) "."))
+
+(defn run [dir & args]
+  (let [r (apply shell {:dir dir :out :string :err :string :continue true} args)]
+    (when (zero? (:exit r)) (:out r))))
+
+(def root (some-> (run cwd "git" "rev-parse" "--show-toplevel") str/trim not-empty))
+#+end_src
+
+The [[id:2852b384-4dfb-404f-aa03-d1cfccbe354c][fresh-living-docs skill]] names the doc ~invariants~, but lets each repo choose
+its directory, so we search all the files that Git tracks. We only keep a file
+with a real ~Freshness~ line, because that's what makes it a living doc. This
+also leaves out the [[fixture:invariants.md][fixture's invariants]] in this repo, whose ~Freshness~ line holds a
+placeholder.
+
+#+name: show-invariants:docs
+#+begin_src clojure
+(def docs
+  (when root
+    (for [path (some-> (run root "git" "ls-files" "--"
+                            ":(glob)**/invariants.md" ":(glob)**/invariants.org")
+                       str/split-lines)
+          :let [file (io/file root path)]
+          :when (and (not (str/blank? path)) (.exists file))
+          :let [text (slurp file)]
+          :when (re-find #"(?m)^Freshness: [0-9a-f]{40}" text)]
+      {:path path :text text})))
+#+end_src
+
+We print only the headings, not the whole doc. Each invariant has a heading that
+states its promise, so the headings are enough to notice a conflict, and Claude
+can then read the rules under the one that matters. The whole doc is about
+2,000 words in both ddx and Lilac, which is a lot to add to every session,
+including those that never change the code.
+
+#+name: show-invariants:headings
+#+begin_src clojure
+(defn headings [text]
+  (filter #(re-find #"^(\*+|#+) " %) (str/split-lines text)))
+#+end_src
+
+#+name: show-invariants:print
+#+begin_src clojure
+(doseq [{:keys [path text]} docs]
+  (println (str "This repo's invariants, which no change may break without the user's "
+                "agreement, are in " path ". Read it before planning a change to how "
+                "the code behaves. Its headings:\n"))
+  (run! println (headings text)))
 #+end_src
 
 ** Auditing living docs

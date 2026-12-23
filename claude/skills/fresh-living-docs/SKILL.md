@@ -43,12 +43,17 @@ Rules for both:
   order, so broad doc changes in them would conflict. Don't change the docs
   on an integration branch outside a release candidate either.
 - The one exception is a minimal edit that the series can't do without,
-  such as an invariant that it introduces: one claim, in as few words as
-  possible. Don't reword, reorganize, redraw diagrams, or add ADRs, and
-  don't touch the `Freshness` line. Name code by its identifiers, not
-  permalinks, since the series' commits aren't on the remote yet. List the
-  edit in the cover letter too. When in doubt, list it there and don't
-  edit.
+  such as an invariant that it introduces, or one that the user has agreed
+  to change: one claim, in as few words as possible. Don't reword,
+  reorganize, redraw diagrams, or add ADRs, and don't touch the
+  `Freshness` line. Name code by its identifiers, not permalinks, since
+  the series' commits aren't on the remote yet. List the edit in the cover
+  letter too. When in doubt, list it there and don't edit.
+- Only the user can decide to change or drop an invariant. Once they have,
+  edit it in a commit of its own, before the code that relies on the
+  change. The commit message says what we promised, what we promise
+  instead, why, and who the change affects. A refresh looks for that
+  message to tell a dropped promise from a bug.
 - The user is the maintainer of the docs. They may review the refresh as a
   series, approve it directly, or write it themselves. Ask which, if they
   haven't said.
@@ -513,7 +518,8 @@ it with the doc. Show the user each doc before committing it.
    A merge of a ddx series may carry a `Living docs:` list from its cover
    letter, in which the series' author names the claims it affects. Start
    from that list, but still sort the series' commits yourself: the author
-   may have missed one.
+   may have missed one. An `invariants` line may say that a promise still
+   holds. That's nothing to fix, but check its reason in step 4.
 
    Then add to each doc every commit that touched a file it links to,
    whatever the message says, because the claim behind the link may no
@@ -522,8 +528,8 @@ it with the doc. Show the user each doc before committing it.
 
        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
 
-   It skips Org `id:` links, so in a literate repo, find the commits that
-   changed each linked block yourself:
+   It skips Org `id:` links, and prints a note that counts them. So in a
+   literate repo, find the commits that changed each linked block yourself:
 
        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
 
