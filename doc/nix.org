@@ -29,6 +29,7 @@ having to download all of the heavy packages).
   <<nix:shell>>
   <<nix:language-region>>
   <<nix:networking>>
+  <<nix:logs>>
   <<nix:audio>>
   <<nix:fonts>>
 
@@ -141,6 +142,18 @@ services.openvpn.servers = {
     autoStart = false;
   };
 };
+#+end_src
+
+*** Logs
+
+By default, the systemd journal may grow to 10% of its filesystem, up to a
+maximum of 4 GiB. That is far more history than we ever look at, so we cap it at
+500 MiB. Once the journal reaches the cap, journald deletes the oldest entries by
+itself to make room for new ones.
+
+#+name: nix:logs
+#+begin_src nix
+services.journald.settings.Journal.SystemMaxUse = "500M";
 #+end_src
 
 *** Audio

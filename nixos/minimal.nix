@@ -80,6 +80,8 @@
     };
   };
 
+  services.journald.settings.Journal.SystemMaxUse = "500M";
+
   # PipeWire
   # rtkit is optional but recommended
   security.rtkit.enable = true;
