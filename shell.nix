@@ -26,6 +26,10 @@ let
       clippy = {
         enable = true;
         package = rustToolchain;
+        packageOverrides = { #
+          cargo = rustToolchain;
+          clippy = rustToolchain;
+        };
         settings.offline = false; #
       };
     };

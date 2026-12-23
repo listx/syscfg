@@ -320,6 +320,10 @@ let
       clippy = {
         enable = true;
         package = rustToolchain;
+        packageOverrides = { # (ref:clippy-overrides)
+          cargo = rustToolchain;
+          clippy = rustToolchain;
+        };
         settings.offline = false; # (ref:clippy-online)
       };
     };
@@ -379,6 +383,13 @@ We start from the ~minimal~ Rust profile at [[(rust-minimal)]], because the
 documentation, and it takes up more than 600 MB in the Nix store. The ~minimal~
 profile only has ~rustc~, ~cargo~, and the standard library, so we have to list
 the other tools that we want as extensions.
+
+The clippy hook also needs to be told about our toolchain a second time, at
+[[(clippy-overrides)]]. The ~package~ option only decides which ~cargo-clippy~ the
+hook runs. The hook separately adds the ~cargo~ and ~clippy~ from
+~packageOverrides~ to ~enabledPackages~, which we include in the shell. Those
+default to the versions in Nixpkgs, so without the overrides we would get a
+second Rust compiler in the shell.
 
 [[(clippy-online)]] is required to avoid an error about not being able to find some
 packages (i.e., allow clippy to fetch packges over the network).
