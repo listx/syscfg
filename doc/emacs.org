@@ -1758,7 +1758,8 @@ variable.
 
 The colors themselves come from the same Dhall theme as the terminal's.
 [[colors-generator]] prints them as Elisp, and [[colors-generated]] is a copy of
-its output. After changing the theme, run the script and paste its output over
+its output. We rarely need Dhall, so we don't install it, and ~nix-shell~ fetches
+it when the script runs. After changing the theme, run the script and paste its output over
 [[colors-generated]]. We used to let Org Babel do this, with ~#+RESULTS~, but
 Lilac doesn't allow Babel's keywords or block headers.
 
@@ -1766,7 +1767,8 @@ Lilac doesn't allow Babel's keywords or block headers.
 #+begin_src bash
 cd $HOME/syscfg/script/terminal-themes
 echo "; Colors taken from PastelDark.dhall."
-dhall text <<< "./listColorsForEmacs.dhall ./themes/PastelDark.dhall"
+nix-shell -p dhall --run \
+  'dhall text <<< "./listColorsForEmacs.dhall ./themes/PastelDark.dhall"'
 #+end_src
 
 #+name: colors-generated

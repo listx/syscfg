@@ -9,14 +9,9 @@ s()
 		return 1
 	fi
 
-	local user
+	local user="l"
 	local host="${1}"
 	local -a keep_awake
-
-	case "${host}" in
-	w0) user="ingra" ;;
-	*)  user="l" ;;
-	esac
 
 	if (( $+commands[caffeinate] )); then
 		keep_awake=(caffeinate -i)
@@ -24,14 +19,7 @@ s()
 
 	tmux rename-window "ssh->${user}@${host}"
 
-	case "${host}" in
-	w0)
-		"${keep_awake[@]}" ssh -t "${user}@${host}" \"wsl.exe -d NixOS\"
-		;;
-	*)
-		"${keep_awake[@]}" ssh -t "${user}@${host}"
-		;;
-	esac
+	"${keep_awake[@]}" ssh -t "${user}@${host}"
 
 	tmux set -w automatic-rename on
 }

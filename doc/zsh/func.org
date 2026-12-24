@@ -1082,14 +1082,9 @@ s()
 		return 1
 	fi
 
-	local user
+	local user="l"
 	local host="${1}"
 	local -a keep_awake
-
-	case "${host}" in
-	w0) user="ingra" ;;
-	*)  user="l" ;;
-	esac
 
 	if (( $+commands[caffeinate] )); then
 		keep_awake=(caffeinate -i)
@@ -1097,14 +1092,7 @@ s()
 
 	tmux rename-window "ssh->${user}@${host}"
 
-	case "${host}" in
-	w0)
-		"${keep_awake[@]}" ssh -t "${user}@${host}" \"wsl.exe -d NixOS\"
-		;;
-	*)
-		"${keep_awake[@]}" ssh -t "${user}@${host}"
-		;;
-	esac
+	"${keep_awake[@]}" ssh -t "${user}@${host}"
 
 	tmux set -w automatic-rename on
 }
@@ -1126,14 +1114,8 @@ _s() {
 	_arguments \
 		'1: :->host'
 
-	local user
-	case "${words[2]}" in
-	w0) user="ingra" ;;
-	*)  user="l" ;;
-	esac
-
 	case $state in
-		(host) _arguments '1:hosts:(k0 k1 m0 w0 macp)' ;;
+		(host) _arguments '1:hosts:(k0 macp)' ;;
 	esac
 }
 
@@ -1427,28 +1409,6 @@ prompt_kody_setup "$@"
 
 * Miscellaneous
 
-** ~color_cycle~
-
-Change the terminal's color theme, using [[id:205ec9d4-2e2f-46f7-a1aa-c3105e1ba491::change-theme][~script/terminal-themes~]].
-
-#+name: func-color-cycle
-#+header: :tangle zsh/func/color_cycle
-#+begin_src zsh
-#!/usr/bin/env zsh
-
-color_cycle()
-{
-	local root_dir
-	local direction
-	local res
-
-	root_dir="$HOME/syscfg/script/terminal-themes"
-	direction=$1
-
-	source <("${root_dir}/change_theme.sh" "${direction}")
-}
-#+end_src
-
 ** ~susp~
 
 Suspend the system, optionally after sleeping for some time.
@@ -1471,27 +1431,5 @@ susp()
 	else
 		sudo systemctl suspend
 	fi
-}
-#+end_src
-
-** ~apt_cache_search~
-
-A shortcut for sorting and paging ~apt-cache search~ results.
-
-#+name: func-apt-cache-search
-#+header: :tangle zsh/func/apt_cache_search
-#+begin_src zsh
-#!/usr/bin/env zsh
-
-# apt_cache_search() is a shorcut for "apt-cache search PATTERN | sort | less".
-
-apt_cache_search()
-{
-	pattern=$1
-	if [[ -z "$pattern" ]]; then
-		echo "Need pattern argument"
-		return 1
-	fi
-	apt-cache search $pattern | sort | less
 }
 #+end_src

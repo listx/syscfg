@@ -11,7 +11,6 @@ let
         enable = true;
         excludes = [
           "script/aex.sh"
-          "nixos/w0/syschdemd.sh"
           "\\.(zsh|zshrc|zprofile|zshenv)$"
           "zsh/*"
         ];

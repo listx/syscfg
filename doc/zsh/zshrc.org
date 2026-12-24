@@ -309,9 +309,6 @@ alias ftab='f all_text_binary'
 
 # These hostnames depend on either /etc/hosts or ~/.ssh/config.
 alias sk0='s k0'
-alias sk1='s k1'
-alias sm0='s m0'
-alias sw0='s w0'
 alias smacp='s macp'
 
 # GLOBAL, position-independent aliases for detaching a process from the shell
@@ -348,10 +345,6 @@ alias ofo=' reboot & disown; exit'
 alias nl='nix-env --list-generations'
 alias nls='sudo nix-env -p /nix/var/nix/profiles/system --list-generations'
 alias nq='nix-env -qaP'
-
-alias agi="sudo apt-get install"
-alias agr="sudo apt-get remove"
-alias acs="apt_cache_search"
 
 alias cal='gcal --starting-day=1 --with-week-number --iso-week-number=yes .'
 
@@ -446,13 +439,7 @@ zstyle ':completion:__l_complete_dir_alias:*' force-list always
 autoload -Uz add-zsh-hook
 prompt_kody_setup
 
-# Set theme name. This should match the colors used by Alacritty on startup. We
-# need to set the theme name because otherwise when we invoke 'c' and 'C'
-# (aliases for color_cycle()), we don't cycle through properly on the first
-# invocation.
-export TERM_COLOR_THEME=PastelDark.dhall
-export L_TMUX_STATUS_BG="#000000"
-export L_TMUX_STATUS_FG="#ffffff"
+# Colors for the tmux status bar.
 export L_TMUX_COLOR_TEXT="#000000"
 export L_TMUX_COLOR_CURSOR="#ffffff"
 

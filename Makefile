@@ -84,40 +84,14 @@ niri:
 nix:
 	ln -fns ${C}/nix ${H}/.config/nix
 nixos:
-ifeq ('${T}','w0')
-	ln -fs ${C}/nixos/${T}/configuration.nix /etc/nixos
-	ln -fs ${C}/nixos/${T}/syschdemd.nix /etc/nixos
-	ln -fs ${C}/nixos/${T}/syschdemd.sh /etc/nixos
-	ln -fs ${C}/nixos/${T}/wsl.conf /etc/nixos
-	ln -fs ${C}/nixos/${T}/hosts /etc
-	cp -f ${C}/nixos/${T}/resolv.conf /etc
-else
 	ln -fs ${C}/nixos/${T}/configuration.nix /etc/nixos
 	ln -fs ${C}/nixos/${T}/hardware-configuration.nix /etc/nixos
-endif
 nixpkgs:
 	ln -fns ${C}/nixpkgs ${H}/.nixpkgs
 notmuch:
 	ln -fs ${C}/notmuch/notmuch-config ${H}/.notmuch-config
 nvim:
 	ln -fns ${C}/nvim ${H}/.config/nvim
-pulse:
-	rm -rf ${H}/.config/pulse
-	rm -rf ${H}/.pulse
-	mkdir -p ${H}/.config/pulse
-	mkdir ${H}/.pulse
-ifeq ('${T}','k0')
-	cp ${C}/pulse/daemon.conf.k0 ${H}/.config/pulse/daemon.conf
-	cp ${C}/pulse/default.pa.k0 ${H}/.pulse/default.pa
-else
-	cp ${C}/pulse/default.pa ${H}/.pulse/default.pa
-endif
-qutebrowser:
-ifeq ('${P}','Darwin')
-	ln -fns ${C}/qutebrowser ${H}/.qutebrowser
-else
-	ln -fns ${C}/qutebrowser ${H}/.config
-endif
 rtorrent:
 	ln -fs ${C}/rtorrent/cfg ${H}/.rtorrent.rc
 
@@ -126,9 +100,6 @@ ifeq ($(wildcard ~/.ssh/.),)
 	ln -fns ${C}/ssh ${H}/.ssh
 endif
 	ln -fs ${C}/ssh/config.home.conf ${H}/.ssh/config
-
-terminfo:
-	tic -x -o ~/.terminfo ${C}/terminfo/xterm-24bit.terminfo
 tig:
 	ln -fs ${C}/tig/.tigrc ${H}
 tmux:
@@ -178,11 +149,8 @@ zsh:
 	nixpkgs \
 	notmuch \
 	nvim \
-	pulse \
-	qutebrowser \
 	rtorrent \
 	ssh \
-	terminfo \
 	tig \
 	tmux \
 	uim \

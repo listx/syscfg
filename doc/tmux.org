@@ -708,9 +708,9 @@ bind-key -T passthrough  C-M-b      {
 
 Programs in a pane talk to tmux, not to the terminal, so set ~TERM~ for newly
 spawned shells to ~tmux-256color~, which comes with ncurses. ([[id:4ef05c5a-117f-4b9c-8bee-dc1eaae8efc7::zshenv][~.zshenv~]]
-leaves it alone except on ~w0~.) We used to set it to ~wezterm~ instead, which
-claimed WezTerm even when tmux ran in Ghostty and needed WezTerm's terminfo
-installed on every host.
+leaves it alone.) We used to set it to ~wezterm~ instead, which claimed WezTerm
+even when tmux ran in Ghostty and needed WezTerm's terminfo installed on every
+host.
 
 ~tmux-256color~ doesn't advertise 24-bit color, though. Programs that check
 ~COLORTERM~, which [[id:4ef05c5a-117f-4b9c-8bee-dc1eaae8efc7::zshenv][~.zshenv~]] sets to ~truecolor~, use it anyway, and tmux passes

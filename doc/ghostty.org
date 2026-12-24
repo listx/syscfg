@@ -106,10 +106,7 @@ gtk-titlebar = false
 
 ** Colors
 
-Use our [[id:205ec9d4-2e2f-46f7-a1aa-c3105e1ba491::theme-pasteldark][PastelDark]] theme, the same colors as in WezTerm. The theme has to be
-in the config, not just applied by the shell, because Zsh assumes that the
-terminal starts out with PastelDark (it sets ~TERM_COLOR_THEME~ to it without
-sending any colors), so that [[id:fd0afd0c-d608-4ad5-83ff-6a080a62bc66::func-color-cycle][~color_cycle~]] knows where to start.
+Use our [[id:205ec9d4-2e2f-46f7-a1aa-c3105e1ba491::theme-pasteldark][PastelDark]] theme, the same colors as in WezTerm.
 
 As in WezTerm, bright black (palette entry 8) is ~#99999f~ instead of the
 theme's ~#343c48~. The theme's value is the background color, so programs that
@@ -369,3 +366,14 @@ but tmux can't see Super, so send it ~\e[9001\~~, which tmux binds through its
 #+begin_src conf
 keybind = super+shift+y=text:\x1b[9001~
 #+end_src
+
+* ~TERM~ on other hosts
+
+Ghostty sets ~TERM~ to ~xterm-ghostty~. If we use ~ssh~ straight from Ghostty,
+outside tmux, the remote host gets that name too, and it may not have the
+terminfo entry for it. We haven't had this problem so far. If it comes up,
+Ghostty's ~ssh-terminfo~ and ~ssh-env~ shell integration features can fix it.
+
+Inside tmux, ~TERM~ is ~tmux-256color~ instead. The Mac is the likeliest host to
+have trouble with that one, because the terminfo that comes with macOS might lack
+it.
