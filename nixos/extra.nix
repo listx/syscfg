@@ -111,8 +111,6 @@ in
     docker
   ];
 
-  nixpkgs.overlays = [ (import ./overlay.nix) ];
-
   programs.direnv = {
     enable = true;
     package = pkgs.direnv;
