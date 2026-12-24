@@ -1473,25 +1473,3 @@ susp()
 	fi
 }
 #+end_src
-
-** ~apt_cache_search~
-
-A shortcut for sorting and paging ~apt-cache search~ results.
-
-#+name: func-apt-cache-search
-#+header: :tangle zsh/func/apt_cache_search
-#+begin_src zsh
-#!/usr/bin/env zsh
-
-# apt_cache_search() is a shorcut for "apt-cache search PATTERN | sort | less".
-
-apt_cache_search()
-{
-	pattern=$1
-	if [[ -z "$pattern" ]]; then
-		echo "Need pattern argument"
-		return 1
-	fi
-	apt-cache search $pattern | sort | less
-}
-#+end_src

@@ -349,10 +349,6 @@ alias nl='nix-env --list-generations'
 alias nls='sudo nix-env -p /nix/var/nix/profiles/system --list-generations'
 alias nq='nix-env -qaP'
 
-alias agi="sudo apt-get install"
-alias agr="sudo apt-get remove"
-alias acs="apt_cache_search"
-
 alias cal='gcal --starting-day=1 --with-week-number --iso-week-number=yes .'
 
 # Use python3 by default (python2 is EOL as of 2020)
