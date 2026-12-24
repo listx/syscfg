@@ -190,8 +190,6 @@ karabiner:
 	ln -fns ${C}/karabiner/karabiner.json ${H}/.config/karabiner
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-lesskey>>
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-melby>>
-mpd:
-	ln -fns ${C}/mpd ${H}/.config/mpd
 <<id:fc99f714-9086-48fe-826b-24a27e996713::Makefile-mpv>>
 <<id:37c5992b-68a4-4f5d-9ca8-9297913e52e2::Makefile-niri>>
 <<id:82cbef73-61b9-43e7-9df6-7b2771000733::Makefile-nix>>
@@ -246,7 +244,6 @@ zathura:
 	karabiner \
 	lesskey \
 	melby \
-	mpd \
 	mpv \
 	niri \
 	nix \
@@ -802,9 +799,11 @@ Some files should stay excluded, because prose around them adds little:
 
   - data: the ~openvpn~ files and ~qutebrowser/blocked-hosts~.
 
-** TODO mpd: fix the streaming port in the ~mpd.conf~ comment
+** DONE mpd: fix the streaming port in the ~mpd.conf~ comment
 
 The comment says to connect to port 8030, but the config uses port 8010.
+
+We stopped using mpd, so we deleted the config instead.
 
 ** TODO nixos: check the reference to ~openvpn/us.ovpn~
 

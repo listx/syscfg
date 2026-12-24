@@ -98,8 +98,6 @@ in
     # Audio/Video
     mpv
     flac
-    mpc
-    mpd
     rsgain
     pavucontrol
     pulseaudio

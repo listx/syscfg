@@ -64,8 +64,7 @@ melby:
 		for f in $${melby_location%/bin/melbyd}/share/melby/sample/*; do \
 			[ "$${f##*/}" = melby.lua ] || cp -f "$$f" ${H}/.melby; \
 		done
-mpd:
-	ln -fns ${C}/mpd ${H}/.config/mpd
+
 mpv:
 	ln -fns ${C}/mpv ${H}/.config/mpv
 ifeq ('${T}','k0')
@@ -172,7 +171,6 @@ zsh:
 	karabiner \
 	lesskey \
 	melby \
-	mpd \
 	mpv \
 	niri \
 	nix \
