@@ -28,9 +28,9 @@ vim.org
 zsh
 #+end_src
 
-This repo uses [[https://lilac.funloop.org/][Lilac]] to extract the code/configuration from Org files. Not all
-parts have been migrated over to use Lilac yet, and until that's done there will
-be many incomplete sections in the docs.
+This repo uses [[https://lilac.funloop.org/][Lilac]] to extract the code/configuration from Org files. Almost
+everything comes from an Org file, but many sections only have a sentence or two
+of prose so far. We explain a file properly when we next work on it.
 
 Warning: I will force-push to this repo rather frequently. Sorry!
 
@@ -93,8 +93,9 @@ nonTangledPathspecs = [ # (ref:nonTangledPathspecs)
 <<custom-html-head>>
 #+end_src
 
-Currently we exclude most paths in [[(nonTangledPathspecs)]], because we haven't
-migrated existing code to literate style yet.
+The paths in [[(nonTangledPathspecs)]] don't come from an Org file, because prose
+around them would add little. Most of them are Git submodules, files that a
+program writes for us, or plain data.
 
 ** Literate Makefile
 
@@ -732,7 +733,7 @@ max_line_length = 72
 #+end_src
 
 * Plan
-** TODO add CI (publish step)
+** DONE add CI (publish step)
 ** TODO pre-commit: add spellchecker (cspell) to linter
 ** DONE spelling: replace aspell with enchant and jinx
 
