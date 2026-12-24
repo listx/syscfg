@@ -1,2 +1,0 @@
-# Load in distro defaults.
-.include /etc/pulse/default.pa

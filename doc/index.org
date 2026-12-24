@@ -212,7 +212,6 @@ notmuch:
 	ln -fs ${C}/notmuch/notmuch-config ${H}/.notmuch-config
 nvim:
 	ln -fns ${C}/nvim ${H}/.config/nvim
-<<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-pulse>>
 qutebrowser:
 ifeq ('${P}','Darwin')
 	ln -fns ${C}/qutebrowser ${H}/.qutebrowser
@@ -252,7 +251,6 @@ zathura:
 	nixpkgs \
 	notmuch \
 	nvim \
-	pulse \
 	qutebrowser \
 	rtorrent \
 	ssh \

@@ -101,17 +101,6 @@ notmuch:
 	ln -fs ${C}/notmuch/notmuch-config ${H}/.notmuch-config
 nvim:
 	ln -fns ${C}/nvim ${H}/.config/nvim
-pulse:
-	rm -rf ${H}/.config/pulse
-	rm -rf ${H}/.pulse
-	mkdir -p ${H}/.config/pulse
-	mkdir ${H}/.pulse
-ifeq ('${T}','k0')
-	cp ${C}/pulse/daemon.conf.k0 ${H}/.config/pulse/daemon.conf
-	cp ${C}/pulse/default.pa.k0 ${H}/.pulse/default.pa
-else
-	cp ${C}/pulse/default.pa ${H}/.pulse/default.pa
-endif
 qutebrowser:
 ifeq ('${P}','Darwin')
 	ln -fns ${C}/qutebrowser ${H}/.qutebrowser
@@ -178,7 +167,6 @@ zsh:
 	nixpkgs \
 	notmuch \
 	nvim \
-	pulse \
 	qutebrowser \
 	rtorrent \
 	ssh \
