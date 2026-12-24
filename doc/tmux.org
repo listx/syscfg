@@ -201,8 +201,18 @@ bind-key -T root         C-M-h      previous-window
 bind-key -T root         C-M-l      next-window
 #+end_src
 
-Give the current window a [[f:label-window-name][label]], or change or remove its label. The prompt
-starts out with the current label, and an empty answer clears it. The command
+Give the current window a label, or change or remove its label. A label goes in
+front of the [[id:4c6d084d-fd8a-40fc-8022-19b7ea6a13cb][name that we work out]] for the window, as in ~[notes] t (\~s)~. It's
+for telling apart windows that would otherwise look the same, like two shells in
+one directory. It's in brackets, and that is why the names put the project in
+parentheses, so that the two parts don't look alike.
+
+We keep the label in an option on the window, and not in the window's name,
+because automatic renaming replaces the name. Renaming the window ourselves would
+stop that, and then the name would stop following the active pane. The option
+lasts as long as the window does, no matter which panes come and go in it.
+
+The prompt starts out with the current label, and an empty answer clears it. The command
 is in braces, so tmux parses it once when it reads this file, and then puts the
 answer in place of ~%%~ without parsing it again. So a label like
 ~don't "touch" $HOME~ is kept just as we typed it. (In a quoted command, tmux
@@ -774,7 +784,7 @@ set -g status-left "#(~/syscfg/script/tmux_get_status.sh \
     '#{session_name}'\
     '#{pane_mode}'\
     '#{client_key_table}')"
-set -g status-right ""
+set -g status-right "#(~/syscfg/script/tmux/name_windows.bb)" # (ref:run-name-windows)
 
 # (ref:appearance-status-bar-bg-color)
 set -gF status-style "bg=#{L_TMUX_COLOR_TEXT} fg=#{L_TMUX_COLOR_CURSOR} none"
@@ -802,6 +812,7 @@ Set the color for the name of the session (=#{session_name}= tmux variable)
 <<appearance-windows-naming-interval>>
 <<appearance-windows-separator>>
 <<appearance-windows-automatic-naming>>
+<<appearance-windows-parts>>
 <<appearance-windows-automatic-active-inactive>>
 #+end_src
 
@@ -816,8 +827,9 @@ to do refer to windows programmatically from a script).
 set -g renumber-windows on
 #+end_src
 
-Rename windows every second (both active and inactive) so that we get accurate
-window names depending on what the active pane in each window is doing.
+Redraw the status bar every second. Each redraw also runs the script that
+[[id:4c6d084d-fd8a-40fc-8022-19b7ea6a13cb][names our windows]] (both active and inactive), so that the names follow what the
+active pane in each window is doing.
 
 #+name: appearance-windows-naming-interval
 #+begin_src conf
@@ -837,73 +849,66 @@ set -g window-status-separator " "
 :ID:       4c6d084d-fd8a-40fc-8022-19b7ea6a13cb
 :END:
 
-Set window name contents by automatically renaming them. We use
-[[get_window_format.bb]] for this, but basically if the current command is zsh (our
-usual shell), then use the current path as the name. Emacs and Claude Code get
-the project they're working on, and any other command is shown by name.
+We name windows by what's in them. If the current command is zsh (our usual
+shell), then we use the current path as the name. Emacs and Claude Code get the
+project they're working on, and any other command is shown by name.
 
-The pane title is the last argument, and it's quoted with tmux's ~q:~ modifier
-instead of single quotes like the others, because programs set it to whatever
-they like. Claude Code puts its task summary there, so a title such as "Fix
-user's bug" would end a single-quoted argument early and break the command.
+tmux can't work this out by itself, so [[name_windows.bb]] does. It finds the name
+and color of every window, and saves them in the ~@name~ and ~@color~ options of
+that window. An option whose name starts with ~@~ is ours, and tmux leaves it
+alone. The status bar then only has to look the options up.
 
-The window's [[f:label-window-name][label]] (the ~@label~ window option) comes just before the
-pane title, and we quote it with ~q:~ too, because we can type anything into
-it. But ~q:~ turns an empty string into no argument at all, and only the last
-argument may go missing, or the script couldn't tell which one did. So we put
-~_~ in front of the label, which keeps the argument there even for a window
-without a label, and the script [[(label-drop-underscore)][drops the ~_~]] again.
+It's important that we run one script for all windows, and not one from the
+format of each window. tmux starts the scripts in a status bar one by one, while
+it's working out what the bar says, and it only allows 100 milliseconds for the
+whole bar (~FORMAT_TIME_LIMIT~ in tmux's ~format.c~). If it runs out of time, it
+draws an empty bar. With one script per window, ten windows on a busy machine
+are enough for that, and then the bar blinks. A script per window has another
+problem. tmux keeps the output of the current window's script apart from that of
+the same window when it isn't current, so a window can go missing from the bar
+when we switch to it, until its script has finished.
 
-See https://stackoverflow.com/a/68043814/437583 for the inspiration.
+We run the script from [[(run-name-windows)][~status-right~]], because tmux runs whatever is in the
+status bar once per [[appearance-windows-naming-interval][~status-interval~]]. The script prints nothing, so it takes up
+no space there.
+
+We give tmux's own name for the window the same text, because that's what
+~choose-tree~ lists. A new window has no ~@name~ until the script has run, so
+until then we show its command, in the default color.
 
 #+name: appearance-windows-automatic-naming
 #+begin_src conf
+set -gw @color green
 set -gw automatic-rename on
-set -g automatic-rename-format \
-    "#(~/syscfg/script/tmux/get_window_format.bb \
-    '#{pane_current_command}'\
-    '#{pane_current_path}'\
-    '#{window_name}'\
-    '#{window_id}'\
-    '#{pane_id}'\
-    '#{window_flags}'\
-    '#{window_panes}'\
-    0\
-    '#{host_short}'\
-    _#{q:@label}\
-    #{q:pane_title})"
+set -gw automatic-rename-format "#{?@name,#{@name},#{pane_current_command}}"
 #+end_src
 
-Colorize window names, for active and inactive windows.
+Before the name we show the window's flags, such as ~*~ for the current window
+and ~-~ for the last one, and then the number of panes besides the active one,
+if there are any. The name itself comes after the window's [[keybindings-window-label][label]], if we've given
+it one. Programs choose their own titles, and a ~#[~ in one would start a style,
+so we escape the text with ~q/h:~.
+
+#+name: appearance-windows-parts
+#+begin_src conf
+set -gw @flags "#{?window_flags,#{window_flags}, }\
+#{?#{==:#{window_panes},1}, ,#{e|-:#{window_panes},1}}"
+set -gw @text "#{?#{!=:#{@label},},[#{q/h:@label}] ,}\
+#{?@name,#{q/h:@name},#{pane_current_command}}"
+#+end_src
+
+Color the active and inactive windows. Note how the colors are inversed when the
+window becomes active. This makes it much easier to visually see which window is
+the current window in the status bar. tmux does this part without the script, so
+the highlight moves as soon as we switch windows.
 
 #+name: appearance-windows-automatic-active-inactive
 #+begin_src conf
-set -gw window-status-current-format \
-    "#(~/syscfg/script/tmux/get_window_format.bb \
-    '#{pane_current_command}'\
-    '#{pane_current_path}'\
-    '#{window_name}'\
-    '#{window_id}'\
-    '#{pane_id}'\
-    '#{window_flags}'\
-    '#{window_panes}'\
-    1\
-    '#{host_short}'\
-    _#{q:@label}\
-    #{q:pane_title})"
-set -gw window-status-format \
-    "#(~/syscfg/script/tmux/get_window_format.bb \
-    '#{pane_current_command}'\
-    '#{pane_current_path}'\
-    '#{window_name}'\
-    '#{window_id}'\
-    '#{pane_id}'\
-    '#{window_flags}'\
-    '#{window_panes}'\
-    0\
-    '#{host_short}'\
-    _#{q:@label}\
-    #{q:pane_title})"
+set -gw window-status-current-format "\
+#[bold bg=#{@color} fg=#343c48]#{E:@flags}\
+#[bold bg=bright#{@color} fg=#343c48] #{E:@text} #[default]"
+set -gw window-status-format "\
+#[bg=black fg=#{@color}]#{E:@flags} #{E:@text} #[default]"
 #+end_src
 
 ** Panes and borders
@@ -1035,34 +1040,75 @@ set -g set-clipboard on
 :ID:       931ff79e-b0cc-4922-b5eb-e77a21ecd782
 :END:
 
-This script is called by [[id:4c6d084d-fd8a-40fc-8022-19b7ea6a13cb][Automatic window renaming]].
+This script is called by [[id:4c6d084d-fd8a-40fc-8022-19b7ea6a13cb][Automatic window renaming]], once a second for each client
+that's attached. It names all of our windows in one go. Each window can have
+more than one pane, and we only care about the current (active) pane and what's
+running in there.
 
-We want to be able to name windows on the status bar a certain way. Each window
-can have more than one pane, and we only care about the current (active) pane
-and what's running in there. So we are getting pane-specific information;
-however for simplicity we just call this the window name here.
-
-#+name: get_window_format.bb
-#+header: :tangle script/tmux/get_window_format.bb
+#+name: name_windows.bb
+#+header: :tangle script/tmux/name_windows.bb
 #+header: :shebang #!/usr/bin/env bb
 #+begin_src clojure
-(ns get-window-format
+(ns name-windows
   (:require [babashka.fs :as fs]
             [babashka.process :refer [shell]]
             [cheshire.core :as json]
             [clojure.string :as str]))
+<<data:window-fields>>
+<<f:parse-window>>
 <<f:get-window-type>>
-<<f:get-tmux-pane-pwd-cached>>
+<<data:window-colors>>
 <<f:claude-session-name>>
 <<f:find-repo-root>>
 <<f:get-modified-window-name>>
-<<f:label-window-name>>
-<<f:get-window-style>>
-<<f:get-window-name-format>>
+<<f:shorten-path>>
+<<f:window-options>>
+<<f:set-option-args>>
 <<f:main>>
 #+end_src
 
-*** Get window name and format
+*** Reading the windows
+
+We ask tmux for everything that we need to know about all windows with a single
+~tmux list-windows~, which prints a line for each window with these fields:
+
+#+name: data:window-fields
+#+begin_src clojure
+(def window-fields
+  [[:window-id "#{window_id}"]
+   [:pane-id "#{pane_id}"]
+   [:command "#{pane_current_command}"]
+   [:path "#{pane_current_path}"]
+   [:manual-name "#{?automatic-rename,,#{window_name}}"]
+   [:host "#{host_short}"]
+   ["@name" "#{@name}"]
+   ["@color" "#{@color}"]
+   ["@long_path" "#{@long_path}"]
+   ["@short_path" "#{@short_path}"]
+   [:title "#{pane_title}"]])
+#+end_src
+
+The ~:manual-name~ is the window's name if we renamed the window ourselves, as
+our [[id:fd0afd0c-d608-4ad5-83ff-6a080a62bc66::func-s][~s~ function]] does with ~ssh->...~, and empty otherwise. Without this check, a
+window would keep its ~ssh->...~ name after the ssh session ends, because the
+name that the script finds also becomes the window's name.
+
+The fields that start with ~@~ are the options that this script has set before.
+We read them back so that we only have to set those that changed.
+
+The fields are separated by tabs. The title comes last, because programs set it
+to whatever they like. We split each line into at most as many parts as there
+are fields, so a stray tab in the title would stay part of the title.
+
+#+name: f:parse-window
+#+begin_src clojure
+(defn parse-window
+  [line]
+  (zipmap (map first window-fields)
+          (str/split line #"\t" (count window-fields))))
+#+end_src
+
+*** Get window name and color
 
 **** Window type
 
@@ -1089,10 +1135,10 @@ project.
 #+name: f:get-window-type
 #+begin_src clojure
 (defn get-window-type
-  [window-name
+  [manual-name
    pane-current-command]
   (cond
-    (or (str/starts-with? window-name "ssh")
+    (or (str/starts-with? manual-name "ssh")
         (= pane-current-command "ssh")) :ssh
     (= pane-current-command "zsh") :zsh
     (= pane-current-command "emacsclient") :emacs
@@ -1116,46 +1162,32 @@ project.
   (is (= :tig (sut/get-window-type "tig" "tig"))))
 #+end_src
 
-**** Shorten PWD
+**** Colors for window types
 
-This shells out to a [[tmux_pane_pwd_cached.sh][shell script]] that does the path shortening.
+Each window type gets its own color, so that we can find a window by what's in
+it at a glance. Claude windows are red, tig windows blue, and Emacs windows
+white. tig shares blue with ssh, but the two are hard to confuse because their
+names look nothing alike (~t (\~s)~ versus ~ssh->...~).
 
-#+name: f:get-tmux-pane-pwd-cached
+The [[appearance-windows-automatic-active-inactive][status bar]] puts ~bright~ in front of the color for part of the active window,
+so these have to be colors that tmux has a bright version of.
+
+#+name: data:window-colors
 #+begin_src clojure
-(defn- get-tmux-pane-pwd-cached
-  [window-id
-   pane-id
-   pane-current-path]
-  (-> (shell {:out :string
-              :err :string}
-             "tmux_pane_pwd_cached.sh"
-             window-id
-             pane-id
-             pane-current-path)
-      :out
-      str/trimr))
-#+end_src
-
-That script remembers the last path of each window in the environment of the tmux
-session. The tests can't run it, because there is no tmux server in CI, and
-because on our own machines they would write fake paths into the session that
-we're using. So we replace [[f:get-tmux-pane-pwd-cached]] with a function that
-returns the path unchanged.
-
-#+name: t:mock-pane-pwd
-#+begin_src clojure
-(use-fixtures :each
-  (fn [run-test]
-    (with-redefs [sut/get-tmux-pane-pwd-cached (fn [_ _ path] path)]
-      (run-test))))
+(def window-colors
+  {:ssh "blue"
+   :zsh "yellow"
+   :emacs "white"
+   :claude "red"
+   :tig "blue"
+   :other-command "green"})
 #+end_src
 
 **** Get (modified) window name
 
 This is the final name of the window and is what will be most of what's
 displayed in the tmux status bar, other than some extra decorations around it.
-
-The default =window-name= in tmux is the name of the current command.
+By default it's the name of the current command.
 
 Emacs and Claude windows are named like ~e (syscfg:emacs.org)~ and
 ~c (syscfg-d1)~, where the letter says which program it is and the parentheses
@@ -1182,32 +1214,21 @@ say what it's working on.
 #+name: f:get-modified-window-name
 #+begin_src clojure
 (defn get-modified-window-name
-  [window-type
-   window-name
-   window-id
-   pane-id
-   pane-current-command
-   pane-current-path
-   host-short
-   pane-title]
-  (let [pwd #(get-tmux-pane-pwd-cached window-id pane-id pane-current-path)]
-    (case window-type
-      :ssh (if (str/starts-with? window-name "ssh") window-name "ssh")
-      :zsh (pwd)
-      :emacs (format "e (%s)" (if (or (str/blank? pane-title)
-                                      (= host-short pane-title))
-                                (pwd)
-                                pane-title))
-      :claude (format "c (%s)" (or (claude-session-name
-                                    (read-claude-sessions)
-                                    pane-id)
-                                   (pwd)))
-      :tig (format "t (%s)" (get-tmux-pane-pwd-cached
-                             window-id
-                             pane-id
-                             (or (find-repo-root pane-current-path)
-                                 pane-current-path)))
-      pane-current-command)))
+  "Name WINDOW of type WINDOW-TYPE, whose path is shown as SHORT-PATH."
+  [{:keys [manual-name command pane-id host title]}
+   window-type
+   short-path
+   claude-sessions]
+  (case window-type
+    :ssh (if (str/starts-with? manual-name "ssh") manual-name "ssh")
+    :zsh short-path
+    :emacs (format "e (%s)" (if (or (str/blank? title) (= host title))
+                              short-path
+                              title))
+    :claude (format "c (%s)" (or (claude-session-name claude-sessions pane-id)
+                                 short-path))
+    :tig (format "t (%s)" short-path)
+    command))
 #+end_src
 
 ***** Test
@@ -1215,12 +1236,23 @@ say what it's working on.
 #+name: t:get-modified-window-name
 #+begin_src clojure
 (deftest get-modified-window-name
-  (is (= "ssh" (sut/get-modified-window-name :ssh "ssh" "@1" "%2" "some-command" "/path/foo/bar" "k0" "k0")))
-  (is (= "ssh->remote" (sut/get-modified-window-name :ssh "ssh->remote" "@1" "%2" "some-command" "/path/foo/bar" "k0" "k0")))
-  (is (= "/path/foo/bar" (sut/get-modified-window-name :zsh "ssh" "@1" "%2" "some-command" "/path/foo/bar" "k0" "k0")))
-  (is (= "e (syscfg:emacs.org)" (sut/get-modified-window-name :emacs "emacsclient" "@1" "%2" "emacsclient" "/path/foo/bar" "k0" "syscfg:emacs.org")))
-  (is (= "e (/path/foo/bar)" (sut/get-modified-window-name :emacs "emacsclient" "@1" "%2" "emacsclient" "/path/foo/bar" "k0" "k0")))
-  (is (= "some-command" (sut/get-modified-window-name :other-command "" "@1" "%2" "some-command" "/path/foo/bar" "k0" "k0"))))
+  (let [window {:manual-name "" :command "some-command" :pane-id "%2"
+                :host "k0" :title "k0"}
+        sessions [{"name" "ddx-e8" "tmux" "k0-0:@0.%2"}]
+        get-name (fn [overrides window-type sessions]
+                   (sut/get-modified-window-name
+                    (merge window overrides) window-type "~/s" sessions))]
+    (is (= "ssh" (get-name {} :ssh [])))
+    (is (= "ssh->remote" (get-name {:manual-name "ssh->remote"} :ssh [])))
+    (is (= "~/s" (get-name {} :zsh [])))
+    (is (= "e (syscfg:emacs.org)"
+           (get-name {:title "syscfg:emacs.org"} :emacs [])))
+    (is (= "e (~/s)" (get-name {} :emacs [])))
+    (is (= "e (~/s)" (get-name {:title ""} :emacs [])))
+    (is (= "c (ddx-e8)" (get-name {} :claude sessions)))
+    (is (= "c (~/s)" (get-name {} :claude [])))
+    (is (= "t (~/s)" (get-name {} :tig [])))
+    (is (= "some-command" (get-name {} :other-command [])))))
 #+end_src
 
 **** Claude session name
@@ -1302,245 +1334,116 @@ submodule, so we accept either.
         (fs/delete-tree root)))))
 #+end_src
 
-**** Window label
+*** Setting the options
 
-A window can have a label that we choose ourselves, which goes in front of the
-name that the rest of this script works out, as in ~[notes] t (\~s)~. It's for
-telling apart windows that would otherwise look the same, like two shells in
-one directory. We set it with [[keybindings-window-label][~C-M-r~]].
+We shorten a path with [[id:c4dffde2-6b58-43f4-92bb-d9bc5b4931f2::simplify-path][~simplify_path.sh~]].
 
-The label is in the ~@label~ window option (an option whose name starts with
-~@~ is ours, and tmux leaves it alone). We don't keep it in the window name,
-because automatic renaming replaces the name every second. Renaming the window
-ourselves would stop that, and then the name would stop following the active
-pane. An option on the window lasts as long as the window does, no matter which
-panes come and go in it.
-
-The label is in brackets, and that is why the names above put the project in
-parentheses, so that the two parts don't look alike.
-
-#+name: f:label-window-name
+#+name: f:shorten-path
 #+begin_src clojure
-(defn label-window-name
-  [label
-   name]
-  (if (str/blank? label)
-    name
-    (format "[%s] %s" label name)))
+(defn- shorten-path
+  [path]
+  (-> (shell {:out :string}
+             (str (fs/expand-home "~/syscfg/script/simplify_path.sh"))
+             path)
+      :out
+      str/trimr))
 #+end_src
 
-***** Test
+A window's path seldom changes, so it would be a waste to shorten it every
+second. So besides the name and the color, we also save the path and its short
+version on the window, and only shorten the path again when it's different from
+the one that we saved.
 
-#+name: t:label-window-name
+#+name: f:window-options
 #+begin_src clojure
-(deftest label-window-name
-  (is (= "~/s" (sut/label-window-name "" "~/s")))
-  (is (= "~/s" (sut/label-window-name " " "~/s")))
-  (is (= "[notes] t (~/s)" (sut/label-window-name "notes" "t (~/s)"))))
+(defn window-options
+  "Return the options that WINDOW should have."
+  [window shorten claude-sessions]
+  (let [{:keys [manual-name command path]} window
+        window-type (get-window-type manual-name command)
+        long-path (or (when (= :tig window-type) (find-repo-root path))
+                      path)
+        short-path (if (= long-path (window "@long_path"))
+                     (window "@short_path")
+                     (shorten long-path))]
+    {"@name" (get-modified-window-name
+              window window-type short-path claude-sessions)
+     "@color" (window-colors window-type)
+     "@long_path" long-path
+     "@short_path" short-path}))
 #+end_src
 
-**** Colors for window types
+We set all of the options that changed with a single ~tmux~ command, where a
+~;~ argument separates one ~set~ from the next. tmux also takes a ~;~ at the end
+of an argument for a separator, so we have to escape one at the end of a value.
+Most of the time nothing has changed, and then there's nothing to run. This
+matters because tmux redraws the whole screen whenever we set an option.
 
-Each window type gets its own color, so that we can find a window by what's in
-it at a glance. Claude windows are red, tig windows blue, and Emacs windows
-white. tig shares blue with ssh, but the two are hard to confuse because their
-names look nothing alike (~t (\~s)~ versus ~ssh->...~).
-
-Note how the colors are inversed when the window becomes active. This makes it
-much easier to visually see which window is the current window in the status
-bar.
-
-#+name: f:get-window-style
+#+name: f:set-option-args
 #+begin_src clojure
-(defn get-window-style
-  [window-type
-   is-current-window?]
-  (case window-type
-    :ssh
-    (if is-current-window?
-      {:style1 "#[bold bg=blue fg=#343c48]"
-       :style2 "#[bold bg=brightblue fg=#343c48]"}
-      {:style1 "#[bg=black fg=blue]"
-       :style2 "#[bg=black fg=blue]"})
-
-    :zsh
-    (if is-current-window?
-      {:style1 "#[bold bg=yellow fg=#343c48]"
-       :style2 "#[bold bg=brightyellow fg=#343c48]"}
-      {:style1 "#[bg=black fg=yellow]"
-       :style2 "#[bg=black fg=yellow]"})
-
-    :emacs
-    (if is-current-window?
-      {:style1 "#[bold bg=white fg=#343c48]"
-       :style2 "#[bold bg=brightwhite fg=#343c48]"}
-      {:style1 "#[bg=black fg=white]"
-       :style2 "#[bg=black fg=white]"})
-
-    :claude
-    (if is-current-window?
-      {:style1 "#[bold bg=red fg=#343c48]"
-       :style2 "#[bold bg=brightred fg=#343c48]"}
-      {:style1 "#[bg=black fg=red]"
-       :style2 "#[bg=black fg=red]"})
-
-    :tig
-    (if is-current-window?
-      {:style1 "#[bold bg=blue fg=#343c48]"
-       :style2 "#[bold bg=brightblue fg=#343c48]"}
-      {:style1 "#[bg=black fg=blue]"
-       :style2 "#[bg=black fg=blue]"})
-
-    (if is-current-window?
-      {:style1 "#[bold bg=green fg=#343c48]"
-       :style2 "#[bold bg=brightgreen fg=#343c48]"}
-      {:style1 "#[bg=black fg=green]"
-       :style2 "#[bg=black fg=green]"})))
+(defn set-option-args
+  "Return the arguments for tmux that set those OPTIONS that WINDOW lacks."
+  [window options]
+  (mapcat (fn [[option value]]
+            (when (not= value (window option))
+              ["set" "-w" "-t" (:window-id window)
+               option (str/replace value #";$" "\\\\;") ";"]))
+          options))
 #+end_src
 
-**** Bringing it all together
+**** Test
 
-The window name is augmented with additional formatting and colors. The trailing
-=#[default]= at the end is there to reset colors back to the default.
-
-Here's a description of the tmux variables that we send over from [[id:4c6d084d-fd8a-40fc-8022-19b7ea6a13cb][Automatic
-window renaming]]:
-
-  - pane-current-command :: the command that's currently running in the pane
-
-  - pane-current-path :: the current working directory (aka =$PWD= in shell) of
-    the above command
-
-  - window-name :: the name of the window; by default this should match the
-    =pane-current-command= but we'll overwrite it with the output of
-    =get-window-name-format=
-
-  - window-id :: the unique ID of the window (e.g. =@1=)
-
-  - pane-id :: the unique ID of the pane (e.g. =%2=)
-
-  - window-flag :: a decorative string character that tmux uses to denote things
-    like whether the window is the current one (=*=) or if was the
-    previously-active one (=-=)
-
-  - window-panes :: the number of panes a window has (at least 1)
-
-The =is-current-window= is a boolean "1" or "0" we denote ourselves (to save
-=get-window-name-format= the trouble of figuring out what the active window is).
-
-After that come three more:
-
-  - host-short :: the host name, which is what tmux uses as a pane's title
-    until a program sets one
-
-  - label :: the window's [[f:label-window-name][label]] with ~_~ in front of it
-
-  - pane-title :: the title the program in the pane set for its terminal
-
-The pane title is optional because of how it's quoted: ~q:~ turns an empty title
-into nothing at all, not ~''~, so that the script gets one argument fewer.
-
-#+name: f:get-window-name-format
+#+name: t:window-options
 #+begin_src clojure
-(defn get-window-name-format
-  [pane-current-command
-    pane-current-path
-    window-name
-    window-id
-    pane-id
-    window-flags
-    window-panes
-    is-current-window
-    host-short
-    label
-    & [pane-title]]
-  (let [window-flags-str (if (= "" window-flags)
-                           " "
-                           window-flags)
-        window-weight (dec (Integer/parseInt window-panes))
-        window-weight-str (if (pos? window-weight)
-                            (str window-weight)
-                            " ")
-        window-type (get-window-type window-name pane-current-command)
-        current-window? (= "1" is-current-window)
-        {:keys [style1 style2]} (get-window-style window-type current-window?)
-        name (label-window-name (subs label 1) ; (ref:label-drop-underscore)
-                                (get-modified-window-name window-type
-                                                          window-name
-                                                          window-id
-                                                          pane-id
-                                                          pane-current-command
-                                                          pane-current-path
-                                                          host-short
-                                                          pane-title))]
-    (format "%s%s%s%s %s #[default]"
-            style1
-            window-flags-str
-            window-weight-str
-            style2
-            name)))
-#+end_src
-
-***** Test
-
-We don't really test things exhaustively because there are just too many
-combinations. We just test a few key examples.
-
-#+name: t:get-window-name-format
-#+begin_src clojure
-(deftest get-window-name-format
-  (testing "zsh shows path"
-    (is (= "#[bold bg=yellow fg=#343c48]*2#[bold bg=brightyellow fg=#343c48] /path #[default]"
-           (sut/get-window-name-format "zsh" "/path" "zsh" "@1" "%2" "*" "3" "1" "k0" "_" "k0"))))
-  (testing "ssh"
-    (is (= "#[bold bg=blue fg=#343c48]*2#[bold bg=brightblue fg=#343c48] ssh #[default]"
-           (sut/get-window-name-format "ssh" "/path" "ssh" "@1" "%2" "*" "3" "1" "k0" "_" "k0"))))
-  (testing "emacs"
-    (is (= "#[bg=black fg=white]  #[bg=black fg=white] e (syscfg:emacs.org) #[default]"
-           (sut/get-window-name-format "emacsclient" "/path" "emacsclient" "@1" "%2" "" "1" "0" "k0" "_" "syscfg:emacs.org"))))
-  (testing "label"
-    (is (= "#[bold bg=yellow fg=#343c48]*2#[bold bg=brightyellow fg=#343c48] [notes] /path #[default]"
-           (sut/get-window-name-format "zsh" "/path" "zsh" "@1" "%2" "*" "3" "1" "k0" "_notes" "k0"))))
-  (testing "other-command"
-    (is (= "#[bold bg=green fg=#343c48]*2#[bold bg=brightgreen fg=#343c48] some-command #[default]"
-           (sut/get-window-name-format "some-command" "/path" "some-command" "@1" "%2" "*" "3" "1" "k0" "_" "k0")))))
+(deftest window-options
+  (let [window (sut/parse-window
+                (str/join "\t" ["@1" "%2" "zsh" "/long" "" "k0"
+                                "old" "green" "/old" "/o" "a\ttitle"]))
+        options (sut/window-options window (constantly "/l") [])]
+    (is (= "a\ttitle" (:title window)))
+    (is (= {"@name" "/l" "@color" "yellow"
+            "@long_path" "/long" "@short_path" "/l"}
+           options))
+    (testing "an unchanged path isn't shortened again"
+      (is (= options (sut/window-options (merge window options)
+                                         #(throw (ex-info "shortened" {:path %}))
+                                         []))))
+    (testing "only changed options are set"
+      (is (empty? (sut/set-option-args (merge window options) options)))
+      (is (= ["set" "-w" "-t" "@1" "@name" "/l" ";"]
+             (sut/set-option-args (merge window options {"@name" "old"})
+                                  options))))
+    (testing "a semicolon at the end is escaped"
+      (is (= ["set" "-w" "-t" "@1" "@name" "a;b\\;" ";"]
+             (sut/set-option-args window {"@name" "a;b;"}))))))
 #+end_src
 
 *** Main
 
-We expect 10 or 11 arguments:
+A window can be in more than one session, and then tmux lists it more than once,
+so we drop the repeated lines.
 
-  1) pane-current-command
-
-  2) pane-current-path
-
-  3) window-name
-
-  4) window-id
-
-  5) pane-id
-
-  6) window-flags
-
-  7) window-panes
-
-  8) is-current-window
-
-  9) host-short
-
-  10) label (with ~_~ in front)
-
-  11) pane-title (missing if it's empty)
+If a window closes just after we list it, tmux refuses to set its options and
+skips the rest. We ignore that, because the next run a second later sets them.
 
 #+name: f:main
 #+begin_src clojure
-(defn -main [& args]
-  (when-not (<= 10 (count args) 11)
-    (println (format "Need 10 or 11 arguments; got %d." (count args)))
-    (System/exit 1))
-  (println (apply get-window-name-format args)))
+(defn -main []
+  (let [windows (->> (shell {:out :string}
+                            "tmux" "list-windows" "-a" "-F"
+                            (str/join "\t" (map second window-fields)))
+                     :out
+                     str/split-lines
+                     distinct
+                     (map parse-window))
+        claude-sessions (read-claude-sessions)
+        args (mapcat #(set-option-args
+                       % (window-options % shorten-path claude-sessions))
+                     windows)]
+    (when (seq args)
+      (apply shell {:continue true :out :string :err :string} "tmux" args))))
 (when (= *file* (System/getProperty "babashka.file"))
-  (apply -main *command-line-args*))
+  (-main))
 #+end_src
 
 The =System/getProperty= stuff is from [[https://github.com/babashka/book/blame/eea70f8cf5185eb65e87066ddaf36c66fe22bceb/src/recipes.adoc#L44-L73][the Babashka book]] to make it nicer to
@@ -1548,20 +1451,19 @@ interact with the file in the CLI and also the REPL.
 
 *** Tests
 
-#+name: get-window-format-test
-#+header: :tangle script/tmux/get_window_format_test.clj
+#+name: name-windows-test
+#+header: :tangle script/tmux/name_windows_test.clj
 #+begin_src clojure
-(ns get-window-format-test
+(ns name-windows-test
   (:require [babashka.fs :as fs]
-            [clojure.test :refer [deftest is testing use-fixtures]]
-            [get-window-format :as sut]))
-<<t:mock-pane-pwd>>
+            [clojure.string :as str]
+            [clojure.test :refer [deftest is testing]]
+            [name-windows :as sut]))
 <<t:get-window-type>>
 <<t:get-modified-window-name>>
 <<t:claude-session-name>>
 <<t:find-repo-root>>
-<<t:label-window-name>>
-<<t:get-window-name-format>>
+<<t:window-options>>
 #+end_src
 
 * Scripts
@@ -1677,7 +1579,7 @@ cancel with ~ESC~, so don't treat that as an error.
 
 *** Tests
 
-Run these with ~bb test~ in ~script/~, as for [[get_window_format.bb][~get_window_format.bb~]].
+Run these with ~bb test~ in ~script/~, as for [[name_windows.bb][~name_windows.bb~]].
 
 #+name: t:open-url
 #+header: :tangle script/tmux/open_url_test.clj
@@ -1773,103 +1675,6 @@ main()
 	fi
 
 	echo "${session_format}#[bg=${L_TMUX_COLOR_TEXT}]${style1}#[bg=${L_TMUX_COLOR_TEXT}] "
-}
-
-main "$@"
-#+end_src
-
-** PWD-based window name
-
-#+name: tmux_pane_pwd_cached.sh
-#+header: :tangle script/tmux_pane_pwd_cached.sh
-#+header: :shebang #!/usr/bin/env bash
-#+begin_src bash
-# Script used by tmux to figure out how to display the status bar for the
-# current window. Note that this is different from setting the window name (aka
-# "#{window_name}", which we purposely avoid due to race conditions.
-#
-# The point of this script is to avoid spamming melby with too many requests;
-# doing additional requests here would mean we would basically double the number
-# of requests because currently we already spam melby every second to get the
-# prompt. Ideally we could be feeding the shortened pwd information from melby
-# back to tmux, but we don't do that on purpose because we want to have a
-# separate implementation just in case melby is not working.
-
-set -o errexit
-set -o nounset
-set -o pipefail
-set -o xtrace
-
-pane_pwd_same()
-{
-  local window_id
-  local pane_id
-
-  local pwd_new
-
-  window_id="${1}"
-  pane_id="${2}"
-  pwd_new="${3}"
-
-  # Format is L_TMUX_PANE_PWD_<WINDOW_ID>=<PWD_LONG>;<PWD_SHORT>
-  __pwd_old="$(tmux show-environment L_TMUX_PANE_PWD_"${window_id}")"
-  __pwd_old_short="${__pwd_old}"
-  __pwd_old="${__pwd_old#*=}"
-  __pwd_old="${__pwd_old%;*}"
-
-  __pwd_old_short="${__pwd_old_short#*;}"
-
-  if [[ "${pwd_new}" == "${__pwd_old}" ]]; then
-    return 0
-  fi
-
-  return 1
-}
-
-main()
-{
-  local window_id
-  local pane_id
-  local pwd_new
-  local pwd_shortened
-
-  window_id="${1}"
-  # Get rid of leading "@" symbol, as it is unnecessary.
-  window_id="${window_id#@}"
-  pane_id="${2}"
-  pwd_new="${3}"
-
-  # If there is no change to the active pane's pwd, then there's nothing to do;
-  # just reuse the existing window name as-is.
-  if pane_pwd_same "${window_id}" "${pane_id}" "${pwd_new}" && [[ -n "${__pwd_old_short}" ]]; then
-    # window_name_old="${tmux display-message -p -t "${pane_id}" '#{window_name}'}"
-    # if [[ "${window_name_old:0:1}" != "<" ]]; then
-    #   echo "${window_name_old}"
-    #   return
-    # fi
-    echo "${__pwd_old_short}"
-    return
-  fi
-
-  # If the active pane's pwd did change, then we must use a newly shortened
-  # window name.
-  pwd_shortened="$(~/syscfg/script/simplify_path.sh "${pwd_new}")"
-  echo "$pwd_shortened"
-
-  # TODO: Garbage-collect these tmux environment variables when the window is
-  # closed.
-  #
-  # Unfortunately as of tmux 3.2a (Nov 2021) there is no way to set a hook (with
-  # set-hook) that runs just before a window is closed. So technically this is a
-  # memory leak but it is OK because:
-  #
-  #   (1) we don't create that many windows (maybe a few hundred, if we have tmux running for months on end);
-  #   (2) the rate of the leak is negligible due to (1); and
-  #   (3) tmux already garbage-collects these variables when the session is
-  #   closed.
-  #
-  # But this is worth revisiting in the future.
-  tmux set-environment "L_TMUX_PANE_PWD_${window_id}" "${pwd_new};${pwd_shortened}"
 }
 
 main "$@"

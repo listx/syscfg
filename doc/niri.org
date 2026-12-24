@@ -641,7 +641,7 @@ burst. We call ~.readLine~ on the reader ourselves, instead of using
 
 ** Tests
 
-Run these with ~bb test~ in ~script/~, as for our [[id:9170fae9-85de-4fd8-96fb-f3d3d2215f94::get_window_format.bb][tmux scripts]].
+Run these with ~bb test~ in ~script/~, as for our [[id:9170fae9-85de-4fd8-96fb-f3d3d2215f94::name_windows.bb][tmux scripts]].
 
 #+name: t:niri-overlay
 #+header: :tangle script/niri_overlay_test.clj
