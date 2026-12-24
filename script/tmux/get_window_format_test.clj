@@ -1,7 +1,12 @@
 (ns get-window-format-test
   (:require [babashka.fs :as fs]
-            [clojure.test :refer [deftest is testing]]
+            [clojure.test :refer [deftest is testing use-fixtures]]
             [get-window-format :as sut]))
+(use-fixtures :each
+  (fn [run-test]
+    (with-redefs [sut/get-tmux-pane-pwd-cached (fn [_ _ path] path)]
+      (run-test))))
+
 (deftest get-window-type
   (is (= :other-command (sut/get-window-type "" "")))
   (is (= :other-command (sut/get-window-type "" "some-command")))

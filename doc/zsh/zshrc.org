@@ -235,9 +235,7 @@ alias c="clojure"
 # Clear the screen buffer (don't just hide it like CTRL-L), and also clear the
 # TMUX buffer history if (if TMUX is running).
 alias cls="echo -ne '\x1bc'; tmux clear-history || true"
-alias fiv='~/syscfg/script/fiv.sh'
 alias aex='~/syscfg/script/aex.sh'
-alias cascade='~/syscfg/script/cascade.sh'
 alias private=' HISTFILE=/tmp/zsh-history'
 alias unprivate=' HISTFILE=~/.zsh-untracked/history'
 
@@ -256,7 +254,6 @@ alias   l=' dir_info verbose-by-name'
 alias  lj=' dir_info verbose-by-size'
 alias  lk=' dir_info verbose-by-date'
 
-alias n=' alacritty-raw-shell.sh & disown'
 alias q=' exit'
 
 alias j='jj'
@@ -362,14 +359,8 @@ alias cal='gcal --starting-day=1 --with-week-number --iso-week-number=yes .'
 alias python=python3
 
 # Manual memory management.
-alias reset_cache='free && sync && sudo echo 3 >/proc/sys/vm/drop_caches && free'
+alias reset_cache='free && sync && echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null && free'
 alias reset_swap='free && sudo swapoff -a && sudo swapon -a && free'
-
-# CUSTOM SCRIPTS
-#
-# encoding/decoding
-alias rgmp3='~/syscfg/script/audio/replaygain/mp3/tmwrg.sh'
-alias rgflac='~/syscfg/script/audio/replaygain/flac/tfwrg.sh'
 #+end_src
 
 * Key bindings, prompt, and plugins

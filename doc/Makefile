@@ -67,7 +67,7 @@ gitconfig:
 .PHONY: gitconfig
 
 update:
-	cd .. && niv update nixpkgs --branch nixos-26.05
+	cd .. && niv update nixpkgs --branch nixos-26.11
 .PHONY: update
 
 clean:

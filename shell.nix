@@ -1,12 +1,6 @@
 let
   sources = import ./nix/sources.nix;
-  rust-overlay = import sources.rust-overlay;
-  pkgs = import sources.nixpkgs {
-    overlays = [ rust-overlay ];
-  };
-  rustToolchain = pkgs.rust-bin.stable.latest.minimal.override { #
-    extensions = [ "rustfmt" "clippy" "rust-src" "rust-analyzer" ];
-  };
+  pkgs = import sources.nixpkgs { };
   git-hooks = import sources."git-hooks.nix";
 
   # 3. Configure the pre-commit checks
@@ -23,15 +17,6 @@ let
         ];
       };
       editorconfig-checker.enable = true;
-      clippy = {
-        enable = true;
-        package = rustToolchain;
-        packageOverrides = { #
-          cargo = rustToolchain;
-          clippy = rustToolchain;
-        };
-        settings.offline = false; #
-      };
     };
     package = pkgs.prek;
   };
@@ -49,6 +34,7 @@ pkgs.mkShell {
 
   buildInputs = with pkgs; [
     lilacPkg
+    babashka #
     editorconfig-checker
     pikchr
     shellcheck
@@ -59,18 +45,7 @@ pkgs.mkShell {
     shfmt
     vale
     prek
-
-    rustToolchain
   ] ++ pre-commit-check.enabledPackages;
-
-  nativeBuildInputs = with pkgs; [
-    pkg-config
-    gcc
-  ];
-  propagatedBuildInputs = with pkgs; [
-    openssl
-    zlib
-  ];
 
   shellHook = ''
     echo -e "\n$(tput setaf 4)"
@@ -78,7 +53,6 @@ pkgs.mkShell {
     echo -e "$(tput sgr0)\n"
     echo "Using nixpkgs commit: ${sources.nixpkgs.rev} ${pkgs.lib.version}"
     echo "Lilac version: $(lilac --version)"
-    echo "Rust compiler profile: $(rustc --version)"
     echo
     ${pre-commit-check.shellHook}
   '';

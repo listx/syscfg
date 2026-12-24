@@ -28,6 +28,10 @@ jobs:
         working-directory: doc
         run: nix-shell .. --run "make"
 
+      - name: Test scripts
+        working-directory: script
+        run: nix-shell .. --run "bb test"
+
       - name: Check for uncommitted changes
         working-directory: doc
         run: |

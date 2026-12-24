@@ -139,11 +139,17 @@ services.openvpn.servers = {
     config = builtins.readFile ../openvpn/home.ovpn;
   };
   us = {
-    config = builtins.readFile ../openvpn/us.ovpn;
+    config = builtins.readFile ../openvpn/us.ovpn; # (ref:openvpn-us)
     autoStart = false;
   };
 };
 #+end_src
+
+Note that ~us.ovpn~ at [[(openvpn-us)]] isn't in this repo. Git ignores it, and
+we only keep it locally. NixOS reads the file to generate the systemd service,
+even though the service doesn't start by itself. So in a fresh clone, copy the
+file into ~openvpn/~ from another machine first, because otherwise every host that
+imports [[nixos/minimal.nix]] fails to build.
 
 *** Logs
 
@@ -286,8 +292,6 @@ in
     # Audio/Video
     mpv
     flac
-    mpc
-    mpd
     rsgain
     pavucontrol
     pulseaudio
@@ -298,8 +302,6 @@ in
     # Containerization
     docker
   ];
-
-  nixpkgs.overlays = [ (import ./overlay.nix) ];
 
   programs.direnv = {
     enable = true;
@@ -576,80 +578,6 @@ ghostty
 ghostty-bin
 #+end_src
 
-** Haskell
-
-Back in the day we used to have more Haskell-based tools. [[nixos/haskell/auca.nix]]
-is one such tool. Anyway, what we want to do is install these programs as
-system packages. To do that we inject them into the system ~haskellPackages~ set
-in [[nixos/overlay.nix]].
-
-#+name: nixos/overlay.nix
-#+header: :tangle nixos/overlay.nix
-#+begin_src nix
-# See https://nixos.org/manual/nixpkgs/stable/#chap-overlays for an overview of overlays.
-
-self: super:
-
-{
-  # Taken from
-  # http://lists.science.uu.nl/pipermail/nix-dev/2015-January/015601.html. We
-  # add in some custom Haskell packages.
-  haskellPackages = super.haskellPackages.override {
-    overrides = self: super: {
-      # Local packages not found on Hackage, but which still exist on the
-      # local machine. As long as they have a .cabal file, we can use
-      # `cabal2nix` to generate a Nix expression to build them.
-      #
-      # To generate the local package's nix expression, simply invoke
-      #
-      #   cabal2nix path/to/folder/containing/cabal/file > project-name.nix
-      #
-      # . E.g., like this:
-      #
-      #   cabal2nix ~/prog/auca > auca.nix
-      #
-      # . The `~/prog/auca` folder contains the `auca.cabal` file, which
-      # will be looked up automatically by cabal2nix. Then, it's simply a
-      # matter of moving the generated file to a folder inside ~/.nixpkgs,
-      # and calling that file with `callPackage`.
-      #
-      # As for the local package itself, you can do
-      #
-      #   cabal2nix --shell path/to/folder > shell.nix
-      #
-      # to create a nix-shell environment. You can just do `nix-shell` after
-      # that to get ghci. For cabal2nix to work properly, you need to have
-      # the `cabal` binary available. To do this, you should have
-      # `haskellPackages.cabal-install` installed either on your system, or
-      # through nix-env.
-      auca = self.callPackage ./haskell/auca.nix { };
-    };
-  };
-}
-#+end_src
-
-*** ~auca~
-
-#+name: nixos/haskell/auca.nix
-#+header: :tangle nixos/haskell/auca.nix
-#+begin_src nix
-{ mkDerivation, base, cmdargs, directory, hinotify, monads-tf
-, process, stdenv, lib, stm, time
-}:
-mkDerivation {
-  pname = "auca";
-  version = "0.0.1.5";
-  src = /home/l/prog/auca;
-  isLibrary = false;
-  isExecutable = true;
-  buildDepends = [
-    base cmdargs directory hinotify monads-tf process stm time
-  ];
-  description = "Execute arbitrary command(s) based on file changes";
-  license = lib.licenses.bsd2;
-}
-#+end_src
-
 ** ~k0~ machine
 
 *** Configuration
@@ -730,17 +658,14 @@ mkDerivation {
 }
 #+end_src
 
-k0's GPU is a Quadro K1200 (Maxwell). From NixOS 21.11 until 26.11 we
-[[https://github.com/NixOS/nixpkgs/commit/f8d38db8d7c995e0e20ab6b4e48cac26c2ef0dfa][pinned]]
-it to the 470 legacy driver, because the 495.44 driver that 21.11 brought in
-broke our X setup. 470 eventually stopped working for us in two ways. Its
+k0's GPU is a Quadro K1200 (Maxwell). From NixOS 21.11 until 26.11 we [[https://github.com/NixOS/nixpkgs/commit/f8d38db8d7c995e0e20ab6b4e48cac26c2ef0dfa][pinned]] it
+to the 470 legacy driver, because the 495.44 driver that 21.11 brought in broke
+our X setup. 470 eventually stopped working for us in two ways. Its
 ~nvidia-settings~ GUI links against gtk2, which NixOS 26.11 marks as broken (see
-[[https://github.com/NixOS/nixpkgs/issues/410814][nixpkgs#410814]]), and it
-lacks the GBM support that Wayland compositors such as [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]] need, which
-NVIDIA added in 495. So we now [[(k0-nvidia-driver)][use]] the 580 legacy
-branch, the last one that supports Maxwell. Its ~nvidia-settings~ uses gtk3, so
-we get the GUI back. XMonad also ran fine on it under X, before we
-[[(k0-niri)][moved to niri]], so the breakage that kept us on 470 was gone.
+[[https://github.com/NixOS/nixpkgs/issues/410814][nixpkgs#410814]]), and it lacks the GBM support that Wayland compositors such as
+[[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]] need, which NVIDIA added in 495. So we now [[(k0-nvidia-driver)][use]] the 580 legacy branch, the
+last one that supports Maxwell. Its ~nvidia-settings~ uses gtk3, so we get the
+GUI back.
 
 From 560 on, NixOS makes us choose between NVIDIA's open kernel modules and the
 proprietary ones. The open modules only support Turing and newer GPUs, so we
@@ -753,12 +678,11 @@ which talks to the card through NVIDIA's NVML library. We leave
 ~services.lact.settings~ unset, so that the GUI can still write the daemon's
 config in ~/etc/lact/config.yaml~.
 
-We [[(k0-niri)][install]] niri, which replaces XMonad and the X server on k0.
-Without X, we can't use LightDM, whose login screen is an X program, so we log
-in with [[https://sr.ht/~kennylevinsen/greetd/][greetd]], a small login daemon that needs no X server.
-~initial_session~ logs us in to niri once at boot. After we quit niri, greetd
-falls back to ~default_session~, which runs [[https://github.com/apognu/tuigreet][tuigreet]], a login screen in the
-terminal, set up to start niri again.
+We [[(k0-niri)][install]] niri, a Wayland compositor, and don't run an X server. Without X, we
+can't use LightDM, whose login screen is an X program, so we log in with [[https://sr.ht/~kennylevinsen/greetd/][greetd]],
+a small login daemon that needs no X server. ~initial_session~ logs us in to
+niri once at boot. After we quit niri, greetd falls back to ~default_session~,
+which runs [[https://github.com/apognu/tuigreet][tuigreet]], a login screen in the terminal, set up to start niri again.
 
 #+name: nixos/k0/configuration.nix-niri-only
 #+begin_src nix

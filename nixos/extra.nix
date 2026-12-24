@@ -98,8 +98,6 @@ in
     # Audio/Video
     mpv
     flac
-    mpc
-    mpd
     rsgain
     pavucontrol
     pulseaudio
@@ -110,8 +108,6 @@ in
     # Containerization
     docker
   ];
-
-  nixpkgs.overlays = [ (import ./overlay.nix) ];
 
   programs.direnv = {
     enable = true;

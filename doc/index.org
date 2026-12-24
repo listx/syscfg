@@ -25,14 +25,12 @@ rtorrent.org
 script
 tmux.org
 vim.org
-xmonad.org
-xorg.org
 zsh
 #+end_src
 
-This repo uses [[https://lilac.funloop.org/][Lilac]] to extract the code/configuration from Org files. Not all
-parts have been migrated over to use Lilac yet, and until that's done there will
-be many incomplete sections in the docs.
+This repo uses [[https://lilac.funloop.org/][Lilac]] to extract the code/configuration from Org files. Almost
+everything comes from an Org file, but many sections only have a sentence or two
+of prose so far. We explain a file properly when we next work on it.
 
 Warning: I will force-push to this repo rather frequently. Sorry!
 
@@ -78,7 +76,6 @@ nonTangledPathspecs = [ # (ref:nonTangledPathspecs)
    ":(exclude,top)doc/*.org",
    ":(exclude,top)emacs/doom-cfg/snippets/.gitkeep",
    ":(exclude,top)emacs/doom-upstream",
-   ":(exclude,top)Cargo.lock",
    ":(exclude,top)karabiner",
    ":(exclude,top)nix/sources.json",
    ":(exclude,top)nix/sources.nix",
@@ -90,15 +87,15 @@ nonTangledPathspecs = [ # (ref:nonTangledPathspecs)
    ":(exclude,top)script/doom",
    ":(exclude,top)script/git/hooks/prepare-commit-msg",
    ":(exclude,top)uim/customs",
-   ":(exclude,top)xmonad/build",
    ":(exclude,top)zsh/zcomet-upstream"
 ]
 
 <<custom-html-head>>
 #+end_src
 
-Currently we exclude most paths in [[(nonTangledPathspecs)]], because we haven't
-migrated existing code to literate style yet.
+The paths in [[(nonTangledPathspecs)]] don't come from an Org file, because prose
+around them would add little. Most of them are Git submodules, files that a
+program writes for us, or plain data.
 
 ** Literate Makefile
 
@@ -156,7 +153,7 @@ clean:
 
 #+name: nixos-version
 #+begin_src txt
-26.05
+26.11
 #+end_src
 
 ** Makefile for installing dotfiles
@@ -194,8 +191,6 @@ karabiner:
 	ln -fns ${C}/karabiner/karabiner.json ${H}/.config/karabiner
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-lesskey>>
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-melby>>
-mpd:
-	ln -fns ${C}/mpd ${H}/.config/mpd
 <<id:fc99f714-9086-48fe-826b-24a27e996713::Makefile-mpv>>
 <<id:37c5992b-68a4-4f5d-9ca8-9297913e52e2::Makefile-niri>>
 <<id:82cbef73-61b9-43e7-9df6-7b2771000733::Makefile-nix>>
@@ -233,11 +228,6 @@ tmux:
 	ln -fs ${C}/tmux/.tmux.conf ${H}/.tmux.conf
 	ln -fns ${C}/tmux ${H}/.tmux
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-uim>>
-xmonad:
-	ln -fns ${C}/xmonad ${H}/.xmonad
-	# xsession is relied on by NixOS hosts that use xmonad (basically the
-	# default) to start xmonad.
-	ln -fs ${C}/xmonad/.xsession ${H}/.xsession
 zathura:
 	ln -fns ${C}/zathura ${H}/.config/zathura
 <<id:4ef05c5a-117f-4b9c-8bee-dc1eaae8efc7::Makefile-zsh>>
@@ -255,7 +245,6 @@ zathura:
 	karabiner \
 	lesskey \
 	melby \
-	mpd \
 	mpv \
 	niri \
 	nix \
@@ -272,8 +261,6 @@ zathura:
 	tmux \
 	uim \
 	vim \
-	xmonad \
-	xorg \
 	zathura \
 	zsh
 #+end_src
@@ -294,13 +281,7 @@ ref = "refs/tags/v0.4.0.0";
 #+begin_src nix
 let
   sources = import ./nix/sources.nix;
-  rust-overlay = import sources.rust-overlay;
-  pkgs = import sources.nixpkgs {
-    overlays = [ rust-overlay ];
-  };
-  rustToolchain = pkgs.rust-bin.stable.latest.minimal.override { # (ref:rust-minimal)
-    extensions = [ "rustfmt" "clippy" "rust-src" "rust-analyzer" ];
-  };
+  pkgs = import sources.nixpkgs { };
   git-hooks = import sources."git-hooks.nix";
 
   # 3. Configure the pre-commit checks
@@ -317,15 +298,6 @@ let
         ];
       };
       editorconfig-checker.enable = true;
-      clippy = {
-        enable = true;
-        package = rustToolchain;
-        packageOverrides = { # (ref:clippy-overrides)
-          cargo = rustToolchain;
-          clippy = rustToolchain;
-        };
-        settings.offline = false; # (ref:clippy-online)
-      };
     };
     package = pkgs.prek;
   };
@@ -342,6 +314,7 @@ pkgs.mkShell {
 
   buildInputs = with pkgs; [
     lilacPkg
+    babashka # (ref:shell-babashka)
     editorconfig-checker
     pikchr
     shellcheck
@@ -352,18 +325,7 @@ pkgs.mkShell {
     shfmt
     vale
     prek
-
-    rustToolchain
   ] ++ pre-commit-check.enabledPackages;
-
-  nativeBuildInputs = with pkgs; [
-    pkg-config
-    gcc
-  ];
-  propagatedBuildInputs = with pkgs; [
-    openssl
-    zlib
-  ];
 
   shellHook = ''
     echo -e "\n$(tput setaf 4)"
@@ -371,28 +333,15 @@ pkgs.mkShell {
     echo -e "$(tput sgr0)\n"
     echo "Using nixpkgs commit: ${sources.nixpkgs.rev} ${pkgs.lib.version}"
     echo "Lilac version: $(lilac --version)"
-    echo "Rust compiler profile: $(rustc --version)"
     echo
     ${pre-commit-check.shellHook}
   '';
 }
 #+end_src
 
-We start from the ~minimal~ Rust profile at [[(rust-minimal)]], because the
-~default~ profile includes ~rust-docs~. That is an offline copy of the Rust
-documentation, and it takes up more than 600 MB in the Nix store. The ~minimal~
-profile only has ~rustc~, ~cargo~, and the standard library, so we have to list
-the other tools that we want as extensions.
-
-The clippy hook also needs to be told about our toolchain a second time, at
-[[(clippy-overrides)]]. The ~package~ option only decides which ~cargo-clippy~ the
-hook runs. The hook separately adds the ~cargo~ and ~clippy~ from
-~packageOverrides~ to ~enabledPackages~, which we include in the shell. Those
-default to the versions in Nixpkgs, so without the overrides we would get a
-second Rust compiler in the shell.
-
-[[(clippy-online)]] is required to avoid an error about not being able to find some
-packages (i.e., allow clippy to fetch packges over the network).
+We need Babashka at [[(shell-babashka)]] to run our [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][script tests]]. We don't use
+~babashka-unwrapped~, because Babashka needs Java to download the test runner,
+and only the ~babashka~ package brings its own.
 
 The ~pre-commit-check.shellHook~ generates the YAML at ~.pre-commit-config.yaml~ for
 us.
@@ -612,6 +561,8 @@ injection = """
 
 Publish the woven docs to GitHub in CI for the ~main~ branch, so that we don't
 have to remember to manually invoke the publishing step from [[id:6a2b57ae-0d97-4cd0-9d48-2b9390e898ef][Publish to GitHub]].
+Before that, also run our [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][script tests]], so that a broken script doesn't go
+unnoticed.
 
 #+name: GHA-publish
 #+header: :tangle .github/workflows/publish-site.yml
@@ -645,6 +596,10 @@ jobs:
       - name: Tangle, weave, and lint
         working-directory: doc
         run: nix-shell .. --run "make"
+
+      - name: Test scripts
+        working-directory: script
+        run: nix-shell .. --run "bb test"
 
       - name: Check for uncommitted changes
         working-directory: doc
@@ -693,7 +648,6 @@ jobs:
 ,*.zwc
 cache
 <<id:00a0db98-5605-4c05-886f-e85d3b2f2d65::gitignore-claude>>
-cmus/*
 emacs/doom-cfg/custom.el
 emacs/spell-fu/*.data
 emacs/spell-fu/*.txt
@@ -701,7 +655,6 @@ gpg
 <<id:c0a01531-c270-4f21-8762-9b29583b205f::gitignore-jj>>
 karabiner/assets
 karabiner/automatic_backups
-lh/target
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::gitignore-melby>>
 mpv/mpv.conf
 nvim/.netrwhist
@@ -710,27 +663,15 @@ qutebrowser/autoconfig.yml
 qutebrowser/bookmarks
 qutebrowser/quickmarks
 qutebrowser/qsettings
-doc/.srht-pages-token
 doc/site/
 doc/site.tar.gz
 doc/vendor/
 ssh/*
-target/
 tmux/resurrect
 vim/.VimballRecord
 vim/.netrwhist
 vim/colors
 vim/sessions
-xmonad/.cabal-sandbox
-xmonad/cabal.sandbox.config
-xmonad/dist
-xmonad/dist-newstyle
-xmonad/.stack-work
-xmonad/xmonad
-xmonad/xmonad-x86_64-linux
-xmonad/xmonad.errors
-xmonad/xmonad.state
-xmonad/xmonad-session-rc
 zsh/zcomet
 
 !.gitattributes
@@ -803,7 +744,7 @@ max_line_length = 72
 #+end_src
 
 * Plan
-** TODO add CI (publish step)
+** DONE add CI (publish step)
 ** TODO pre-commit: add spellchecker (cspell) to linter
 ** DONE spelling: replace aspell with enchant and jinx
 
@@ -870,19 +811,27 @@ Some files should stay excluded, because prose around them adds little:
 
   - data: the ~openvpn~ files and ~qutebrowser/blocked-hosts~.
 
-** TODO mpd: fix the streaming port in the ~mpd.conf~ comment
+** DONE mpd: fix the streaming port in the ~mpd.conf~ comment
 
 The comment says to connect to port 8030, but the config uses port 8010.
 
-** TODO nixos: check the reference to ~openvpn/us.ovpn~
+We stopped using mpd, so we deleted the config instead.
+
+** DONE nixos: check the reference to ~openvpn/us.ovpn~
 
 ~nixos/minimal.nix~ reads this file, but it isn't in this repo. Check whether this
 breaks a build, or whether the file is only kept locally.
 
-** TODO xmonad: check whether ~xmonad-start.desktop~ is dead
+We only keep it locally, and a build without it fails. The [[id:82cbef73-61b9-43e7-9df6-7b2771000733::(openvpn-us)][Nix]] document says so.
+
+** DONE xmonad: check whether ~xmonad-start.desktop~ is dead
 
 It runs ~xmonad-start~, which nothing in this repo defines.
 
-** TODO xmonad: check whether ~mac-host-ubuntu-guest-setup.md~ is dead
+It was dead, and we have since deleted the whole XMonad config.
+
+** DONE xmonad: check whether ~mac-host-ubuntu-guest-setup.md~ is dead
 
 These are old notes on running XMonad in an Ubuntu virtual machine on a Mac.
+
+They were dead too, and went away with the rest of the XMonad config.

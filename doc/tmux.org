@@ -1118,8 +1118,7 @@ project.
 
 **** Shorten PWD
 
-This shells out to a shell script that does the path shortening. It's an
-external command, so we should probably mock it but we're too lazy.
+This shells out to a [[tmux_pane_pwd_cached.sh][shell script]] that does the path shortening.
 
 #+name: f:get-tmux-pane-pwd-cached
 #+begin_src clojure
@@ -1135,6 +1134,20 @@ external command, so we should probably mock it but we're too lazy.
              pane-current-path)
       :out
       str/trimr))
+#+end_src
+
+That script remembers the last path of each window in the environment of the tmux
+session. The tests can't run it, because there is no tmux server in CI, and
+because on our own machines they would write fake paths into the session that
+we're using. So we replace [[f:get-tmux-pane-pwd-cached]] with a function that
+returns the path unchanged.
+
+#+name: t:mock-pane-pwd
+#+begin_src clojure
+(use-fixtures :each
+  (fn [run-test]
+    (with-redefs [sut/get-tmux-pane-pwd-cached (fn [_ _ path] path)]
+      (run-test))))
 #+end_src
 
 **** Get (modified) window name
@@ -1540,105 +1553,15 @@ interact with the file in the CLI and also the REPL.
 #+begin_src clojure
 (ns get-window-format-test
   (:require [babashka.fs :as fs]
-            [clojure.test :refer [deftest is testing]]
+            [clojure.test :refer [deftest is testing use-fixtures]]
             [get-window-format :as sut]))
+<<t:mock-pane-pwd>>
 <<t:get-window-type>>
 <<t:get-modified-window-name>>
 <<t:claude-session-name>>
 <<t:find-repo-root>>
 <<t:label-window-name>>
 <<t:get-window-name-format>>
-#+end_src
-
-** Historical (original) Bash script
-
-Below is the original shell script which the Babashka version
-[[get_window_format.bb]] replaces.
-
-#+name: tmux_get_window_format.sh
-#+header: :tangle script/tmux_get_window_format.sh
-#+header: :shebang #!/usr/bin/env bash
-#+begin_src bash
-# Usage: $0 <PANE_CURRENT_COMMAND> <PANE_CURRENT_PATH> <WINDOW_NAME> <WINDOW_ID> <PANE_ID> <WINDOW_FLAGS> <WINDOW_PANES> <IS_CURRENT_WINDOW>
-#
-# Generate the window name and formatting/style/colors for all active and inactive windows.
-
-set -euo pipefail
-
-main()
-{
-	local pane_current_command
-	local pane_current_path
-	local pane_id
-	local window_name
-	local window_id
-	local window_name_generated
-	local window_flags
-	local window_panes
-	local is_current_window
-
-	pane_current_command="${1}"
-	pane_current_path="${2}"
-	window_name="${3}"
-	window_id="${4}"
-	pane_id="${5}"
-	window_flags="${6}"
-	window_panes="${7}"
-	is_current_window="${8}"
-
-	local pane_count
-	local style1
-	local style2
-
-	# Manually-named windows ("mnw").
-	if [[ -n "${window_name:-}" ]] && [[ "${window_name}" =~ mnw-\> ]]; then
-		window_name_generated="${window_name#mnw->}"
-		style1="#[bg=black fg=cyan]"
-		style2="#[bg=black fg=cyan]"
-		if ((is_current_window)); then
-			style1="#[bold bg=cyan fg=black]"
-			style2="#[bold bg=brightcyan fg=black]"
-		fi
-	# SSH sessions are named (and colored) specially because they almost always
-	# entail a nested tmux session.
-	elif [[ "${window_name}" =~ ^ssh-\> ]]; then
-		window_name_generated="${window_name}"
-		style1="#[bg=black fg=blue]"
-		style2="#[bg=black fg=blue]"
-		if ((is_current_window)); then
-			style1="#[bold bg=blue fg=black]"
-			style2="#[bold bg=brightblue fg=black]"
-		fi
-	# Plain shell session --- show the shortened $PWD.
-	elif [[ "${pane_current_command}" == zsh ]]; then
-		window_name_generated="$(~/syscfg/script/tmux_pane_pwd_cached.sh "${window_id}" "${pane_id}" "${pane_current_path}")"
-		style1="#[bg=black fg=yellow]"
-		style2="#[bg=black fg=yellow]"
-		if ((is_current_window)); then
-			style1="#[bold bg=yellow fg=black]"
-			style2="#[bold bg=brightyellow fg=black]"
-		fi
-	# Long-running command. Show the command name.
-	else
-		window_name_generated="${pane_current_command}"
-		style1="#[bg=black fg=green]"
-		style2="#[bg=black fg=green]"
-		if ((is_current_window)); then
-			style1="#[bold bg=green fg=black]"
-			style2="#[bold bg=brightgreen fg=black]"
-		fi
-	fi
-
-	if (("${window_panes}" > 1)); then
-		pane_count="$((window_panes - 1))"
-	else
-		pane_count=" "
-	fi
-
-	echo "${style1}${window_flags:- }${pane_count}${style2} ${window_name_generated} #[default]"
-}
-
-main "$@"
 #+end_src
 
 * Scripts
@@ -1850,108 +1773,6 @@ main()
 	fi
 
 	echo "${session_format}#[bg=${L_TMUX_COLOR_TEXT}]${style1}#[bg=${L_TMUX_COLOR_TEXT}] "
-}
-
-main "$@"
-#+end_src
-
-** Startup
-
-#+name: tmux_startup.sh
-#+header: :tangle script/tmux_startup.sh
-#+header: :shebang #!/usr/bin/env bash
-#+begin_src bash
-# Usage: $0
-#
-# Start up various pre-defined tmux windows.
-
-set -euo pipefail
-
-# Check if the given tmux session is blank (has only 1 window and 1 pane). We
-# check for equality to 0 because all windows and panes are 0-indexed. Use like
-# this:
-#
-#     session_name="$(tmux display-message -p "#{session_name}")"
-#     is_blank_session "${session_name}"
-#
-is_blank_session()
-{
-	local session_name="${1:-}"
-	tmux list-windows -t "${session_name}" -F "#{window_index}" \
-		| tail -n1 | grep -q 0
-	tmux list-panes -t "${session_name}" -F "#{pane_index}" \
-		| tail -n1 | grep -q 0
-}
-
-# Create windows for personal notes.
-setup_notes()
-{
-	local window_emacs_notes
-
-	window_emacs_notes="$(tmux new-window -c ~/lo -P)"
-	tmux send-keys -t "${window_emacs_notes}" "./note/open.sh" Enter
-
-}
-
-setup_lilac()
-{
-	local window_emacs_lilac
-	local window_jj_lilac
-	local maybe_sleep
-
-	window_emacs_lilac="$(tmux new-window -c ~/prog/lilac -P)"
-	maybe_sleep="pgrep -f 'emacs --bg-daemon' >/dev/null || sleep 20"
-	tmux send-keys -t "${window_emacs_lilac}" \
-		"${maybe_sleep}; d base/lilac.org" Enter
-
-	window_jj_lilac="$(tmux new-window -c ~/prog/lilac -P)"
-	tmux send-keys -t "${window_jj_lilac}" "jl" Enter
-}
-
-init_session_1()
-{
-	# Start up main window with Emacs for personal notes.
-	setup_notes
-
-	# Create window for Emacs opened up at Lilac, with another extra blank
-	# window for jj.
-	setup_lilac
-
-	# Go back to main window.
-	tmux previous-window
-	tmux previous-window
-}
-
-init_session_2()
-{
-	local current_window
-	local window_fe_server
-
-	# Navigate to Lilac folder, and start up tangle loop and frontend
-	# server. Use the current window for the tangle loop script.
-	current_window="$(tmux display-message \
-		-p '#{session_name}:#{window_index}')"
-	tmux send-keys -t "${current_window}" \
-		"cd ~/prog/lilac && ./tangle-loop.sh" Enter
-
-	# Start up frontend server.
-	window_fe_server="$(tmux new-window -c ~/prog/lilac -P)"
-	tmux send-keys -t "${window_fe_server}" "make dev-cljs" Enter
-
-	# Show tangle loop window.
-	tmux previous-window
-}
-
-main()
-{
-	case "${1:-1}" in
-	1) init_session_1 ;;
-	2) init_session_2 ;;
-	*)
-		echo >&2 "Unrecognized session ${1}"
-		return 1
-		;;
-	esac
 }
 
 main "$@"

@@ -6,6 +6,7 @@ set -o pipefail
 
 if (( $# != 1 )) || [[ -z $1 ]]; then
 	echo >&2 "usage: $0 <FUJI_FOLDER_PREFIX>"
+	exit 1
 fi
 
 if [[ -d /Volumes/sd128GB ]]; then

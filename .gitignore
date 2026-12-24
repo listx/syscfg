@@ -18,7 +18,6 @@ cache
 claude/skills/synced/
 claude/skills/.trash/
 .claude/settings.local.json
-cmus/*
 emacs/doom-cfg/custom.el
 emacs/spell-fu/*.data
 emacs/spell-fu/*.txt
@@ -27,7 +26,6 @@ jj/*
 !jj/config.toml
 karabiner/assets
 karabiner/automatic_backups
-lh/target
 melby/*
 !melby/melby.lua
 mpv/mpv.conf
@@ -37,27 +35,15 @@ qutebrowser/autoconfig.yml
 qutebrowser/bookmarks
 qutebrowser/quickmarks
 qutebrowser/qsettings
-doc/.srht-pages-token
 doc/site/
 doc/site.tar.gz
 doc/vendor/
 ssh/*
-target/
 tmux/resurrect
 vim/.VimballRecord
 vim/.netrwhist
 vim/colors
 vim/sessions
-xmonad/.cabal-sandbox
-xmonad/cabal.sandbox.config
-xmonad/dist
-xmonad/dist-newstyle
-xmonad/.stack-work
-xmonad/xmonad
-xmonad/xmonad-x86_64-linux
-xmonad/xmonad.errors
-xmonad/xmonad.state
-xmonad/xmonad-session-rc
 zsh/zcomet
 
 !.gitattributes

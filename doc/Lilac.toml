@@ -11,7 +11,6 @@ nonTangledPathspecs = [ #
    ":(exclude,top)doc/*.org",
    ":(exclude,top)emacs/doom-cfg/snippets/.gitkeep",
    ":(exclude,top)emacs/doom-upstream",
-   ":(exclude,top)Cargo.lock",
    ":(exclude,top)karabiner",
    ":(exclude,top)nix/sources.json",
    ":(exclude,top)nix/sources.nix",
@@ -23,7 +22,6 @@ nonTangledPathspecs = [ #
    ":(exclude,top)script/doom",
    ":(exclude,top)script/git/hooks/prepare-commit-msg",
    ":(exclude,top)uim/customs",
-   ":(exclude,top)xmonad/build",
    ":(exclude,top)zsh/zcomet-upstream"
 ]
 

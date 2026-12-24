@@ -738,97 +738,6 @@ else
 fi
 #+end_src
 
-** ~gd~
-
-Show the worktree and index diffs in a pager. This uses the [[id:a4d31d6e-b7ac-4638-8608-8a1bb80ae781][~gd~ program]] from this repo if it's installed, and otherwise falls back to labeling the diffs with [[func-vertical-label][~vertical_label~]].
-
-#+name: func-gd
-#+header: :tangle zsh/func/gd
-#+begin_src zsh
-#!/usr/bin/env zsh
-
-_gd()
-{
-	! git_contents && return
-
-	local c_green="\x1b[1;32m"
-	local c_magenta="\x1b[1;35m"
-	local ce="\x1b[0m"
-
-	local git_diff=$(git diff --color=always)
-	local git_diff_c=$(git diff --cached --color=always)
-
-	if [[ -z "$git_diff" && -z "$git_diff_c" ]]; then
-		return 0
-	fi
-
-	local msg_diff=""
-	local msg_diff_c=""
-	if [[ -n "$git_diff" ]]; then
-		# The sed '/^$/d' below is to remove the extra trailing whitespace
-		# line that seems to get added into `git diff' but not `git diff
-		# --cached'.
-		msg_diff=$(vertical_label \
-			"git diff --color=always | sed '/^$/d'" \
-			"TREE ------------------------ " \
-			"$c_green")
-	fi
-
-	if [[ -n "$git_diff_c" ]]; then
-		msg_diff_c=$(vertical_label \
-			"git diff --cached --color=always" \
-			"INDEX ------------------------ " \
-			"$c_magenta")
-	fi
-
-	if [[ -n "$git_diff" ]] && [[ -n "$git_diff_c" ]]; then
-		# If we have two buffers to show, force less to pause before
-		# showing the next one. We do this by unsetting the -F flag set in
-		# ~/.lesskey.
-		printf "$msg_diff" | less -+F
-		printf "$msg_diff_c" | less
-	elif [[ -n "$git_diff" ]]; then
-		printf "$msg_diff" | less
-	elif [[ -n "$git_diff_c" ]]; then
-		printf "$msg_diff_c" | less
-	fi
-}
-
-_gd_rs()
-{
-	local git_diff="$(command gd diff --width=${COLUMNS})"
-	local git_diff_c="$(command gd diff --width=${COLUMNS} --staged)"
-
-	if [[ -z "$git_diff" && -z "$git_diff_c" ]]; then
-		return 0
-	fi
-
-	if [[ -n "$git_diff" ]] && [[ -n "$git_diff_c" ]]; then
-		# If we have two buffers to show, force less to pause before
-		# showing the next one. We do this by unsetting the -F flag set in
-		# ~/.lesskey.
-		printf "$git_diff" | less -+F
-		printf "$git_diff_c" | less
-	elif [[ -n "$git_diff" ]]; then
-		printf "$git_diff" | less
-	elif [[ -n "$git_diff_c" ]]; then
-		printf "$git_diff_c" | less
-	fi
-}
-
-gd()
-{
-	if whence -cp "gd" > /dev/null; then
-		_gd_rs
-	else
-		_gd
-	fi
-}
-
-
-gd
-#+end_src
-
 ** ~gflat~
 
 Flatten the last N commits with an interactive rebase.
@@ -1517,41 +1426,6 @@ prompt_kody_setup "$@"
 #+end_src
 
 * Miscellaneous
-
-** ~vertical_label~
-
-Print a command's output with a label running down its left edge. [[func-gd][~gd~]] uses this.
-
-#+name: func-vertical-label
-#+header: :tangle zsh/func/vertical_label
-#+begin_src zsh
-#!/usr/bin/env zsh
-
-vertical_label()
-{
-	c=$3
-	ce="\x1b[0m"
-	label=$2
-	i=1
-	# The `s/^/x/' marks each line's beginning with a non-whitespace character
-	# `x' so that when we pipe it to the `read' zsh builtin, we read all leading
-	# indentation as well (otherwise we lose it). The `s/\t/ /g' standardizes
-	# all tab characters to four spaces; this is purely for visual aesthetics.
-	eval $1 | sed  's/^/x/ ; s/\t/    /g ; s/%/%%%%/g' | while read -r line; do
-		case $label[$i] in
-		" ") printf "  " ;;
-		"-") printf " $c\u2503$ce" ;;
-		*) printf " $c$label[$i]$ce" ;;
-		esac
-		line_without_x=$line[2,-1]
-		printf "  ${line_without_x//\\/\\\\\\\\}\n"
-		((i+=1))
-		if (( i > $#label )); then
-			i=1
-		fi
-	done
-}
-#+end_src
 
 ** ~color_cycle~
 
