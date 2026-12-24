@@ -366,3 +366,14 @@ but tmux can't see Super, so send it ~\e[9001\~~, which tmux binds through its
 #+begin_src conf
 keybind = super+shift+y=text:\x1b[9001~
 #+end_src
+
+* ~TERM~ on other hosts
+
+Ghostty sets ~TERM~ to ~xterm-ghostty~. If we use ~ssh~ straight from Ghostty,
+outside tmux, the remote host gets that name too, and it may not have the
+terminfo entry for it. We haven't had this problem so far. If it comes up,
+Ghostty's ~ssh-terminfo~ and ~ssh-env~ shell integration features can fix it.
+
+Inside tmux, ~TERM~ is ~tmux-256color~ instead. The Mac is the likeliest host to
+have trouble with that one, because the terminfo that comes with macOS might lack
+it.

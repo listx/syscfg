@@ -730,6 +730,23 @@ systemd.network.links."10-wifi0" = {
 };
 #+end_src
 
+** Upgrading to a new release
+
+Our NixOS hosts take their packages from root's ~nixos~ channel. To move a host
+to a new NixOS release, do the following:
+
+  1) Read the release notes for options that were removed or renamed, and update
+     our config for them.
+
+  2) Point the channel at the new release, such as ~nixos-26.11~, with
+     ~sudo nix-channel --add https://nixos.org/channels/nixos-26.11 nixos~.
+
+  3) Rebuild with ~sudo nixos-rebuild switch --upgrade~.
+
+Leave ~system.stateVersion~ in [[nixos/minimal.nix]] alone. It records the release
+that the host's stateful data was first set up with, not the release that the
+host runs.
+
 * nix-darwin
 
 [[https://github.com/nix-darwin/nix-darwin][nix-darwin]] is useful for making Mac laptops behave similar to NixOS.
