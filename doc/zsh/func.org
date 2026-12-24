@@ -1115,7 +1115,7 @@ _s() {
 		'1: :->host'
 
 	case $state in
-		(host) _arguments '1:hosts:(k0 k1 m0 macp)' ;;
+		(host) _arguments '1:hosts:(k0 k1 macp)' ;;
 	esac
 }
 

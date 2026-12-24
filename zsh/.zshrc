@@ -261,7 +261,6 @@ alias ftab='f all_text_binary'
 # These hostnames depend on either /etc/hosts or ~/.ssh/config.
 alias sk0='s k0'
 alias sk1='s k1'
-alias sm0='s m0'
 alias smacp='s macp'
 
 # GLOBAL, position-independent aliases for detaching a process from the shell

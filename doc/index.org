@@ -80,7 +80,6 @@ nonTangledPathspecs = [ # (ref:nonTangledPathspecs)
    ":(exclude,top)nix/sources.json",
    ":(exclude,top)nix/sources.nix",
    ":(exclude,top)nixos/k0/hardware-configuration.nix",
-   ":(exclude,top)nixos/m0/hardware-configuration.nix",
    ":(exclude,top)nvim",
    ":(exclude,top)openvpn",
    ":(exclude,top)qutebrowser/blocked-hosts",
