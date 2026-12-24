@@ -61,7 +61,7 @@
              :let [shown (run ddx "show" series)]
              :when shown
              line (str/split-lines shown)
-             :let [[_ short] (re-find #"^\s+\d+ ([0-9a-f]{7,})$" line)]
+             :let [[_ short] (re-find #"^\s+\d+ ([0-9a-f]{7,})(?:\s|$)" line)]
              :when short]
          short)))
 
