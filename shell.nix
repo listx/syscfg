@@ -34,6 +34,7 @@ pkgs.mkShell {
 
   buildInputs = with pkgs; [
     lilacPkg
+    babashka #
     editorconfig-checker
     pikchr
     shellcheck

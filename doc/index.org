@@ -314,6 +314,7 @@ pkgs.mkShell {
 
   buildInputs = with pkgs; [
     lilacPkg
+    babashka # (ref:shell-babashka)
     editorconfig-checker
     pikchr
     shellcheck
@@ -337,6 +338,10 @@ pkgs.mkShell {
   '';
 }
 #+end_src
+
+We need Babashka at [[(shell-babashka)]] to run our [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][script tests]]. We don't use
+~babashka-unwrapped~, because Babashka needs Java to download the test runner,
+and only the ~babashka~ package brings its own.
 
 The ~pre-commit-check.shellHook~ generates the YAML at ~.pre-commit-config.yaml~ for
 us.
@@ -556,6 +561,8 @@ injection = """
 
 Publish the woven docs to GitHub in CI for the ~main~ branch, so that we don't
 have to remember to manually invoke the publishing step from [[id:6a2b57ae-0d97-4cd0-9d48-2b9390e898ef][Publish to GitHub]].
+Before that, also run our [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][script tests]], so that a broken script doesn't go
+unnoticed.
 
 #+name: GHA-publish
 #+header: :tangle .github/workflows/publish-site.yml
@@ -589,6 +596,10 @@ jobs:
       - name: Tangle, weave, and lint
         working-directory: doc
         run: nix-shell .. --run "make"
+
+      - name: Test scripts
+        working-directory: script
+        run: nix-shell .. --run "bb test"
 
       - name: Check for uncommitted changes
         working-directory: doc
