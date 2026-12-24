@@ -863,49 +863,6 @@ echo DONE
 
 * System setup
 
-** ~startup_hook.sh~
-
-Start background services for each host. [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]] calls this on startup, which lets us change these services without recompiling XMonad.
-
-#+name: startup-hook
-#+header: :shebang #!/usr/bin/env bash
-#+header: :tangle script/startup_hook.sh
-#+begin_src bash
-
-set -o errexit
-set -o nounset
-set -o pipefail
-
-# Start up various background services. This script is expected to be called
-# from XMonad on startup. The advantage of using this script is that we don't
-# have to recompile XMonad every time we want to change something here (as this
-# script is just Bash, not Haskell).
-
-case $(hostname) in
-k0)
-	# Start mpd.
-	mpd &
-;;
-esac
-#+end_src
-
-** ~susp.sh~
-
-Suspend the system with ~systemctl~.
-
-#+name: susp
-#+header: :shebang #!/bin/sh
-#+header: :tangle script/susp.sh
-#+begin_src sh
-
-set -eu
-
-systemctl suspend
-# For whatever reason, we cannot restart the openvpn-home.service with sudo (it
-# dies immediately).
-# systemctl restart openvpn-home.service
-#+end_src
-
 ** ~nix-pull.sh~
 
 Copy all of the ~nix-env~ packages from a remote host to this one.

@@ -173,23 +173,23 @@ Check whether Hangul input still works under niri. If it doesn't, move to fcitx5
 with its Hangul engine, which niri supports, and see whether it can take over
 the custom layout.
 
-** TODO Retire the XMonad and X.Org configs
+** DONE Retire the XMonad and X.Org configs
 :PROPERTIES:
 :ID:       14b2bb94-f8c5-47b3-9c36-b5dc89056eb1
 :END:
 
 No NixOS host runs X any more, but these still set it up:
 
-  - [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][xmonad]], and the ~xmonad~ rule in the [[id:bbe0ff18-1b29-4f04-b2a6-5f3d7b003eb5::Makefile][Makefile]], which still links
+  - xmonad, and the ~xmonad~ rule in the [[id:bbe0ff18-1b29-4f04-b2a6-5f3d7b003eb5::Makefile][Makefile]], which still links
     ~\~/.xmonad~ and ~\~/.xsession~;
 
-  - [[id:d7bd66f6-91ac-4c93-a8cf-2f2dd023b117][X.Org]], and its ~xorg~ entry in the Makefile's ~.PHONY~ list; and
+  - X.Org, and its ~xorg~ entry in the Makefile's ~.PHONY~ list; and
 
-  - [[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][xenv.sh]], which sets up the keyboard and mouse with ~setxkbmap~,
+  - xenv.sh, which sets up the keyboard and mouse with ~setxkbmap~,
     ~xmodmap~, and ~xset~.
 
 Remove them once we're sure we won't go back to X. [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]] links to
-[[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][xenv.sh]] to explain where its keyboard and mouse settings came from, and the
+xenv.sh to explain where its keyboard and mouse settings came from, and the
 [[id:9c459df2-d228-40cb-a5d9-16c6d7b473c3][Ghostty]] prose says that XMonad manages its windows and leaves Super free. Reword
 those to stand on their own. Then delete the old ~\~/.xmonad~ and ~\~/.xsession~
 links.
@@ -219,7 +219,7 @@ Doom's own ~doom-themes~ pin includes commit =d114523= (which fixes the
 We started trying out [[id:9c459df2-d228-40cb-a5d9-16c6d7b473c3][Ghostty]] as a replacement for WezTerm on 2026-11-08.
 Ghostty already covers the font and its ~cv06~ feature, the window size and
 padding, the colors, the cursor, hiding the title bar and tab bar, Option as Alt
-on the Mac, the per-host font size (which [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][xmonad]] passes on ~k0~), and Nix
+on the Mac, the per-host font size (which xmonad passes on ~k0~), and Nix
 packages for both NixOS and the Mac. xmonad already launches Ghostty. Two things
 still stand in the way of removing WezTerm.
 

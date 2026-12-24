@@ -142,11 +142,6 @@ vim:
 	ln -fns ${C}/vim ${H}/.vim
 	ln -fs ${C}/vim/cfg ${H}/.vimrc
 	ln -fs ${C}/vim/cfg ${H}/.gvimrc
-xmonad:
-	ln -fns ${C}/xmonad ${H}/.xmonad
-	# xsession is relied on by NixOS hosts that use xmonad (basically the
-	# default) to start xmonad.
-	ln -fs ${C}/xmonad/.xsession ${H}/.xsession
 zathura:
 	ln -fns ${C}/zathura ${H}/.config/zathura
 zsh:
@@ -194,7 +189,5 @@ zsh:
 	tmux \
 	uim \
 	vim \
-	xmonad \
-	xorg \
 	zathura \
 	zsh

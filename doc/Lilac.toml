@@ -22,7 +22,6 @@ nonTangledPathspecs = [ #
    ":(exclude,top)script/doom",
    ":(exclude,top)script/git/hooks/prepare-commit-msg",
    ":(exclude,top)uim/customs",
-   ":(exclude,top)xmonad/build",
    ":(exclude,top)zsh/zcomet-upstream"
 ]
 

@@ -44,16 +44,6 @@ vim/.VimballRecord
 vim/.netrwhist
 vim/colors
 vim/sessions
-xmonad/.cabal-sandbox
-xmonad/cabal.sandbox.config
-xmonad/dist
-xmonad/dist-newstyle
-xmonad/.stack-work
-xmonad/xmonad
-xmonad/xmonad-x86_64-linux
-xmonad/xmonad.errors
-xmonad/xmonad.state
-xmonad/xmonad-session-rc
 zsh/zcomet
 
 !.gitattributes

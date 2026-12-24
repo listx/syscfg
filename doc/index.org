@@ -25,8 +25,6 @@ rtorrent.org
 script
 tmux.org
 vim.org
-xmonad.org
-xorg.org
 zsh
 #+end_src
 
@@ -89,7 +87,6 @@ nonTangledPathspecs = [ # (ref:nonTangledPathspecs)
    ":(exclude,top)script/doom",
    ":(exclude,top)script/git/hooks/prepare-commit-msg",
    ":(exclude,top)uim/customs",
-   ":(exclude,top)xmonad/build",
    ":(exclude,top)zsh/zcomet-upstream"
 ]
 
@@ -232,11 +229,6 @@ tmux:
 	ln -fs ${C}/tmux/.tmux.conf ${H}/.tmux.conf
 	ln -fns ${C}/tmux ${H}/.tmux
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-uim>>
-xmonad:
-	ln -fns ${C}/xmonad ${H}/.xmonad
-	# xsession is relied on by NixOS hosts that use xmonad (basically the
-	# default) to start xmonad.
-	ln -fs ${C}/xmonad/.xsession ${H}/.xsession
 zathura:
 	ln -fns ${C}/zathura ${H}/.config/zathura
 <<id:4ef05c5a-117f-4b9c-8bee-dc1eaae8efc7::Makefile-zsh>>
@@ -271,8 +263,6 @@ zathura:
 	tmux \
 	uim \
 	vim \
-	xmonad \
-	xorg \
 	zathura \
 	zsh
 #+end_src
@@ -673,16 +663,6 @@ vim/.VimballRecord
 vim/.netrwhist
 vim/colors
 vim/sessions
-xmonad/.cabal-sandbox
-xmonad/cabal.sandbox.config
-xmonad/dist
-xmonad/dist-newstyle
-xmonad/.stack-work
-xmonad/xmonad
-xmonad/xmonad-x86_64-linux
-xmonad/xmonad.errors
-xmonad/xmonad.state
-xmonad/xmonad-session-rc
 zsh/zcomet
 
 !.gitattributes
@@ -831,10 +811,14 @@ The comment says to connect to port 8030, but the config uses port 8010.
 ~nixos/minimal.nix~ reads this file, but it isn't in this repo. Check whether this
 breaks a build, or whether the file is only kept locally.
 
-** TODO xmonad: check whether ~xmonad-start.desktop~ is dead
+** DONE xmonad: check whether ~xmonad-start.desktop~ is dead
 
 It runs ~xmonad-start~, which nothing in this repo defines.
 
-** TODO xmonad: check whether ~mac-host-ubuntu-guest-setup.md~ is dead
+It was dead, and we have since deleted the whole XMonad config.
+
+** DONE xmonad: check whether ~mac-host-ubuntu-guest-setup.md~ is dead
 
 These are old notes on running XMonad in an Ubuntu virtual machine on a Mac.
+
+They were dead too, and went away with the rest of the XMonad config.
