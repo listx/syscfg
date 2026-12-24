@@ -1,6 +1,4 @@
-{:deps {
-    dev.weavejester/medley {:mvn/version "1.8.1"}}
- :paths [
+{:paths [
     "git/hooks"]
  :tasks {
     test {:extra-paths [".", "tmux"]

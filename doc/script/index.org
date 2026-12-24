@@ -26,64 +26,20 @@ programming in this file. We use the same conventions used there.
   - [[id:dc670104-acf9-41ec-ae70-3bd4650fbf0d][Find long lines]] :: Detect long lines in Org mode files that could
     probably be reflowed to be under 100 columns.
 
-* Test runner
-:PROPERTIES:
-:ID:       4bd4d2d2-58a0-4a85-8879-e2e7d2268d89
-:END:
-
-This script just imports all Clojure test files and then runs them.
-
-#+header: :shebang #!/usr/bin/env bb
-#+header: :tangle script/test-runner.clj
-#+begin_src clojure
-(require '[clojure.test :refer [run-tests]]
-         '[babashka.classpath :refer [add-classpath]])
-
-(add-classpath ".")
-
-(def namespaces
-  ["find-long-lines"
-   "prepare-commit-msg"])
-
-(doseq [namespace namespaces]
-  (let [test-namespace (symbol (str namespace "-test"))
-        _ (require test-namespace)
-        {:keys [fail error]} (run-tests test-namespace)]
-    (when (pos? (+ fail error))
-      (System/exit 1))))
-#+end_src
-
 * Clojure project settings
 
 #+header: :tangle script/bb.edn
 #+begin_src clojure
-{:deps {
-    <<dependencies>>}
- :paths [
+{:paths [
     <<paths>>]
  :tasks {
     <<tasks>>}}
 #+end_src
 
-** Dependencies
-
-*** medley
-
-[[https://github.com/weavejester/medley][Medley]] is "[a] small collection of useful, mostly pure functions that might not
-look out of place in the clojure.core namespace".
-
-We don't use =medley= yet but it's there just as a demonstration of how
-dependencies can be declared in Clojure.
-
-#+name: dependencies
-#+begin_src clojure
-dev.weavejester/medley {:mvn/version "1.8.1"}
-#+end_src
-
 ** Paths
 
 We have to declare all paths where our Babashka files (and their tests) live.
-This is needed for running the [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][test runner]].
+This is needed for running the [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][tests]].
 
 #+name: paths
 #+begin_src clojure
@@ -91,12 +47,13 @@ This is needed for running the [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][test r
 #+end_src
 
 ** Tasks
+:PROPERTIES:
+:ID:       4bd4d2d2-58a0-4a85-8879-e2e7d2268d89
+:END:
 
-This adds a separate (alternative) test runner which has more options (and which
-discovers tests on its own, similar to Python's =python -m unittest discover=
-invocation.
-
-To run it, do ~bb test~ in ~script/~.
+The ~test~ task runs all of our Clojure tests. It uses Cognitect's
+[[https://github.com/cognitect-labs/test-runner][test runner]], which finds the tests on its own, similar to Python's
+~python -m unittest discover~. To run them, do ~bb test~ in ~script/~.
 
 #+name: tasks
 #+begin_src clojure
