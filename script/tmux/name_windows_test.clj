@@ -11,7 +11,8 @@
   (is (= :ssh (sut/get-window-type "" "ssh")))
   (is (= :emacs (sut/get-window-type "emacsclient" "emacsclient")))
   (is (= :claude (sut/get-window-type "claude" "claude")))
-  (is (= :tig (sut/get-window-type "tig" "tig"))))
+  (is (= :tig (sut/get-window-type "tig" "tig")))
+  (is (= :ddx (sut/get-window-type "" "ddx"))))
 
 (deftest get-modified-window-name
   (let [window {:manual-name "" :command "some-command" :pane-id "%2"
@@ -30,6 +31,7 @@
     (is (= "c (ddx-e8)" (get-name {} :claude sessions)))
     (is (= "c (~/s)" (get-name {} :claude [])))
     (is (= "t (~/s)" (get-name {} :tig [])))
+    (is (= "d (s)" (get-name {} :ddx [])))
     (is (= "some-command" (get-name {} :other-command [])))))
 
 (deftest claude-session-name
@@ -64,6 +66,23 @@
       (is (= options (sut/window-options (merge window options)
                                          #(throw (ex-info "shortened" {:path %}))
                                          []))))
+    (testing "ddx in a subdirectory shows the root of its repo"
+      (let [root (fs/create-temp-dir)
+            sub (fs/create-dirs (fs/path root "a"))]
+        (try
+          (fs/create-dir (fs/path root ".git"))
+          (is (= (format "d (%s)" (fs/file-name root))
+                 (get (sut/window-options
+                       (merge window {:command "ddx" :path (str sub)})
+                       identity [])
+                      "@name")))
+          (is (= "d (~s)"
+                 (get (sut/window-options
+                       (merge window {:command "ddx" :path (str sub)})
+                       (constantly "~s") [])
+                      "@name")))
+          (finally
+            (fs/delete-tree root)))))
     (testing "only changed options are set"
       (is (empty? (sut/set-option-args (merge window options) options)))
       (is (= ["set" "-w" "-t" "@1" "@name" "/l" ";"]
