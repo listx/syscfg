@@ -459,6 +459,9 @@ reach for Python to inspect or transform files and get stuck when it isn't on
 ~PATH~. Our zsh aliases ~python~ to ~python3~, so both names work in an
 interactive shell.
 
+~gh~, GitHub's command line client, is also here for Claude Code. It uses ~gh~
+to work with pull requests, issues, and the GitHub API.
+
 ~babashka-unwrapped~ is the plain ~bb~ binary, which is all that our scripts
 need. The usual ~babashka~ package wraps the same binary to add Clojure's
 command line tools and a JDK, and the JDK alone takes up more than 500 MiB.
@@ -479,6 +482,7 @@ dos2unix
 fd
 fzf
 gcal
+gh
 git
 git-filter-repo
 gnumake

@@ -20,6 +20,7 @@ in {
     fd
     fzf
     gcal
+    gh
     git
     git-filter-repo
     gnumake
