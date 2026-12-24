@@ -1409,28 +1409,6 @@ prompt_kody_setup "$@"
 
 * Miscellaneous
 
-** ~color_cycle~
-
-Change the terminal's color theme, using [[id:205ec9d4-2e2f-46f7-a1aa-c3105e1ba491::change-theme][~script/terminal-themes~]].
-
-#+name: func-color-cycle
-#+header: :tangle zsh/func/color_cycle
-#+begin_src zsh
-#!/usr/bin/env zsh
-
-color_cycle()
-{
-	local root_dir
-	local direction
-	local res
-
-	root_dir="$HOME/syscfg/script/terminal-themes"
-	direction=$1
-
-	source <("${root_dir}/change_theme.sh" "${direction}")
-}
-#+end_src
-
 ** ~susp~
 
 Suspend the system, optionally after sleeping for some time.

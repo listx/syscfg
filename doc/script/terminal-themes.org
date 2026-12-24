@@ -5,181 +5,23 @@
 
 * Overview
 
-These scripts define our terminal color themes in Dhall, and apply them to both
-the terminal and Emacs. The [[id:fd0afd0c-d608-4ad5-83ff-6a080a62bc66::func-color-cycle][~color_cycle~]] function in Zsh is the usual way to run
-them, and [[id:100011e3-ba36-4078-975e-6136d25e60cc][~doc/emacs.org~]] also generates its color definitions from
-[[list-colors-for-emacs][~listColorsForEmacs.dhall~]].
+We use a single color theme, [[theme-pasteldark][PastelDark]], which we define in Dhall. Nothing runs
+these files automatically. Instead, we copy the colors by hand to the two places
+that use them:
 
-* Switching themes
+  - [[id:9c459df2-d228-40cb-a5d9-16c6d7b473c3::colors][Ghostty]] has them in its config, and
 
-[[change-theme][~change_theme.sh~]] takes a theme's filename, or ~next~ or ~prev~ to cycle through the
-themes. It tells Emacs to load the theme's colors, and prints the control
-sequences for the terminal, which the caller then sources.
-
-#+name: change-theme
-#+header: :shebang #!/usr/bin/env bash
-#+header: :tangle script/terminal-themes/change_theme.sh
-#+begin_src bash
-
-# We only need to run this script when we add a new terminal color theme.
-
-set -euo pipefail
-
-root_dir="${HOME}/syscfg/script/terminal-themes"
-
-# Input is a string like "#abcdef". We have to convert this to: "#xabab #xcdcd
-# #xefef".
-__emacs_color(){
-
-    local color
-    local r
-    local g
-    local b
-    color=${1}
-
-    # Return #000000 if we are told to parse an invalid color.
-    if [[ ! "${color}" =~ ^#[0-9a-f]+$ ]] || (( ${#color} != 7 )); then
-        echo "#x0000 #x0000 #x0000"
-        return
-    fi
-
-    color=${color#\#}
-    r=${color:0:2}
-    g=${color:2:2}
-    b=${color:4:2}
-
-    echo "#x${r}${r} #x${g}${g} #x${b}${b}"
-}
-
-set_theme() {
-    local theme
-    local for_tmux
-    local renderer_path
-    local root_dir
-    local emacs_theme
-    local all_colors
-    local extra_colors
-    local colorKey
-    local colorValue
-    declare -A colors
-    local __elisp
-
-    theme="${1}"
-    root_dir="${HOME}/syscfg/script/terminal-themes"
-    renderer_path="${root_dir}/renderControlSequences.dhall"
-
-    # Change doom emacs color theme. This doesn't check if the emacs daemon is
-    # already running --- rather it just executes and forgets about it.
-    emacs_theme="$(dhall text <<< "(${root_dir}/themes/${theme}).emacsTheme")"
-
-    mapfile -t all_colors < <(dhall text <<< "${root_dir}/listColorsForShell.dhall ${root_dir}/themes/${theme}")
-    extra_colors="$(dhall text <<< "${root_dir}/listColorsForEmacs.dhall ${root_dir}/themes/${theme}")"
-    for colorline in "${all_colors[@]}"; do
-        colorKey=${colorline%=*}
-        colorValue=${colorline#*=}
-        colors[${colorKey}]=${colorValue}
-    done
-
-    __elisp=$(cat << EOF
-    (progn
-        ; Set custom colors. These are only usable from 24-bit color-enabled
-        ; emacs.
-${extra_colors}
-
-        ; Set 16 colors. This is because the default 16 colors are hardcoded by
-        ; emacs, making it impossible to refer to the colors used by the
-        ; existing terminal color theme.
-        (tty-color-define "black"          0 '($(__emacs_color "${colors[black]}")))
-        (tty-color-define "red"            1 '($(__emacs_color "${colors[red]}")))
-        (tty-color-define "green"          2 '($(__emacs_color "${colors[green]}")))
-        (tty-color-define "yellow"         3 '($(__emacs_color "${colors[yellow]}")))
-        (tty-color-define "blue"           4 '($(__emacs_color "${colors[blue]}")))
-        (tty-color-define "magenta"        5 '($(__emacs_color "${colors[magenta]}")))
-        (tty-color-define "cyan"           6 '($(__emacs_color "${colors[cyan]}")))
-        (tty-color-define "white"          7 '($(__emacs_color "${colors[white]}")))
-        (tty-color-define "brightblack"    8 '($(__emacs_color "${colors[brightblack]}")))
-        (tty-color-define "brightred"      9 '($(__emacs_color "${colors[brightred]}")))
-        (tty-color-define "brightgreen"   10 '($(__emacs_color "${colors[brightgreen]}")))
-        (tty-color-define "brightyellow"  11 '($(__emacs_color "${colors[brightyellow]}")))
-        (tty-color-define "brightblue"    12 '($(__emacs_color "${colors[brightblue]}")))
-        (tty-color-define "brightmagenta" 13 '($(__emacs_color "${colors[brightmagenta]}")))
-        (tty-color-define "brightcyan"    14 '($(__emacs_color "${colors[brightcyan]}")))
-        (tty-color-define "brightwhite"   15 '($(__emacs_color "${colors[brightwhite]}")))
-        (load-theme '${emacs_theme} t)
-        (l/reset-faces)
-    )
-EOF
-    )
-    >/dev/null 2>&1 emacsclient -e "${__elisp}" -a "" & disown
-
-    # Print control sequences. These are meant to be sourced by the caller.
-    for_tmux="False"
-    if [[ -n "${TMUX:-}" ]]; then
-        for_tmux="True"
-    fi
-    echo "${renderer_path} ${for_tmux} ${root_dir}/themes/${theme}" | dhall text
-    echo "export TERM_COLOR_THEME=${theme}"
-}
-
-cycle_theme()
-{
-    local root_dir
-    local direction
-    local i
-    local j
-    local len
-    local next_theme
-
-    root_dir="$HOME/syscfg/script/terminal-themes/themes"
-    direction=$1
-
-    # Cycle through to the next theme in the list.
-    declare -A themes
-    declare -A themes_indexed
-    i=0
-    len=0
-    for theme in "${root_dir}"/*.dhall; do
-        t=$(basename "$theme")
-        themes[$i]="$t"
-        themes_indexed["$t"]=$i
-        ((i+=1))
-        ((len+=1))
-    done
-    j=${themes_indexed["${TERM_COLOR_THEME}"]}
-    if [[ "$direction" == "next" ]]; then
-        ((j+=1))
-    else
-        ((j+=len - 1))
-    fi
-    next_theme=${themes[$((j%len))]}
-    set_theme "${next_theme}"
-}
-
-main() {
-    arg="${1:-next}"
-    case "${arg}" in
-        *.dhall) set_theme "${arg}" ;;
-        next|prev) cycle_theme "${arg}" ;;
-        *)
-            echo >&2 "unrecognized argument ${arg}"
-            return 1
-            ;;
-    esac
-}
-
-main "$@"
-#+end_src
+  - [[id:100011e3-ba36-4078-975e-6136d25e60cc::colors-generated][Emacs]] has a copy of the output of [[list-colors-for-emacs][~listColorsForEmacs.dhall~]].
 
 * Types
 
-[[theme-type][~Theme~]] is the type of each theme, and [[palette-extra-type][~PaletteExtra~]] is the type of the extra named
-colors that each theme has in addition to its 16-color palette.
+[[theme-type][~Theme~]] is the type of the theme, and [[palette-extra-type][~PaletteExtra~]] is the type of the extra named
+colors that it has in addition to its 16-color palette.
 
 #+name: theme-type
 #+header: :tangle script/terminal-themes/Theme
 #+begin_src dhall
 { name : Text
-, emacsTheme : Text
 , text : Text
 , cursor : Text
 , background : Text
@@ -205,10 +47,10 @@ colors that each theme has in addition to its 16-color palette.
 }
 #+end_src
 
-* Rendering
+* Printing the colors for Emacs
 
-[[to-color-map][~toColorMap.dhall~]] turns a theme into a list of color names and values, which the
-two ~listColors~ functions then print for [[list-colors-for-emacs][Emacs]] and [[list-colors-for-shell][the shell]].
+[[to-color-map][~toColorMap.dhall~]] turns the theme into a list of color names and values, which
+[[list-colors-for-emacs][~listColorsForEmacs.dhall~]] then prints as Elisp.
 
 #+name: to-color-map
 #+header: :tangle script/terminal-themes/toColorMap.dhall
@@ -297,197 +139,7 @@ in  λ(theme : ./Theme) →
         ""
 #+end_src
 
-#+name: list-colors-for-shell
-#+header: :tangle script/terminal-themes/listColorsForShell.dhall
-#+begin_src dhall
-let Mapped = { mapKey : Text, mapValue : Text }
-
-in  λ(theme : ./Theme) →
-      List/fold
-        Mapped
-        (./toColorMap.dhall theme)
-        Text
-        ( λ(a : Mapped) →
-          λ(b : Text) →
-                b
-            ++  ''
-                ${a.mapKey}=${a.mapValue}
-                ''
-        )
-        ""
-#+end_src
-
-[[render-control-sequences][~renderControlSequences.dhall~]] prints the control sequences that apply a theme to
-the terminal, with extra wrapping if we're inside ~tmux~.
-
-#+name: render-control-sequences
-#+header: :tangle script/terminal-themes/renderControlSequences.dhall
-#+begin_src dhall
-let Enumerated = { index : Natural, value : Text }
-
-let controlSequence =
-      λ(forTmux : Bool) →
-        if    forTmux
-        then  { start = "\\x1bPtmux;\\x1b\\x1b]", end = "\\x07\\x1b\\\\" }
-        else  { start = "\\x1b]", end = "\\x07" }
-
-let setColor =
-      λ(forTmux : Bool) →
-      λ(code : Natural) →
-      λ(color : Text) →
-        ''
-        printf '${    (controlSequence forTmux).start
-                  ++  Natural/show code
-                  ++  ";"
-                  ++  color
-                  ++  (controlSequence forTmux).end}'
-        ''
-
-in  λ(forTmux : Bool) →
-    λ(theme : ./Theme) →
-          ''
-          # Foreground color. (Default text color).
-          ${setColor forTmux 10 theme.foreground}
-
-          # Background color.
-          ${setColor forTmux 11 theme.background}
-
-          # Cursor background color.
-          ${setColor forTmux 12 theme.cursor}
-          ''
-      ++  ( if    forTmux
-            then  ''
-                  # Set colors for TMUX status bar. We just recycle the colors defined
-                  # for the cursor.
-                  tmux set-environment L_TMUX_COLOR_TEXT "${theme.text}"
-                  tmux set-environment L_TMUX_COLOR_CURSOR "${theme.cursor}"
-                  tmux source-file ~/.tmux/colors.conf
-
-                  ''
-            else  ''
-                  export L_TMUX_COLOR_TEXT="${theme.text}"
-                  export L_TMUX_COLOR_CURSOR="${theme.cursor}"
-                  ''
-          )
-      ++  ''
-          # Remaining 16 colors.
-          ''
-      ++  List/fold
-            Enumerated
-            (List/indexed Text theme.palette16)
-            Text
-            ( λ(a : Enumerated) →
-              λ(b : Text) →
-                b ++ setColor forTmux 4 "${Natural/show a.index};${a.value}"
-            )
-            ""
-#+end_src
-
-* Themes
-
-** Blue
-
-#+name: theme-blue
-#+header: :tangle script/terminal-themes/themes/Blue.dhall
-#+begin_src dhall
--- Based on Codeschool light by Chris Kempson from https://terminal.sexy
-{ name = "Blue"
-, emacsTheme = "doom-one-light"
-, cursor = "#2299dd"
-, text = "#ffffff"
-, background = "#b1eaff"
-, foreground = "#2a343a"
-, palette16 =
-  [ "#84d5ff"
-  , "#c43d16"
-  , "#007836"
-  , "#535000"
-  , "#356ab7"
-  , "#b02f50"
-  , "#31a3a8"
-  , "#2a343a"
-  , "#b1eaff"
-  , "#e45d36"
-  , "#2b8c64"
-  , "#636000"
-  , "#558ad7"
-  , "#d04f70"
-  , "#39bdc4"
-  , "#000000"
-  ]
-, paletteExtra = (./Vanilla.dhall).paletteExtra
-}
-#+end_src
-
-** Dark
-
-#+name: theme-dark
-#+header: :tangle script/terminal-themes/themes/Dark.dhall
-#+begin_src dhall
--- Based on Visibone Alt. 2 from https://terminal.sexy
-{ name = "Dark"
-, emacsTheme = "zenburn"
-, cursor = "#ffffff"
-, text = "#000000"
-, background = "#333333"
-, foreground = "#cccccc"
-, palette16 =
-  [ "#222222"
-  , "#cc6699"
-  , "#99cc66"
-  , "#cc9966"
-  , "#6699cc"
-  , "#9966cc"
-  , "#66cc99"
-  , "#cccccc"
-  , "#333333"
-  , "#ff99cc"
-  , "#ccff99"
-  , "#ffcc99"
-  , "#99ccff"
-  , "#cc99ff"
-  , "#99ffcc"
-  , "#ffffff"
-  ]
-, paletteExtra = (./PastelDark.dhall).paletteExtra
-}
-#+end_src
-
-** Light
-
-#+name: theme-light
-#+header: :tangle script/terminal-themes/themes/Light.dhall
-#+begin_src dhall
--- Based on Ivory Light by Baskerville from https://terminal.sexy
-{ name = "Light"
-, emacsTheme = "doom-solarized-light"
-, cursor = "#999933"
-, text = "#ffffff"
-, background = "#fef9ec"
-, foreground = "#34363c"
-, palette16 =
-  [ "#eee9dc"
-  , "#cc514e"
-  , "#00a250"
-  , "#a08a00"
-  , "#208ffb"
-  , "#b453a9"
-  , "#00a4c1"
-  , "#34363c"
-  , "#fef9ec"
-  , "#b22b31"
-  , "#007427"
-  , "#715f00"
-  , "#0065ca"
-  , "#a03196"
-  , "#007693"
-  , "#000000"
-  ]
-, paletteExtra = (./Vanilla.dhall).paletteExtra
-}
-#+end_src
-
-** PastelDark
+* PastelDark
 
 #+name: theme-pasteldark
 #+header: :tangle script/terminal-themes/themes/PastelDark.dhall
@@ -513,7 +165,6 @@ in  λ(forTmux : Bool) →
 -- The "text" field is only used by Alacritty to colorize the text (letter) of
 -- the current cursor position.
 { name = "PastelDark"
-, emacsTheme = "zenburn"
 , cursor = "#ffffff"
 , text = "#000000"
 , background = "#343c48"
@@ -551,121 +202,10 @@ in  λ(forTmux : Bool) →
 }
 #+end_src
 
-** Red
-
-#+name: theme-red
-#+header: :tangle script/terminal-themes/themes/Red.dhall
-#+begin_src dhall
--- Based on Aiseered.vim by Alexander Evstiougov from https://www.vim.org/scripts/script.php?script_id=750
-{ name = "Red"
-, emacsTheme = "zenburn"
-, cursor = "#ffffff"
-, text = "#000000"
-, background = "#400000"
-, foreground = "#cfcfcf"
-, palette16 =
-  [ "#400000"
-  , "#dd8800"
-  , "#66dd88"
-  , "#ccdd77"
-  , "#1188cc"
-  , "#bb88aa"
-  , "#66cccc"
-  , "#cfcfcf"
-  , "#600000"
-  , "#ffaa00"
-  , "#88ffaa"
-  , "#eeff99"
-  , "#33aaee"
-  , "#ddaacc"
-  , "#88eeee"
-  , "#ffffff"
-  ]
-, paletteExtra = (./PastelDark.dhall).paletteExtra
-}
-#+end_src
-
-** RetroBlue
-
-#+name: theme-retroblue
-#+header: :tangle script/terminal-themes/themes/RetroBlue.dhall
-#+begin_src dhall
-{ name = "RetroBlue"
-, emacsTheme = "zenburn"
-, cursor = "#ffffff"
-, text = "#000000"
-, background = "#1111aa"
-, foreground = "#ffffff"
-, palette16 =
-  [ "#1111aa"
-  , "#ff6666"
-  , "#00ff00"
-  , "#ffff00"
-  , "#ff88ff"
-  , "#ff00ff"
-  , "#00ffff"
-  , "#ffffff"
-  , "#3333ff"
-  , "#ff6666"
-  , "#00ff00"
-  , "#ffff00"
-  , "#ff88ff"
-  , "#ff00ff"
-  , "#00ffff"
-  , "#ffffff"
-  ]
-, paletteExtra = (./PastelDark.dhall).paletteExtra
-}
-#+end_src
-
-** Vanilla
-
-#+name: theme-vanilla
-#+header: :tangle script/terminal-themes/themes/Vanilla.dhall
-#+begin_src dhall
-{ name = "Vanilla"
-, emacsTheme = "doom-one-light"
-, cursor = "#aaaaaa"
-, text = "#ffffff"
-, background = "#ffffff"
-, foreground = "#222222"
-, palette16 =
-  [ "#cccccc"
-  , "#ff0000"
-  , "#007700"
-  , "#999900"
-  , "#0000ff"
-  , "#cc00cc"
-  , "#00aaaa"
-  , "#222222"
-  , "#ffffff"
-  , "#ff6666"
-  , "#33cc33"
-  , "#aaaa66"
-  , "#3333ff"
-  , "#cc66cc"
-  , "#33aaaa"
-  , "#000000"
-  ]
-, paletteExtra =
-  { xBrightOrange = "#cc7700"
-  , xDarkGreen = "#2e3330"
-  , xAvocado = "#3f5f4f"
-  , xLime = "#ccff94"
-  , xMoss = "#86ab8e"
-  , xUltraBrightMagenta = "#ff00ff"
-  , xUltraBrightGreen = "#00ff00"
-  , xUltraBrightRed = "#ff0000"
-  , xGrey1 = "#1c1c1c"
-  , xGrey2 = "#262626"
-  }
-}
-#+end_src
-
 * Color tests
 
-These print test patterns for checking a terminal's color support. They aren't part
-of the theme machinery, and some of them are from other authors, as their headers
+These print test patterns for checking a terminal's color support. They don't use
+the theme, and some of them are from other authors, as their headers
 show.
 
 #+name: test-24-bit-color
