@@ -4,9 +4,10 @@ description: >-
   Publish a task's commits as a ddx series for review. Use this at the end of
   every task in which you made commits, after the last commit, and again
   whenever you rewrite those commits (amend, rebase, squash, or add more), to
-  publish the next version of the same series. Also use it when the user
-  mentions ddx, a series, a layout, a hunk message, a cover letter, or review
-  comments.
+  publish the next version of the same series. If the repo has a plan.org with
+  TODO items, this includes updating it in the series' last commit. Also use
+  it when the user mentions ddx, a series, a layout, a hunk message, a cover
+  letter, or review comments.
 ---
 
 # Explaining commits with ddx
@@ -233,6 +234,41 @@ earlier one added.
   reordered, and whether the end result is the same.
 - A fix to a commit in the same series goes into that commit, not into a
   commit of its own.
+- If the repo has a plan, its update comes last (see "End with the plan").
+
+## End with the plan
+
+Some repos keep a `plan.org`, at the root or in a directory such as `doc/`,
+with `TODO` items for planned work. In such a repo, end every series with one
+commit that brings the plan up to date with what the series did. Find it with
+`git ls-files 'plan.org' '*/plan.org'`. The plan isn't a living doc, so don't
+leave it to a refresh.
+
+Read the whole plan, not only the item you worked on, because a series can
+also settle or change an item that nobody mentioned. Then:
+
+- Change `TODO` to `DONE` on each item that the series completes. Keep the
+  item and its text. Clearing out `DONE` items is a separate job, which some
+  repos do when they prepare a release.
+- If the series completes only part of an item, leave it as `TODO`, and edit
+  its text to say what is done and what is left.
+- Correct any open item that the series makes wrong, such as one that names
+  code that the series renamed, or that waited for something it added.
+- Add a `TODO` for each follow-up that the series leaves behind and that is
+  worth doing, such as those that the cover letter suggests. Put it where the
+  plan says new items go (usually the backlog), and check first that the plan
+  doesn't have it already. Don't add ideas that nobody would miss.
+- Leave the rest alone. Don't reprioritize or reword items that the series
+  doesn't affect.
+
+If the series changes nothing in the plan, don't make a commit for it. Say in
+your reply to the user that you checked the plan and that nothing in it
+changed.
+
+Keep this commit last in every version. When a later version changes what the
+series completes or leaves open, fold the correction into this commit instead
+of adding a second one, and move it back to the end if you added commits after
+it.
 
 ## Order the hunks
 
@@ -400,12 +436,15 @@ branch, but prefer commits in the series' history.
 
 ## Workflow
 
-1. Find the base (normally `main`'s commit; see "Base each series on `main`")
+1. If the repo has a `plan.org`, check that the last commit brings it up to date
+   (see "End with the plan").
+
+2. Find the base (normally `main`'s commit; see "Base each series on `main`")
    and the tip as Git commit IDs. In a jj repo, use
    `jj log --no-graph -r <rev> -T commit_id`, because ddx can't parse jj change
    IDs. In a colocated repo, `HEAD~` and `HEAD` also work.
 
-2. Print the default layouts:
+3. Print the default layouts:
 
        ddx layout <base> <tip> > layout.json
 
@@ -419,21 +458,21 @@ branch, but prefer commits in the series' history.
 
    A side with no lines, such as `old_lines` for a pure addition, is left out.
 
-3. Reorder the pieces (see "Order the hunks"), and insert a hunk message, as a
+4. Reorder the pieces (see "Order the hunks"), and insert a hunk message, as a
    `{"kind": "hunk-msg", "text": "..."}` entry, only where one is needed (see
    "Hunk messages"). Split pieces here too, where a hunk spans two steps. In a
    literate repo, collapse the tangled output last (see "Collapse tangled
    output"). `jq` works well for this. Write the files in your scratchpad
    directory, not in the repo.
 
-4. Publish as Claude (see "Publish as Claude" above), and fix any link
+5. Publish as Claude (see "Publish as Claude" above), and fix any link
    warnings it prints:
 
        ddx publish <base> <tip> --layout layout.json [--cover-letter cover.txt] [--series <id>]
 
    It prints `<series-id> v<N>`. Keep the ID for later versions.
 
-5. Check the result with `ddx read <series-id>`, and fix any hunk message that
+6. Check the result with `ddx read <series-id>`, and fix any hunk message that
    no longer matches its hunks.
 
 `publish` refuses a layout that leaves out a hunk or overlaps one ("has N
