@@ -298,7 +298,8 @@ talking to the reviewer: "I" is fine here, and so is a question. Most commits
 need no hunk message at all.
 
 - Write your notes for the reviewer as hunk messages, not as `ddx comment`
-  threads. Threads are for reviewers.
+  threads. Threads are for reviewers, except for open questions in a document
+  (see "Asking open questions").
 - Write hunk messages precise enough to be questioned line by line. Reviewers
   can comment on a single line of a hunk message, so make each claim specific
   and checkable rather than general.
@@ -410,6 +411,24 @@ branch, but prefer commits in the series' history.
 `publish` refuses a layout that leaves out a hunk or overlaps one ("has N
 unplaced changes..."), so a layout can't drop changes silently. Fix the layout
 instead of working around the error.
+
+## Asking open questions
+
+When a series adds or changes a document that has open questions, such as a
+design doc, open one thread per question right after publishing, on the lines of
+the question. Do it as Claude (see "Publish as Claude"):
+
+    ddx comment <series-id> --version <N> --commit <K> --file <path> \
+        --lines <A-B> -m "Please answer this (Q<n>): ..."
+
+- Start with "Please answer this", so that the thread stands out as a question
+  for the user.
+- Restate the question briefly and recommend an answer, so that the user can
+  answer without opening the document.
+- If a later version still has the question, don't open a second thread for it.
+- When the user has answered, treat the thread like any other that asks for a
+  change (see "Answering review comments"): the change is to fold the answer
+  into the document and remove the question.
 
 ## Answering review comments
 

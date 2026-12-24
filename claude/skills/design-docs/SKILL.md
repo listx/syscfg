@@ -110,10 +110,16 @@ one subheading each.
 ## Open questions
 
 Write each open question where it comes up, as a paragraph starting with
-**Q<n>:**, followed by an empty paragraph starting with **A<n>:** for the
-user's answer. Once a question is answered, fold the answer into the
-surrounding prose and remove the pair. Number the questions from 1 within
-each doc, and never reuse a number.
+**Q<n>:**. Don't leave a place for the answer in the doc. Number the questions
+from 1 within each doc, and never reuse a number.
+
+When you publish the doc as a ddx series, open a thread on each question, as
+the `ddx-series` skill says under "Asking open questions". The user answers in
+the thread. In a repo that doesn't use ddx, list the open questions in your
+reply to the user instead.
+
+Once a question is answered, fold the answer into the surrounding prose and
+remove the question.
 
 ## Diagrams
 
@@ -222,7 +228,7 @@ If that makes the doc too long, cut background, not the explanation.
   full stop, a colon, or parentheses (or `---` in Org).
 - Use bold at most once per section, for the phrase that carries its main
   point. Don't start a paragraph with a bold label such as "**Why:**" or
-  "**Note:**", except for the Q and A pairs under "Open questions".
+  "**Note:**", except for the questions under "Open questions".
 
 ### Sentences
 
