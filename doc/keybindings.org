@@ -29,32 +29,26 @@ through this stack.
      Granted, I only use the Nisse for my home PC. On my laptop I just use
      plain old QWERTY.
 
-  2) (Linux only) xkb layer
+  2) (Linux only) niri
 
-     On Linux I use X (I should move toward a more modern stack, like Hyprland,
-     but this still works so... that's what I use). [[xenv.sh]] is where we have the
-     first level of modifications to how the keyboard should behave. All X
-     programs obviously inherit the settings set in that script.
+     [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]] is the Wayland compositor for my Linux PC. Its [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2::keyboard][keyboard settings]] have the
+     first level of modifications to how the keyboard should behave, such as
+     turning Caps Lock into Super. niri also sees every key before any program
+     does, so its own bindings win over everything further down this list.
 
-  3) (Linux only) XMonad
-
-     [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]] is my tiling window manager for my Linux PC. I wrote quite a lot of
-     extensive customizations around it, but alas I don't really use these
-     features much any more, because of tmux.
-
-  4) (Mac only) Karabiner
+  3) (Mac only) Karabiner
 
      Karabiner is useful because it can remap some fundamental keys like CTRL
      and ALT. On Mac I just plug in a regular QWERTY keyboard and it's useful to
      remap some of these modifiers so that they are more comfortable to press.
 
-  5) [[id:9c459df2-d228-40cb-a5d9-16c6d7b473c3][Ghostty]]
+  4) [[id:9c459df2-d228-40cb-a5d9-16c6d7b473c3][Ghostty]]
 
-  6) tmux
+  5) tmux
 
-  7) Zsh
+  6) Zsh
 
-  8) Emacs (or another terminal application)
+  7) Emacs (or another terminal application)
 
 * Xkb layer
 

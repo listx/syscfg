@@ -92,9 +92,9 @@ window-padding-y = 0
 #+end_src
 
 On Linux, Ghostty draws its own GTK title bar, with a menu and tab buttons,
-across the top of every window. Under [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][xmonad]] this is just wasted space, because
-xmonad manages the windows and we keep tabs in tmux, which is also why we
-disabled WezTerm's tab bar. So turn it off. We use ~gtk-titlebar~ rather than
+across the top of every window. Under [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2][niri]] this is just wasted space, because
+niri manages the windows and we keep tabs in tmux, which is also why we disabled
+WezTerm's tab bar. So turn it off. We use ~gtk-titlebar~ rather than
 ~window-decoration = none~, because ~gtk-titlebar~ does nothing on Mac, where
 ~window-decoration = none~ would also remove the window's native border and
 rounded corners.
@@ -183,11 +183,13 @@ no such binding, so this only came up when we switched terminals.
 ~ctrl+shift+<letter>~ chords by default, for copying and pasting, splits, tabs,
 search, and so on, and each one hides that chord from Emacs and tmux in the same
 way. So move all of them to Super, with the same letters and the same actions.
-Super is free for this on Linux because [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][xmonad]] uses Hyper as its modifier. On
-the Mac, Ghostty doesn't bind these ~ctrl+shift~ chords, so unbinding them does
-nothing there. Ghostty calls the Mac's Command key ~super~, so on the Mac these
-bindings are on Command, where most of them already are by default, such as
-~cmd+c~ for copying.
+On Linux, [[id:37c5992b-68a4-4f5d-9ca8-9297913e52e2::keyboard][niri]] also uses Super as its modifier, and it sees every key before
+Ghostty does. So the ones that niri binds itself never reach Ghostty there,
+namely ~super~ with E, F, I, J, N, P, and T. We can live without them, because
+we use tmux for splits and tabs. On the Mac, Ghostty doesn't bind these
+~ctrl+shift~ chords, so unbinding them does nothing there. Ghostty calls the
+Mac's Command key ~super~, so on the Mac these bindings are on Command, where
+most of them already are by default, such as ~cmd+c~ for copying.
 
 Reloading the config gets the same treatment, moving from ~ctrl+shift+,~ to
 ~super+,~. On the Mac, this replaces Ghostty's default ~cmd+,~, which opens the
@@ -226,7 +228,7 @@ physical key forms of the digits (~alt+1~ and ~alt+digit_1~), so unbind both.
 Give the digits and splits Super keys, which are the Mac's defaults: ~super+1~
 through ~super+9~ and ~super+alt~ with an arrow. We don't need the others on
 Super. Tab switching is already on ~super+shift~ with Tab and the arrows above,
-copying is on ~super+c~, and xmonad toggles fullscreen and closes windows.
+copying is on ~super+c~, and niri maximizes and closes windows.
 
 #+name: keybindings
 #+begin_src conf

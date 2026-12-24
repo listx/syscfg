@@ -5,9 +5,8 @@
 
 * Overview
 
-[[https://github.com/YaLTeR/niri][niri]] is a scrollable-tiling Wayland compositor. We're trying it out on k0 as an
-alternative to [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]], so this is a deliberately small configuration. k0
-[[id:7a4cb949-a16d-48ab-9a33-43a659c93dd4][makes it the only session]], so it starts at login in place of XMonad.
+[[https://github.com/YaLTeR/niri][niri]] is a scrollable-tiling Wayland compositor, and the window manager of our
+Linux desktop. k0 [[id:7a4cb949-a16d-48ab-9a33-43a659c93dd4][starts it at login]].
 
 * Configuration
 
@@ -63,12 +62,12 @@ niri:
 
 ** Keyboard
 
-We use the same layout that we used under X.
+We use the international variant of the US layout, so that we can type letters
+such as the "e" with an acute accent with the right Alt key.
 
-Under XMonad, our modifier key is Caps Lock, which we [[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][turn into Hyper]] with
-~xmodmap~. ~xmodmap~ only works on X, but XKB can do something similar:
-~caps:super~ makes Caps Lock act as Super, which is the key that niri's ~Mod~
-stands for. So our niri bindings use the same key as our XMonad ones.
+Our modifier key is Caps Lock. ~caps:super~ makes it act as Super, which is the
+key that niri's ~Mod~ stands for. As a nice side effect, we can't turn on Caps
+Lock by accident.
 
 #+name: keyboard
 #+begin_src kdl
@@ -83,18 +82,14 @@ keyboard {
 }
 #+end_src
 
-Key repeat is another X setting: [[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][xenv.sh]] runs ~xset r rate 250 80~, so a
-held key starts repeating after 250 ms and then repeats 80 times a second.
-niri's defaults are 600 ms and 25 a second, which feel sluggish next to that,
-so we copy the X values.
+A held key starts repeating after 250 ms, and then repeats 80 times a second.
+niri's defaults are 600 ms and 25 a second, which feel sluggish next to that.
 
 ** Mouse
 
-[[id:760c42eb-8eee-4e37-98bb-665b4d99f318::xenv.sh][xenv.sh]] also sets up the mouse under X, in two ways that niri doesn't see. It
-swaps the left and right buttons with ~xmodmap -e "pointer = 3 2 1"~, and turns
-off pointer acceleration with ~xset m 0 0~, so the pointer moves the same
-distance for a given hand movement however fast it is. ~left-handed~ and the
-~flat~ acceleration profile do the same in niri.
+~left-handed~ swaps the left and right buttons. The ~flat~ acceleration profile
+turns off pointer acceleration, so the pointer moves the same distance for a
+given hand movement however fast it is.
 
 #+name: mouse
 #+begin_src kdl
@@ -123,9 +118,9 @@ cursor {
 ** Monitors
 
 k0 has two monitors side by side: a Dell P2210 on the left, turned on its side,
-and an LG DualUp on the right. Under X, our ~xorg.conf~ rotated the Dell with
-~rotation=left~, so we rotate it the same way here. niri's ~transform~ turns the
-picture counter-clockwise, as X's ~left~ does, so ~"90"~ is the same rotation.
+and an LG DualUp on the right. The Dell is turned clockwise, so we turn its
+picture back the other way. niri's ~transform~ goes counter-clockwise, so that's
+~"90"~.
 
 We name each monitor by its make, model, and serial number, as ~niri msg
 outputs~ prints them, rather than by its connector, such as ~DP-2~, because
@@ -152,15 +147,13 @@ millimeter there, and the Dell a scale of 1, so text on the Dell is about a
 quarter larger. A Dell scale of 0.8 (~3.6 / 4.4~) would even this out, but we
 tried 0.8 and 0.85, and both made text on the Dell blurry. Applications don't
 draw at a scale below 1, so they draw at 1 and niri shrinks the result. So we
-keep the Dell at 1 and live with the difference, as we already do under X,
-which uses one DPI for both monitors. We write both scales out, so that a change
-to niri's guesses in a later release doesn't change our sizes.
+keep the Dell at 1 and live with the difference. We write both scales out, so
+that a change to niri's guesses in a later release doesn't change our sizes.
 
 The positions are in logical pixels, after rotation and scaling. The rotated
 Dell is 1050 pixels wide and 1680 tall, so the LG starts at 1050. The LG is
 ~2880 / 1.25 = 2304~ tall, so the Dell starts ~(2304 - 1680) / 2 = 312~ pixels
-down, to center it vertically against the LG, as our X configuration did with
-its 600 pixel offset.
+down, to center it vertically against the LG.
 
 ** Layout
 
@@ -195,9 +188,8 @@ three and add full width at the end.
 
 niri leaves 16 pixels between windows and around the edges of the screen, and
 marks the focused window with a 4 pixel focus ring drawn in that gap. We don't
-use a wallpaper, so the gaps only waste room. Instead we copy the
-look of our [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]] configuration: no gaps, and a 2 pixel border around every window,
-black normally and green on the focused one.
+use a wallpaper, so the gaps only waste room. Instead we use no gaps, and a 2
+pixel border around every window, black normally and green on the focused one.
 
 #+name: layout-borders
 #+begin_src kdl
@@ -212,14 +204,12 @@ border {
 }
 #+end_src
 
-Unlike the focus ring, niri's border takes its room from the window, as
-XMonad's does, so with no gaps it never spills onto the neighboring window or
-off the screen.
+Unlike the focus ring, niri's border takes its room from the window, so with no
+gaps it never spills onto the neighboring window or off the screen.
 
-Applications such as Ghostty and Firefox draw their own title bars, with
-rounded corners, unless the compositor asks them not to. ~prefer-no-csd~ asks
-them to leave decorations to niri, which draws plain square borders and no
-title bar, as under XMonad.
+Applications such as Ghostty and Firefox draw their own title bars, with rounded
+corners, unless the compositor asks them not to. ~prefer-no-csd~ asks them to
+leave decorations to niri, which draws plain square borders and no title bar.
 
 #+name: prefer-no-csd
 #+begin_src kdl
@@ -236,10 +226,10 @@ them, cycle column widths, maximize a column, consume or expel windows, toggle
 floating, and the overview. We bind every action on it, except where we
 [[bind-columns][use a combined action]] instead.
 
-Second, where an action has a counterpart in our [[id:68954bd6-189f-48ab-9ded-8b6cbe3a0952][XMonad]] configuration, we use the
-same key, so that switching between the two sessions doesn't need new muscle
-memory. Where niri's own default config has a binding for something XMonad
-doesn't do, and the key is free, we take niri's.
+Second, we put the actions on the keys that our hands already know from years of
+using XMonad, our window manager before niri. That's why many of the keys below
+differ from niri's default config. For everything else, we take the default
+config's key if it's free.
 
 *** Help and quitting
 
@@ -273,7 +263,7 @@ to hit by accident.
 Mod+Alt+Shift+Q { quit; }
 #+end_src
 
-~Mod+Shift+Q~ closes the focused window, as ~hypr+shift+q~ does in XMonad.
+~Mod+Shift+Q~ closes the focused window.
 
 #+name: bind-close
 #+begin_src kdl
@@ -286,17 +276,14 @@ niri lays out each workspace as a strip of columns that scrolls horizontally.
 Each column holds one or more windows stacked vertically, and each monitor has
 its own list of workspaces stacked vertically. So ~H~ and ~L~ move along the
 columns, and ~J~ and ~K~ move up and down within a column and between
-workspaces. Shift moves the focused column or window instead of the focus,
-which matches XMonad, where Shift moves a window in the same direction that the
-plain key moves focus.
+workspaces. With Shift, the same keys move the focused column or window in that
+direction, instead of moving the focus.
 
-In XMonad, ~hypr+h~ and ~hypr+l~ switch between monitors. In niri they move
-between columns, but past the first or last column on a monitor, they go on to
-the next monitor, so they still switch monitors once we reach the edge. This
-also means monitors don't need keys of their own. niri's default config moves
-columns to other monitors with ~Mod+Shift+Ctrl~, but we don't bind anything to
-~Mod+Ctrl~: on our split ergonomic keyboard, those keys are on the same side,
-which makes the chord hard to press.
+Past the first or last column on a monitor, ~Mod+H~ and ~Mod+L~ go on to the
+next monitor. This way, monitors don't need keys of their own. niri's default
+config moves columns to other monitors with ~Mod+Shift+Ctrl~, but we don't bind
+anything to ~Mod+Ctrl~: on our split ergonomic keyboard, those keys are on the
+same side, which makes the chord hard to press.
 
 #+name: bind-columns
 #+begin_src kdl
@@ -310,15 +297,12 @@ The ~hotkey-overlay-title~ properties add these combined actions to the
 [[hotkey-overlay][hotkey popup]], in place of the plain column actions it would
 otherwise list.
 
-In XMonad, ~hypr+j~ and ~hypr+k~ focus the next or previous window, and go on
-to the next workspace once there are no more windows. niri has actions that do
-the same: ~focus-window-or-workspace-down~ moves focus down the column, and past
-its last window, to the workspace below. Their move counterparts take the
-window along.
+~Mod+J~ and ~Mod+K~ work the same way, but with workspaces instead of monitors.
+~focus-window-or-workspace-down~ moves focus down the column, and past its last
+window, to the workspace below. The move counterparts take the window along.
 
-~Mod+N~ and ~Mod+P~ go straight to the next or previous workspace, as they cycle
-through the workspaces stacked on the same spot in XMonad. With Shift, they take
-the focused column along, and focus follows it there, as it does in XMonad.
+~Mod+N~ and ~Mod+P~ go straight to the next or previous workspace. With Shift,
+they take the focused column along, and focus follows it there.
 
 #+name: bind-windows-and-workspaces
 #+begin_src kdl
@@ -334,15 +318,12 @@ Mod+Shift+P { move-column-to-workspace-up; }
 
 *** Sizing columns
 
-~Mod+T~ cycles the focused column through our [[layout][preset widths]], much
-as ~hypr+t~ cycles through layouts in XMonad. ~Mod+M~ maximizes the column; XMonad uses ~M~ to change the number of
-windows in the master area, which niri doesn't have. ~Mod+Shift+[~ and
-~Mod+Shift+]~ shrink and grow the column, as they shrink and grow the master
-area in XMonad.
+~Mod+T~ cycles the focused column through our [[layout][preset widths]], and ~Mod+M~
+maximizes it. ~Mod+Shift+[~ and ~Mod+Shift+]~ shrink and grow the column.
 
 ~Mod+[~ and ~Mod+]~ are niri's defaults for moving the focused window into the
-column to its left or right, or out into a column of its own if it is already
-in a column with other windows. XMonad doesn't use them.
+column to its left or right, or out into a column of its own if it is already in
+a column with other windows.
 
 #+name: bind-sizing
 #+begin_src kdl
@@ -356,11 +337,10 @@ Mod+BracketRight { consume-or-expel-window-right; }
 
 *** Floating windows
 
-XMonad uses ~hypr+f~ to tile a window and ~hypr+shift+f~ to float it. niri has a
-single action that toggles between the two, so it takes ~Mod+F~. With Shift, we
-switch focus between the floating windows and the tiled ones instead, because
-niri's floating windows sit above the columns and can't otherwise be reached by
-moving left or right.
+~Mod+F~ makes a tiled window float, and tiles a floating one. With Shift, we
+switch focus between the floating windows and the tiled ones, because niri's
+floating windows sit above the columns and can't otherwise be reached by moving
+left or right.
 
 #+name: bind-floating
 #+begin_src kdl
@@ -371,8 +351,7 @@ Mod+Shift+F { switch-focus-between-floating-and-tiling; }
 *** Overview and screenshots
 
 The overview zooms out to show every workspace on a monitor, and we can pick a
-window from it. It takes ~Mod+G~, which in XMonad opens a grid for picking a
-window. niri's default ~Mod+O~ is taken by XMonad's "go to an empty workspace".
+window from it. We put it on ~Mod+G~ instead of niri's default ~Mod+O~.
 
 #+name: bind-overview
 #+begin_src kdl
@@ -392,24 +371,21 @@ Print { screenshot; }
 
 *** Launching applications
 
-~Mod+E~ opens a Ghostty terminal, as ~hypr+e~ does in XMonad. Its font size is
-smaller than the 12 that XMonad passes to Ghostty on k0, because niri scales the
-LG by 1.25, so the same size draws larger here. At 10, a full-width Ghostty on
-the LG is 254 columns wide, enough for Emacs to show three 80-column windows side
-by side, with room for the dividers between them. Ghostty rounds its cell width
-to whole pixels, so 10.5 and 11 both drop to 231 columns, which isn't enough.
+~Mod+E~ opens a Ghostty terminal. We pass it a small font size, because niri
+scales the LG by 1.25, which also makes the text larger. At 10, a full-width
+Ghostty on the LG is 254 columns wide, enough for Emacs to show three 80-column
+windows side by side, with room for the dividers between them. Ghostty rounds
+its cell width to whole pixels, so 10.5 and 11 both drop to 231 columns, which
+isn't enough.
 
 #+name: bind-terminal
 #+begin_src kdl
 Mod+E { spawn "ghostty" "--font-size=10"; }
 #+end_src
 
-~Mod+I~ opens a browser and ~Mod+U~ opens Emacs, also as in XMonad. XMonad's
-~hypr+i~ offers a menu of qutebrowser, Firefox, and Chromium, but niri has no
-such menu, so ~Mod+I~ opens Firefox directly. Under XMonad, the
-Emacs daemon starts with the session, but nothing starts it under
-niri. So we pass ~-a ""~ to ~emacsclient~, which starts the daemon if it isn't
-running, and ~-c~ to open a new graphical frame.
+~Mod+I~ opens Firefox and ~Mod+U~ opens Emacs. Nothing starts the Emacs daemon
+with the session. So we pass ~-a ""~ to ~emacsclient~, which starts the daemon
+if it isn't running, and ~-c~ to open a new graphical frame.
 
 #+name: bind-apps
 #+begin_src kdl
@@ -419,12 +395,10 @@ Mod+U { spawn "emacsclient" "-c" "-a" ""; }
 
 *** Turning the monitors off
 
-~Mod+Escape~ turns the monitors off. It takes the key of XMonad's ~hypr+Escape~,
-which locks the screen there, because we use it the same way: to blank the
-screens when we step away. We don't need a lock screen, so niri's own
-~power-off-monitors~ action is enough. The monitors turn back on at the next key
-press or mouse movement. niri's default config binds this action to
-~Mod+Shift+P~, but that key [[bind-windows-and-workspaces][moves a column]] here.
+~Mod+Escape~ turns the monitors off, for when we step away. We don't need a lock
+screen, so niri's own ~power-off-monitors~ action is enough. The monitors turn
+back on at the next key press or mouse movement. niri's default config binds
+this action to ~Mod+Shift+P~, but that key [[bind-windows-and-workspaces][moves a column]] here.
 
 #+name: bind-power-off-monitors
 #+begin_src kdl
@@ -448,12 +422,10 @@ spawn-at-startup "swayidle" "timeout" "1500" "niri msg action power-off-monitors
 :ID:       da6d0373-cd52-47b3-b3d7-c107b8780a38
 :END:
 
-XMonad flashed a number for a moment whenever we moved to another workspace:
-how many other workspaces on that screen still had windows. With every window
-full screen, it was a reminder that there was still work out of sight.
-
-niri hides windows in more ways, so our popup counts three things, and it shows
-up whenever the focus moves to another window or workspace:
+Most of our windows are full screen, so it's easy to forget that there is still
+work out of sight. As a reminder, we show a popup for a moment whenever the
+focus moves to another window or workspace. niri can hide windows in several
+ways, so the popup counts three things:
 
   - ~◀2~ and ~1▶~: the columns to the left and right of the focused one, on the
     same workspace. Our columns [[layout][open at full width]], so these are
@@ -461,12 +433,11 @@ up whenever the focus moves to another window or workspace:
 
   - ~↕1~: the other windows stacked in the focused column.
 
-  - ~ws+1~: the other workspaces on the same monitor that have windows, as in
-    XMonad.
+  - ~ws+1~: the other workspaces on the same monitor that have windows.
 
 It leaves out counts of zero, and shows nothing at all if nothing is hidden. On
-an empty workspace it always shows the workspace count, even ~ws+0~, as XMonad
-did, so we know whether anything is left anywhere.
+an empty workspace it always shows the workspace count, even ~ws+0~, so we know
+whether anything is left anywhere.
 
 niri can't draw a popup like this itself. Instead, a Babashka script follows
 niri's events and sends the text as a desktop notification, and mako, a
