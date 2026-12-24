@@ -458,30 +458,6 @@ Host *.builds.sr.ht
     IdentityFile ~/.ssh/id_rsa_github
 #+end_src
 
-* terminfo
-
-This defines the ~xterm-24bit~ terminal type, for 24-bit color and italics. The
-~terminfo~ [[Makefile-terminfo][Makefile rule]] compiles it with ~tic~, and [[id:4ef05c5a-117f-4b9c-8bee-dc1eaae8efc7::zshenv][~.zshenv~]] sets this as our ~TERM~
-on ~w0~. The rule used to compile WezTerm's terminfo too, from a submodule, for
-when WezTerm was our terminal.
-
-#+name: Makefile-terminfo
-#+begin_src makefile
-terminfo:
-	tic -x -o ~/.terminfo ${C}/terminfo/xterm-24bit.terminfo
-#+end_src
-
-#+name: xterm-24bit
-#+header: :tangle terminfo/xterm-24bit.terminfo
-#+begin_src conf
-xterm-24bit|xterm with 24-bit direct color mode,
-   use=xterm-256color,
-   sitm=\E[3m,
-   ritm=\E[23m,
-   setb24=\E[48;2;%p1%{65536}%/%d;%p1%{256}%/%{255}%&%d;%p1%{255}%&%dm,
-   setf24=\E[38;2;%p1%{65536}%/%d;%p1%{256}%/%{255}%&%d;%p1%{255}%&%dm,
-#+end_src
-
 * zathura
 
 Key bindings and the font for the ~zathura~ document viewer.

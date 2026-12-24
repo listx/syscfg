@@ -7,14 +7,8 @@ _s() {
 	_arguments \
 		'1: :->host'
 
-	local user
-	case "${words[2]}" in
-	w0) user="ingra" ;;
-	*)  user="l" ;;
-	esac
-
 	case $state in
-		(host) _arguments '1:hosts:(k0 k1 m0 w0 macp)' ;;
+		(host) _arguments '1:hosts:(k0 k1 m0 macp)' ;;
 	esac
 }
 
