@@ -139,11 +139,17 @@ services.openvpn.servers = {
     config = builtins.readFile ../openvpn/home.ovpn;
   };
   us = {
-    config = builtins.readFile ../openvpn/us.ovpn;
+    config = builtins.readFile ../openvpn/us.ovpn; # (ref:openvpn-us)
     autoStart = false;
   };
 };
 #+end_src
+
+Note that ~us.ovpn~ at [[(openvpn-us)]] isn't in this repo. Git ignores it, and
+we only keep it locally. NixOS reads the file to generate the systemd service,
+even though the service doesn't start by itself. So in a fresh clone, copy the
+file into ~openvpn/~ from another machine first, because otherwise every host that
+imports [[nixos/minimal.nix]] fails to build.
 
 *** Logs
 

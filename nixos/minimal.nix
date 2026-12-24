@@ -75,7 +75,7 @@
       config = builtins.readFile ../openvpn/home.ovpn;
     };
     us = {
-      config = builtins.readFile ../openvpn/us.ovpn;
+      config = builtins.readFile ../openvpn/us.ovpn; #
       autoStart = false;
     };
   };

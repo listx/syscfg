@@ -806,10 +806,12 @@ The comment says to connect to port 8030, but the config uses port 8010.
 
 We stopped using mpd, so we deleted the config instead.
 
-** TODO nixos: check the reference to ~openvpn/us.ovpn~
+** DONE nixos: check the reference to ~openvpn/us.ovpn~
 
 ~nixos/minimal.nix~ reads this file, but it isn't in this repo. Check whether this
 breaks a build, or whether the file is only kept locally.
+
+We only keep it locally, and a build without it fails. The [[id:82cbef73-61b9-43e7-9df6-7b2771000733::(openvpn-us)][Nix]] document says so.
 
 ** DONE xmonad: check whether ~xmonad-start.desktop~ is dead
 
