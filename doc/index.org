@@ -78,7 +78,6 @@ nonTangledPathspecs = [ # (ref:nonTangledPathspecs)
    ":(exclude,top)doc/*.org",
    ":(exclude,top)emacs/doom-cfg/snippets/.gitkeep",
    ":(exclude,top)emacs/doom-upstream",
-   ":(exclude,top)Cargo.lock",
    ":(exclude,top)karabiner",
    ":(exclude,top)nix/sources.json",
    ":(exclude,top)nix/sources.nix",
@@ -715,7 +714,6 @@ doc/site/
 doc/site.tar.gz
 doc/vendor/
 ssh/*
-target/
 tmux/resurrect
 vim/.VimballRecord
 vim/.netrwhist

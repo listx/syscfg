@@ -42,7 +42,6 @@ doc/site/
 doc/site.tar.gz
 doc/vendor/
 ssh/*
-target/
 tmux/resurrect
 vim/.VimballRecord
 vim/.netrwhist
