@@ -1332,7 +1332,12 @@ the same series, so that ddx can show what changed between versions.
 
 Claude's notes for the reviewer go into hunk messages, not into ~ddx comment~
 threads. Threads are for reviewers to raise questions and settle them; hunk
-messages belong to the commit itself. The skill orders each commit's groups
+messages belong to the commit itself. The one exception is an open question in
+a document, such as a [[id:a5fa31fd-3382-4544-b59b-202f51e54f53][design doc]], because there Claude is the one who needs an
+answer from us. A thread for each question lets us see in ddx's list of threads
+what waits on us, so that we don't have to hunt for questions in the document.
+
+The skill orders each commit's groups
 of hunks to follow the steps that its [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit message]] lists, so the message
 and the layout tell the same story in the same order.
 
@@ -1778,7 +1783,8 @@ talking to the reviewer: "I" is fine here, and so is a question. Most commits
 need no hunk message at all.
 
 - Write your notes for the reviewer as hunk messages, not as `ddx comment`
-  threads. Threads are for reviewers.
+  threads. Threads are for reviewers, except for open questions in a document
+  (see "Asking open questions").
 - Write hunk messages precise enough to be questioned line by line. Reviewers
   can comment on a single line of a hunk message, so make each claim specific
   and checkable rather than general.
@@ -1890,6 +1896,24 @@ branch, but prefer commits in the series' history.
 `publish` refuses a layout that leaves out a hunk or overlaps one ("has N
 unplaced changes..."), so a layout can't drop changes silently. Fix the layout
 instead of working around the error.
+
+## Asking open questions
+
+When a series adds or changes a document that has open questions, such as a
+design doc, open one thread per question right after publishing, on the lines of
+the question. Do it as Claude (see "Publish as Claude"):
+
+    ddx comment <series-id> --version <N> --commit <K> --file <path> \
+        --lines <A-B> -m "Please answer this (Q<n>): ..."
+
+- Start with "Please answer this", so that the thread stands out as a question
+  for the user.
+- Restate the question briefly and recommend an answer, so that the user can
+  answer without opening the document.
+- If a later version still has the question, don't open a second thread for it.
+- When the user has answered, treat the thread like any other that asks for a
+  change (see "Answering review comments"): the change is to fold the answer
+  into the document and remove the question.
 
 ## Answering review comments
 
@@ -2152,8 +2176,10 @@ end, their dated file names, and their index, a table of each doc's date,
 link, and status. Their status can name the release that implemented the
 design, which says more than a bare "Implemented". The design docs in
 [[https://github.com/listx/ddx][ddx]] reuse the same template, and add a way to ask open questions that
-the skill takes too: inline, where each question comes up, as numbered
-Q and A pairs, instead of in a list at the end.
+the skill takes too: inline, where each question comes up, with a number,
+instead of in a list at the end. The doc holds only the question. We answer in
+a ddx thread that Claude [[id:cae3bffb-5b01-4db7-9ca4-e1af3562699a][opens on it]], because hunting through a document for
+places to fill in is tedious.
 
 The skill keeps design docs short and puts the objective first, because a
 design doc that nobody finishes reading can't be reviewed. It asks for
@@ -2322,10 +2348,16 @@ one subheading each.
 ## Open questions
 
 Write each open question where it comes up, as a paragraph starting with
-**Q<n>:**, followed by an empty paragraph starting with **A<n>:** for the
-user's answer. Once a question is answered, fold the answer into the
-surrounding prose and remove the pair. Number the questions from 1 within
-each doc, and never reuse a number.
+**Q<n>:**. Don't leave a place for the answer in the doc. Number the questions
+from 1 within each doc, and never reuse a number.
+
+When you publish the doc as a ddx series, open a thread on each question, as
+the `ddx-series` skill says under "Asking open questions". The user answers in
+the thread. In a repo that doesn't use ddx, list the open questions in your
+reply to the user instead.
+
+Once a question is answered, fold the answer into the surrounding prose and
+remove the question.
 
 ## Diagrams
 
@@ -2429,7 +2461,7 @@ If that makes the doc too long, cut background, not the explanation.
   full stop, a colon, or parentheses (or `---` in Org).
 - Use bold at most once per section, for the phrase that carries its main
   point. Don't start a paragraph with a bold label such as "**Why:**" or
-  "**Note:**", except for the Q and A pairs under "Open questions".
+  "**Note:**", except for the questions under "Open questions".
 
 ### Sentences
 
