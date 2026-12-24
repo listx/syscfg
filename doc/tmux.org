@@ -850,8 +850,8 @@ set -g window-status-separator " "
 :END:
 
 We name windows by what's in them. If the current command is zsh (our usual
-shell), then we use the current path as the name. Emacs and Claude Code get the
-project they're working on, and any other command is shown by name.
+shell), then we use the current path as the name. Emacs, Claude Code, tig, and
+ddx get the project they're working on, and any other command is shown by name.
 
 tmux can't work this out by itself, so [[name_windows.bb]] does. It finds the name
 and color of every window, and saves them in the ~@name~ and ~@color~ options of
@@ -1112,7 +1112,7 @@ are fields, so a stray tab in the title would stay part of the title.
 
 **** Window type
 
-There are 6 types of windows based on what the currently active pane inside
+There are 7 types of windows based on what the currently active pane inside
 that window is doing:
 
   1) ssh (typically a remote (nested) =tmux= session),
@@ -1123,14 +1123,16 @@ that window is doing:
 
   4) claude (Claude Code),
 
-  5) tig, and
+  5) tig,
 
-  6) other (where the window is running some other command).
+  6) ddx (our code review tool), and
 
-We often have several Emacs, Claude, and tig windows open at once, one or two for
-each project, and their command names alone don't tell them apart. So these get
-types of their own, which [[f:get-modified-window-name]] names after their
-project.
+  7) other (where the window is running some other command).
+
+We often have several Emacs, Claude, tig, and ddx windows open at once, one or
+two for each project, and their command names alone don't tell them apart. So
+these get types of their own, which [[f:get-modified-window-name]] names after
+their project.
 
 #+name: f:get-window-type
 #+begin_src clojure
@@ -1144,6 +1146,7 @@ project.
     (= pane-current-command "emacsclient") :emacs
     (= pane-current-command "claude") :claude
     (= pane-current-command "tig") :tig
+    (= pane-current-command "ddx") :ddx
     :else :other-command))
 #+end_src
 
@@ -1159,7 +1162,8 @@ project.
   (is (= :ssh (sut/get-window-type "" "ssh")))
   (is (= :emacs (sut/get-window-type "emacsclient" "emacsclient")))
   (is (= :claude (sut/get-window-type "claude" "claude")))
-  (is (= :tig (sut/get-window-type "tig" "tig"))))
+  (is (= :tig (sut/get-window-type "tig" "tig")))
+  (is (= :ddx (sut/get-window-type "" "ddx"))))
 #+end_src
 
 **** Colors for window types
@@ -1167,7 +1171,8 @@ project.
 Each window type gets its own color, so that we can find a window by what's in
 it at a glance. Claude windows are red, tig windows blue, and Emacs windows
 white. tig shares blue with ssh, but the two are hard to confuse because their
-names look nothing alike (~t (\~s)~ versus ~ssh->...~).
+names look nothing alike (~t (\~s)~ versus ~ssh->...~). In the same way, ddx
+shares green with the other commands, which are shown without parentheses.
 
 The [[appearance-windows-automatic-active-inactive][status bar]] puts ~bright~ in front of the color for part of the active window,
 so these have to be colors that tmux has a bright version of.
@@ -1180,6 +1185,7 @@ so these have to be colors that tmux has a bright version of.
    :emacs "white"
    :claude "red"
    :tig "blue"
+   :ddx "green"
    :other-command "green"})
 #+end_src
 
@@ -1211,6 +1217,13 @@ say what it's working on.
     start from the path tig was started in, which may be a subdirectory of the
     repo. Outside a repo (where tig fails to start anyway) we show the path.
 
+  - For ddx it's also the root of the repo, but we only show the last part of
+    its path, as in ~d (lilac)~, because the full path can take up a lot of the
+    status bar. We take it from the [[f:shorten-path][shortened path]], so a repo with a path alias
+    of its own is shown by that alias, as in ~d (\~s)~. The root is always that
+    of the repo that we started ddx in, because ddx never changes its working
+    directory.
+
 #+name: f:get-modified-window-name
 #+begin_src clojure
 (defn get-modified-window-name
@@ -1228,6 +1241,7 @@ say what it's working on.
     :claude (format "c (%s)" (or (claude-session-name claude-sessions pane-id)
                                  short-path))
     :tig (format "t (%s)" short-path)
+    :ddx (format "d (%s)" (fs/file-name short-path))
     command))
 #+end_src
 
@@ -1252,6 +1266,7 @@ say what it's working on.
     (is (= "c (ddx-e8)" (get-name {} :claude sessions)))
     (is (= "c (~/s)" (get-name {} :claude [])))
     (is (= "t (~/s)" (get-name {} :tig [])))
+    (is (= "d (s)" (get-name {} :ddx [])))
     (is (= "some-command" (get-name {} :other-command [])))))
 #+end_src
 
@@ -1361,7 +1376,7 @@ the one that we saved.
   [window shorten claude-sessions]
   (let [{:keys [manual-name command path]} window
         window-type (get-window-type manual-name command)
-        long-path (or (when (= :tig window-type) (find-repo-root path))
+        long-path (or (when (#{:tig :ddx} window-type) (find-repo-root path))
                       path)
         short-path (if (= long-path (window "@long_path"))
                      (window "@short_path")
@@ -1408,6 +1423,23 @@ matters because tmux redraws the whole screen whenever we set an option.
       (is (= options (sut/window-options (merge window options)
                                          #(throw (ex-info "shortened" {:path %}))
                                          []))))
+    (testing "ddx in a subdirectory shows the root of its repo"
+      (let [root (fs/create-temp-dir)
+            sub (fs/create-dirs (fs/path root "a"))]
+        (try
+          (fs/create-dir (fs/path root ".git"))
+          (is (= (format "d (%s)" (fs/file-name root))
+                 (get (sut/window-options
+                       (merge window {:command "ddx" :path (str sub)})
+                       identity [])
+                      "@name")))
+          (is (= "d (~s)"
+                 (get (sut/window-options
+                       (merge window {:command "ddx" :path (str sub)})
+                       (constantly "~s") [])
+                      "@name")))
+          (finally
+            (fs/delete-tree root)))))
     (testing "only changed options are set"
       (is (empty? (sut/set-option-args (merge window options) options)))
       (is (= ["set" "-w" "-t" "@1" "@name" "/l" ";"]

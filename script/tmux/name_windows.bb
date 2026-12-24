@@ -32,6 +32,7 @@
     (= pane-current-command "emacsclient") :emacs
     (= pane-current-command "claude") :claude
     (= pane-current-command "tig") :tig
+    (= pane-current-command "ddx") :ddx
     :else :other-command))
 
 (def window-colors
@@ -40,6 +41,7 @@
    :emacs "white"
    :claude "red"
    :tig "blue"
+   :ddx "green"
    :other-command "green"})
 
 (defn- read-claude-sessions
@@ -80,6 +82,7 @@
     :claude (format "c (%s)" (or (claude-session-name claude-sessions pane-id)
                                  short-path))
     :tig (format "t (%s)" short-path)
+    :ddx (format "d (%s)" (fs/file-name short-path))
     command))
 
 (defn- shorten-path
@@ -95,7 +98,7 @@
   [window shorten claude-sessions]
   (let [{:keys [manual-name command path]} window
         window-type (get-window-type manual-name command)
-        long-path (or (when (= :tig window-type) (find-repo-root path))
+        long-path (or (when (#{:tig :ddx} window-type) (find-repo-root path))
                       path)
         short-path (if (= long-path (window "@long_path"))
                      (window "@short_path")
