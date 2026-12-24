@@ -1118,8 +1118,7 @@ project.
 
 **** Shorten PWD
 
-This shells out to a shell script that does the path shortening. It's an
-external command, so we should probably mock it but we're too lazy.
+This shells out to a [[tmux_pane_pwd_cached.sh][shell script]] that does the path shortening.
 
 #+name: f:get-tmux-pane-pwd-cached
 #+begin_src clojure
@@ -1135,6 +1134,20 @@ external command, so we should probably mock it but we're too lazy.
              pane-current-path)
       :out
       str/trimr))
+#+end_src
+
+That script remembers the last path of each window in the environment of the tmux
+session. The tests can't run it, because there is no tmux server in CI, and
+because on our own machines they would write fake paths into the session that
+we're using. So we replace [[f:get-tmux-pane-pwd-cached]] with a function that
+returns the path unchanged.
+
+#+name: t:mock-pane-pwd
+#+begin_src clojure
+(use-fixtures :each
+  (fn [run-test]
+    (with-redefs [sut/get-tmux-pane-pwd-cached (fn [_ _ path] path)]
+      (run-test))))
 #+end_src
 
 **** Get (modified) window name
@@ -1540,8 +1553,9 @@ interact with the file in the CLI and also the REPL.
 #+begin_src clojure
 (ns get-window-format-test
   (:require [babashka.fs :as fs]
-            [clojure.test :refer [deftest is testing]]
+            [clojure.test :refer [deftest is testing use-fixtures]]
             [get-window-format :as sut]))
+<<t:mock-pane-pwd>>
 <<t:get-window-type>>
 <<t:get-modified-window-name>>
 <<t:claude-session-name>>
