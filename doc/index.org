@@ -649,7 +649,6 @@ jobs:
 ,*.zwc
 cache
 <<id:00a0db98-5605-4c05-886f-e85d3b2f2d65::gitignore-claude>>
-cmus/*
 emacs/doom-cfg/custom.el
 emacs/spell-fu/*.data
 emacs/spell-fu/*.txt
@@ -657,7 +656,6 @@ gpg
 <<id:c0a01531-c270-4f21-8762-9b29583b205f::gitignore-jj>>
 karabiner/assets
 karabiner/automatic_backups
-lh/target
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::gitignore-melby>>
 mpv/mpv.conf
 nvim/.netrwhist
@@ -666,7 +664,6 @@ qutebrowser/autoconfig.yml
 qutebrowser/bookmarks
 qutebrowser/quickmarks
 qutebrowser/qsettings
-doc/.srht-pages-token
 doc/site/
 doc/site.tar.gz
 doc/vendor/
