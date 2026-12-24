@@ -4,12 +4,9 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-if (( $# != 1 )); then
+if (( $# != 1 )) || [[ -z $1 ]]; then
 	echo >&2 "usage: $0 <DIRECTORY>"
-fi
-
-if [[ -z $1 ]]; then
-	echo >&2 "usage: $0 <DIRECTORY>"
+	exit 1
 fi
 
 mapfile -t raws < <(find "$1" -type f -name '*.RAF' | sort)

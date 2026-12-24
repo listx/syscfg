@@ -766,6 +766,7 @@ set -o pipefail
 
 if (( $# != 1 )) || [[ -z $1 ]]; then
 	echo >&2 "usage: $0 <FUJI_FOLDER_PREFIX>"
+	exit 1
 fi
 
 if [[ -d /Volumes/sd128GB ]]; then
@@ -838,6 +839,7 @@ set -o pipefail
 
 if (( $# != 2 )) || [[ -z $1 ]] || [[ -z $2 ]]; then
 	echo >&2 "usage: $0 <JPG_FOLDER> <DNG_FOLDER>"
+	exit 1
 fi
 
 jpg_dir=$1
@@ -869,12 +871,9 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-if (( $# != 1 )); then
+if (( $# != 1 )) || [[ -z $1 ]]; then
 	echo >&2 "usage: $0 <DIRECTORY>"
-fi
-
-if [[ -z $1 ]]; then
-	echo >&2 "usage: $0 <DIRECTORY>"
+	exit 1
 fi
 
 mapfile -t raws < <(find "$1" -type f -name '*.RAF' | sort)

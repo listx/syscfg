@@ -12,6 +12,7 @@ set -o pipefail
 
 if (( $# != 2 )) || [[ -z $1 ]] || [[ -z $2 ]]; then
 	echo >&2 "usage: $0 <JPG_FOLDER> <DNG_FOLDER>"
+	exit 1
 fi
 
 jpg_dir=$1
