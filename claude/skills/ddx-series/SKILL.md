@@ -238,13 +238,40 @@ earlier one added.
 
 - Group the hunks that belong together, and order the groups to match the order
   of the steps that the commit message gives in the imperative mood.
-- Put generated hunks, such as files tangled from Org, right after the hunk
-  that produced them.
+- In a literate repo, put all tangled output at the bottom of each commit's
+  layout, collapsed (see "Collapse tangled output").
+- Put any other generated hunks, such as a lock file, right after the hunk that
+  produced them.
 - When two parts of one hunk belong to different steps, split the hunk: copy
   its piece once per part, and set `old_lines` and `new_lines` on each copy so
   that together they cover every changed line of the hunk exactly once. Each
   piece then shows only its own lines. Keep a hunk whole when all of it belongs
   to one step.
+
+### Collapse tangled output
+
+In a literate repo, the tangled files repeat what the Org hunks already show.
+In every commit, move all pieces of tangled files to the end of the layout,
+after every other piece and hunk message, and set `"collapsed": true` on each.
+ddx then shows only their headings until the reader unfolds them. Don't leave
+them out, because `publish` needs every hunk placed.
+
+In a Lilac repo, a file is tangled unless `nonTangledPathspecs` in `Lilac.toml`
+excludes it. Those entries are Git pathspecs, so list the tangled files that the
+series touches by passing every entry to `git log`, each in single quotes:
+
+    git log --format= --name-only --no-renames <base>..<tip> -- \
+        '<pathspec>'... | sort -u > tangled.txt
+
+Check that the list has no Org files or other handwritten ones. Then move and
+collapse their pieces, which keeps the order of everything else:
+
+    jq --rawfile t tangled.txt '
+      ($t | split("\n")) as $t
+      | def tangled: (.new // .old).path | IN($t[]);
+        map(.layout |= map(select(tangled | not))
+                       + map(select(tangled) | .collapsed = true))
+    ' layout.json > collapsed.json
 
 ## Hunk messages
 
@@ -394,9 +421,10 @@ branch, but prefer commits in the series' history.
 
 3. Reorder the pieces (see "Order the hunks"), and insert a hunk message, as a
    `{"kind": "hunk-msg", "text": "..."}` entry, only where one is needed (see
-   "Hunk messages"). Split pieces here too, where a hunk spans two steps. `jq`
-   works well for this. Write the files in your scratchpad directory, not in
-   the repo.
+   "Hunk messages"). Split pieces here too, where a hunk spans two steps. In a
+   literate repo, collapse the tangled output last (see "Collapse tangled
+   output"). `jq` works well for this. Write the files in your scratchpad
+   directory, not in the repo.
 
 4. Publish as Claude (see "Publish as Claude" above), and fix any link
    warnings it prints:
