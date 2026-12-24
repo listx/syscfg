@@ -17,7 +17,6 @@ nonTangledPathspecs = [ #
    ":(exclude,top)nixos/k0/hardware-configuration.nix",
    ":(exclude,top)nvim",
    ":(exclude,top)openvpn",
-   ":(exclude,top)qutebrowser/blocked-hosts",
    ":(exclude,top)script/doom",
    ":(exclude,top)script/git/hooks/prepare-commit-msg",
    ":(exclude,top)uim/customs",

@@ -92,12 +92,6 @@ notmuch:
 	ln -fs ${C}/notmuch/notmuch-config ${H}/.notmuch-config
 nvim:
 	ln -fns ${C}/nvim ${H}/.config/nvim
-qutebrowser:
-ifeq ('${P}','Darwin')
-	ln -fns ${C}/qutebrowser ${H}/.qutebrowser
-else
-	ln -fns ${C}/qutebrowser ${H}/.config
-endif
 rtorrent:
 	ln -fs ${C}/rtorrent/cfg ${H}/.rtorrent.rc
 
@@ -155,7 +149,6 @@ zsh:
 	nixpkgs \
 	notmuch \
 	nvim \
-	qutebrowser \
 	rtorrent \
 	ssh \
 	tig \

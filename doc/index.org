@@ -20,7 +20,6 @@ niri.org
 nix.org
 notmuch.org
 plan.org
-qutebrowser.org
 rtorrent.org
 script
 tmux.org
@@ -82,7 +81,6 @@ nonTangledPathspecs = [ # (ref:nonTangledPathspecs)
    ":(exclude,top)nixos/k0/hardware-configuration.nix",
    ":(exclude,top)nvim",
    ":(exclude,top)openvpn",
-   ":(exclude,top)qutebrowser/blocked-hosts",
    ":(exclude,top)script/doom",
    ":(exclude,top)script/git/hooks/prepare-commit-msg",
    ":(exclude,top)uim/customs",
@@ -202,12 +200,6 @@ notmuch:
 	ln -fs ${C}/notmuch/notmuch-config ${H}/.notmuch-config
 nvim:
 	ln -fns ${C}/nvim ${H}/.config/nvim
-qutebrowser:
-ifeq ('${P}','Darwin')
-	ln -fns ${C}/qutebrowser ${H}/.qutebrowser
-else
-	ln -fns ${C}/qutebrowser ${H}/.config
-endif
 <<id:93b46542-466b-420f-8b50-df7fa4dbf413::Makefile-rtorrent>>
 <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-ssh>>
 tig:
@@ -240,7 +232,6 @@ zathura:
 	nixpkgs \
 	notmuch \
 	nvim \
-	qutebrowser \
 	rtorrent \
 	ssh \
 	tig \
@@ -613,6 +604,9 @@ jobs:
 
 ** ~.gitignore~ file
 
+We ignore ~qutebrowser~ although we don't manage it here, because machines that
+used our old configuration can still have the browser's own files in there.
+
 #+header: :tangle .gitignore
 #+begin_src gitignore
 ,*#
@@ -644,10 +638,7 @@ karabiner/automatic_backups
 mpv/mpv.conf
 nvim/.netrwhist
 openvpn/*.ovpn
-qutebrowser/autoconfig.yml
-qutebrowser/bookmarks
-qutebrowser/quickmarks
-qutebrowser/qsettings
+qutebrowser
 doc/site/
 doc/site.tar.gz
 doc/vendor/

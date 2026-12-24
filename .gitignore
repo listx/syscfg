@@ -31,10 +31,7 @@ melby/*
 mpv/mpv.conf
 nvim/.netrwhist
 openvpn/*.ovpn
-qutebrowser/autoconfig.yml
-qutebrowser/bookmarks
-qutebrowser/quickmarks
-qutebrowser/qsettings
+qutebrowser
 doc/site/
 doc/site.tar.gz
 doc/vendor/
