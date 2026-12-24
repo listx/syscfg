@@ -433,7 +433,8 @@ should line up with ours.
    change.
 6. If the change completes a `TODO` item in an Org document, change its keyword
    to `DONE`. Don't delete the item or its text, so that the record stays
-   visible.
+   visible. If the item is in `plan.org`, do this in the last commit of the
+   series (see "End with the plan" in the `ddx-series` skill).
 
 ## Project configuration (`Lilac.toml`)
 
