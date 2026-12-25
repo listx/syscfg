@@ -21,9 +21,8 @@ having to download all of the heavy packages).
 
 {
   system.stateVersion = "26.05";
-  # allow installation of 'ati_unfree' video driver and also Firefox with Flash
-  nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.nvidia.acceptLicense = true;
+  nixpkgs.config.allowUnfree = true; # (ref:nixos-allow-unfree)
+  nixpkgs.config.nvidia.acceptLicense = true; # (ref:nixos-nvidia-license)
 
   <<nix:users>>
   <<nix:shell>>
@@ -39,6 +38,11 @@ having to download all of the heavy packages).
   programs.ssh.startAgent = false;
 }
 #+end_src
+
+We [[(nixos-allow-unfree)][allow unfree packages]] because we use a few, such as
+~unrar~ and the ~corefonts~ font package. k0 also needs this for NVIDIA's driver,
+and for that one we have to [[(nixos-nvidia-license)][accept NVIDIA's license]]
+too.
 
 *** Users
 
@@ -637,9 +641,6 @@ ghostty-bin
 
   services.xserver.videoDrivers = [ "nvidia" ]; # (ref:k0-video-drivers)
 
-  nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.nvidia.acceptLicense = true;
-
   hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580; # (ref:k0-nvidia-driver)
   hardware.nvidia.open = false; # (ref:k0-nvidia-open)
 
@@ -648,9 +649,6 @@ ghostty-bin
   programs.niri.enable = true; # (ref:k0-niri)
 
   <<nixos/k0/configuration.nix-niri-only>>
-
-  # Audio
-  services.pipewire.pulse.enable = true;
 
   # Binary Cache for Haskell.nix
   nix.settings.trusted-public-keys = [ "hydra.iohk.io:f/Ea+s+dFdN+3Y/G+FDgSq+a5NEWhJGzdjvKNGv0/EQ=" ];

@@ -67,9 +67,6 @@
 
   services.xserver.videoDrivers = [ "nvidia" ]; #
 
-  nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.nvidia.acceptLicense = true;
-
   hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580; #
   hardware.nvidia.open = false; #
 
@@ -88,9 +85,6 @@
         "${pkgs.tuigreet}/bin/tuigreet --time --cmd ${config.programs.niri.package}/bin/niri-session";
     };
   };
-
-  # Audio
-  services.pipewire.pulse.enable = true;
 
   # Binary Cache for Haskell.nix
   nix.settings.trusted-public-keys = [ "hydra.iohk.io:f/Ea+s+dFdN+3Y/G+FDgSq+a5NEWhJGzdjvKNGv0/EQ=" ];
