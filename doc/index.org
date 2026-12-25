@@ -296,7 +296,6 @@ pkgs.mkShell {
     shellcheck
     nixfmt
     niv
-    ormolu
     parinfer-rust
     shfmt
     vale
@@ -722,5 +721,4 @@ max_line_length = 72
 * Plan
 ** TODO pre-commit: add spellchecker (cspell) to linter
 ** TODO pre-commit: add formatter linter for emacs lisp
-** TODO pre-commit: add ormolu formatter for Haskell
 ** TODO pre-commit: add nixfmt formatter to linter
