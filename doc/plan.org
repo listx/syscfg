@@ -82,6 +82,21 @@ Check whether Hangul input still works under niri. If it doesn't, move to fcitx5
 with its Hangul engine, which niri supports, and see whether it can take over
 the custom layout.
 
+** TODO pre-commit: add spellchecker (cspell) to linter
+:PROPERTIES:
+:ID:       7109aba7-13f6-4999-b8b0-a91f23e6a700
+:END:
+
+** TODO pre-commit: add formatter linter for emacs lisp
+:PROPERTIES:
+:ID:       8e0997a6-31c8-47a9-b63b-b3f210ed78ce
+:END:
+
+** TODO pre-commit: add nixfmt formatter to linter
+:PROPERTIES:
+:ID:       bef2fe4b-33e3-4583-91c0-03ebb408ffa9
+:END:
+
 * Icebox
 :PROPERTIES:
 :ID:       9da63346-ea7c-4f0b-82fe-1a9f1e9ac52d
