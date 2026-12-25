@@ -6,5 +6,6 @@ if [[ $1 == "outfile" ]]; then
 elif [[ $1 == "viewfile" ]]; then
 	gpg2 -d "$2" | less
 else
-	echo "error: ivalid mode \`$1'"
+	echo >&2 "error: invalid mode \`$1'"
+	exit 1
 fi
