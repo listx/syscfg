@@ -1144,6 +1144,25 @@ details."
   (map! :leader
         :desc "JIRA ticket" "o j" #'l/browse-jira-ticket-at-point))
 
+(let ((dir (expand-file-name "~/prog/lilac-ng/emacs")))
+  (when (file-exists-p (expand-file-name "ldoc-mode.el" dir))
+    (add-to-list 'load-path dir)
+    (autoload 'ldoc-mode "ldoc-mode" nil t)
+    (add-to-list 'auto-mode-alist '("\\.ldoc\\'" . ldoc-mode))))
+(defun l/ldoc-colors ()
+  "Dim the chunks of an ldoc document in windows that aren't selected."
+  (add-to-list 'face-remapping-alist
+               `(ldoc-block (:filtered
+                             (:window adob--dim t)
+                             (:background ,l/color-xGrey2)) ldoc-block)))
+(add-hook 'ldoc-mode-hook #'l/ldoc-colors)
+
+(defun l/ldoc-lookup ()
+  "Follow links before trying any other way to find a definition."
+  (add-hook '+lookup-definition-functions
+            #'+lookup-xref-definitions-backend-fn nil t))
+(add-hook 'ldoc-mode-hook #'l/ldoc-lookup)
+
 (map! :after alchemist
       :map alchemist-mode-map
       :mnvi "C-k" nil
@@ -1743,6 +1762,8 @@ Also add the number of windows in the window configuration."
 
     `(auto-dim-other-buffers-face
       :background ,(doom-darken (doom-color 'bg-alt) 0.6))
+    ; The same background as the theme's org-block.
+    `(ldoc-block :background ,(doom-color 'base3) :extend t)
     '(org-headline-done        :foreground "#aaaaaa" :weight bold)
 
     ; Use bright visuals for coloring regions and interactive search hits.
