@@ -122,8 +122,6 @@ zsh:
 		&& ln -fs ${C}/zsh/zprofile-${T} ${H}/.zprofile || true
 	test -f ${C}/zsh/zprofile-${S} \
 		&& ln -fs ${C}/zsh/zprofile-${S} ${H}/.zprofile || true
-	test -f ${C}/zsh/zlogin-${T} \
-		&& ln -fs ${C}/zsh/zlogin-${T} ${H}/.zlogin || true
 	mkdir -p ${H}/.zsh-untracked
 	git -C ${C} submodule update --init ${C}/zsh/zcomet-upstream
 	mkdir -p ${C}/zsh/zcomet
