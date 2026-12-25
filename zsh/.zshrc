@@ -486,20 +486,13 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=2,bold"
 # Pass utility completions. This brings in the "fzp" shell alias.
 zcomet load "smeagol74/zsh-fzf-pass"
 
-# On slow systems, checking the cached .zcompdump file to see if it must be
-# regenerated adds a noticeable delay to zsh startup.  This little hack restricts
-# it to once a day.  It should be pasted into your own completion file.
-#
-# The globbing is a little complicated here:
-# - '#q' is an explicit glob qualifier that makes globbing work within zsh's [[ ]] construct.
-# - 'N' makes the glob pattern evaluate to nothing when it doesn't match (rather than throw a globbing error)
-# - '.' matches "regular files"
-# - 'mh+24' matches files (or directories or whatever) that are older than 24 hours.
 autoload -Uz compinit
-if [[ -n ${ZDOTDIR}/.zcompdump(#qN.mh+24) ]]; then
-  compinit
+__l_zcompdump=~/.zsh-untracked/zcompdump
+if [[ -n ${__l_zcompdump}(#qN.mh-24) ]]; then #
+  compinit -C -d "${__l_zcompdump}" #
 else
-  compinit -C
+  compinit -d "${__l_zcompdump}"
+  touch "${__l_zcompdump}" #
 fi
 
 source <(COMPLETE=zsh jj)

@@ -538,21 +538,7 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=2,bold"
 # Pass utility completions. This brings in the "fzp" shell alias.
 zcomet load "smeagol74/zsh-fzf-pass"
 
-# On slow systems, checking the cached .zcompdump file to see if it must be
-# regenerated adds a noticeable delay to zsh startup.  This little hack restricts
-# it to once a day.  It should be pasted into your own completion file.
-#
-# The globbing is a little complicated here:
-# - '#q' is an explicit glob qualifier that makes globbing work within zsh's [[ ]] construct.
-# - 'N' makes the glob pattern evaluate to nothing when it doesn't match (rather than throw a globbing error)
-# - '.' matches "regular files"
-# - 'mh+24' matches files (or directories or whatever) that are older than 24 hours.
-autoload -Uz compinit
-if [[ -n ${ZDOTDIR}/.zcompdump(#qN.mh+24) ]]; then
-  compinit
-else
-  compinit -C
-fi
+<<zshrc-compinit>>
 
 source <(COMPLETE=zsh jj)
 
@@ -593,6 +579,42 @@ if command -v tmux &> /dev/null \
   exec $(__l_tmux_command)
 fi
 #+end_src
+
+** Completion dump
+
+~compinit~ looks for completion functions, such as our own [[id:fd0afd0c-d608-4ad5-83ff-6a080a62bc66::func--s][~_s~]], in every
+directory in ~fpath~. It saves what it finds in a /dump/ file, so that the next
+shell can load that file instead.
+
+#+name: zshrc-compinit
+#+begin_src zsh
+autoload -Uz compinit
+__l_zcompdump=~/.zsh-untracked/zcompdump
+if [[ -n ${__l_zcompdump}(#qN.mh-24) ]]; then # (ref:zcompdump-is-recent)
+  compinit -C -d "${__l_zcompdump}" # (ref:zcompdump-load)
+else
+  compinit -d "${__l_zcompdump}"
+  touch "${__l_zcompdump}" # (ref:zcompdump-touch)
+fi
+#+end_src
+
+Checking whether the dump is still up to date slows down startup, so we only do
+that once a day. The glob at [[(zcompdump-is-recent)]] matches the dump if it's a
+regular file (~.~) that changed in the last 24 hours (~mh-24~). The ~#q~ makes
+globbing work inside ~[[ ]]~, and the ~N~ makes the result empty, instead of an
+error, when there is no match. If the dump is that recent, we
+[[(zcompdump-load)][load it without checking it]].
+
+Otherwise we let ~compinit~ check the dump. It only writes the file again if the
+number of completion functions changed, so we also [[(zcompdump-touch)][touch it]]. If we didn't, every
+shell would do the check again once the dump is a day old. This also means that a
+new completion function can take a day to show up. To get it right away, delete
+the dump and start a new shell.
+
+We don't use the default dump, ~\~/.zcompdump~, because ~/etc/zshrc~ on both
+NixOS and nix-darwin runs ~compinit~ too. That happens before this file adds
+~\~/.zsh/func~ and the plugins to ~fpath~, so that dump never has their
+completions.
 
 ** fzf in a tmux floating pane
 :PROPERTIES:
