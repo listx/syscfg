@@ -1,0 +1,23 @@
+tree 65a95d1727810d2d111f360e07454ace80a43f33
+parent cc5cd1422c380cdc81e67498a09d7c754b411b64
+author Linus Arver <linus@ucla.edu> 1798186413 +1100
+committer Linus Arver <linus@ucla.edu> 1798188621 +1100
+change-id xxsqkkxsnnvtyutywyurlyvrytovpory
+
+emacs: use ldoc-mode for ldoc documents
+
+We're starting to write literate programs in ldoc, and Emacs showed its
+documents as plain text. ldoc's repo has a major mode for them, so load
+it from there. The mode isn't merged over there yet, so it can come and
+go with whatever is checked out.
+
+Two things didn't fit our setup. Doom's "gd" tried a dictionary before
+following a link. And the mode's own background for code is darker than
+the one that we use for dimming, so code in the windows that weren't
+selected looked brighter instead of dimmer.
+
+We tried out the keys and colors in a separate Emacs daemon, in a
+terminal.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

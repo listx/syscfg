@@ -1,0 +1,111 @@
+series d9db86cb77c6caa528b7b5979d1464163f1e931d
+author noreply@anthropic.com
+
+v1 on cc5cd14
+  1 2608561
+
+v1 of d9db86c, by noreply@anthropic.com
+
+cover letter
+
+commit 1 of 1: 2608561
+    1  emacs: use ldoc-mode for ldoc documents
+    2  
+    3  We're starting to write literate programs in ldoc, and Emacs showed its
+    4  documents as plain text. ldoc's repo has a major mode for them, so load
+    5  it from there. The mode isn't merged over there yet, so it can come and
+    6  go with whatever is checked out.
+    7  
+    8  Two things didn't fit our setup. Doom's "gd" tried a dictionary before
+    9  following a link. And the mode's own background for code is darker than
+   10  the one that we use for dimming, so code in the windows that weren't
+   11  selected looked brighter instead of dimmer.
+   12  
+   13  We tried out the keys and colors in a separate Emacs daemon, in a
+   14  terminal.
+   15  
+   16  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+   17  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/emacs.org @@
+  308   308  <<org>>
+  309   309  <<org-roam>>
+  310   310  <<jira-ticket>>
+        311 +<<ldoc>>
+  311   312  <<elixir>>
+  312   313  <<clojure>>
+  313   314  <<c-indentation>>
+
+@@ doc/emacs.org @@
+ 1834  1835  
+ 1835  1836      `(auto-dim-other-buffers-face
+ 1836  1837        :background ,(doom-darken (doom-color 'bg-alt) 0.6))
+       1838 +    ; The same background as the theme's org-block.
+       1839 +    `(ldoc-block :background ,(doom-color 'base3) :extend t)
+ 1837  1840      '(org-headline-done        :foreground "#aaaaaa" :weight bold)
+ 1838  1841  
+ 1839  1842      ; Use bright visuals for coloring regions and interactive search hits.
+
+@@ doc/emacs.org @@
+ 2866  2869  press =e= to insert a =#+begin_example\n#+end_example= template. See
+ 2867  2870  https://emacs.stackexchange.com/a/46992/13006.
+ 2868  2871  
+       2872 +* ldoc
+       2873 +
+       2874 +ldoc is the successor to Lilac, with a syntax of its own instead of Org's. Its
+       2875 +repo has a major mode for ~.ldoc~ files, which looks much like our setup for
+       2876 +[[org-superstar][Org]].
+       2877 +
+       2878 +#+name: ldoc
+       2879 +#+begin_src elisp
+       2880 +(let ((dir (expand-file-name "~/prog/lilac-ng/emacs")))
+       2881 +  (when (file-exists-p (expand-file-name "ldoc-mode.el" dir))
+       2882 +    (add-to-list 'load-path dir)
+       2883 +    (autoload 'ldoc-mode "ldoc-mode" nil t)
+       2884 +    (add-to-list 'auto-mode-alist '("\\.ldoc\\'" . ldoc-mode))))
+       2885 +<<ldoc-colors>>
+       2886 +<<ldoc-lookup>>
+       2887 +#+end_src
+       2888 +
+       2889 +We load the mode straight from our checkout of ldoc, so that we always have the
+       2890 +version that belongs to it. But not every machine has that checkout, and the file
+       2891 +is missing while an older commit is checked out. So we first check that it's
+       2892 +there. If it isn't when Emacs starts, ~.ldoc~ files open as plain text until we
+       2893 +restart Emacs.
+       2894 +
+       2895 +Chunks of code should look like Org's code blocks. So we give them the same
+       2896 +background, along with [[colors][the other colors]]. We also dim them in windows that aren't
+       2897 +selected, because [[auto-dim-other-buffers][~auto-dim-other-buffers~]] doesn't do that by itself. This is what
+       2898 +~l/org-colors~ does for Org.
+       2899 +
+       2900 +#+name: ldoc-colors
+       2901 +#+begin_src elisp
+       2902 +(defun l/ldoc-colors ()
+       2903 +  "Dim the chunks of an ldoc document in windows that aren't selected."
+       2904 +  (add-to-list 'face-remapping-alist
+       2905 +               `(ldoc-block (:filtered
+       2906 +                             (:window adob--dim t)
+       2907 +                             (:background ,l/color-xGrey2)) ldoc-block)))
+       2908 +(add-hook 'ldoc-mode-hook #'l/ldoc-colors)
+       2909 +#+end_src
+       2910 +
+       2911 +The mode tells Emacs how to find what a link leads to, so ~gd~ can follow links.
+       2912 +But in every mode for text, Doom first looks up the word in a dictionary. So here
+       2913 +we have it try the links before anything else.
+       2914 +
+       2915 +#+name: ldoc-lookup
+       2916 +#+begin_src elisp
+       2917 +(defun l/ldoc-lookup ()
+       2918 +  "Follow links before trying any other way to find a definition."
+       2919 +  (add-hook '+lookup-definition-functions
+       2920 +            #'+lookup-xref-definitions-backend-fn nil t))
+       2921 +(add-hook 'ldoc-mode-hook #'l/ldoc-lookup)
+       2922 +#+end_src
+       2923 +
+ 2869  2924  * Clojure
+ 2870  2925  
+ 2871  2926  #+name: clojure
+
+@@ emacs/doom-cfg/config.el @@ 19 lines folded
+
+@@ emacs/doom-cfg/config.el @@ 2 lines folded
