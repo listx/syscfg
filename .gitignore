@@ -19,8 +19,6 @@ claude/skills/synced/
 claude/skills/.trash/
 .claude/settings.local.json
 emacs/doom-cfg/custom.el
-emacs/spell-fu/*.data
-emacs/spell-fu/*.txt
 gpg
 jj/*
 !jj/config.toml
