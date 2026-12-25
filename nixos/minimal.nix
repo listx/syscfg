@@ -2,9 +2,8 @@
 
 {
   system.stateVersion = "26.05";
-  # allow installation of 'ati_unfree' video driver and also Firefox with Flash
-  nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.nvidia.acceptLicense = true;
+  nixpkgs.config.allowUnfree = true; #
+  nixpkgs.config.nvidia.acceptLicense = true; #
 
   users.groups.l = {
     gid = 1000;

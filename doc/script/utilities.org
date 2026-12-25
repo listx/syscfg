@@ -38,6 +38,8 @@
 #    b. Extract the file into that directory
 #    c. Remove the chain of nested directories, if any
 
+setopt pipefail # (ref:aex-pipefail)
+
 # Colors (comment out to disable)
 c1="\x1b[1;32m" # bright green
 c2="\x1b[1;33m" # bright yellow
@@ -210,44 +212,38 @@ for f in $@; do
 			fi
 			;;
 		*.gz)
-			cd $fb
-			aex_msg 9 $f $fb "gzip -dv ../$f"
-			gzip -dv ../$f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
-			cd ..
+			aex_msg 9 $f $fb "gzip -dc $f"
+			(gzip -dc $f > $fb/$fb:t) 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f # (ref:aex-single-file)
 			;;
 		*.bz|*.bz2)
-			cd $fb
-			aex_msg 9 $f $fb "bzip2 -dv ../$f"
-			bzip2 -dv ../$f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
-			cd ..
+			aex_msg 9 $f $fb "bzip2 -dc $f"
+			(bzip2 -dc $f > $fb/$fb:t) 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
 			;;
 		*.xz)
-			cd $fb
-			aex_msg 9 $f $fb "xz -dv ../$f"
-			xz -dv ../$f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
-			cd ..
+			aex_msg 9 $f $fb "xz -dc $f"
+			(xz -dc $f > $fb/$fb:t) 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
 			;;
 		*.zip)
 			if $dir_create; then
 				aex_msg 9 $f $fb "unzip $f -d $fb"
-				unzip $f -d $fb 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unzip $f -d $fb 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			else
 				aex_msg 8 $f "unzip $f"
-				unzip $f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unzip $f 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			fi
 			;;
 		*.rar)
 			if $dir_create; then
 				aex_msg 9 $f $fb "urar x $f $fb"
-				unrar x $f $fb 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unrar x $f $fb 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			else
 				aex_msg 8 $f "unrar x $f"
-				unrar x $f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unrar x $f 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			fi
 			;;
 		*.7z)
 			aex_msg 9 $f $fb "7z x -o$fb $f"
-			7z x -o$fb $f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+			7z x -o$fb $f 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			;;
 		*)
 			# NOTE: this should never happen (I've tried to make message 99 happen, by starting the extraction on a file, then renaming it before the extraction program is called, but still it does not reach this area!)
@@ -318,6 +314,24 @@ echo
 # vim: syntax=zsh
 #+end_src
 
+We indent the output of each extraction program by piping it through ~sed~.
+Normally the exit status of a pipeline is that of its last command, so we'd only
+ever see whether ~sed~ worked. With [[(aex-pipefail)][~pipefail~]], we also see
+when the extraction program fails, and can stop with an error.
+
+For ~unzip~, ~unrar~, and ~7z~, an exit status of 1 only means that there was a
+warning, and that the files were extracted anyway. For example, ~unzip~ does this
+for archives made on Windows with backslashes in their paths. So we carry on in
+that case.
+
+Files that only end in ~.gz~, ~.bz2~, or ~.xz~ hold a single compressed file
+instead of an archive. For these we [[(aex-single-file)][write the output]] into
+the new directory ourselves, because by default ~gzip~ and the others put it next
+to the input. The output there has the same name as the directory that we just
+made, so they would refuse to write it. The parentheses matter too. Without them,
+zsh would send the output both to the file and into the pipe to ~sed~, because of
+its ~MULTIOS~ option.
+
 ** ~decrypt.sh~
 
 Decrypt a GPG file, either to an output file (~outfile~) or to a pager (~viewfile~). The ~dec~ [[id:9b76d360-8483-4449-b3a5-6c3678defc58::zshrc-aliases][alias]] in Zsh uses this.
@@ -333,7 +347,8 @@ if [[ $1 == "outfile" ]]; then
 elif [[ $1 == "viewfile" ]]; then
 	gpg2 -d "$2" | less
 else
-	echo "error: ivalid mode \`$1'"
+	echo >&2 "error: invalid mode \`$1'"
+	exit 1
 fi
 #+end_src
 
@@ -575,58 +590,24 @@ usage()
 	echo >&2 "usage: $(basename "${0}") <REMOTE> <PR_NUMBER>"
 }
 
-get_desired_branch_name()
-{
-	local remote
-	local pr_number
-	local branch
-	remote="${1}"
-	pr_number="${2}"
-	branch="${remote}-PR${pr_number}-v1"
-
-	echo "${branch}"
-}
-
 local_branch_name_exists()
 {
-	git branch | grep -q "${1}"
+	git show-ref --verify --quiet "refs/heads/${1}"
 }
 
-get_unique_desired_branch_name()
+# Find the first unused branch name that ends in "-v<NUM>", starting from "-v1".
+get_unique_branch_name()
 {
-	local branch
+	local prefix
 	local counter
-	local counter_len
-	branch="${1}"
+	prefix="${1}"
+	counter=1
 
-	if ! local_branch_name_exists "${branch}"; then
-		echo "${branch}"
-		return
-	fi
+	while local_branch_name_exists "${prefix}-v${counter}"; do
+		((++counter))
+	done
 
-	# If the branch name already exists, append a "-v<NUM>" to it, like "-v0" or
-	# "-v1".
-	if [[ "${branch}" =~ .*-v([0-9]+)$ ]]; then
-		counter="${BASH_REMATCH[1]}"
-		counter_len="${#counter}"
-
-		# Make it unique.
-		if [[ -n "${counter:-}" ]]; then
-			((++counter))
-		fi
-
-		# Strip the old counter and replace it with the new one to make this branch
-		# unique.
-		branch="${branch::-${counter_len}}"
-		branch="${branch}${counter}"
-	else
-		# This should never happen, because we always append a "-v1" in
-		# get_desired_branch_name.
-		echo >&2 "error: could not uniquify branch name \`${branch}'"
-		return 1
-	fi
-
-	echo "${branch}"
+	echo "${prefix}-v${counter}"
 }
 
 checkout_pr()
@@ -636,8 +617,7 @@ checkout_pr()
 	local pr_number
 	remote="${1}"
 	pr_number="${2}"
-	branch=$(get_desired_branch_name "${1}" "${2}")
-	branch=$(get_unique_desired_branch_name "${branch}")
+	branch=$(get_unique_branch_name "${remote}-PR${pr_number}")
 
 	echo >&2 "using unique local branch name: \`$branch'"
 	git fetch "${remote}" "pull/${pr_number}/head:${branch}"
@@ -853,7 +833,7 @@ mapfile -t raws < <(find "$1" -type f -name '*.RAF' | sort)
 
 for raw in "${raws[@]}"; do
 	# Delete *.RAF file if a corresponding *.dng file exists.
-	if [[ -f "${raw/RAF/dng}" ]]; then
+	if [[ -f "${raw%.RAF}.dng" ]]; then
 		rm -fv "${raw}"
 	fi
 done

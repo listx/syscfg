@@ -3536,24 +3536,6 @@ for it in the daemon too.
 
 ** Dead code
 
-Before we started using Doom Emacs, we used to rely heavily on kakapo-mode to
-always insert either a tab or space character with the =TAB= key. However
-nowadays most languages have automated formatters that takes the guesswork
-around tabs/spaces out of the way. We could still enable kakapo-mode for some of
-the simpler modes that do not have a formatter, but for now we don't bother.
-
-#+name: kakapo
-#+begin_src elisp
-(use-package! kakapo-mode
-  :config
-  (add-hook 'text-mode-hook #'kakapo-mode)
-  (add-hook 'org-mode-hook #'kakapo-mode)
-  (add-hook 'prog-mode-hook #'kakapo-mode))
-
-(after! kakapo-mode
-  (kakapo-mode))
-#+end_src
-
 *** Describe face under point
 
 #+begin_src elisp

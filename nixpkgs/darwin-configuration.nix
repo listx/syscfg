@@ -3,8 +3,6 @@
 let
   melby-release = import "${HOME}/prog/melby/package/build.nix";
   HOME = config.system.primaryUserHome;
-  baseconfig = { allowUnfree = true; };
-  unstable = import <nixpkgs-unstable> { config = baseconfig; };
 in {
   nixpkgs.config.allowUnfree = true;
 

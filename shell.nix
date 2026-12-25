@@ -39,7 +39,6 @@ pkgs.mkShell {
     shellcheck
     nixfmt
     niv
-    ormolu
     parinfer-rust
     shfmt
     vale

@@ -96,9 +96,6 @@ export LEDGER_FILE=~/lo/finance/index.ledger
 # make GCC print errors in color
 export GCC_COLORS=1
 
-# path to local nixpkgs git repo
-export NIXPKGS=~/prog/nixpkgs
-
 # Add Golang binaries to the PATH.
 __l_prepend_path ~/go/bin
 
@@ -486,20 +483,13 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=2,bold"
 # Pass utility completions. This brings in the "fzp" shell alias.
 zcomet load "smeagol74/zsh-fzf-pass"
 
-# On slow systems, checking the cached .zcompdump file to see if it must be
-# regenerated adds a noticeable delay to zsh startup.  This little hack restricts
-# it to once a day.  It should be pasted into your own completion file.
-#
-# The globbing is a little complicated here:
-# - '#q' is an explicit glob qualifier that makes globbing work within zsh's [[ ]] construct.
-# - 'N' makes the glob pattern evaluate to nothing when it doesn't match (rather than throw a globbing error)
-# - '.' matches "regular files"
-# - 'mh+24' matches files (or directories or whatever) that are older than 24 hours.
 autoload -Uz compinit
-if [[ -n ${ZDOTDIR}/.zcompdump(#qN.mh+24) ]]; then
-  compinit
+__l_zcompdump=~/.zsh-untracked/zcompdump
+if [[ -n ${__l_zcompdump}(#qN.mh-24) ]]; then #
+  compinit -C -d "${__l_zcompdump}" #
 else
-  compinit -C
+  compinit -d "${__l_zcompdump}"
+  touch "${__l_zcompdump}" #
 fi
 
 source <(COMPLETE=zsh jj)
@@ -530,7 +520,7 @@ eval "$(direnv hook zsh)"
 #     (to avoid automatically executing tmux).
 #
 # If we do want to launch a raw shell instance, then we have to invoke our
-# terminal emulator (Alacritty) with a non-zero value environment variable value
+# terminal emulator (Ghostty) with a non-zero value environment variable value
 # for L_WANT_RAW_SHELL. Using a raw shell instance is useful if we want to
 # connect to a remote tmux session (to remove the outer tmux layer as this outer
 # layer is unnecessary).
