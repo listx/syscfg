@@ -1,0 +1,16 @@
+tree bdc30a7e859fd11bdc491d312d09643c8e24c1de
+parent cc5cd1422c380cdc81e67498a09d7c754b411b64
+author Linus Arver <linus@ucla.edu> 1798188792 +1100
+committer Linus Arver <linus@ucla.edu> 1798188792 +1100
+change-id vqqvmxpmuyuutplrqnovwkpkzplkqslo
+
+emacs: use cinch-mode for Cinch code
+
+Emacs showed Cinch files as plain text. It's the same for Cinch code in
+ldoc documents, because ldoc-mode colors a chunk with the major mode of
+its language, and we didn't have one for Cinch.
+
+Cinch's repo already has a major mode, so load it from there.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,89 @@
+From e74c960664ac73e80032b0ede228feba96ef8a23 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 25 Dec 2026 19:53:12 +1100
+Subject: [PATCH] emacs: use cinch-mode for Cinch code
+
+Emacs showed Cinch files as plain text. It's the same for Cinch code in
+ldoc documents, because ldoc-mode colors a chunk with the major mode of
+its language, and we didn't have one for Cinch.
+
+Cinch's repo already has a major mode, so load it from there.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/emacs.org            | 19 +++++++++++++++++++
+ emacs/doom-cfg/config.el |  6 ++++++
+ 2 files changed, 25 insertions(+)
+
+diff --git a/doc/emacs.org b/doc/emacs.org
+index 65089782..93271e30 100644
+--- a/doc/emacs.org
++++ b/doc/emacs.org
+@@ -308,10 +308,11 @@ other configurations that are pulled in. And so we define it first here.
+ <<org>>
+ <<org-roam>>
+ <<jira-ticket>>
+ <<elixir>>
+ <<clojure>>
++<<cinch>>
+ <<c-indentation>>
+ <<c-keybindings>>
+ <<makefile>>
+ <<format-onsave>>
+ <<shell>>
+@@ -2899,10 +2900,28 @@ Choose =clojure-cli= if there are multiple build systems available and
+   (interactive)
+   (auto-fill-mode 1)
+   (setq cider-preferred-build-tool 'clojure-cli))
+ #+end_src
+ 
++* Cinch
++
++Cinch's repo has a major mode for ~.cinch~ files, which colors the code.
++
++#+name: cinch
++#+begin_src elisp
++(let ((dir (expand-file-name "~/prog/cinch/tooling/editors/emacs")))
++  (when (file-exists-p (expand-file-name "cinch-mode.el" dir))
++    (add-to-list 'load-path dir)
++    (autoload 'cinch-mode "cinch-mode" nil t)
++    (add-to-list 'auto-mode-alist '("\\.cinch\\'" . cinch-mode))))
++#+end_src
++
++We load the mode straight from our checkout of Cinch, because the language still
++changes, and the mode in the checkout knows the same syntax as the compiler next
++to it. Not every machine has that checkout, so we first check that the file is
++there.
++
+ * Elixir
+ 
+ #+name: elixir
+ #+begin_src elisp
+ (map! :after alchemist
+diff --git a/emacs/doom-cfg/config.el b/emacs/doom-cfg/config.el
+index 988ddf2e..d313c514 100644
+--- a/emacs/doom-cfg/config.el
++++ b/emacs/doom-cfg/config.el
+@@ -1165,10 +1165,16 @@ details."
+ (defun l/customize-clojure-mode ()
+   (interactive)
+   (auto-fill-mode 1)
+   (setq cider-preferred-build-tool 'clojure-cli))
+ 
++(let ((dir (expand-file-name "~/prog/cinch/tooling/editors/emacs")))
++  (when (file-exists-p (expand-file-name "cinch-mode.el" dir))
++    (add-to-list 'load-path dir)
++    (autoload 'cinch-mode "cinch-mode" nil t)
++    (add-to-list 'auto-mode-alist '("\\.cinch\\'" . cinch-mode))))
++
+ (add-hook 'c-mode-hook 'l/customize-c-mode)
+ (defun l/customize-c-mode ()
+   (interactive)
+   (setq c-default-style "linux"
+         c-basic-offset 8
+
+base-commit: cc5cd1422c380cdc81e67498a09d7c754b411b64
+-- 
+2.56.1
+
