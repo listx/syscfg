@@ -1,0 +1,43 @@
+series bd7f41275ef47d6269a533ec4bf07006e336ae0f
+author noreply@anthropic.com
+
+v1 on b15e6b9
+  1 03a65ce
+
+v1 of bd7f412, by noreply@anthropic.com
+
+cover letter
+
+commit 1 of 1: 03a65ce
+    1  claude: ldoc skill: say where ldoc comes from
+    2  
+    3  The skill told Claude to ask the user where to get ldoc, because there
+    4  was nothing to install yet. Now there is a release build, and we've
+    5  installed it in the Nix profile, the same way as ddx and lilac.
+    6  
+    7  Also warn against running the build in ldoc's repo directly. It's
+    8  missing for about 5 minutes during each release build.
+    9  
+   10  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+   11  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+ 1324  1324  
+ 1325  1325  For a new project, create `ldoc.toml` and an `index.ldoc` with a title and a
+ 1326  1326  `.contents` block, and leave `.ldoc/` and the site out of version control. Commit
+ 1327       -the tangled files, so that others can build the program without ldoc. There are
+ 1328       -no releases of ldoc to download yet, so ask the user where to get it if it's
+ 1329       -missing. Don't convert a project from Lilac to ldoc unless the user asks for it.
+       1327 +the tangled files, so that others can build the program without ldoc. Don't
+       1328 +convert a project from Lilac to ldoc unless the user asks for it.
+       1329 +
+       1330 +`ldoc` is normally installed in the user's Nix profile. There are no releases to
+       1331 +download yet, but `make release` in `~/prog/lilac-ng` builds one into
+       1332 +`build/release/`. If `ldoc` is missing or too old, ask the user before you
+       1333 +install a build. Don't run one from that directory instead, because each
+       1334 +release build deletes it first.
+ 1330  1335  #+end_src
+ 1331  1336  
+ 1332  1337  ** Commit messages
+
+@@ claude/skills/ldoc-literate-programming/SKILL.md @@ 11 lines folded

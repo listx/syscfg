@@ -1,0 +1,17 @@
+tree 5218d27ffbbc3a86d01907c032ae89f929fc5c5c
+parent b15e6b90496d77b3fbc61bd0f35652864a9d4a0d
+author Linus Arver <linus@ucla.edu> 1798189363 +1100
+committer Linus Arver <linus@ucla.edu> 1798189384 +1100
+change-id ovouompyolqpxvuprwkqnvunplrtnlup
+
+claude: ldoc skill: say where ldoc comes from
+
+The skill told Claude to ask the user where to get ldoc, because there
+was nothing to install yet. Now there is a release build, and we've
+installed it in the Nix profile, the same way as ddx and lilac.
+
+Also warn against running the build in ldoc's repo directly. It's
+missing for about 5 minutes during each release build.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
