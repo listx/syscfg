@@ -24,6 +24,8 @@
 #    b. Extract the file into that directory
 #    c. Remove the chain of nested directories, if any
 
+setopt pipefail #
+
 # Colors (comment out to disable)
 c1="\x1b[1;32m" # bright green
 c2="\x1b[1;33m" # bright yellow
@@ -210,24 +212,24 @@ for f in $@; do
 		*.zip)
 			if $dir_create; then
 				aex_msg 9 $f $fb "unzip $f -d $fb"
-				unzip $f -d $fb 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unzip $f -d $fb 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			else
 				aex_msg 8 $f "unzip $f"
-				unzip $f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unzip $f 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			fi
 			;;
 		*.rar)
 			if $dir_create; then
 				aex_msg 9 $f $fb "urar x $f $fb"
-				unrar x $f $fb 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unrar x $f $fb 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			else
 				aex_msg 8 $f "unrar x $f"
-				unrar x $f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unrar x $f 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			fi
 			;;
 		*.7z)
 			aex_msg 9 $f $fb "7z x -o$fb $f"
-			7z x -o$fb $f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+			7z x -o$fb $f 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			;;
 		*)
 			# NOTE: this should never happen (I've tried to make message 99 happen, by starting the extraction on a file, then renaming it before the extraction program is called, but still it does not reach this area!)

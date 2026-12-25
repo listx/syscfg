@@ -38,6 +38,8 @@
 #    b. Extract the file into that directory
 #    c. Remove the chain of nested directories, if any
 
+setopt pipefail # (ref:aex-pipefail)
+
 # Colors (comment out to disable)
 c1="\x1b[1;32m" # bright green
 c2="\x1b[1;33m" # bright yellow
@@ -224,24 +226,24 @@ for f in $@; do
 		*.zip)
 			if $dir_create; then
 				aex_msg 9 $f $fb "unzip $f -d $fb"
-				unzip $f -d $fb 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unzip $f -d $fb 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			else
 				aex_msg 8 $f "unzip $f"
-				unzip $f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unzip $f 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			fi
 			;;
 		*.rar)
 			if $dir_create; then
 				aex_msg 9 $f $fb "urar x $f $fb"
-				unrar x $f $fb 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unrar x $f $fb 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			else
 				aex_msg 8 $f "unrar x $f"
-				unrar x $f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+				unrar x $f 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			fi
 			;;
 		*.7z)
 			aex_msg 9 $f $fb "7z x -o$fb $f"
-			7z x -o$fb $f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
+			7z x -o$fb $f 2>&1 | sed "s/^/  $c1>$ce /" || (( $? == 1 )) || aex_msg 2 $f
 			;;
 		*)
 			# NOTE: this should never happen (I've tried to make message 99 happen, by starting the extraction on a file, then renaming it before the extraction program is called, but still it does not reach this area!)
@@ -311,6 +313,16 @@ echo
 
 # vim: syntax=zsh
 #+end_src
+
+We indent the output of each extraction program by piping it through ~sed~.
+Normally the exit status of a pipeline is that of its last command, so we'd only
+ever see whether ~sed~ worked. With [[(aex-pipefail)][~pipefail~]], we also see
+when the extraction program fails, and can stop with an error.
+
+For ~unzip~, ~unrar~, and ~7z~, an exit status of 1 only means that there was a
+warning, and that the files were extracted anyway. For example, ~unzip~ does this
+for archives made on Windows with backslashes in their paths. So we carry on in
+that case.
 
 Files that only end in ~.gz~, ~.bz2~, or ~.xz~ hold a single compressed file
 instead of an archive. For these we [[(aex-single-file)][write the output]] into
