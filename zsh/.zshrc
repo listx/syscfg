@@ -96,9 +96,6 @@ export LEDGER_FILE=~/lo/finance/index.ledger
 # make GCC print errors in color
 export GCC_COLORS=1
 
-# path to local nixpkgs git repo
-export NIXPKGS=~/prog/nixpkgs
-
 # Add Golang binaries to the PATH.
 __l_prepend_path ~/go/bin
 
