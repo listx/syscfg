@@ -308,6 +308,7 @@ other configurations that are pulled in. And so we define it first here.
 <<org>>
 <<org-roam>>
 <<jira-ticket>>
+<<ldoc>>
 <<elixir>>
 <<clojure>>
 <<c-indentation>>
@@ -1815,6 +1816,8 @@ nix-shell -p dhall --run \
 
     `(auto-dim-other-buffers-face
       :background ,(doom-darken (doom-color 'bg-alt) 0.6))
+    ; The same background as the theme's org-block.
+    `(ldoc-block :background ,(doom-color 'base3) :extend t)
     '(org-headline-done        :foreground "#aaaaaa" :weight bold)
 
     ; Use bright visuals for coloring regions and interactive search hits.
@@ -2846,6 +2849,58 @@ of the block as a prefix, and prompt the user for the suffix."
 In Org 9.2+, you can do ~C-c C-,~ to run org-insert-structure-template, and then
 press =e= to insert a =#+begin_example\n#+end_example= template. See
 https://emacs.stackexchange.com/a/46992/13006.
+
+* ldoc
+
+ldoc is the successor to Lilac, with a syntax of its own instead of Org's. Its
+repo has a major mode for ~.ldoc~ files, which looks much like our setup for
+[[org-superstar][Org]].
+
+#+name: ldoc
+#+begin_src elisp
+(let ((dir (expand-file-name "~/prog/lilac-ng/emacs")))
+  (when (file-exists-p (expand-file-name "ldoc-mode.el" dir))
+    (add-to-list 'load-path dir)
+    (autoload 'ldoc-mode "ldoc-mode" nil t)
+    (add-to-list 'auto-mode-alist '("\\.ldoc\\'" . ldoc-mode))))
+<<ldoc-colors>>
+<<ldoc-lookup>>
+#+end_src
+
+We load the mode straight from our checkout of ldoc, so that we always have the
+version that belongs to it. But not every machine has that checkout, and the file
+is missing while an older commit is checked out. So we first check that it's
+there. If it isn't when Emacs starts, ~.ldoc~ files open as plain text until we
+restart Emacs.
+
+Chunks of code should look like Org's code blocks. So we give them the same
+background, along with [[colors][the other colors]]. We also dim them in windows that aren't
+selected, because [[auto-dim-other-buffers][~auto-dim-other-buffers~]] doesn't do that by itself. This is what
+~l/org-colors~ does for Org.
+
+#+name: ldoc-colors
+#+begin_src elisp
+(defun l/ldoc-colors ()
+  "Dim the chunks of an ldoc document in windows that aren't selected."
+  (add-to-list 'face-remapping-alist
+               `(ldoc-block (:filtered
+                             (:window adob--dim t)
+                             (:background ,l/color-xGrey2)) ldoc-block)))
+(add-hook 'ldoc-mode-hook #'l/ldoc-colors)
+#+end_src
+
+The mode tells Emacs how to find what a link leads to, so ~gd~ can follow links.
+But in every mode for text, Doom first looks up the word in a dictionary. So here
+we have it try the links before anything else.
+
+#+name: ldoc-lookup
+#+begin_src elisp
+(defun l/ldoc-lookup ()
+  "Follow links before trying any other way to find a definition."
+  (add-hook '+lookup-definition-functions
+            #'+lookup-xref-definitions-backend-fn nil t))
+(add-hook 'ldoc-mode-hook #'l/ldoc-lookup)
+#+end_src
 
 * Clojure
 
