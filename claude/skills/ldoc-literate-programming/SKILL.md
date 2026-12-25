@@ -460,6 +460,11 @@ in both places, because ldoc has to read it first.
 
 For a new project, create `ldoc.toml` and an `index.ldoc` with a title and a
 `.contents` block, and leave `.ldoc/` and the site out of version control. Commit
-the tangled files, so that others can build the program without ldoc. There are
-no releases of ldoc to download yet, so ask the user where to get it if it's
-missing. Don't convert a project from Lilac to ldoc unless the user asks for it.
+the tangled files, so that others can build the program without ldoc. Don't
+convert a project from Lilac to ldoc unless the user asks for it.
+
+`ldoc` is normally installed in the user's Nix profile. There are no releases to
+download yet, but `make release` in `~/prog/lilac-ng` builds one into
+`build/release/`. If `ldoc` is missing or too old, ask the user before you
+install a build. Don't run one from that directory instead, because each
+release build deletes it first.
