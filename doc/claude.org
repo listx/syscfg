@@ -360,60 +360,41 @@ true.
   come from what the user said or what happened in the session.
 #+end_src
 
-** Literate programming with Lilac
-:PROPERTIES:
-:ID:       00a0db98-5605-4c05-886f-e85d3b2f2d65
-:END:
+Documents in Lilac and in ldoc differ in their markup, but not in how good prose
+reads. So the [[id:00a0db98-5605-4c05-886f-e85d3b2f2d65][Lilac skill]] and the ldoc skill share most of their advice on
+writing it. Each skill adds the rules whose examples need markup.
 
-Below is a skill for working on literate programs written with [[https://lilac.funloop.org][Lilac]], such as
-this repo. Most of it covers Lilac's syntax and build pipeline, and how to lay
-out a change across blocks and prose.
-
-The section on writing the prose is there because Claude's prose, left alone,
-comes out too dense. It is usually correct, but it packs as many facts as it
-can into each sentence, so the reader has to unpack them. We based the section
-on two sources. The first is the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit messages]] skill, which already had
-rules for sentences and voice. The second is Lilac's own documents, up to
-version 0.2.0.3, which we wrote before Claude started helping with them. Those
-documents spend more words than Claude would, on reasons, examples, and the
-occasional "the tricky part is". The section turns those habits into rules.
-
-As in the commit messages skill, the examples at the end of the section are
-real passages, lightly edited. Claude tends to imitate an example more closely
-than it follows a rule. The first example sets a dense version, which we made
-up, against the real passage, because the contrast shows the failure more
-clearly than a rule can.
-
-#+header: :tangle claude/skills/lilac-literate-programming/SKILL.md
+#+name: prose:literate-intro
 #+begin_src markdown
-<<lilac-skill:syntax>>
-
-## Writing the prose
-
 The prose is what makes a literate program worth reading, so give it the same
 care as the code. Write it the way you would explain the code to a colleague
 who knows the language but has never seen this program. Imagine sitting next
 to them and walking them through it.
+#+end_src
 
-<<prose:too-dense>>
+The next three blocks are about pace. The first one is about paragraphs and
+reasons, the second about examples, and the third about what is hard to
+understand.
 
-### Pace
-
+#+name: prose:literate-reasons
+#+begin_src markdown
 - Give each paragraph one idea. Several short paragraphs read better than one
   long one.
 - Say why, with an explicit "because", "so", or "This way". Don't hide a reason
   in a parenthetical or a trailing clause: "The third step only writes files if
   they're different from what's on the disk, because otherwise their
   modification timestamps would change."
-- Define a new term in italics the first time you use it, and then use it
-  consistently: "which we call /root blocks/".
+#+end_src
+
+#+name: prose:literate-example
+#+begin_src markdown
 - Show what you mean with a small example, such as an input and what happens to
   it, or two values that look alike but behave differently. If a test
   demonstrates the behavior, link to it.
-- Walk through a block in the order the reader meets it, one point at a time.
-  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
-  also trim ...", "Finally ...". After a digression, say where you're going back
-  to: "Going back to [[f:prependExistingPrefix]], ...".
+#+end_src
+
+#+name: prose:literate-hard-parts
+#+begin_src markdown
 - Name the hard part: "The tricky part is ...". If a point is still hard after
   you've made it once, say it again in plainer words, starting with "In other
   words".
@@ -421,23 +402,23 @@ to them and walking them through it.
   surprising to ...", or "You may think we could ... However, ...". Mention an
   alternative that was really considered, and say why it lost.
 - Be honest about limits: "Currently there is only a light theme."
+#+end_src
 
-### Voice
+Then there is the voice, and finally everything from the rules for sentences to
+how to check a draft.
 
-- Write "we" for the people who work on the project, and "you" for the reader:
-  "If you simply want to learn how to /use/ Lilac, read the User Manual."
+#+name: prose:literate-voice
+#+begin_src markdown
 - Be relaxed and plain, in moderation: "This module is quite short", "OK, back
   to ...".
 - Describe the code as it is now. The story of a change belongs in its commit
   message, so don't write "now", "no longer", or "previously" about the change
   you're making.
 <<prose:no-made-up-stories>>
-- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
-  weaves to an em dash, instead of a Unicode dash.
-- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
-  Write a sentence that says it instead: "Note that the inner monad is the
-  ~ReaderT~."
+#+end_src
 
+#+name: prose:literate-sentences-and-checks
+#+begin_src markdown
 ### Sentences
 
 Read each sentence once, at normal speed, and check that it parses on that
@@ -474,6 +455,66 @@ reasons.
    reread it, unpack it: split the sentence, add the missing "because", or add
    an example.
 3) Check that the prose around your change is still true.
+#+end_src
+
+** Literate programming with Lilac
+:PROPERTIES:
+:ID:       00a0db98-5605-4c05-886f-e85d3b2f2d65
+:END:
+
+Below is a skill for working on literate programs written with [[https://lilac.funloop.org][Lilac]], such as
+this repo. Most of it covers Lilac's syntax and build pipeline, and how to lay
+out a change across blocks and prose.
+
+The section on writing the prose is there because Claude's prose, left alone,
+comes out too dense. It is usually correct, but it packs as many facts as it
+can into each sentence, so the reader has to unpack them. We based the section
+on two sources. The first is the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit messages]] skill, which already had
+rules for sentences and voice. The second is Lilac's own documents, up to
+version 0.2.0.3, which we wrote before Claude started helping with them. Those
+documents spend more words than Claude would, on reasons, examples, and the
+occasional "the tricky part is". The section turns those habits into rules.
+
+As in the commit messages skill, the examples at the end of the section are
+real passages, lightly edited. Claude tends to imitate an example more closely
+than it follows a rule. The first example sets a dense version, which we made
+up, against the real passage, because the contrast shows the failure more
+clearly than a rule can.
+
+#+header: :tangle claude/skills/lilac-literate-programming/SKILL.md
+#+begin_src markdown
+<<lilac-skill:syntax>>
+
+## Writing the prose
+
+<<prose:literate-intro>>
+
+<<prose:too-dense>>
+
+### Pace
+
+<<prose:literate-reasons>>
+- Define a new term in italics the first time you use it, and then use it
+  consistently: "which we call /root blocks/".
+<<prose:literate-example>>
+- Walk through a block in the order the reader meets it, one point at a time.
+  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
+  also trim ...", "Finally ...". After a digression, say where you're going back
+  to: "Going back to [[f:prependExistingPrefix]], ...".
+<<prose:literate-hard-parts>>
+
+### Voice
+
+- Write "we" for the people who work on the project, and "you" for the reader:
+  "If you simply want to learn how to /use/ Lilac, read the User Manual."
+<<prose:literate-voice>>
+- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
+  weaves to an em dash, instead of a Unicode dash.
+- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
+  Write a sentence that says it instead: "Note that the inner monad is the
+  ~ReaderT~."
+
+<<prose:literate-sentences-and-checks>>
 
 <<lilac-skill:examples>>
 #+end_src
