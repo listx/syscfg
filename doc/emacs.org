@@ -311,6 +311,7 @@ other configurations that are pulled in. And so we define it first here.
 <<ldoc>>
 <<elixir>>
 <<clojure>>
+<<cinch>>
 <<c-indentation>>
 <<c-keybindings>>
 <<makefile>>
@@ -2936,6 +2937,24 @@ Choose =clojure-cli= if there are multiple build systems available and
   (auto-fill-mode 1)
   (setq cider-preferred-build-tool 'clojure-cli))
 #+end_src
+
+* Cinch
+
+Cinch's repo has a major mode for ~.cinch~ files, which colors the code.
+
+#+name: cinch
+#+begin_src elisp
+(let ((dir (expand-file-name "~/prog/cinch/tooling/editors/emacs")))
+  (when (file-exists-p (expand-file-name "cinch-mode.el" dir))
+    (add-to-list 'load-path dir)
+    (autoload 'cinch-mode "cinch-mode" nil t)
+    (add-to-list 'auto-mode-alist '("\\.cinch\\'" . cinch-mode))))
+#+end_src
+
+We load the mode straight from our checkout of Cinch, because the language still
+changes, and the mode in the checkout knows the same syntax as the compiler next
+to it. Not every machine has that checkout, so we first check that the file is
+there.
 
 * Elixir
 
