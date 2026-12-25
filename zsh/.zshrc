@@ -520,7 +520,7 @@ eval "$(direnv hook zsh)"
 #     (to avoid automatically executing tmux).
 #
 # If we do want to launch a raw shell instance, then we have to invoke our
-# terminal emulator (Alacritty) with a non-zero value environment variable value
+# terminal emulator (Ghostty) with a non-zero value environment variable value
 # for L_WANT_RAW_SHELL. Using a raw shell instance is useful if we want to
 # connect to a remote tmux session (to remove the outer tmux layer as this outer
 # layer is unnecessary).
