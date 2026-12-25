@@ -1104,25 +1104,6 @@ level just after the leader key.
       "|" #'shrink-window-horizontally)
 #+end_src
 
-**** Dead code
-
-We used to use this to always split and rebalance. However in practice the need
-to rebalance does not arise that frequently because by default the initial split
-will be balanced.
-
-#+begin_src elisp
-(defun l/split-vertically ()
-  "Split window verically."
-  (interactive)
-  (split-window-vertically)
-  (balance-windows))
-(defun l/split-horizontally ()
-  "Split window horizontally."
-  (interactive)
-  (split-window-horizontally)
-  (balance-windows))
-#+end_src
-
 *** Deletion
 
 If there are multiple windows, close the current window. Otherwise close the
@@ -3532,20 +3513,6 @@ for it in the daemon too.
 ;; Use text-mode for scratch buffer.
 (setq-default doom-scratch-initial-major-mode 'text-mode)
 (setq initial-major-mode 'fundamental-mode)
-#+end_src
-
-** Dead code
-
-*** Describe face under point
-
-#+begin_src elisp
-;; From https://stackoverflow.com/a/1242366.
-(defun l/what-face (pos)
-  (interactive "d")
-  (let ((face (or (get-char-property pos 'read-face-name)
-                  (get-char-property pos 'face))))
-    (if face (message "Face: %s" face) (message "No face at %d" pos))
-    face))
 #+end_src
 
 ** UI
