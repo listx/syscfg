@@ -196,22 +196,16 @@ for f in $@; do
 			fi
 			;;
 		*.gz)
-			cd $fb
-			aex_msg 9 $f $fb "gzip -dv ../$f"
-			gzip -dv ../$f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
-			cd ..
+			aex_msg 9 $f $fb "gzip -dc $f"
+			(gzip -dc $f > $fb/$fb:t) 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f #
 			;;
 		*.bz|*.bz2)
-			cd $fb
-			aex_msg 9 $f $fb "bzip2 -dv ../$f"
-			bzip2 -dv ../$f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
-			cd ..
+			aex_msg 9 $f $fb "bzip2 -dc $f"
+			(bzip2 -dc $f > $fb/$fb:t) 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
 			;;
 		*.xz)
-			cd $fb
-			aex_msg 9 $f $fb "xz -dv ../$f"
-			xz -dv ../$f 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
-			cd ..
+			aex_msg 9 $f $fb "xz -dc $f"
+			(xz -dc $f > $fb/$fb:t) 2>&1 | sed "s/^/  $c1>$ce /" || aex_msg 2 $f
 			;;
 		*.zip)
 			if $dir_create; then
