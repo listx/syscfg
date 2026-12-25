@@ -1167,6 +1167,12 @@ details."
   (auto-fill-mode 1)
   (setq cider-preferred-build-tool 'clojure-cli))
 
+(let ((dir (expand-file-name "~/prog/cinch/tooling/editors/emacs")))
+  (when (file-exists-p (expand-file-name "cinch-mode.el" dir))
+    (add-to-list 'load-path dir)
+    (autoload 'cinch-mode "cinch-mode" nil t)
+    (add-to-list 'auto-mode-alist '("\\.cinch\\'" . cinch-mode))))
+
 (add-hook 'c-mode-hook 'l/customize-c-mode)
 (defun l/customize-c-mode ()
   (interactive)
