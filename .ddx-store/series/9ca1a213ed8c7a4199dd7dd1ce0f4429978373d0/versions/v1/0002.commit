@@ -1,0 +1,22 @@
+tree 92bc9f04f17d30940913e52815afd2672e271388
+parent 70ae8fb1f0a722934c9869c86659be64114d51de
+author Linus Arver <linus@ucla.edu> 1798186043 +1100
+committer Linus Arver <linus@ucla.edu> 1798186087 +1100
+change-id xuqksppsmrkmmukooynvsxyxzzuwrytn
+
+claude: add a skill for ldoc
+
+ldoc is the successor to Lilac, and we want to use it for literate
+programs from now on. But it has a syntax of its own, which Claude has
+never seen, and it's not released yet, so there are no docs online to
+read either.
+
+Add a skill for it, modeled on the one for Lilac. We ran all of its
+samples through ldoc 0.1.0, and tried out most of the rules. For example,
+that's how we found out that ldoc doesn't complain about leftover Org
+markup, which is now the first thing that the skill warns about.
+
+The Lilac skill stays, because this repo and others still use Lilac.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

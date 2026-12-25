@@ -1,0 +1,698 @@
+series 9ca1a213ed8c7a4199dd7dd1ce0f4429978373d0
+author noreply@anthropic.com
+
+v1 on cc5cd14
+  cover letter:
+    claude: add a skill for ldoc
+    
+    ldoc will replace Lilac as our format for literate programs, so Claude
+    needs to know how to write it. [patch 2] adds the skill. [patch 1] moves
+    the advice on prose that both skills share into blocks of its own, and
+    doesn't change the Lilac skill's output.
+    
+    The facts come from ldoc's manual, from the Claude session that works on
+    ldoc, and from trying things out with ldoc's current build. The part to
+    look at hardest is "Structure" in [patch 2], because it carries over your
+    conventions from Lilac. One of them I left out: the Lilac skill wants
+    overview text under its own heading, but ldoc's own documents put it
+    right under the title, so the skill doesn't say either way.
+    
+    The other skills still only mention Lilac. ddx-series explains how to
+    collapse tangled output only for Lilac repos, and design-docs and
+    fresh-living-docs point to the Lilac skill. That could be a follow-up.
+    
+      [patch 1] claude: share the prose advice of the Lilac skill
+      [patch 2] claude: add a skill for ldoc
+  1 70ae8fb
+  2 b15e6b9
+
+v1 of 9ca1a21, by noreply@anthropic.com
+
+cover letter
+    1  claude: add a skill for ldoc
+    2  
+    3  ldoc will replace Lilac as our format for literate programs, so Claude
+    4  needs to know how to write it. [patch 2] adds the skill. [patch 1] moves
+    5  the advice on prose that both skills share into blocks of its own, and
+    6  doesn't change the Lilac skill's output.
+    7  
+    8  The facts come from ldoc's manual, from the Claude session that works on
+    9  ldoc, and from trying things out with ldoc's current build. The part to
+   10  look at hardest is "Structure" in [patch 2], because it carries over your
+   11  conventions from Lilac. One of them I left out: the Lilac skill wants
+   12  overview text under its own heading, but ldoc's own documents put it
+   13  right under the title, so the skill doesn't say either way.
+   14  
+   15  The other skills still only mention Lilac. ddx-series explains how to
+   16  collapse tangled output only for Lilac repos, and design-docs and
+   17  fresh-living-docs point to the Lilac skill. That could be a follow-up.
+   18  
+   19    [patch 1] claude: share the prose advice of the Lilac skill
+   20    [patch 2] claude: add a skill for ldoc
+
+commit 1 of 2: 70ae8fb
+    1  claude: share the prose advice of the Lilac skill
+    2  
+    3  We're about to add a skill for ldoc, which will succeed Lilac. The two
+    4  have different markup, but the advice on writing prose is mostly the
+    5  same. Move that advice into blocks of its own, so that both skills can
+    6  use it.
+    7  
+    8  The Lilac skill itself doesn't change.
+    9  
+   10  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+   11  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+  360   360    come from what the user said or what happened in the session.
+  361   361  #+end_src
+  362   362  
+  363       -** Literate programming with Lilac
+  364       -:PROPERTIES:
+  365       -:ID:       00a0db98-5605-4c05-886f-e85d3b2f2d65
+  366       -:END:
+        363 +Documents in Lilac and in ldoc differ in their markup, but not in how good prose
+        364 +reads. So the [[id:00a0db98-5605-4c05-886f-e85d3b2f2d65][Lilac skill]] and the ldoc skill share most of their advice on
+        365 +writing it. Each skill adds the rules whose examples need markup.
+  367   366  
+  368       -Below is a skill for working on literate programs written with [[https://lilac.funloop.org][Lilac]], such as
+  369       -this repo. Most of it covers Lilac's syntax and build pipeline, and how to lay
+  370       -out a change across blocks and prose.
+  371       -
+  372       -The section on writing the prose is there because Claude's prose, left alone,
+  373       -comes out too dense. It is usually correct, but it packs as many facts as it
+  374       -can into each sentence, so the reader has to unpack them. We based the section
+  375       -on two sources. The first is the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit messages]] skill, which already had
+  376       -rules for sentences and voice. The second is Lilac's own documents, up to
+  377       -version 0.2.0.3, which we wrote before Claude started helping with them. Those
+  378       -documents spend more words than Claude would, on reasons, examples, and the
+  379       -occasional "the tricky part is". The section turns those habits into rules.
+  380       -
+  381       -As in the commit messages skill, the examples at the end of the section are
+  382       -real passages, lightly edited. Claude tends to imitate an example more closely
+  383       -than it follows a rule. The first example sets a dense version, which we made
+  384       -up, against the real passage, because the contrast shows the failure more
+  385       -clearly than a rule can.
+  386       -
+  387       -#+header: :tangle claude/skills/lilac-literate-programming/SKILL.md
+        367 +#+name: prose:literate-intro
+  388   368  #+begin_src markdown
+  389       -<<lilac-skill:syntax>>
+  390       -
+  391       -## Writing the prose
+  392       -
+  393   369  The prose is what makes a literate program worth reading, so give it the same
+  394   370  care as the code. Write it the way you would explain the code to a colleague
+  395   371  who knows the language but has never seen this program. Imagine sitting next
+  396   372  to them and walking them through it.
+        373 +#+end_src
+  397   374  
+  398       -<<prose:too-dense>>
+  399       -
+  400       -### Pace
+        375 +The next three blocks are about pace. The first one is about paragraphs and
+        376 +reasons, the second about examples, and the third about what is hard to
+        377 +understand.
+  401   378  
+        379 +#+name: prose:literate-reasons
+        380 +#+begin_src markdown
+  402   381  - Give each paragraph one idea. Several short paragraphs read better than one
+  403   382    long one.
+  404   383  - Say why, with an explicit "because", "so", or "This way". Don't hide a reason
+  405   384    in a parenthetical or a trailing clause: "The third step only writes files if
+  406   385    they're different from what's on the disk, because otherwise their
+  407   386    modification timestamps would change."
+  408       -- Define a new term in italics the first time you use it, and then use it
+  409       -  consistently: "which we call /root blocks/".
+        387 +#+end_src
+        388 +
+        389 +#+name: prose:literate-example
+        390 +#+begin_src markdown
+  410   391  - Show what you mean with a small example, such as an input and what happens to
+  411   392    it, or two values that look alike but behave differently. If a test
+  412   393    demonstrates the behavior, link to it.
+  413       -- Walk through a block in the order the reader meets it, one point at a time.
+  414       -  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
+  415       -  also trim ...", "Finally ...". After a digression, say where you're going back
+  416       -  to: "Going back to [[f:prependExistingPrefix]], ...".
+        394 +#+end_src
+        395 +
+        396 +#+name: prose:literate-hard-parts
+        397 +#+begin_src markdown
+  417   398  - Name the hard part: "The tricky part is ...". If a point is still hard after
+  418   399    you've made it once, say it again in plainer words, starting with "In other
+  419   400    words".
+
+@@ doc/claude.org @@
+  421   402    surprising to ...", or "You may think we could ... However, ...". Mention an
+  422   403    alternative that was really considered, and say why it lost.
+  423   404  - Be honest about limits: "Currently there is only a light theme."
+        405 +#+end_src
+  424   406  
+  425       -### Voice
+        407 +Then there is the voice, and finally everything from the rules for sentences to
+        408 +how to check a draft.
+  426   409  
+  427       -- Write "we" for the people who work on the project, and "you" for the reader:
+  428       -  "If you simply want to learn how to /use/ Lilac, read the User Manual."
+        410 +#+name: prose:literate-voice
+        411 +#+begin_src markdown
+  429   412  - Be relaxed and plain, in moderation: "This module is quite short", "OK, back
+  430   413    to ...".
+  431   414  - Describe the code as it is now. The story of a change belongs in its commit
+  432   415    message, so don't write "now", "no longer", or "previously" about the change
+  433   416    you're making.
+  434   417  <<prose:no-made-up-stories>>
+  435       -- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
+  436       -  weaves to an em dash, instead of a Unicode dash.
+  437       -- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
+  438       -  Write a sentence that says it instead: "Note that the inner monad is the
+  439       -  ~ReaderT~."
+        418 +#+end_src
+  440   419  
+        420 +#+name: prose:literate-sentences-and-checks
+        421 +#+begin_src markdown
+  441   422  ### Sentences
+  442   423  
+  443   424  Read each sentence once, at normal speed, and check that it parses on that
+
+@@ doc/claude.org @@
+  474   455     reread it, unpack it: split the sentence, add the missing "because", or add
+  475   456     an example.
+  476   457  3) Check that the prose around your change is still true.
+        458 +#+end_src
+        459 +
+        460 +** Literate programming with Lilac
+        461 +:PROPERTIES:
+        462 +:ID:       00a0db98-5605-4c05-886f-e85d3b2f2d65
+        463 +:END:
+        464 +
+        465 +Below is a skill for working on literate programs written with [[https://lilac.funloop.org][Lilac]], such as
+        466 +this repo. Most of it covers Lilac's syntax and build pipeline, and how to lay
+        467 +out a change across blocks and prose.
+        468 +
+        469 +The section on writing the prose is there because Claude's prose, left alone,
+        470 +comes out too dense. It is usually correct, but it packs as many facts as it
+        471 +can into each sentence, so the reader has to unpack them. We based the section
+        472 +on two sources. The first is the [[id:f5f2d974-f806-430e-a0a1-6890cbacd8d3][commit messages]] skill, which already had
+        473 +rules for sentences and voice. The second is Lilac's own documents, up to
+        474 +version 0.2.0.3, which we wrote before Claude started helping with them. Those
+        475 +documents spend more words than Claude would, on reasons, examples, and the
+        476 +occasional "the tricky part is". The section turns those habits into rules.
+        477 +
+        478 +As in the commit messages skill, the examples at the end of the section are
+        479 +real passages, lightly edited. Claude tends to imitate an example more closely
+        480 +than it follows a rule. The first example sets a dense version, which we made
+        481 +up, against the real passage, because the contrast shows the failure more
+        482 +clearly than a rule can.
+        483 +
+        484 +#+header: :tangle claude/skills/lilac-literate-programming/SKILL.md
+        485 +#+begin_src markdown
+        486 +<<lilac-skill:syntax>>
+        487 +
+        488 +## Writing the prose
+        489 +
+        490 +<<prose:literate-intro>>
+        491 +
+        492 +<<prose:too-dense>>
+        493 +
+        494 +### Pace
+        495 +
+        496 +<<prose:literate-reasons>>
+        497 +- Define a new term in italics the first time you use it, and then use it
+        498 +  consistently: "which we call /root blocks/".
+        499 +<<prose:literate-example>>
+        500 +- Walk through a block in the order the reader meets it, one point at a time.
+        501 +  Point at lines with their `ref:` labels: "We add a shebang line at ...", "We
+        502 +  also trim ...", "Finally ...". After a digression, say where you're going back
+        503 +  to: "Going back to [[f:prependExistingPrefix]], ...".
+        504 +<<prose:literate-hard-parts>>
+        505 +
+        506 +### Voice
+        507 +
+        508 +- Write "we" for the people who work on the project, and "you" for the reader:
+        509 +  "If you simply want to learn how to /use/ Lilac, read the User Manual."
+        510 +<<prose:literate-voice>>
+        511 +- Use American spelling, and ASCII only. For a dash, write Org's `---`, which
+        512 +  weaves to an em dash, instead of a Unicode dash.
+        513 +- Don't start a paragraph with a bold label such as "**Why:**" or "**Note:**".
+        514 +  Write a sentence that says it instead: "Note that the inner monad is the
+        515 +  ~ReaderT~."
+        516 +
+        517 +<<prose:literate-sentences-and-checks>>
+  477   518  
+  478   519  <<lilac-skill:examples>>
+  479   520  #+end_src
+
+commit 2 of 2: b15e6b9
+    1  claude: add a skill for ldoc
+    2  
+    3  ldoc is the successor to Lilac, and we want to use it for literate
+    4  programs from now on. But it has a syntax of its own, which Claude has
+    5  never seen, and it's not released yet, so there are no docs online to
+    6  read either.
+    7  
+    8  Add a skill for it, modeled on the one for Lilac. We ran all of its
+    9  samples through ldoc 0.1.0, and tried out most of the rules. For example,
+   10  that's how we found out that ldoc doesn't complain about leftover Org
+   11  markup, which is now the first thing that the skill warns about.
+   12  
+   13  The Lilac skill stays, because this repo and others still use Lilac.
+   14  
+   15  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+   16  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/claude.org @@
+  904   904  .claude/settings.local.json
+  905   905  #+end_src
+  906   906  
+        907 +** Literate programming with ldoc
+        908 +:PROPERTIES:
+        909 +:ID:       6b2700ff-69a4-4179-ae09-74306dba430a
+        910 +:END:
+        911 +
+        912 +ldoc is the successor to [[id:00a0db98-5605-4c05-886f-e85d3b2f2d65][Lilac]], and the format that we prefer for new literate
+        913 +programs. This skill is modeled on the one for Lilac, and shares
+        914 +[[prose:literate-intro][most of its advice on prose]]. The rest is different, because ldoc has a syntax of
+        915 +its own instead of Org's.
+        916 +
+        917 +Claude has seen a lot of Org and Markdown, but no ldoc. So the skill spells out
+        918 +the whole syntax that everyday work needs, and warns about old habits. The
+        919 +warning matters because ~ldoc check~ can't help here: to ldoc, a leftover
+        920 +~#+begin_src~ or ~**bold**~ is ordinary text, so it ends up on the page as is. We
+        921 +tried out the commands and rules in the skill with ldoc 0.1.0.
+        922 +
+        923 +#+name: ldoc-skill
+        924 +#+header: :tangle claude/skills/ldoc-literate-programming/SKILL.md
+        925 +#+begin_src markdown
+        926 +<<ldoc-skill:syntax>>
+        927 +
+        928 +## Writing the prose
+        929 +
+        930 +<<prose:literate-intro>>
+        931 +
+        932 +<<prose:too-dense>>
+        933 +
+        934 +### Pace
+        935 +
+        936 +<<prose:literate-reasons>>
+        937 +- Define a new term in italics the first time you use it, and then use it
+        938 +  consistently: "which we call <#i root chunks #>".
+        939 +<<prose:literate-example>>
+        940 +- Walk through a chunk in the order the reader meets it, one point at a time.
+        941 +  Point at lines with their labels: "We add a shebang line at <# ::shebang #>".
+        942 +  After a digression, say where you're going back to: "Going back to
+        943 +  <# ::f:prepend-prefix #>, ...".
+        944 +<<prose:literate-hard-parts>>
+        945 +
+        946 +### Voice
+        947 +
+        948 +- Write "we" for the people who work on the project, and "you" for the reader:
+        949 +  "This manual is for people who want to use ldoc. If you want to know how it
+        950 +  works, start with the design."
+        951 +<<prose:literate-voice>>
+        952 +- Use American spelling, and ASCII only. ldoc has no markup for dashes, and
+        953 +  shows `--` as it is, so write a comma, parentheses, or a new sentence.
+        954 +- Don't start a paragraph with a bold label such as "Why:" or "Note:". Write a
+        955 +  sentence that says it instead: "Note that the map is empty at first." If
+        956 +  something really has to stand out, use a box such as `.note`.
+        957 +
+        958 +<<prose:literate-sentences-and-checks>>
+        959 +
+        960 +<<ldoc-skill:examples>>
+        961 +#+end_src
+        962 +
+        963 +As in the Lilac skill, the parts that show references live in blocks with Noweb
+        964 +turned off. Here we also have to turn off line labels, because ldoc writes them
+        965 +the same way as Lilac does.
+        966 +
+        967 +#+name: ldoc-skill:syntax
+        968 +#+header: :noweb off
+        969 +#+header: :line-label off
+        970 +#+begin_src markdown
+        971 +---
+        972 +name: ldoc-literate-programming
+        973 +description: >-
+        974 +  Work on literate programs written with ldoc, the successor to Lilac, which
+        975 +  has its own syntax instead of Org's. Use this whenever a repo contains an
+        976 +  ldoc.toml or *.ldoc files, or when the user mentions ldoc, or asks to start a
+        977 +  new literate program without naming a tool. Make sure to use this skill before
+        978 +  editing any source file that might be generated from an .ldoc document, even
+        979 +  if the user just says "fix this bug in foo.c" and never mentions ldoc. For Org
+        980 +  files with a Lilac.toml, use lilac-literate-programming instead.
+        981 +---
+        982 +
+        983 +# ldoc literate programming
+        984 +
+        985 +In an ldoc project the `.ldoc` documents are the source of truth. Source files
+        986 +like `src/foo.c` are *tangled* (extracted) output, and the HTML site is *woven*
+        987 +output. Never edit those by hand.
+        988 +
+        989 +ldoc's syntax is its own. It is not Org and not Markdown, and **ldoc doesn't
+        990 +warn about markup from either**: `#+begin_src`, `[[link]]`, `~code~`, `**bold**`,
+        991 +```` ``` ````, `1)` lists, and pipe tables outside of `.table` all pass
+        992 +`ldoc check`, and then show up on the page as plain text. So a clean check
+        993 +doesn't mean that the markup is right.
+        994 +
+        995 +ldoc is unreleased (0.1.0 at time of writing) and may change. When unsure, read
+        996 +its own documents in `~/prog/lilac-ng`, if that directory exists:
+        997 +`ldoc-manual.ldoc` for using it, and `ldoc-grammar.ldoc` for the exact syntax,
+        998 +with a tested example for each rule. Don't copy syntax from `ldoc-design.ldoc`,
+        999 +which has some older forms.
+       1000 +
+       1001 +## First: detect and orient
+       1002 +
+       1003 +1. Look for `ldoc.toml` at the project root, and read the `Makefile`, if any, to
+       1004 +   learn the project's real build commands.
+       1005 +2. Find `ldoc`: use what the Makefile uses, or else the `ldoc` on `PATH`. If
+       1006 +   there is neither, ask the user. Don't tangle by hand instead.
+       1007 +3. Before editing any code file, find out whether it is tangled. Run
+       1008 +   `ldoc where path/to/file:LINE`, which names the document and line, or search
+       1009 +   the documents for `file=path/to/file`. If it is tangled, edit the chunk.
+       1010 +4. Read the surrounding prose and the neighboring chunks before changing
+       1011 +   anything. The prose is part of the program.
+       1012 +
+       1013 +## Commands
+       1014 +
+       1015 +| Command | What it does |
+       1016 +|---|---|
+       1017 +| `ldoc fmt [FILE...]` | Adds missing IDs, and tidies spaces and blank lines |
+       1018 +| `ldoc check [FILE...]` | Reports all mistakes, and writes nothing |
+       1019 +| `ldoc tangle` | Writes the source files |
+       1020 +| `ldoc weave` | Writes the site |
+       1021 +| `ldoc serve` | Shows the site locally, and updates it on every save |
+       1022 +| `ldoc where FILE:LINE` | Says which chunk a tangled line comes from |
+       1023 +| `ldoc map` | Filters compiler output, to name lines in the documents |
+       1024 +| `ldoc lint` | Reads file names, and prints those that no chunk makes |
+       1025 +| `ldoc outline FILE` | Prints how ldoc reads a document |
+       1026 +
+       1027 +- They work from any directory of the project. An error stops `tangle` and
+       1028 +  `weave` before they write anything, but a warning doesn't.
+       1029 +- `fmt` skips a document that has a syntax error, so fix that first. It never
+       1030 +  joins or splits lines of prose. `ldoc fmt --check` only reports.
+       1031 +- Compiler messages name lines in tangled files. Send them through
+       1032 +  `ldoc map`, as in `make 2>&1 | ldoc map`, to get the lines to edit.
+       1033 +- For lint, use `git ls-files -- ':!*.ldoc' | ldoc lint`, plus any exclusions
+       1034 +  that the project's Makefile has. It exits with 1 if it finds any.
+       1035 +- After writing a lot of markup, run `ldoc outline` and check that links, lists,
+       1036 +  and chunks show up as such, and not as `text`.
+       1037 +
+       1038 +### Don't lose work
+       1039 +
+       1040 +`ldoc tangle` refuses to write anything if a tangled file changed after ldoc
+       1041 +wrote it, or if ldoc didn't write it in the first place. The message ends by
+       1042 +suggesting `--force`. Someone may have edited that file on purpose, so don't
+       1043 +force it right away:
+       1044 +
+       1045 +1. Look at what differs, for example with `git diff`.
+       1046 +2. Carry anything worth keeping back into the document. `ldoc where` finds the
+       1047 +   place.
+       1048 +3. Only then run `ldoc tangle --force`. If you can't tell whether a change
+       1049 +   matters, ask the user.
+       1050 +
+       1051 +ldoc keeps its records in `.ldoc/`. Don't edit, delete, or commit that directory:
+       1052 +without it, ldoc no longer knows which files it wrote. If a chunk loses its
+       1053 +`file=` or gets another path, the next tangle deletes the old file.
+       1054 +
+       1055 +## Syntax
+       1056 +
+       1057 +### Documents and headings
+       1058 +
+       1059 +```
+       1060 += The title of the document
+       1061 +.id 15FwATEH9KgY3hyNEw7jmt
+       1062 +.alias parser 7Hq2pXw9LmA4cE6tR0zK1s
+       1063 +
+       1064 +An introduction.
+       1065 +
+       1066 +== A section
+       1067 +.id 3fK9aLm2QxZ8vR1tB7nYc0
+       1068 +```
+       1069 +
+       1070 +- A document has exactly one title (`=`), and it comes first. Sections start at
+       1071 +  `==`, and a level can't be skipped on the way down.
+       1072 +- **Never make up an ID.** Write the heading without one, and run `ldoc fmt`.
+       1073 +  Don't change or copy existing IDs, because links depend on them.
+       1074 +- `.alias NAME ID` stands under the title's ID. It gives another document a
+       1075 +  short name, which only works in this document. Name it after the target's
+       1076 +  file.
+       1077 +
+       1078 +### Text
+       1079 +
+       1080 +- Start a new line for every sentence. Line breaks inside of a paragraph mean
+       1081 +  nothing, and this way a diff shows which sentences changed.
+       1082 +- Inline markup is `` `code` ``, `<#b bold #>`, `<#i italic #>`, and
+       1083 +  `<#fn NAME #>` for a footnote. Use `<#code ... #>` only for code that holds a
+       1084 +  backtick.
+       1085 +- An element, link, or code span must end on the line where it starts.
+       1086 +- To put one element inside of another, give the outer one more `#` signs:
+       1087 +  `<##b see <# ::greet #> ##>`.
+       1088 +- Put a backslash in front of a literal `<#`, backtick, or backslash in prose.
+       1089 +  A backslash in front of a letter is an error. Inside of code spans, `<#` and
+       1090 +  backslashes are literal.
+       1091 +- A line of prose that starts with a dot and a small letter is read as a
+       1092 +  directive, so put a backslash in front, or reword it: `\.gitignore is ...`.
+       1093 +- A line that starts with `;` begins a comment, up to the next blank line.
+       1094 +
+       1095 +### Chunks
+       1096 +
+       1097 +A chunk is a named unit of code with prose around it:
+       1098 +
+       1099 +```
+       1100 +.code sh name=main file=greet.sh mode=755
+       1101 +#!/bin/sh
+       1102 +<<f:greet>>
+       1103 +.end code
+       1104 +
+       1105 +.code sh name=f:greet
+       1106 +echo "Hello!" # (ref:hello)
+       1107 +.end code
+       1108 +```
+       1109 +
+       1110 +- The first word after `.code` is always the language. Use `txt` if there is
+       1111 +  none.
+       1112 +- `name=` names a chunk. Give one to every chunk that belongs to the program.
+       1113 +  A name must be unique in its document. Put a value that has a space in double
+       1114 +  quotes.
+       1115 +- `file=` makes a *root chunk*, which becomes a file. The path starts at the
+       1116 +  project's directory. All other chunks reach a file only through references.
+       1117 +- `mode=755` makes the file executable. Write the shebang as the chunk's first
+       1118 +  line.
+       1119 +- `collapsed` folds a chunk on the page, and `hidden` leaves it out.
+       1120 +- `refs=off` turns off references and line labels, for code that holds a literal
+       1121 +  `<<name>>` or `(ref:name)`. If the code has a line `.end code`, use
+       1122 +  `end=SAMPLE` and close the chunk with `.end SAMPLE`.
+       1123 +- A list can't hold a chunk, a table, or another environment.
+       1124 +
+       1125 +`<<name>>` stands for a chunk of the same document, and `<<alias::name>>` for one
+       1126 +of another document.
+       1127 +
+       1128 +- Whatever comes before a reference on its line, such as indentation, is put in
+       1129 +  front of every line of the chunk.
+       1130 +- References on lines of their own that follow each other get a blank line
+       1131 +  between them in the output. So write them on adjacent lines, without a blank
+       1132 +  line. `pad=off` on the chunk turns this off.
+       1133 +- Chunks can't use each other in a circle.
+       1134 +
+       1135 +### Links
+       1136 +
+       1137 +| Target | Leads to |
+       1138 +|---|---|
+       1139 +| `<# ::f:greet #>` | Something with a name in this document |
+       1140 +| `<# parser::f:cell #>` | Something with a name in the document with that alias |
+       1141 +| `<# parser #>` | The document with that alias |
+       1142 +| `<# 3fK9aLm2QxZ8vR1tB7nYc0 #>` | The heading or document with that ID |
+       1143 +| `<# ::hello #>` | The line of code with the label `(ref:hello)` |
+       1144 +| `<# file:LICENSE #>` | A file, seen from the directory of the document |
+       1145 +| `<# https://example.org #>` | A web page, which ldoc doesn't check |
+       1146 +
+       1147 +- To set the text, add it after the target: `<# ::f:greet the greeting #>`.
+       1148 +  Without it, the link shows the title or name of its target, and stays right
+       1149 +  when that changes.
+       1150 +- If the target has a space in it, put it in braces: `<# {::root chunk} #>`.
+       1151 +- Link generously. Whenever you mention a chunk, a line of code, a heading, or
+       1152 +  another document, link to it instead of only naming it in backticks. ldoc
+       1153 +  checks these links, so renaming a target breaks the build instead of silently
+       1154 +  leaving the prose stale.
+       1155 +- To link to a new heading, first write the heading, then run `ldoc fmt`, and
+       1156 +  then use the ID that it wrote. Links to names can be written at any time.
+       1157 +- For a line label, put `(ref:NAME)` in a comment at the end of the line. The
+       1158 +  label is left out of the tangled file, but the comment character stays.
+       1159 +
+       1160 +### Lists
+       1161 +
+       1162 +```
+       1163 +  - An item.
+       1164 +    Its second sentence.
+       1165 +
+       1166 +  - Another item.
+       1167 +
+       1168 +      + A numbered item inside of it.
+       1169 +```
+       1170 +
+       1171 +- The marker comes after exactly two spaces, and is `-` for bullets or `+` for
+       1172 +  numbers. There is a blank line between items. Everything else in an item lines
+       1173 +  up with its text.
+       1174 +- Get these details right, because a list with other markers or without the
+       1175 +  spaces turns into a paragraph, without any message.
+       1176 +- In a glossary, each item is `term :: meaning`, and links can use the term as a
+       1177 +  name. Either all items of a list have a `::` or none do, and two lists need a
+       1178 +  paragraph between them, or else they're a single list. Write `\::` if you mean
+       1179 +  the characters.
+       1180 +
+       1181 +### Tables, figures, and the rest
+       1182 +
+       1183 +```
+       1184 +.caption
+       1185 +How long each step takes.
+       1186 +.end caption
+       1187 +.table name=tbl:steps
+       1188 +| Step | Time |
+       1189 +|-
+       1190 +| Read | 20 ms |
+       1191 +.end table
+       1192 +
+       1193 +.figure img/steps.svg name=fig:steps width=400
+       1194 +```
+       1195 +
+       1196 +- A caption comes right before its table, figure, or chunk.
+       1197 +- `.note`, `.tip`, `.important`, `.warning`, `.caution`, `.aside`, and `.quote`
+       1198 +  make boxes, and end with `.end note` and so on.
+       1199 +- `.footnote NAME` ... `.end footnote` holds the text of a footnote.
+       1200 +- `.tabs`, `.fragment` and `.use`, `.math`, `.print glossary`, and `.draft` exist
+       1201 +  too. Look them up in the manual before using them.
+       1202 +- ldoc can't do citations or color code yet, and shows equations as TeX.
+       1203 +
+       1204 +## Adding a document
+       1205 +
+       1206 +1. Create the file with a title, and run `ldoc fmt` on it to get its ID.
+       1207 +2. If `ldoc.toml` has a `sources` list, make sure that it covers the file.
+       1208 +   Without that setting, ldoc finds every `.ldoc` file in the project.
+       1209 +3. Add its path to the `.contents` block of the `index.ldoc` in its directory.
+       1210 +   Otherwise the page isn't in the site's menu, and ldoc doesn't tell you. A
+       1211 +   subdirectory is listed as `name/`, and needs an `index.ldoc` of its own.
+       1212 +
+       1213 +## Structure: how to lay out a *literate* change
+       1214 +
+       1215 +The point of the format is explanation. When adding or changing code:
+       1216 +
+       1217 +1. Introduce a chunk with brief prose before it, saying what problem it solves.
+       1218 +   Put detailed prose that names functions, variables, or other identifiers
+       1219 +   *after* the chunk, so that the reader has already seen the code.
+       1220 +2. Explain code in the prose, not in comments. Prose can link to things, and
+       1221 +   ldoc checks those links, but a comment goes stale silently. Keep a comment
+       1222 +   only where the code needs one, such as for a line label, a pragma, or a
+       1223 +   license header. Don't move existing comments out of code that you aren't
+       1224 +   otherwise changing.
+       1225 +3. Introduce code top-down. Start with a chunk that refers to its children, and
+       1226 +   then explain each child where the reader needs it, instead of following the
+       1227 +   order of the file.
+       1228 +4. Put one thing in each chunk: one function, one type, one constant, one test,
+       1229 +   or one section of a config file. A parent chunk that only holds references
+       1230 +   and the boilerplate around them, such as imports, still counts as one thing.
+       1231 +5. Keep chunks small enough that one short passage of prose can justify them.
+       1232 +   Long ones are fine if the code is repetitive, such as a list of exports.
+       1233 +6. Put tests next to the code that they test. Only the overall setup, such as
+       1234 +   the runner and shared fixtures, has a place of its own.
+       1235 +7. Follow the project's prefixes for names. ldoc's own documents use `f:`
+       1236 +   (function), `data:`, `type:`, `const:`, `module:`, `t:` (test), `ti:` (a
+       1237 +   test's input), `ex:` (example), `make:`, `tbl:`, and `fig:`.
+       1238 +#+end_src
+       1239 +
+       1240 +The examples are passages from Lilac's documents that the Lilac skill uses too,
+       1241 +rewritten in ldoc's syntax. ldoc's own documents would have been another source.
+       1242 +But we wrote Lilac's before Claude started helping, so they are a better model of
+       1243 +how we want the prose to sound.
+       1244 +
+       1245 +#+name: ldoc-skill:examples
+       1246 +#+header: :noweb off
+       1247 +#+header: :line-label off
+       1248 +#+begin_src markdown
+       1249 +### Examples
+       1250 +
+       1251 +These are real passages from the documents of Lilac, rewritten in ldoc's syntax.
+       1252 +
+       1253 +Too dense. This version is made up, to show the failure:
+       1254 +
+       1255 +```
+       1256 +<# ::f:prefix-lines #> prefixes every line but the first (already prefixed by the outer chunk), splitting via `T.split` rather than `T.lines` to preserve trailing-newline info.
+       1257 +```
+       1258 +
+       1259 +The real passage, which says the same thing so that a reader can follow it:
+       1260 +
+       1261 +```
+       1262 +We need this function because given the text
+       1263 +
+       1264 +.code txt refs=off
+       1265 +xx<<a>>
+       1266 +.end code
+       1267 +
+       1268 +where `xx` is the prefix, we only want to give this prefix to the lines in `<<a>>` after the first line.
+       1269 +The first line of `<<a>>` already has the `xx` prefix, because it comes from the outer chunk.
+       1270 +
+       1271 +Going back to <# ::f:prefix-lines #>, we use `T.intercalate` and `T.split`, to avoid losing any information about the exact locations of newlines.
+       1272 +If we used `T.lines`, we would lose information about whether the last line actually had a trailing newline, because `T.lines "a\nb"` and `T.lines "a\nb\n"` both give `["a", "b"]`.
+       1273 +For a demonstration of this lossy behavior, see <# ::t:prefix-lines the test case #> below.
+       1274 +```
+       1275 +
+       1276 +A list of steps, followed by the reason for the step that a reader might not
+       1277 +expect:
+       1278 +
+       1279 +```
+       1280 +Tangling essentially boils down to the following:
+       1281 +
+       1282 +  + find all chunks that need to get tangled (they have a `file=` setting), which we call <#i root chunks #>,
+       1283 +
+       1284 +  + for each of these chunks, expand any references in them until none are left, and finally
+       1285 +
+       1286 +  + write the files to disk (but only for those files that are different from what we already have on disk).
+       1287 +
+       1288 +The first two steps are the bare minimum required to feed source code to the computer.
+       1289 +The third step only writes files if they're different from what's on the disk, because otherwise their modification timestamps would change.
+       1290 +This is bad if we use a Makefile, because Make uses those timestamps to decide whether a rule needs to run again.
+       1291 +```
+       1292 +
+       1293 +A design choice, with the alternative that lost:
+       1294 +
+       1295 +```
+       1296 +This list-of-cells scheme is good for quickly making sense of the overall document structure in linear fashion, start to finish.
+       1297 +It also simplifies the data structure, because we just parse one cell after the other.
+       1298 +A tree of headings could be useful where we want to manipulate the tree, but we will never need to do that to weave the input into HTML (or any other format).
+       1299 +Hence our preference for arranging the cells as a list instead of a tree.
+       1300 +```
+       1301 +
+       1302 +## Workflow checklist for a change
+       1303 +
+       1304 +1. Find the chunk to change, with `ldoc where` or by searching for `file=`.
+       1305 +2. Edit the document. Update nearby prose so that it still tells the truth.
+       1306 +3. Run `ldoc fmt`, and then `ldoc check`. Look at warnings too: an unused chunk
+       1307 +   is often a reference that you forgot.
+       1308 +4. Run `ldoc tangle`, and then the project's own build and tests. Prefer the
+       1309 +   project's `make` targets if it has them.
+       1310 +5. Check `git status`: only the tangled files that you expect should have
+       1311 +   changed. Run lint as above if you added or removed files.
+       1312 +6. Commit the document together with its tangled files, but not `.ldoc/` or the
+       1313 +   site.
+       1314 +
+       1315 +## Project configuration (`ldoc.toml`)
+       1316 +
+       1317 +An empty file is enough. The settings are `name`, `site` (the site's directory,
+       1318 +`site` by default), `commits` (the address of a commit on the web, up to its
+       1319 +hash), `version`, and `sources` (a list of documents or directories). ldoc fails
+       1320 +for any other setting. If `ldoc.toml` is itself tangled, correct a mistake in it
+       1321 +in both places, because ldoc has to read it first.
+       1322 +
+       1323 +## Setup (only if asked)
+       1324 +
+       1325 +For a new project, create `ldoc.toml` and an `index.ldoc` with a title and a
+       1326 +`.contents` block, and leave `.ldoc/` and the site out of version control. Commit
+       1327 +the tangled files, so that others can build the program without ldoc. There are
+       1328 +no releases of ldoc to download yet, so ask the user where to get it if it's
+       1329 +missing. Don't convert a project from Lilac to ldoc unless the user asks for it.
+       1330 +#+end_src
+       1331 +
+  907  1332  ** Commit messages
+  908  1333  :PROPERTIES:
+  909  1334  :ID:       f5f2d974-f806-430e-a0a1-6890cbacd8d3
+
+@@ claude/skills/ldoc-literate-programming/SKILL.md (new file) @@ 465 lines folded

@@ -1,0 +1,17 @@
+tree 7398911155a31a9b6feff4d6afa4168760afaba7
+parent cc5cd1422c380cdc81e67498a09d7c754b411b64
+author Linus Arver <linus@ucla.edu> 1798185974 +1100
+committer Linus Arver <linus@ucla.edu> 1798185984 +1100
+change-id kutqxznnqsrpzsmxoxszmuvomtskqwst
+
+claude: share the prose advice of the Lilac skill
+
+We're about to add a skill for ldoc, which will succeed Lilac. The two
+have different markup, but the advice on writing prose is mostly the
+same. Move that advice into blocks of its own, so that both skills can
+use it.
+
+The Lilac skill itself doesn't change.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
