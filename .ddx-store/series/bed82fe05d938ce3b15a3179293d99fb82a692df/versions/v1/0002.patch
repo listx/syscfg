@@ -1,0 +1,78 @@
+From c17c990fd931ad9aed72755f6be89396bb8de8fa Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 25 Dec 2026 19:05:00 +1100
+Subject: [PATCH] emacs: drop the remaining dead code
+
+These functions were only in the document, and never made it into
+config.el. Emacs can already describe the face under the cursor, with
+"C-u C-x =". And as the text there said, we rarely need to rebalance
+windows after a split.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/emacs.org | 33 ---------------------------------
+ 1 file changed, 33 deletions(-)
+
+diff --git a/doc/emacs.org b/doc/emacs.org
+index 3100b20a..db0538a7 100644
+--- a/doc/emacs.org
++++ b/doc/emacs.org
+@@ -1102,29 +1102,10 @@ level just after the leader key.
+       "+" #'balance-windows
+       "\\" #'enlarge-window-horizontally
+       "|" #'shrink-window-horizontally)
+ #+end_src
+ 
+-**** Dead code
+-
+-We used to use this to always split and rebalance. However in practice the need
+-to rebalance does not arise that frequently because by default the initial split
+-will be balanced.
+-
+-#+begin_src elisp
+-(defun l/split-vertically ()
+-  "Split window verically."
+-  (interactive)
+-  (split-window-vertically)
+-  (balance-windows))
+-(defun l/split-horizontally ()
+-  "Split window horizontally."
+-  (interactive)
+-  (split-window-horizontally)
+-  (balance-windows))
+-#+end_src
+-
+ *** Deletion
+ 
+ If there are multiple windows, close the current window. Otherwise close the
+ current tab if there are multiple tabs. Otherwise, try to exit emacs.
+ 
+@@ -3532,24 +3513,10 @@ for it in the daemon too.
+ ;; Use text-mode for scratch buffer.
+ (setq-default doom-scratch-initial-major-mode 'text-mode)
+ (setq initial-major-mode 'fundamental-mode)
+ #+end_src
+ 
+-** Dead code
+-
+-*** Describe face under point
+-
+-#+begin_src elisp
+-;; From https://stackoverflow.com/a/1242366.
+-(defun l/what-face (pos)
+-  (interactive "d")
+-  (let ((face (or (get-char-property pos 'read-face-name)
+-                  (get-char-property pos 'face))))
+-    (if face (message "Face: %s" face) (message "No face at %d" pos))
+-    face))
+-#+end_src
+-
+ ** UI
+ 
+ #+name: misc-ui
+ #+begin_src elisp
+ ;; Enable soft word-wrap almost everywhere (including elisp).
+-- 
+2.56.1
+

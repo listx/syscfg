@@ -1,0 +1,15 @@
+tree 00c2b05bedcd49e977d33b32c3305febe34a6a9c
+parent bbf6c10b17ccf66b6cc8180f8bbd173eeeda6b4f
+author Linus Arver <linus@ucla.edu> 1798185900 +1100
+committer Linus Arver <linus@ucla.edu> 1798185900 +1100
+change-id rpqvwvorlsmqkwmsyxpqozytrwzvllpy
+
+emacs: drop the remaining dead code
+
+These functions were only in the document, and never made it into
+config.el. Emacs can already describe the face under the cursor, with
+"C-u C-x =". And as the text there said, we rarely need to rebalance
+windows after a split.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

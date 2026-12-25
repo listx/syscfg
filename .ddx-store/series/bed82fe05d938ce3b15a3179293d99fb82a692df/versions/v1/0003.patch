@@ -1,0 +1,49 @@
+From 059728761d39e61d5b3a779bc2f00ea3cd748fd0 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 25 Dec 2026 19:05:02 +1100
+Subject: [PATCH] zsh: drop the alias for clojure
+
+It didn't work on k0, because we don't install the clojure command there.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/zsh/zshrc.org | 1 -
+ zsh/.zshrc        | 1 -
+ 2 files changed, 2 deletions(-)
+
+diff --git a/doc/zsh/zshrc.org b/doc/zsh/zshrc.org
+index 7c4e312b..44108935 100644
+--- a/doc/zsh/zshrc.org
++++ b/doc/zsh/zshrc.org
+@@ -226,11 +226,10 @@ push before a bookmark that moved backwards or sideways can update the remote.
+ # with a plain 'dirs -v'
+ # NOTE: 'cd +$n' makes it go to the number listed, whereas 'cd -$n' reverses it... don't know why
+ # you'd ever want to use 'cd -$n'
+ alias ds=' dirs -v ; echo -n "\nSelect directory: " ; read n ; cd +$n && ll'
+ 
+-alias c="clojure"
+ # Clear the screen buffer (don't just hide it like CTRL-L), and also clear the
+ # TMUX buffer history if (if TMUX is running).
+ alias cls="echo -ne '\x1bc'; tmux clear-history || true"
+ alias aex='~/syscfg/script/aex.sh'
+ alias private=' HISTFILE=/tmp/zsh-history'
+diff --git a/zsh/.zshrc b/zsh/.zshrc
+index 1b3e67fa..e2de522d 100644
+--- a/zsh/.zshrc
++++ b/zsh/.zshrc
+@@ -177,11 +177,10 @@ stty start undef
+ # with a plain 'dirs -v'
+ # NOTE: 'cd +$n' makes it go to the number listed, whereas 'cd -$n' reverses it... don't know why
+ # you'd ever want to use 'cd -$n'
+ alias ds=' dirs -v ; echo -n "\nSelect directory: " ; read n ; cd +$n && ll'
+ 
+-alias c="clojure"
+ # Clear the screen buffer (don't just hide it like CTRL-L), and also clear the
+ # TMUX buffer history if (if TMUX is running).
+ alias cls="echo -ne '\x1bc'; tmux clear-history || true"
+ alias aex='~/syscfg/script/aex.sh'
+ alias private=' HISTFILE=/tmp/zsh-history'
+-- 
+2.56.1
+

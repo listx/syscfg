@@ -1,0 +1,12 @@
+tree cc67d550ed23e8decc34938bf85dd1a347831623
+parent c17c990fd931ad9aed72755f6be89396bb8de8fa
+author Linus Arver <linus@ucla.edu> 1798185902 +1100
+committer Linus Arver <linus@ucla.edu> 1798185902 +1100
+change-id molxwuyolpzowxpvpzqkzsnuznwzpnzo
+
+zsh: drop the alias for clojure
+
+It didn't work on k0, because we don't install the clojure command there.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

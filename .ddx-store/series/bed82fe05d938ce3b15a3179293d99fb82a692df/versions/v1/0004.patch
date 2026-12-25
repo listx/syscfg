@@ -1,0 +1,52 @@
+From 9fedadb67e50e90dbeeefb9a2be11e716b02545a Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Fri, 25 Dec 2026 19:05:04 +1100
+Subject: [PATCH] gitignore: drop spell-fu
+
+These were the word lists of Doom's spell module. We use jinx now, which
+keeps our own words outside of this repo.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/index.org | 2 --
+ .gitignore    | 2 --
+ 2 files changed, 4 deletions(-)
+
+diff --git a/doc/index.org b/doc/index.org
+index c1e90e65..a2fd18af 100644
+--- a/doc/index.org
++++ b/doc/index.org
+@@ -625,12 +625,10 @@ used our old configuration can still have the browser's own files in there.
+ ,*~
+ ,*.zwc
+ cache
+ <<id:00a0db98-5605-4c05-886f-e85d3b2f2d65::gitignore-claude>>
+ emacs/doom-cfg/custom.el
+-emacs/spell-fu/*.data
+-emacs/spell-fu/*.txt
+ gpg
+ <<id:c0a01531-c270-4f21-8762-9b29583b205f::gitignore-jj>>
+ karabiner/assets
+ karabiner/automatic_backups
+ <<id:adcc2f40-1a86-47f4-a22b-73968a118745::gitignore-melby>>
+diff --git a/.gitignore b/.gitignore
+index c79ddd60..5c0b11cb 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -17,12 +17,10 @@
+ cache
+ claude/skills/synced/
+ claude/skills/.trash/
+ .claude/settings.local.json
+ emacs/doom-cfg/custom.el
+-emacs/spell-fu/*.data
+-emacs/spell-fu/*.txt
+ gpg
+ jj/*
+ !jj/config.toml
+ karabiner/assets
+ karabiner/automatic_backups
+-- 
+2.56.1
+

@@ -1,0 +1,1241 @@
+series bed82fe05d938ce3b15a3179293d99fb82a692df
+author noreply@anthropic.com
+
+v1 on 7acee22
+  cover letter:
+    script, emacs, zsh: drop more leftovers
+    
+    These are the leftovers from the audit in series 247a731 that needed a
+    decision first. [patch 1] is the one to look at: it replaces the six old
+    color tests with one new script. The rest only delete things.
+    
+    This series builds on 247a731, which is already merged into next, and
+    can't be merged before it. [patch 2] deletes a section right next to one
+    that 247a731 deleted, so the two would conflict otherwise.
+    
+    To try the new script, run script/show_colors.bb. I checked its output as
+    text and with tests, but I can't see the colors, so please look at them
+    in your terminal, both inside and outside of tmux.
+    
+    I left jjui alone. Its config and alias are still here, but it's not
+    installed on k0.
+    
+      [patch 1] terminal-themes: replace the color tests with our own
+      [patch 2] emacs: drop the remaining dead code
+      [patch 3] zsh: drop the alias for clojure
+      [patch 4] gitignore: drop spell-fu
+  1 bbf6c10
+  2 c17c990
+  3 0597287
+  4 9fedadb
+
+v1 of bed82fe, by noreply@anthropic.com
+
+cover letter
+    1  script, emacs, zsh: drop more leftovers
+    2  
+    3  These are the leftovers from the audit in series 247a731 that needed a
+    4  decision first. [patch 1] is the one to look at: it replaces the six old
+    5  color tests with one new script. The rest only delete things.
+    6  
+    7  This series builds on 247a731, which is already merged into next, and
+    8  can't be merged before it. [patch 2] deletes a section right next to one
+    9  that 247a731 deleted, so the two would conflict otherwise.
+   10  
+   11  To try the new script, run script/show_colors.bb. I checked its output as
+   12  text and with tests, but I can't see the colors, so please look at them
+   13  in your terminal, both inside and outside of tmux.
+   14  
+   15  I left jjui alone. Its config and alias are still here, but it's not
+   16  installed on k0.
+   17  
+   18    [patch 1] terminal-themes: replace the color tests with our own
+   19    [patch 2] emacs: drop the remaining dead code
+   20    [patch 3] zsh: drop the alias for clojure
+   21    [patch 4] gitignore: drop spell-fu
+
+commit 1 of 4: bbf6c10
+    1  terminal-themes: replace the color tests with our own
+    2  
+    3  We had six scripts for testing colors. Most of them were by other authors
+    4  and they largely did the same thing. The two Ruby ones couldn't even run
+    5  on k0, which doesn't have Ruby.
+    6  
+    7  Replace them with a single Babashka script, show_colors.bb. Besides the
+    8  256 numbered colors, it shows each 24-bit gradient next to what it would
+    9  look like without 24-bit support. This makes it easy to see if something
+   10  like tmux is replacing the colors.
+   11  
+   12  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+   13  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/script/terminal-themes.org @@
+  202   202  }
+  203   203  #+end_src
+  204   204  
+  205       -* Color tests
+        205 +* Showing colors
+  206   206  
+  207       -These print test patterns for checking a terminal's color support. They don't use
+  208       -the theme, and some of them are from other authors, as their headers
+  209       -show.
+        207 +[[show-colors][~show_colors.bb~]] prints every kind of color that a terminal can show, so that
+        208 +we can check by eye that they look right. It's most useful after changing the
+        209 +theme, or when a program between us and the screen, such as tmux, might be
+        210 +changing the colors. To run it, do ~show_colors.bb~.
+  210   211  
+  211       -#+name: test-24-bit-color
+  212       -#+header: :shebang #!/usr/bin/env bash
+  213       -#+header: :tangle script/terminal-themes/color-tests/24-bit-color.sh
+  214       -#+begin_src bash
+  215       -# shellcheck disable=all
+  216       -#
+  217       -#   This file echoes a bunch of 24-bit color codes
+  218       -#   to the terminal to demonstrate its functionality.
+  219       -#   The foreground escape sequence is ^[38;2;<r>;<g>;<b>m
+  220       -#   The background escape sequence is ^[48;2;<r>;<g>;<b>m
+  221       -#   <r> <g> <b> range from 0 to 255 inclusive.
+  222       -#   The escape sequence ^[0m returns output to default
+        212 +#+name: show-colors
+        213 +#+header: :shebang #!/usr/bin/env bb
+        214 +#+header: :tangle script/show_colors.bb
+        215 +#+begin_src clojure
+        216 +(ns show-colors
+        217 +  (:require [clojure.string :as str]))
+  223   218  
+  224       -# If the terminal ($TERM) supports 24-bit colors, then this script will output a
+  225       -# smooth gradient.  This script was taken from
+  226       -# https://gist.githubusercontent.com/lifepillar/09a44b8cf0f9397465614e622979107f/raw/24-bit-color.sh.
+  227       -# See https://github.com/alacritty/alacritty/issues/109#issuecomment-507026155
+  228       -# for context.
+  229       -
+  230       -setBackgroundColor()
+  231       -{
+  232       -    echo -en "\x1b[48;2;$1;$2;$3""m"
+  233       -}
+  234       -
+  235       -resetOutput()
+  236       -{
+  237       -    echo -en "\x1b[0m\n"
+  238       -}
+  239       -
+  240       -# Gives a color $1/255 % along HSV
+  241       -# Who knows what happens when $1 is outside 0-255
+  242       -# Echoes "$red $green $blue" where
+  243       -# $red $green and $blue are integers
+  244       -# ranging between 0 and 255 inclusive
+  245       -rainbowColor()
+  246       -{
+  247       -    let h=$1/43
+  248       -    let f=$1-43*$h
+  249       -    let t=$f*255/43
+  250       -    let q=255-t
+  251       -
+  252       -    if [ $h -eq 0 ]
+  253       -    then
+  254       -        echo "255 $t 0"
+  255       -    elif [ $h -eq 1 ]
+  256       -    then
+  257       -        echo "$q 255 0"
+  258       -    elif [ $h -eq 2 ]
+  259       -    then
+  260       -        echo "0 255 $t"
+  261       -    elif [ $h -eq 3 ]
+  262       -    then
+  263       -        echo "0 $q 255"
+  264       -    elif [ $h -eq 4 ]
+  265       -    then
+  266       -        echo "$t 0 255"
+  267       -    elif [ $h -eq 5 ]
+  268       -    then
+  269       -        echo "255 0 $q"
+  270       -    else
+  271       -        # execution should never reach here
+  272       -        echo "0 0 0"
+  273       -    fi
+  274       -}
+  275       -
+  276       -for i in `seq 0 127`; do
+  277       -    setBackgroundColor $i 0 0
+  278       -    echo -en " "
+  279       -done
+  280       -resetOutput
+  281       -for i in `seq 255 128`; do
+  282       -    setBackgroundColor $i 0 0
+  283       -    echo -en " "
+  284       -done
+  285       -resetOutput
+  286       -
+  287       -for i in `seq 0 127`; do
+  288       -    setBackgroundColor 0 $i 0
+  289       -    echo -n " "
+  290       -done
+  291       -resetOutput
+  292       -for i in `seq 255 128`; do
+  293       -    setBackgroundColor 0 $i 0
+  294       -    echo -n " "
+  295       -done
+  296       -resetOutput
+  297       -
+  298       -for i in `seq 0 127`; do
+  299       -    setBackgroundColor 0 0 $i
+  300       -    echo -n " "
+  301       -done
+  302       -resetOutput
+  303       -for i in `seq 255 128`; do
+  304       -    setBackgroundColor 0 0 $i
+  305       -    echo -n " "
+  306       -done
+  307       -resetOutput
+  308       -
+  309       -for i in `seq 0 127`; do
+  310       -    setBackgroundColor `rainbowColor $i`
+  311       -    echo -n " "
+  312       -done
+  313       -resetOutput
+  314       -for i in `seq 255 128`; do
+  315       -    setBackgroundColor `rainbowColor $i`
+  316       -    echo -n " "
+  317       -done
+  318       -resetOutput
+  319       -
+  320       -# Based on: https://gist.github.com/XVilka/8346728.
+  321       -awk -v term_cols="${width:-$(tput cols || echo 80)}" 'BEGIN{
+  322       -    s="/\\";
+  323       -    for (colnum = 0; colnum<term_cols; colnum++) {
+  324       -        r = 255-(colnum*255/term_cols);
+  325       -        g = (colnum*510/term_cols);
+  326       -        b = (colnum*255/term_cols);
+  327       -        if (g>255) g = 510-g;
+  328       -        printf "\033[48;2;%d;%d;%dm", r,g,b;
+  329       -        printf "\033[38;2;%d;%d;%dm", 255-r,255-g,255-b;
+  330       -        printf "%s\033[0m", substr(s,colnum%2+1,1);
+  331       -    }
+  332       -    printf "\n";
+  333       -}'
+        219 +<<show-colors-paint>>
+        220 +<<show-colors-label-color>>
+        221 +<<show-colors-palette>>
+        222 +<<show-colors-index-to-rgb>>
+        223 +<<show-colors-cell>>
+        224 +<<show-colors-cube>>
+        225 +<<show-colors-grays>>
+        226 +<<show-colors-nearest-index>>
+        227 +<<show-colors-hue>>
+        228 +<<show-colors-gradients>>
+        229 +<<show-colors-main>>
+  334   230  #+end_src
+  335   231  
+  336       -#+name: test-colortable16
+  337       -#+header: :shebang #!/usr/bin/env bash
+  338       -#+header: :tangle script/terminal-themes/color-tests/colortable16.sh
+  339       -#+begin_src bash
+  340       -# shellcheck disable=all
+        232 +A terminal has three kinds of colors, and we print a section for each one:
+  341   233  
+  342       -# prints a color table of 8bg * 8fg * 2 states (regular/bold)
+  343       -echo
+  344       -echo Table for 16-color terminal escape sequences.
+  345       -echo Replace ESC with \\033 in bash.
+  346       -echo
+  347       -echo "Background | Foreground colors"
+  348       -echo "---------------------------------------------------------------------"
+  349       -for((bg=40;bg<=47;bg++)); do
+  350       -        for((bold=0;bold<=1;bold++)) do
+  351       -                echo -en "\033[0m"" ESC[${bg}m   | "
+  352       -                for((fg=30;fg<=37;fg++)); do
+  353       -                        if [ $bold == "0" ]; then
+  354       -                                echo -en "\033[${bg}m\033[${fg}m [${fg}m  "
+  355       -                        else
+  356       -                                echo -en "\033[${bg}m\033[1;${fg}m [1;${fg}m"
+  357       -                        fi
+  358       -                done
+  359       -                echo -e "\033[0m"
+  360       -        done
+  361       -        echo "--------------------------------------------------------------------- "
+  362       -done
+        234 +  1) The first 16 colors are the /palette/. These come from the terminal's
+        235 +     theme, so they should match [[theme-pasteldark][PastelDark]].
+  363   236  
+  364       -echo
+  365       -echo
+        237 +  2) The other 240 of the 256 numbered colors are the same in most terminals.
+  366   238  
+  367       -# See https://askubuntu.com/a/821163.
+  368       -printable_colours=256
+        239 +  3) 24-bit colors give the exact amounts of red, green, and blue.
+  369   240  
+  370       -# Return a colour that contrasts with the given colour
+  371       -# Bash only does integer division, so keep it integral
+  372       -function contrast_colour {
+  373       -    local r g b luminance
+  374       -    colour="$1"
+        241 +#+name: show-colors-main
+        242 +#+begin_src clojure
+        243 +(defn report []
+        244 +  (str/join "\n"
+        245 +            (concat ["Palette (0-15): should match the theme"]
+        246 +                    (palette-lines)
+        247 +                    ["" "Color cube (16-231)"]
+        248 +                    (cube-lines)
+        249 +                    ["" "Grays (232-255)"]
+        250 +                    (gray-lines)
+        251 +                    ["" (str "Gradients: 24-bit above, nearest of the 256"
+        252 +                             " colors below")]
+        253 +                    (gradient-lines 72)
+        254 +                    ["If both halves of a gradient have the same steps, 24-bit color isn't working."])))
+  375   255  
+  376       -    if (( colour < 16 )); then # Initial 16 ANSI colours
+  377       -        (( colour == 0 )) && printf "15" || printf "0"
+  378       -        return
+  379       -    fi
+  380       -
+  381       -    # Greyscale # rgb_R = rgb_G = rgb_B = (number - 232) * 10 + 8
+  382       -    if (( colour > 231 )); then # Greyscale ramp
+  383       -        (( colour < 244 )) && printf "15" || printf "0"
+  384       -        return
+  385       -    fi
+  386       -
+  387       -    # All other colours:
+  388       -    # 6x6x6 colour cube = 16 + 36*R + 6*G + B  # Where RGB are [0..5]
+  389       -    # See http://stackoverflow.com/a/27165165/5353461
+  390       -
+  391       -    # r=$(( (colour-16) / 36 ))
+  392       -    g=$(( ((colour-16) % 36) / 6 ))
+  393       -    # b=$(( (colour-16) % 6 ))
+  394       -
+  395       -    # If luminance is bright, print number in black, white otherwise.
+  396       -    # Green contributes 587/1000 to human perceived luminance - ITU R-REC-BT.601
+  397       -    (( g > 2)) && printf "0" || printf "15"
+  398       -    return
+  399       -
+  400       -    # Uncomment the below for more precise luminance calculations
+  401       -
+  402       -    # # Calculate percieved brightness
+  403       -    # # See https://www.w3.org/TR/AERT#color-contrast
+  404       -    # # and http://www.itu.int/rec/R-REC-BT.601
+  405       -    # # Luminance is in range 0..5000 as each value is 0..5
+  406       -    # luminance=$(( (r * 299) + (g * 587) + (b * 114) ))
+  407       -    # (( $luminance > 2500 )) && printf "0" || printf "15"
+  408       -}
+  409       -
+  410       -# Print a coloured block with the number of that colour
+  411       -function print_colour {
+  412       -    local colour="$1" contrast
+  413       -    contrast=$(contrast_colour "$1")
+  414       -    printf "\e[48;5;%sm" "$colour"                # Start block of colour
+  415       -    printf "\e[38;5;%sm%3d" "$contrast" "$colour" # In contrast, print number
+  416       -    printf "\e[0m "                               # Reset colour
+  417       -}
+  418       -
+  419       -# Starting at $1, print a run of $2 colours
+  420       -function print_run {
+  421       -    local i
+  422       -    for (( i = "$1"; i < "$1" + "$2" && i < printable_colours; i++ )) do
+  423       -        print_colour "$i"
+  424       -    done
+  425       -    printf "  "
+  426       -}
+  427       -
+  428       -# Print blocks of colours
+  429       -function print_blocks {
+  430       -    local start="$1" i
+  431       -    local end="$2" # inclusive
+  432       -    local block_cols="$3"
+  433       -    local block_rows="$4"
+  434       -    local blocks_per_line="$5"
+  435       -    local block_length=$((block_cols * block_rows))
+  436       -
+  437       -    # Print sets of blocks
+  438       -    for (( i = start; i <= end; i += (blocks_per_line-1) * block_length )) do
+  439       -        printf "\n" # Space before each set of blocks
+  440       -        # For each block row
+  441       -        for (( row = 0; row < block_rows; row++ )) do
+  442       -            # Print block columns for all blocks on the line
+  443       -            for (( block = 0; block < blocks_per_line; block++ )) do
+  444       -                print_run $(( i + (block * block_length) )) "$block_cols"
+  445       -            done
+  446       -            (( i += block_cols )) # Prepare to print the next row
+  447       -            printf "\n"
+  448       -        done
+  449       -    done
+  450       -}
+  451       -
+  452       -print_run 0 16 # The first 16 colours are spread over the whole spectrum
+  453       -printf "\n"
+  454       -print_blocks 16 231 6 6 3 # 6x6x6 colour cube between 16 and 231 inclusive
+  455       -print_blocks 232 255 12 2 1 # Not 50, but 24 Shades of Grey
+        256 +(when (= *file* (System/getProperty "babashka.file"))
+        257 +  (println (report)))
+  456   258  #+end_src
+  457   259  
+  458       -#+name: test-256colors-rb
+  459       -#+header: :shebang #!/usr/bin/env ruby
+  460       -#+header: :tangle script/terminal-themes/color-tests/256colors.rb
+  461       -#+begin_src ruby
+        260 +** Painting text
+  462   261  
+  463       -class ColorDemo
+        262 +We change colors with an escape sequence that holds a list of numeric codes, and
+        263 +go back to normal with the code 0.
+  464   264  
+  465       -  ColorString = "##"
+  466       -  ColorMode = {'fg' => '38', 'bg' => '48'}
+  467       -
+  468       -  def show_welcome
+  469       -    puts <<-END
+  470       -+----------------------------------------------------------------------------+
+  471       -| This program shows 256-color support in xterm-compliant terminals. You may |
+  472       -| notice some flickering while the color codes are mapped in your terminal.  |
+  473       -| Please resize your terminal to at least the width of this box. Try this:   |
+  474       -| xterm -fg beige -bg midnightblue -fa "antialias=true:rgba=0:pixelsize=18"  |
+  475       -+-------------+--------------------------------------------------------------+
+  476       -| Color Range | Description                                                  |
+  477       -+-------------+--------------------------------------------------------------+
+  478       -|  000 - 015  | Standard ANSI colors, but with more pleasing shades          |
+  479       -|  016 - 231  | 6x6x6 color cube                                             |
+  480       -|  232 - 255  | Greyscale ramp, with black and white intentionally omitted   |
+  481       -+-------------+--------------------------------------------------------------|
+  482       -| Translation: 256colors.rb by Daniel Butler <yup.com@gmail.com>  2005-10-30 |
+  483       -| Original: 256colors2.pl by Todd Larason <jtl@molehill.org> v1.1 1999-07-11 |
+  484       -+----------------------------------------------------------------------------+
+  485       -  END
+  486       -  end
+  487       -
+  488       -  def clear_screen
+  489       -    system("clear")
+  490       -  end
+  491       -
+  492       -  def loop_color_cube(mode = nil)
+  493       -    (0...6).each do |red|
+  494       -      (0...6).each do |green|
+  495       -        (0...6).each do |blue|
+  496       -          yield red, green, blue
+  497       -        end
+  498       -        print nocolor(" ") if mode == :cube
+  499       -      end
+  500       -      print "\n" if mode == :cube
+  501       -    end
+  502       -  end
+  503       -
+  504       -  def setup_color_cube_color
+  505       -    # Colors 16-231 are a 6x6x6 color cube
+  506       -    loop_color_cube do |red, green, blue|
+  507       -      printf("\x1b]4;%d;rgb:%2.2x/%2.2x/%2.2x\x1b\\",
+  508       -        16 + (red * 36) + (green * 6) + blue,
+  509       -        (red * 42.5).to_i,
+  510       -        (green * 42.5).to_i,
+  511       -        (blue * 42.5).to_i)
+  512       -    end
+  513       -  end
+  514       -
+  515       -  def setup_color_cube_gray
+  516       -    # Colors 232-255 are a grayscale ramp, intentionally
+  517       -    # leaving out black and white
+  518       -    (0...24).each do |gray|
+  519       -      level = (gray * 10) + 8
+  520       -      printf("\x1b]4;%d;rgb:%2.2x/%2.2x/%2.2x\x1b\\",
+  521       -        232 + gray, level, level, level);
+  522       -    end
+  523       -  end
+  524       -
+  525       -  def colorize(color, text, mode)
+  526       -    "\x1b[#{ColorMode[mode]};5;#{color}m#{text}"
+  527       -  end
+  528       -
+  529       -  def nocolor(text)
+  530       -    "\x1b[0m#{text}"
+  531       -  end
+  532       -
+  533       -  def display_system_colors(mode)
+  534       -    puts "System colors (#{mode}):"
+  535       -    (0...16).each do |color|
+  536       -      print colorize(color, ColorString, mode)
+  537       -      print nocolor("\n") if [7, 15].include? color
+  538       -    end
+  539       -  end
+  540       -
+  541       -  def display_color_cube(mode)
+  542       -    puts "Color cube, 6x6x6 (#{mode}):"
+  543       -    loop_color_cube(:cube) do |red, green, blue|
+  544       -      print colorize(16 + (red * 36) +
+  545       -        (green * 6) + blue, ColorString, mode)
+  546       -    end
+  547       -  end
+  548       -
+  549       -  def display_grayscale_ramp(mode)
+  550       -    puts "Grayscale ramp (#{mode}):"
+  551       -    (232...256).each do |color|
+  552       -      print colorize(color, ColorString, mode)
+  553       -    end
+  554       -    print nocolor("\n")
+  555       -  end
+  556       -
+  557       -  def go
+  558       -    clear_screen
+  559       -    show_welcome
+  560       -    setup_color_cube_color
+  561       -    setup_color_cube_gray
+  562       -    ['fg', 'bg'].each do |mode|
+  563       -      display_system_colors(mode)
+  564       -      display_color_cube(mode)
+  565       -      display_grayscale_ramp(mode)
+  566       -    end
+  567       -  end
+  568       -end
+  569       -
+  570       -demo = ColorDemo.new
+  571       -demo.go
+        265 +#+name: show-colors-paint
+        266 +#+begin_src clojure
+        267 +(defn paint
+        268 +  "Wrap text in the escape sequences for the given color codes."
+        269 +  [codes text]
+        270 +  (str "\u001b[" (str/join ";" codes) "m" text "\u001b[0m"))
+  572   271  #+end_src
+  573   272  
+  574       -#+name: test-rubycolor
+  575       -#+header: :shebang #!/usr/bin/env ruby
+  576       -#+header: :tangle script/terminal-themes/color-tests/rubycolor.rb
+  577       -#+begin_src ruby
+        273 +** Palette
+  578   274  
+  579       -[0, 1, 4, 5, 7].each do |attr|
+  580       -  puts '----------------------------------------------------------------'
+  581       -  puts "\\033[#{attr};Foreground;Background"
+  582       -  30.upto(37) do |fg|
+  583       -    40.upto(47) do |bg|
+  584       -      print "\033[#{attr};#{fg};#{bg}m #{fg};#{bg}  "
+  585       -    end
+  586       -  puts "\033[0m"
+  587       -  end
+  588       -end
+        275 +For each color we show normal text, bold text, and a background. Some terminals
+        276 +use the bright color for bold text, which we'd see as a difference between the
+        277 +first two rows.
+        278 +
+        279 +#+name: show-colors-palette
+        280 +#+begin_src clojure
+        281 +(defn palette-lines []
+        282 +  (for [start [0 8]
+        283 +        [label codes] [["text" (fn [n] [38 5 n])]
+        284 +                       ["bold" (fn [n] [1 38 5 n])]
+        285 +                       ["background" (fn [n] [48 5 n])]]]
+        286 +    (str (format "%-11s" label)
+        287 +         (str/join (for [n (range start (+ start 8))]
+        288 +                     (paint (codes n) (format "  %2d  " n)))))))
+  589   289  #+end_src
+  590   290  
+  591       -#+name: test-256colors2-pl
+  592       -#+header: :shebang #!/usr/bin/env perl
+  593       -#+header: :tangle script/terminal-themes/color-tests/256colors2.pl
+  594       -#+begin_src perl
+  595       -# Author: Todd Larason <jtl@molehill.org>
+  596       -# $XFree86: xc/programs/xterm/vttests/256colors2.pl,v 1.2 2002/03/26 01:46:43 dickey Exp $
+        291 +** The other 240 colors
+  597   292  
+  598       -# use the resources for colors 0-15 - usually more-or-less a
+  599       -# reproduction of the standard ANSI colors, but possibly more
+  600       -# pleasing shades
+        293 +Colors 16 to 231 are a /cube/, with 6 levels each of red, green, and blue. The
+        294 +levels aren't evenly spaced. Colors 232 to 255 are grays, from dark to light.
+  601   295  
+  602       -# colors 16-231 are a 6x6x6 color cube
+  603       -for ($red = 0; $red < 6; $red++) {
+  604       -    for ($green = 0; $green < 6; $green++) {
+  605       -        for ($blue = 0; $blue < 6; $blue++) {
+  606       -            printf("\x1b]4;%d;rgb:%2.2x/%2.2x/%2.2x\x1b\\",
+  607       -                   16 + ($red * 36) + ($green * 6) + $blue,
+  608       -                   ($red ? ($red * 40 + 55) : 0),
+  609       -                   ($green ? ($green * 40 + 55) : 0),
+  610       -                   ($blue ? ($blue * 40 + 55) : 0));
+  611       -        }
+  612       -    }
+  613       -}
+  614       -
+  615       -# colors 232-255 are a grayscale ramp, intentionally leaving out
+  616       -# black and white
+  617       -for ($gray = 0; $gray < 24; $gray++) {
+  618       -    $level = ($gray * 10) + 8;
+  619       -    printf("\x1b]4;%d;rgb:%2.2x/%2.2x/%2.2x\x1b\\",
+  620       -           232 + $gray, $level, $level, $level);
+  621       -}
+  622       -
+  623       -
+  624       -# display the colors
+  625       -
+  626       -# first the system ones:
+  627       -print "System colors:\n";
+  628       -for ($color = 0; $color < 8; $color++) {
+  629       -    print "\x1b[48;5;${color}m  ";
+  630       -}
+  631       -
+  632       -# test basic colors
+  633       -print "\x1b[0m\n";
+  634       -for ($color = 8; $color < 16; $color++) {
+  635       -    print "\x1b[48;5;${color}m  ";
+  636       -}
+  637       -print "\x1b[0m\n\n";
+  638       -for ($color = 0; $color < 16; $color++) {
+  639       -    my $hex = sprintf("%x", $color);
+  640       -    if ($hex eq "0") {
+  641       -        print "\x1b[48;5;${color};38;5;15m${hex}${hex}";
+  642       -    } elsif ($hex eq "8") {
+  643       -        print "\x1b[48;5;${color};38;5;15m${hex}${hex}";
+  644       -    } else {
+  645       -        print "\x1b[48;5;${color};38;5;0m${hex}${hex}";
+  646       -    }
+  647       -}
+  648       -print "\x1b[0m\n\n";
+  649       -
+  650       -# now the color cube
+  651       -print "Color cube, 6x6x6:\n";
+  652       -for ($green = 0; $green < 6; $green++) {
+  653       -    for ($red = 0; $red < 6; $red++) {
+  654       -        for ($blue = 0; $blue < 6; $blue++) {
+  655       -            $color = 16 + ($red * 36) + ($green * 6) + $blue;
+  656       -            print "\x1b[48;5;${color}m  ";
+  657       -        }
+  658       -        print "\x1b[0m ";
+  659       -    }
+  660       -    print "\n";
+  661       -}
+  662       -
+  663       -
+  664       -# now the grayscale ramp
+  665       -print "Grayscale ramp:\n";
+  666       -for ($color = 232; $color < 256; $color++) {
+  667       -    print "\x1b[48;5;${color}m  ";
+  668       -}
+  669       -print "\x1b[0m\n";
+        296 +#+name: show-colors-index-to-rgb
+        297 +#+begin_src clojure
+        298 +(defn index->rgb
+        299 +  "The usual red, green, and blue of a numbered color from 16 to 255."
+        300 +  [n]
+        301 +  (if (< n 232)
+        302 +    (let [level [0 95 135 175 215 255]
+        303 +          i (- n 16)]
+        304 +      [(level (quot i 36)) (level (mod (quot i 6) 6)) (level (mod i 6))])
+        305 +    (vec (repeat 3 (+ 8 (* 10 (- n 232)))))))
+  670   306  #+end_src
+  671   307  
+  672       -#+name: test-xterm-colortest
+  673       -#+header: :shebang #!/usr/bin/env perl
+  674       -#+header: :tangle script/terminal-themes/color-tests/xterm-colortest.pl
+  675       -#+begin_src perl
+        308 +#+name: t:index-to-rgb
+        309 +#+begin_src clojure
+        310 +(deftest index->rgb
+        311 +  (is (= [0 0 0] (sut/index->rgb 16)))
+        312 +  (is (= [255 0 0] (sut/index->rgb 196)))
+        313 +  (is (= [95 135 175] (sut/index->rgb 67)))
+        314 +  (is (= [255 255 255] (sut/index->rgb 231)))
+        315 +  (is (= [8 8 8] (sut/index->rgb 232)))
+        316 +  (is (= [238 238 238] (sut/index->rgb 255))))
+        317 +#+end_src
+  676   318  
+  677       -# by entheon, do whatever the hell you want with this file
+        319 +We print each color's number on top of it, in black or white, whichever is easier
+        320 +to read. Green looks much brighter to us than blue does, so
+        321 +[[show-colors-label-color][~label-color~]] gives each part a different weight.
+  678   322  
+  679       -print "\n";
+  680       -print "**************************\n";
+  681       -print "*XTERM 256Color Test Chart\n";
+  682       -print "**************************\n";
+  683       -print "* 16  = black\n";
+  684       -print "* 255 = white\n";
+  685       -print "*\n";
+  686       -print "* Usage:\n";
+  687       -print "* colortest -w\n";
+  688       -print "*    wide display\n";
+  689       -print "*\n";
+  690       -print "* colortest -w -r\n";
+  691       -print "*    wide display reversed\n";
+  692       -print "*\n";
+  693       -print "* colortest -w -s\n";
+  694       -print "*    extra spaces padding\n";
+  695       -print "*\n";
+  696       -print "* colortest -w -r -s\n";
+  697       -print "*    available combination\n";
+  698       -print "*\n";
+  699       -print "**************************\n";
+        323 +#+name: show-colors-label-color
+        324 +#+begin_src clojure
+        325 +(defn label-color
+        326 +  "The numbered color, black or white, that is readable on top of rgb."
+        327 +  [[r g b]]
+        328 +  (if (< (+ (* 0.299 r) (* 0.587 g) (* 0.114 b)) 128) 231 16))
+        329 +#+end_src
+  700   330  
+  701       -if( $ARGV[0] eq "-w" || $ARGV[1] eq "-w" || $ARGV[2] eq "-w" ) {
+  702       -    push(@arr, [(  "[38;5;16m 16:  00/00/00",     "[38;5;17m 17:  00/00/5f",     "[38;5;18m 18:  00/00/87",     "[38;5;19m 19:  00/00/af",     "[38;5;20m 20:  00/00/d7",     "[38;5;21m 21:  00/00/ff")] );
+  703       -    push(@arr, [(  "[38;5;22m 22:  00/5f/00",     "[38;5;23m 23:  00/5f/5f",     "[38;5;24m 24:  00/5f/87",     "[38;5;25m 25:  00/5f/af",     "[38;5;26m 26:  00/5f/d7",     "[38;5;27m 27:  00/5f/ff")] );
+  704       -    push(@arr, [(  "[38;5;28m 28:  00/87/00",     "[38;5;29m 29:  00/87/5f",     "[38;5;30m 30:  00/87/87",     "[38;5;31m 31:  00/87/af",     "[38;5;32m 32:  00/87/d7",     "[38;5;33m 33:  00/87/ff")] );
+  705       -    push(@arr, [(  "[38;5;34m 34:  00/af/00",     "[38;5;35m 35:  00/af/5f",     "[38;5;36m 36:  00/af/87",     "[38;5;37m 37:  00/af/af",     "[38;5;38m 38:  00/af/d7",     "[38;5;39m 39:  00/af/ff")] );
+  706       -    push(@arr, [(  "[38;5;40m 40:  00/d7/00",     "[38;5;41m 41:  00/d7/5f",     "[38;5;42m 42:  00/d7/87",     "[38;5;43m 43:  00/d7/af",     "[38;5;44m 44:  00/d7/d7",     "[38;5;45m 45:  00/d7/ff")] );
+  707       -    push(@arr, [(  "[38;5;46m 46:  00/ff/00",     "[38;5;47m 47:  00/ff/5f",     "[38;5;48m 48:  00/ff/87",     "[38;5;49m 49:  00/ff/af",     "[38;5;50m 50:  00/ff/d7",     "[38;5;51m 51:  00/ff/ff")] );
+  708       -    push(@arr, [(  "[38;5;52m 52:  5f/00/00",     "[38;5;53m 53:  5f/00/5f",     "[38;5;54m 54:  5f/00/87",     "[38;5;55m 55:  5f/00/af",     "[38;5;56m 56:  5f/00/d7",     "[38;5;57m 57:  5f/00/ff")] );
+  709       -    push(@arr, [(  "[38;5;58m 58:  5f/5f/00",     "[38;5;59m 59:  5f/5f/5f",     "[38;5;60m 60:  5f/5f/87",     "[38;5;61m 61:  5f/5f/af",     "[38;5;62m 62:  5f/5f/d7",     "[38;5;63m 63:  5f/5f/ff")] );
+  710       -    push(@arr, [(  "[38;5;64m 64:  5f/87/00",     "[38;5;65m 65:  5f/87/5f",     "[38;5;66m 66:  5f/87/87",     "[38;5;67m 67:  5f/87/af",     "[38;5;68m 68:  5f/87/d7",     "[38;5;69m 69:  5f/87/ff")] );
+  711       -    push(@arr, [(  "[38;5;70m 70:  5f/af/00",     "[38;5;71m 71:  5f/af/5f",     "[38;5;72m 72:  5f/af/87",     "[38;5;73m 73:  5f/af/af",     "[38;5;74m 74:  5f/af/d7",     "[38;5;75m 75:  5f/af/ff")] );
+  712       -    push(@arr, [(  "[38;5;76m 76:  5f/d7/00",     "[38;5;77m 77:  5f/d7/5f",     "[38;5;78m 78:  5f/d7/87",     "[38;5;79m 79:  5f/d7/af",     "[38;5;80m 80:  5f/d7/d7",     "[38;5;81m 81:  5f/d7/ff")] );
+  713       -    push(@arr, [(  "[38;5;82m 82:  5f/ff/00",     "[38;5;83m 83:  5f/ff/5f",     "[38;5;84m 84:  5f/ff/87",     "[38;5;85m 85:  5f/ff/af",     "[38;5;86m 86:  5f/ff/d7",     "[38;5;87m 87:  5f/ff/ff")] );
+  714       -    push(@arr, [(  "[38;5;88m 88:  87/00/00",     "[38;5;89m 89:  87/00/5f",     "[38;5;90m 90:  87/00/87",     "[38;5;91m 91:  87/00/af",     "[38;5;92m 92:  87/00/d7",     "[38;5;93m 93:  87/00/ff")] );
+  715       -    push(@arr, [(  "[38;5;94m 94:  87/5f/00",     "[38;5;95m 95:  87/5f/5f",     "[38;5;96m 96:  87/5f/87",     "[38;5;97m 97:  87/5f/af",     "[38;5;98m 98:  87/5f/d7",     "[38;5;99m 99:  87/5f/ff")] );
+  716       -    push(@arr, [( "[38;5;100m 100: 87/87/00",    "[38;5;101m 101: 87/87/5f",    "[38;5;102m 102: 87/87/87",    "[38;5;103m 103: 87/87/af",    "[38;5;104m 104: 87/87/d7",    "[38;5;105m 105: 87/87/ff")] );
+  717       -    push(@arr, [( "[38;5;106m 106: 87/af/00",    "[38;5;107m 107: 87/af/5f",    "[38;5;108m 108: 87/af/87",    "[38;5;109m 109: 87/af/af",    "[38;5;110m 110: 87/af/d7",    "[38;5;111m 111: 87/af/ff")] );
+  718       -    push(@arr, [( "[38;5;112m 112: 87/d7/00",    "[38;5;113m 113: 87/d7/5f",    "[38;5;114m 114: 87/d7/87",    "[38;5;115m 115: 87/d7/af",    "[38;5;116m 116: 87/d7/d7",    "[38;5;117m 117: 87/d7/ff")] );
+  719       -    push(@arr, [( "[38;5;118m 118: 87/ff/00",    "[38;5;119m 119: 87/ff/5f",    "[38;5;120m 120: 87/ff/87",    "[38;5;121m 121: 87/ff/af",    "[38;5;122m 122: 87/ff/d7",    "[38;5;123m 123: 87/ff/ff")] );
+  720       -    push(@arr, [( "[38;5;124m 124: af/00/00",    "[38;5;125m 125: af/00/5f",    "[38;5;126m 126: af/00/87",    "[38;5;127m 127: af/00/af",    "[38;5;128m 128: af/00/d7",    "[38;5;129m 129: af/00/ff")] );
+  721       -    push(@arr, [( "[38;5;130m 130: af/5f/00",    "[38;5;131m 131: af/5f/5f",    "[38;5;132m 132: af/5f/87",    "[38;5;133m 133: af/5f/af",    "[38;5;134m 134: af/5f/d7",    "[38;5;135m 135: af/5f/ff")] );
+  722       -    push(@arr, [( "[38;5;136m 136: af/87/00",    "[38;5;137m 137: af/87/5f",    "[38;5;138m 138: af/87/87",    "[38;5;139m 139: af/87/af",    "[38;5;140m 140: af/87/d7",    "[38;5;141m 141: af/87/ff")] );
+  723       -    push(@arr, [( "[38;5;142m 142: af/af/00",    "[38;5;143m 143: af/af/5f",    "[38;5;144m 144: af/af/87",    "[38;5;145m 145: af/af/af",    "[38;5;146m 146: af/af/d7",    "[38;5;147m 147: af/af/ff")] );
+  724       -    push(@arr, [( "[38;5;148m 148: af/d7/00",    "[38;5;149m 149: af/d7/5f",    "[38;5;150m 150: af/d7/87",    "[38;5;151m 151: af/d7/af",    "[38;5;152m 152: af/d7/d7",    "[38;5;153m 153: af/d7/ff")] );
+  725       -    push(@arr, [( "[38;5;154m 154: af/ff/00",    "[38;5;155m 155: af/ff/5f",    "[38;5;156m 156: af/ff/87",    "[38;5;157m 157: af/ff/af",    "[38;5;158m 158: af/ff/d7",    "[38;5;159m 159: af/ff/ff")] );
+  726       -    push(@arr, [( "[38;5;160m 160: d7/00/00",    "[38;5;161m 161: d7/00/5f",    "[38;5;162m 162: d7/00/87",    "[38;5;163m 163: d7/00/af",    "[38;5;164m 164: d7/00/d7",    "[38;5;165m 165: d7/00/ff")] );
+  727       -    push(@arr, [( "[38;5;166m 166: d7/5f/00",    "[38;5;167m 167: d7/5f/5f",    "[38;5;168m 168: d7/5f/87",    "[38;5;169m 169: d7/5f/af",    "[38;5;170m 170: d7/5f/d7",    "[38;5;171m 171: d7/5f/ff")] );
+  728       -    push(@arr, [( "[38;5;172m 172: d7/87/00",    "[38;5;173m 173: d7/87/5f",    "[38;5;174m 174: d7/87/87",    "[38;5;175m 175: d7/87/af",    "[38;5;176m 176: d7/87/d7",    "[38;5;177m 177: d7/87/ff")] );
+  729       -    push(@arr, [( "[38;5;178m 178: d7/af/00",    "[38;5;179m 179: d7/af/5f",    "[38;5;180m 180: d7/af/87",    "[38;5;181m 181: d7/af/af",    "[38;5;182m 182: d7/af/d7",    "[38;5;183m 183: d7/af/ff")] );
+  730       -    push(@arr, [( "[38;5;184m 184: d7/d7/00",    "[38;5;185m 185: d7/d7/5f",    "[38;5;186m 186: d7/d7/87",    "[38;5;187m 187: d7/d7/af",    "[38;5;188m 188: d7/d7/d7",    "[38;5;189m 189: d7/d7/ff")] );
+  731       -    push(@arr, [( "[38;5;190m 190: d7/ff/00",    "[38;5;191m 191: d7/ff/5f",    "[38;5;192m 192: d7/ff/87",    "[38;5;193m 193: d7/ff/af",    "[38;5;194m 194: d7/ff/d7",    "[38;5;195m 195: d7/ff/ff")] );
+  732       -    push(@arr, [( "[38;5;196m 196: ff/00/00",    "[38;5;197m 197: ff/00/5f",    "[38;5;198m 198: ff/00/87",    "[38;5;199m 199: ff/00/af",    "[38;5;200m 200: ff/00/d7",    "[38;5;201m 201: ff/00/ff")] );
+  733       -    push(@arr, [( "[38;5;202m 202: ff/5f/00",    "[38;5;203m 203: ff/5f/5f",    "[38;5;204m 204: ff/5f/87",    "[38;5;205m 205: ff/5f/af",    "[38;5;206m 206: ff/5f/d7",    "[38;5;207m 207: ff/5f/ff")] );
+  734       -    push(@arr, [( "[38;5;208m 208: ff/87/00",    "[38;5;209m 209: ff/87/5f",    "[38;5;210m 210: ff/87/87",    "[38;5;211m 211: ff/87/af",    "[38;5;212m 212: ff/87/d7",    "[38;5;213m 213: ff/87/ff")] );
+  735       -    push(@arr, [( "[38;5;214m 214: ff/af/00",    "[38;5;215m 215: ff/af/5f",    "[38;5;216m 216: ff/af/87",    "[38;5;217m 217: ff/af/af",    "[38;5;218m 218: ff/af/d7",    "[38;5;219m 219: ff/af/ff")] );
+  736       -    push(@arr, [( "[38;5;220m 220: ff/d7/00",    "[38;5;221m 221: ff/d7/5f",    "[38;5;222m 222: ff/d7/87",    "[38;5;223m 223: ff/d7/af",    "[38;5;224m 224: ff/d7/d7",    "[38;5;225m 225: ff/d7/ff")] );
+  737       -    push(@arr, [( "[38;5;226m 226: ff/ff/00",    "[38;5;227m 227: ff/ff/5f",    "[38;5;228m 228: ff/ff/87",    "[38;5;229m 229: ff/ff/af",    "[38;5;230m 230: ff/ff/d7",    "[38;5;231m 231: ff/ff/ff")] );
+  738       -    push(@arr, [( "[38;5;232m 232: 08/08/08",    "[38;5;233m 233: 12/12/12",    "[38;5;234m 234: 1c/1c/1c",    "[38;5;235m 235: 26/26/26",    "[38;5;236m 236: 30/30/30",    "[38;5;237m 237: 3a/3a/3a")] );
+  739       -    push(@arr, [( "[38;5;238m 238: 44/44/44",    "[38;5;239m 239: 4e/4e/4e",    "[38;5;240m 240: 58/58/58",    "[38;5;241m 241: 62/62/62",    "[38;5;242m 242: 6c/6c/6c",    "[38;5;243m 243: 76/76/76")] );
+  740       -    push(@arr, [( "[38;5;244m 244: 80/80/80",    "[38;5;245m 245: 8a/8a/8a",    "[38;5;246m 246: 94/94/94",    "[38;5;247m 247: 9e/9e/9e",    "[38;5;248m 248: a8/a8/a8",    "[38;5;249m 249: b2/b2/b2")] );
+  741       -    push(@arr, [( "[38;5;250m 250: bc/bc/bc",    "[38;5;251m 251: c6/c6/c6",    "[38;5;252m 252: d0/d0/d0",    "[38;5;253m 253: da/da/da",    "[38;5;254m 254: e4/e4/e4",    "[38;5;255m 255: ee/ee/ee")] );
+        331 +#+name: t:label-color
+        332 +#+begin_src clojure
+        333 +(deftest label-color
+        334 +  (is (= 231 (sut/label-color [0 0 255])))
+        335 +  (is (= 16 (sut/label-color [0 255 0]))))
+        336 +#+end_src
+  742   337  
+  743       -    if( $ARGV[0] eq "-s" || $ARGV[1] eq "-s" || $ARGV[2] eq "-s" ){
+  744       -        $padding = "    ";
+  745       -    }
+  746       -    else {
+        338 +#+name: show-colors-cell
+        339 +#+begin_src clojure
+        340 +(defn cell [n]
+        341 +  (paint [48 5 n 38 5 (label-color (index->rgb n))] (format "%4d" n)))
+        342 +#+end_src
+  747   343  
+  748       -    }
+        344 +We cut the cube into 6 squares, one for each level of red. Three of them fit next
+        345 +to each other in 80 columns.
+  749   346  
+  750       -    # display in reverse order
+  751       -    if( $ARGV[0] eq "-r" || $ARGV[1] eq "-r" || $ARGV[2] eq "-r" ){
+  752       -        for( $dimone = 0; $dimone < scalar @arr; $dimone++ ) {
+        347 +#+name: show-colors-cube
+        348 +#+begin_src clojure
+        349 +(defn cube-lines []
+        350 +  (for [reds [[0 1 2] [3 4 5]]
+        351 +        green (range 6)]
+        352 +    (str/join " " (for [red reds]
+        353 +                    (str/join (for [blue (range 6)]
+        354 +                                (cell (+ 16 (* 36 red) (* 6 green) blue))))))))
+        355 +#+end_src
+  753   356  
+  754       -            $seed = ($dimone % 6) * -1;
+  755       -            for( $dimtwo = 0; $dimtwo < 6; $dimtwo++ ) {
+        357 +#+name: show-colors-grays
+        358 +#+begin_src clojure
+        359 +(defn gray-lines []
+        360 +  (for [row (partition 12 (range 232 256))]
+        361 +    (str/join (map cell row))))
+        362 +#+end_src
+  756   363  
+  757       -                $movone = $seed;
+  758       -                $movtwo = $seed * -1;
+        364 +The test below checks that we show each of the 240 colors exactly once.
+  759   365  
+  760       -                print $arr[$dimone][$dimtwo] . $padding;
+        366 +#+name: t:all-colors-shown
+        367 +#+begin_src clojure
+        368 +(deftest all-colors-shown
+        369 +  (is (= (range 16 256)
+        370 +         (->> (concat (sut/cube-lines) (sut/gray-lines))
+        371 +              (mapcat #(re-seq #"\[48;5;(\d+)" %))
+        372 +              (map (comp parse-long second))
+        373 +              sort))))
+        374 +#+end_src
+  761   375  
+  762       -                $seed = $seed+1;
+  763       -            }
+        376 +** 24-bit colors
+  764   377  
+  765       -            print "\n";
+  766       -        }
+  767       -    }
+  768       -    else {
+  769       -        for( $dimone = 0; $dimone < scalar @arr; $dimone++ ) {
+        378 +A program that doesn't support 24-bit colors may replace them with the nearest
+        379 +of the 256 colors. This is easy to miss when looking at a gradient on its own.
+        380 +So right below each gradient, we print what it looks like after such a
+        381 +replacement. If 24-bit colors work, the upper half is smooth and the lower half
+        382 +has visible steps.
+  770   383  
+  771       -            $seed = ($dimone % 6) * -1;
+  772       -            for( $dimtwo = 0; $dimtwo < 6; $dimtwo++ ) {
+        384 +#+name: show-colors-gradients
+        385 +#+begin_src clojure
+        386 +(defn gradient-lines [width]
+        387 +  (for [color-at [(fn [t] [(* 255 t) 0 0])
+        388 +                  (fn [t] [0 (* 255 t) 0])
+        389 +                  (fn [t] [0 0 (* 255 t)])
+        390 +                  (fn [t] [(* 255 t) (* 255 t) (* 255 t)])
+        391 +                  hue->rgb]
+        392 +        :let [colors (for [i (range width)]
+        393 +                       (mapv #(Math/round (double %))
+        394 +                             (color-at (/ i (dec width)))))]
+        395 +        codes [(fn [rgb] (into [48 2] rgb))
+        396 +               (fn [rgb] [48 5 (nearest-index rgb)])]]
+        397 +    (str/join (map #(paint (codes %) " ") colors))))
+        398 +#+end_src
+  773   399  
+  774       -                $movone = $seed;
+  775       -                $movtwo = $seed * -1;
+        400 +The gradients are red, green, blue, gray, and finally all of the /hues/, which
+        401 +are the colors of the rainbow. [[show-colors-hue][~hue->rgb~]] goes around them once, from red and
+        402 +back to red. Each of the three parts is at its highest for a third of the way,
+        403 +then falls, stays at zero for another third, and rises again. The three only
+        404 +differ in where they start.
+  776   405  
+  777       -                $newone = $dimone+$movone;
+  778       -                $newtwo = $dimtwo+$movtwo;
+        406 +#+name: show-colors-hue
+        407 +#+begin_src clojure
+        408 +(defn hue->rgb
+        409 +  "The fully saturated color at t, which goes from 0 (red) to 1 (red again)."
+        410 +  [t]
+        411 +  (mapv (fn [offset]
+        412 +          (let [x (mod (+ (* 6 t) offset) 6)]
+        413 +            (* 255 (max 0 (min 1 (dec (abs (- x 3))))))))
+        414 +        [0 4 2]))
+        415 +#+end_src
+  779   416  
+  780       -                if( $newone < scalar @arr ){
+  781       -                    print $arr[$newone][$newtwo] . $padding;
+  782       -                }
+        417 +#+name: t:hue-to-rgb
+        418 +#+begin_src clojure
+        419 +(deftest hue->rgb
+        420 +  (is (= [255 0 0] (sut/hue->rgb 0) (sut/hue->rgb 1)))
+        421 +  (is (= [255 255 0] (sut/hue->rgb 1/6)))
+        422 +  (is (= [0 255 0] (sut/hue->rgb 1/3)))
+        423 +  (is (= [0 0 255] (sut/hue->rgb 2/3))))
+        424 +#+end_src
+  783   425  
+  784       -                $seed = $seed+1;
+  785       -            }
+        426 +[[show-colors-nearest-index][~nearest-index~]] leaves out the palette, because its colors depend on the theme.
+  786   427  
+  787       -            print "\n";
+  788       -        }
+  789       -    }
+  790       -    print "\n";
+  791       -    print "\n";
+        428 +#+name: show-colors-nearest-index
+        429 +#+begin_src clojure
+        430 +(defn nearest-index
+        431 +  "The numbered color from 16 to 255 that is closest to rgb."
+        432 +  [rgb]
+        433 +  (apply min-key
+        434 +         (fn [n] (reduce + (map #(* (- %1 %2) (- %1 %2)) rgb (index->rgb n))))
+        435 +         (range 16 256)))
+        436 +#+end_src
+  792   437  
+  793       -}
+  794       -else {
+  795       -    print "[38;5;16m 16:  00/00/00\n";
+  796       -    print "[38;5;17m 17:  00/00/5f\n";
+  797       -    print "[38;5;18m 18:  00/00/87\n";
+  798       -    print "[38;5;19m 19:  00/00/af\n";
+  799       -    print "[38;5;20m 20:  00/00/d7\n";
+  800       -    print "[38;5;21m 21:  00/00/ff\n";
+  801       -    print "[38;5;22m 22:  00/5f/00\n";
+  802       -    print "[38;5;23m 23:  00/5f/5f\n";
+  803       -    print "[38;5;24m 24:  00/5f/87\n";
+  804       -    print "[38;5;25m 25:  00/5f/af\n";
+  805       -    print "[38;5;26m 26:  00/5f/d7\n";
+  806       -    print "[38;5;27m 27:  00/5f/ff\n";
+  807       -    print "[38;5;28m 28:  00/87/00\n";
+  808       -    print "[38;5;29m 29:  00/87/5f\n";
+  809       -    print "[38;5;30m 30:  00/87/87\n";
+  810       -    print "[38;5;31m 31:  00/87/af\n";
+  811       -    print "[38;5;32m 32:  00/87/d7\n";
+  812       -    print "[38;5;33m 33:  00/87/ff\n";
+  813       -    print "[38;5;34m 34:  00/af/00\n";
+  814       -    print "[38;5;35m 35:  00/af/5f\n";
+  815       -    print "[38;5;36m 36:  00/af/87\n";
+  816       -    print "[38;5;37m 37:  00/af/af\n";
+  817       -    print "[38;5;38m 38:  00/af/d7\n";
+  818       -    print "[38;5;39m 39:  00/af/ff\n";
+  819       -    print "[38;5;40m 40:  00/d7/00\n";
+  820       -    print "[38;5;41m 41:  00/d7/5f\n";
+  821       -    print "[38;5;42m 42:  00/d7/87\n";
+  822       -    print "[38;5;43m 43:  00/d7/af\n";
+  823       -    print "[38;5;44m 44:  00/d7/d7\n";
+  824       -    print "[38;5;45m 45:  00/d7/ff\n";
+  825       -    print "[38;5;46m 46:  00/ff/00\n";
+  826       -    print "[38;5;47m 47:  00/ff/5f\n";
+  827       -    print "[38;5;48m 48:  00/ff/87\n";
+  828       -    print "[38;5;49m 49:  00/ff/af\n";
+  829       -    print "[38;5;50m 50:  00/ff/d7\n";
+  830       -    print "[38;5;51m 51:  00/ff/ff\n";
+  831       -    print "[38;5;52m 52:  5f/00/00\n";
+  832       -    print "[38;5;53m 53:  5f/00/5f\n";
+  833       -    print "[38;5;54m 54:  5f/00/87\n";
+  834       -    print "[38;5;55m 55:  5f/00/af\n";
+  835       -    print "[38;5;56m 56:  5f/00/d7\n";
+  836       -    print "[38;5;57m 57:  5f/00/ff\n";
+  837       -    print "[38;5;58m 58:  5f/5f/00\n";
+  838       -    print "[38;5;59m 59:  5f/5f/5f\n";
+  839       -    print "[38;5;60m 60:  5f/5f/87\n";
+  840       -    print "[38;5;61m 61:  5f/5f/af\n";
+  841       -    print "[38;5;62m 62:  5f/5f/d7\n";
+  842       -    print "[38;5;63m 63:  5f/5f/ff\n";
+  843       -    print "[38;5;64m 64:  5f/87/00\n";
+  844       -    print "[38;5;65m 65:  5f/87/5f\n";
+  845       -    print "[38;5;66m 66:  5f/87/87\n";
+  846       -    print "[38;5;67m 67:  5f/87/af\n";
+  847       -    print "[38;5;68m 68:  5f/87/d7\n";
+  848       -    print "[38;5;69m 69:  5f/87/ff\n";
+  849       -    print "[38;5;70m 70:  5f/af/00\n";
+  850       -    print "[38;5;71m 71:  5f/af/5f\n";
+  851       -    print "[38;5;72m 72:  5f/af/87\n";
+  852       -    print "[38;5;73m 73:  5f/af/af\n";
+  853       -    print "[38;5;74m 74:  5f/af/d7\n";
+  854       -    print "[38;5;75m 75:  5f/af/ff\n";
+  855       -    print "[38;5;76m 76:  5f/d7/00\n";
+  856       -    print "[38;5;77m 77:  5f/d7/5f\n";
+  857       -    print "[38;5;78m 78:  5f/d7/87\n";
+  858       -    print "[38;5;79m 79:  5f/d7/af\n";
+  859       -    print "[38;5;80m 80:  5f/d7/d7\n";
+  860       -    print "[38;5;81m 81:  5f/d7/ff\n";
+  861       -    print "[38;5;82m 82:  5f/ff/00\n";
+  862       -    print "[38;5;83m 83:  5f/ff/5f\n";
+  863       -    print "[38;5;84m 84:  5f/ff/87\n";
+  864       -    print "[38;5;85m 85:  5f/ff/af\n";
+  865       -    print "[38;5;86m 86:  5f/ff/d7\n";
+  866       -    print "[38;5;87m 87:  5f/ff/ff\n";
+  867       -    print "[38;5;88m 88:  87/00/00\n";
+  868       -    print "[38;5;89m 89:  87/00/5f\n";
+  869       -    print "[38;5;90m 90:  87/00/87\n";
+  870       -    print "[38;5;91m 91:  87/00/af\n";
+  871       -    print "[38;5;92m 92:  87/00/d7\n";
+  872       -    print "[38;5;93m 93:  87/00/ff\n";
+  873       -    print "[38;5;94m 94:  87/5f/00\n";
+  874       -    print "[38;5;95m 95:  87/5f/5f\n";
+  875       -    print "[38;5;96m 96:  87/5f/87\n";
+  876       -    print "[38;5;97m 97:  87/5f/af\n";
+  877       -    print "[38;5;98m 98:  87/5f/d7\n";
+  878       -    print "[38;5;99m 99:  87/5f/ff\n";
+  879       -    print "[38;5;100m 100 :87/87/00\n";
+  880       -    print "[38;5;101m 101 :87/87/5f\n";
+  881       -    print "[38;5;102m 102 :87/87/87\n";
+  882       -    print "[38;5;103m 103 :87/87/af\n";
+  883       -    print "[38;5;104m 104 :87/87/d7\n";
+  884       -    print "[38;5;105m 105 :87/87/ff\n";
+  885       -    print "[38;5;106m 106 :87/af/00\n";
+  886       -    print "[38;5;107m 107 :87/af/5f\n";
+  887       -    print "[38;5;108m 108 :87/af/87\n";
+  888       -    print "[38;5;109m 109 :87/af/af\n";
+  889       -    print "[38;5;110m 110 :87/af/d7\n";
+  890       -    print "[38;5;111m 111 :87/af/ff\n";
+  891       -    print "[38;5;112m 112 :87/d7/00\n";
+  892       -    print "[38;5;113m 113 :87/d7/5f\n";
+  893       -    print "[38;5;114m 114 :87/d7/87\n";
+  894       -    print "[38;5;115m 115 :87/d7/af\n";
+  895       -    print "[38;5;116m 116 :87/d7/d7\n";
+  896       -    print "[38;5;117m 117 :87/d7/ff\n";
+  897       -    print "[38;5;118m 118 :87/ff/00\n";
+  898       -    print "[38;5;119m 119 :87/ff/5f\n";
+  899       -    print "[38;5;120m 120 :87/ff/87\n";
+  900       -    print "[38;5;121m 121 :87/ff/af\n";
+  901       -    print "[38;5;122m 122 :87/ff/d7\n";
+  902       -    print "[38;5;123m 123 :87/ff/ff\n";
+  903       -    print "[38;5;124m 124 :af/00/00\n";
+  904       -    print "[38;5;125m 125 :af/00/5f\n";
+  905       -    print "[38;5;126m 126 :af/00/87\n";
+  906       -    print "[38;5;127m 127 :af/00/af\n";
+  907       -    print "[38;5;128m 128 :af/00/d7\n";
+  908       -    print "[38;5;129m 129 :af/00/ff\n";
+  909       -    print "[38;5;130m 130 :af/5f/00\n";
+  910       -    print "[38;5;131m 131 :af/5f/5f\n";
+  911       -    print "[38;5;132m 132 :af/5f/87\n";
+  912       -    print "[38;5;133m 133 :af/5f/af\n";
+  913       -    print "[38;5;134m 134 :af/5f/d7\n";
+  914       -    print "[38;5;135m 135 :af/5f/ff\n";
+  915       -    print "[38;5;136m 136 :af/87/00\n";
+  916       -    print "[38;5;137m 137 :af/87/5f\n";
+  917       -    print "[38;5;138m 138 :af/87/87\n";
+  918       -    print "[38;5;139m 139 :af/87/af\n";
+  919       -    print "[38;5;140m 140 :af/87/d7\n";
+  920       -    print "[38;5;141m 141 :af/87/ff\n";
+  921       -    print "[38;5;142m 142 :af/af/00\n";
+  922       -    print "[38;5;143m 143 :af/af/5f\n";
+  923       -    print "[38;5;144m 144 :af/af/87\n";
+  924       -    print "[38;5;145m 145 :af/af/af\n";
+  925       -    print "[38;5;146m 146 :af/af/d7\n";
+  926       -    print "[38;5;147m 147 :af/af/ff\n";
+  927       -    print "[38;5;148m 148 :af/d7/00\n";
+  928       -    print "[38;5;149m 149 :af/d7/5f\n";
+  929       -    print "[38;5;150m 150 :af/d7/87\n";
+  930       -    print "[38;5;151m 151 :af/d7/af\n";
+  931       -    print "[38;5;152m 152 :af/d7/d7\n";
+  932       -    print "[38;5;153m 153 :af/d7/ff\n";
+  933       -    print "[38;5;154m 154 :af/ff/00\n";
+  934       -    print "[38;5;155m 155 :af/ff/5f\n";
+  935       -    print "[38;5;156m 156 :af/ff/87\n";
+  936       -    print "[38;5;157m 157 :af/ff/af\n";
+  937       -    print "[38;5;158m 158 :af/ff/d7\n";
+  938       -    print "[38;5;159m 159 :af/ff/ff\n";
+  939       -    print "[38;5;160m 160 :d7/00/00\n";
+  940       -    print "[38;5;161m 161 :d7/00/5f\n";
+  941       -    print "[38;5;162m 162 :d7/00/87\n";
+  942       -    print "[38;5;163m 163 :d7/00/af\n";
+  943       -    print "[38;5;164m 164 :d7/00/d7\n";
+  944       -    print "[38;5;165m 165 :d7/00/ff\n";
+  945       -    print "[38;5;166m 166 :d7/5f/00\n";
+  946       -    print "[38;5;167m 167 :d7/5f/5f\n";
+  947       -    print "[38;5;168m 168 :d7/5f/87\n";
+  948       -    print "[38;5;169m 169 :d7/5f/af\n";
+  949       -    print "[38;5;170m 170 :d7/5f/d7\n";
+  950       -    print "[38;5;171m 171 :d7/5f/ff\n";
+  951       -    print "[38;5;172m 172 :d7/87/00\n";
+  952       -    print "[38;5;173m 173 :d7/87/5f\n";
+  953       -    print "[38;5;174m 174 :d7/87/87\n";
+  954       -    print "[38;5;175m 175 :d7/87/af\n";
+  955       -    print "[38;5;176m 176 :d7/87/d7\n";
+  956       -    print "[38;5;177m 177 :d7/87/ff\n";
+  957       -    print "[38;5;178m 178 :d7/af/00\n";
+  958       -    print "[38;5;179m 179 :d7/af/5f\n";
+  959       -    print "[38;5;180m 180 :d7/af/87\n";
+  960       -    print "[38;5;181m 181 :d7/af/af\n";
+  961       -    print "[38;5;182m 182 :d7/af/d7\n";
+  962       -    print "[38;5;183m 183 :d7/af/ff\n";
+  963       -    print "[38;5;184m 184 :d7/d7/00\n";
+  964       -    print "[38;5;185m 185 :d7/d7/5f\n";
+  965       -    print "[38;5;186m 186 :d7/d7/87\n";
+  966       -    print "[38;5;187m 187 :d7/d7/af\n";
+  967       -    print "[38;5;188m 188 :d7/d7/d7\n";
+  968       -    print "[38;5;189m 189 :d7/d7/ff\n";
+  969       -    print "[38;5;190m 190 :d7/ff/00\n";
+  970       -    print "[38;5;191m 191 :d7/ff/5f\n";
+  971       -    print "[38;5;192m 192 :d7/ff/87\n";
+  972       -    print "[38;5;193m 193 :d7/ff/af\n";
+  973       -    print "[38;5;194m 194 :d7/ff/d7\n";
+  974       -    print "[38;5;195m 195 :d7/ff/ff\n";
+  975       -    print "[38;5;196m 196 :ff/00/00\n";
+  976       -    print "[38;5;197m 197 :ff/00/5f\n";
+  977       -    print "[38;5;198m 198 :ff/00/87\n";
+  978       -    print "[38;5;199m 199 :ff/00/af\n";
+  979       -    print "[38;5;200m 200 :ff/00/d7\n";
+  980       -    print "[38;5;201m 201 :ff/00/ff\n";
+  981       -    print "[38;5;202m 202 :ff/5f/00\n";
+  982       -    print "[38;5;203m 203 :ff/5f/5f\n";
+  983       -    print "[38;5;204m 204 :ff/5f/87\n";
+  984       -    print "[38;5;205m 205 :ff/5f/af\n";
+  985       -    print "[38;5;206m 206 :ff/5f/d7\n";
+  986       -    print "[38;5;207m 207 :ff/5f/ff\n";
+  987       -    print "[38;5;208m 208 :ff/87/00\n";
+  988       -    print "[38;5;209m 209 :ff/87/5f\n";
+  989       -    print "[38;5;210m 210 :ff/87/87\n";
+  990       -    print "[38;5;211m 211 :ff/87/af\n";
+  991       -    print "[38;5;212m 212 :ff/87/d7\n";
+  992       -    print "[38;5;213m 213 :ff/87/ff\n";
+  993       -    print "[38;5;214m 214 :ff/af/00\n";
+  994       -    print "[38;5;215m 215 :ff/af/5f\n";
+  995       -    print "[38;5;216m 216 :ff/af/87\n";
+  996       -    print "[38;5;217m 217 :ff/af/af\n";
+  997       -    print "[38;5;218m 218 :ff/af/d7\n";
+  998       -    print "[38;5;219m 219 :ff/af/ff\n";
+  999       -    print "[38;5;220m 220 :ff/d7/00\n";
+ 1000       -    print "[38;5;221m 221 :ff/d7/5f\n";
+ 1001       -    print "[38;5;222m 222 :ff/d7/87\n";
+ 1002       -    print "[38;5;223m 223 :ff/d7/af\n";
+ 1003       -    print "[38;5;224m 224 :ff/d7/d7\n";
+ 1004       -    print "[38;5;225m 225 :ff/d7/ff\n";
+ 1005       -    print "[38;5;226m 226 :ff/ff/00\n";
+ 1006       -    print "[38;5;227m 227 :ff/ff/5f\n";
+ 1007       -    print "[38;5;228m 228 :ff/ff/87\n";
+ 1008       -    print "[38;5;229m 229 :ff/ff/af\n";
+ 1009       -    print "[38;5;230m 230 :ff/ff/d7\n";
+ 1010       -    print "[38;5;231m 231 :ff/ff/ff\n";
+ 1011       -    print "[38;5;232m 232 :08/08/08\n";
+ 1012       -    print "[38;5;233m 233 :12/12/12\n";
+ 1013       -    print "[38;5;234m 234 :1c/1c/1c\n";
+ 1014       -    print "[38;5;235m 235 :26/26/26\n";
+ 1015       -    print "[38;5;236m 236 :30/30/30\n";
+ 1016       -    print "[38;5;237m 237 :3a/3a/3a\n";
+ 1017       -    print "[38;5;238m 238 :44/44/44\n";
+ 1018       -    print "[38;5;239m 239 :4e/4e/4e\n";
+ 1019       -    print "[38;5;240m 240 :58/58/58\n";
+ 1020       -    print "[38;5;241m 241 :62/62/62\n";
+ 1021       -    print "[38;5;242m 242 :6c/6c/6c\n";
+ 1022       -    print "[38;5;243m 243 :76/76/76\n";
+ 1023       -    print "[38;5;244m 244 :80/80/80\n";
+ 1024       -    print "[38;5;245m 245 :8a/8a/8a\n";
+ 1025       -    print "[38;5;246m 246 :94/94/94\n";
+ 1026       -    print "[38;5;247m 247 :9e/9e/9e\n";
+ 1027       -    print "[38;5;248m 248 :a8/a8/a8\n";
+ 1028       -    print "[38;5;249m 249 :b2/b2/b2\n";
+ 1029       -    print "[38;5;250m 250 :bc/bc/bc\n";
+ 1030       -    print "[38;5;251m 251 :c6/c6/c6\n";
+ 1031       -    print "[38;5;252m 252 :d0/d0/d0\n";
+ 1032       -    print "[38;5;253m 253 :da/da/da\n";
+ 1033       -    print "[38;5;254m 254 :e4/e4/e4\n";
+ 1034       -    print "[38;5;255m 255 :ee/ee/ee\n";
+ 1035       -    print "\n";
+ 1036       -    print "\n";
+ 1037       -}
+ 1038       -print "0m";
+ 1039       -exit;
+        438 +#+name: t:nearest-index
+        439 +#+begin_src clojure
+        440 +(deftest nearest-index
+        441 +  (is (= 196 (sut/nearest-index [250 3 3])))
+        442 +  (is (= 232 (sut/nearest-index [9 8 8]))))
+        443 +#+end_src
+        444 +
+        445 +** Test file
+        446 +
+        447 +The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs these along with our other tests.
+        448 +
+        449 +#+name: show-colors-test
+        450 +#+header: :tangle script/show_colors_test.clj
+        451 +#+begin_src clojure
+        452 +(ns show-colors-test
+        453 +  (:require [clojure.test :refer [deftest is]]
+        454 +            [show-colors :as sut]))
+        455 +<<t:index-to-rgb>>
+        456 +<<t:label-color>>
+        457 +<<t:all-colors-shown>>
+        458 +<<t:hue-to-rgb>>
+        459 +<<t:nearest-index>>
+ 1040   460  #+end_src
+
+@@ script/show_colors.bb (new file) @@ 89 lines folded
+
+@@ script/show_colors_test.clj (new file) @@ 31 lines folded
+
+@@ script/terminal-themes/color-tests/24-bit-color.sh (deleted) @@ 120 lines folded
+
+@@ script/terminal-themes/color-tests/256colors.rb (deleted) @@ 111 lines folded
+
+@@ script/terminal-themes/color-tests/256colors2.pl (deleted) @@ 76 lines folded
+
+@@ script/terminal-themes/color-tests/colortable16.sh (deleted) @@ 117 lines folded
+
+@@ script/terminal-themes/color-tests/rubycolor.rb (deleted) @@ 12 lines folded
+
+@@ script/terminal-themes/color-tests/xterm-colortest.pl (deleted) @@ 365 lines folded
+
+commit 2 of 4: c17c990
+    1  emacs: drop the remaining dead code
+    2  
+    3  These functions were only in the document, and never made it into
+    4  config.el. Emacs can already describe the face under the cursor, with
+    5  "C-u C-x =". And as the text there said, we rarely need to rebalance
+    6  windows after a split.
+    7  
+    8  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+    9  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/emacs.org @@
+ 1104  1104        "|" #'shrink-window-horizontally)
+ 1105  1105  #+end_src
+ 1106  1106  
+ 1107       -**** Dead code
+ 1108       -
+ 1109       -We used to use this to always split and rebalance. However in practice the need
+ 1110       -to rebalance does not arise that frequently because by default the initial split
+ 1111       -will be balanced.
+ 1112       -
+ 1113       -#+begin_src elisp
+ 1114       -(defun l/split-vertically ()
+ 1115       -  "Split window verically."
+ 1116       -  (interactive)
+ 1117       -  (split-window-vertically)
+ 1118       -  (balance-windows))
+ 1119       -(defun l/split-horizontally ()
+ 1120       -  "Split window horizontally."
+ 1121       -  (interactive)
+ 1122       -  (split-window-horizontally)
+ 1123       -  (balance-windows))
+ 1124       -#+end_src
+ 1125       -
+ 1126  1107  *** Deletion
+ 1127  1108  
+ 1128  1109  If there are multiple windows, close the current window. Otherwise close the
+
+@@ doc/emacs.org @@
+ 3534  3515  (setq initial-major-mode 'fundamental-mode)
+ 3535  3516  #+end_src
+ 3536  3517  
+ 3537       -** Dead code
+ 3538       -
+ 3539       -*** Describe face under point
+ 3540       -
+ 3541       -#+begin_src elisp
+ 3542       -;; From https://stackoverflow.com/a/1242366.
+ 3543       -(defun l/what-face (pos)
+ 3544       -  (interactive "d")
+ 3545       -  (let ((face (or (get-char-property pos 'read-face-name)
+ 3546       -                  (get-char-property pos 'face))))
+ 3547       -    (if face (message "Face: %s" face) (message "No face at %d" pos))
+ 3548       -    face))
+ 3549       -#+end_src
+ 3550       -
+ 3551  3518  ** UI
+ 3552  3519  
+ 3553  3520  #+name: misc-ui
+
+commit 3 of 4: 0597287
+    1  zsh: drop the alias for clojure
+    2  
+    3  It didn't work on k0, because we don't install the clojure command there.
+    4  
+    5  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+    6  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/zsh/zshrc.org @@
+  228   228  # you'd ever want to use 'cd -$n'
+  229   229  alias ds=' dirs -v ; echo -n "\nSelect directory: " ; read n ; cd +$n && ll'
+  230   230  
+  231       -alias c="clojure"
+  232   231  # Clear the screen buffer (don't just hide it like CTRL-L), and also clear the
+  233   232  # TMUX buffer history if (if TMUX is running).
+  234   233  alias cls="echo -ne '\x1bc'; tmux clear-history || true"
+
+@@ zsh/.zshrc @@ 1 lines folded
+
+commit 4 of 4: 9fedadb
+    1  gitignore: drop spell-fu
+    2  
+    3  These were the word lists of Doom's spell module. We use jinx now, which
+    4  keeps our own words outside of this repo.
+    5  
+    6  Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+    7  Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/index.org @@
+  627   627  cache
+  628   628  <<id:00a0db98-5605-4c05-886f-e85d3b2f2d65::gitignore-claude>>
+  629   629  emacs/doom-cfg/custom.el
+  630       -emacs/spell-fu/*.data
+  631       -emacs/spell-fu/*.txt
+  632   630  gpg
+  633   631  <<id:c0a01531-c270-4f21-8762-9b29583b205f::gitignore-jj>>
+  634   632  karabiner/assets
+
+@@ .gitignore @@ 2 lines folded

@@ -1,0 +1,19 @@
+tree aeff3862c27206fa463b221b4b240e90b7d24c46
+parent 7acee22cbe6105abf636a2976cf6c718c08e488d
+author Linus Arver <linus@ucla.edu> 1798185879 +1100
+committer Linus Arver <linus@ucla.edu> 1798185898 +1100
+change-id quyzxykroyyttzpwkolyrzxkroozrqus
+
+terminal-themes: replace the color tests with our own
+
+We had six scripts for testing colors. Most of them were by other authors
+and they largely did the same thing. The two Ruby ones couldn't even run
+on k0, which doesn't have Ruby.
+
+Replace them with a single Babashka script, show_colors.bb. Besides the
+256 numbered colors, it shows each 24-bit gradient next to what it would
+look like without 24-bit support. This makes it easy to see if something
+like tmux is replacing the colors.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
