@@ -867,7 +867,7 @@ mapfile -t raws < <(find "$1" -type f -name '*.RAF' | sort)
 
 for raw in "${raws[@]}"; do
 	# Delete *.RAF file if a corresponding *.dng file exists.
-	if [[ -f "${raw/RAF/dng}" ]]; then
+	if [[ -f "${raw%.RAF}.dng" ]]; then
 		rm -fv "${raw}"
 	fi
 done
