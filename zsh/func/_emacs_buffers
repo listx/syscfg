@@ -1,0 +1,26 @@
+#compdef emacs_buffers.bb
+
+_emacs_buffers() {
+	local context state state_descr line
+	local -a found
+	typeset -A opt_args
+
+	_arguments \
+		'1:command:(list kill)' \
+		'2:socket:->socket' \
+		'3:buffer:->buffer'
+
+	case $state in
+		(socket)
+			found=({${XDG_RUNTIME_DIR:-/nonexistent}/emacs,${TMPDIR:-/tmp}/emacs$UID}/*(N=:t)) #
+			compadd -a found
+			;;
+		(buffer)
+			[[ $words[2] == kill ]] || return
+			found=(${(f)"$(~/syscfg/script/emacs_buffers.bb list $words[3] 2>/dev/null)"})
+			compadd -a found
+			;;
+	esac
+}
+
+_emacs_buffers "$@"

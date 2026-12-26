@@ -5,6 +5,7 @@
 
 #+name: index
 #+begin_src txt
+emacs-buffers.org
 find-long-lines.org
 git.org
 prepare-commit-msg.org

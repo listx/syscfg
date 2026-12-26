@@ -1,0 +1,179 @@
+:PROPERTIES:
+:ID:       2017ebc5-5c52-46a3-bcf9-497510f310c4
+:END:
+#+title: Emacs buffers
+
+* Overview
+
+This script lists and kills the buffers of a running Emacs server. Killing one is
+how we revive ~emacsclient~ when it hangs. That happens when a buffer waits for
+input that will never come, because we can't reach the buffer from the client that
+hangs.
+
+We run it as ~emacs_list_buffers~ and ~emacs_kill_buffer~, which are
+[[id:9b76d360-8483-4449-b3a5-6c3678defc58::zshrc-aliases][Zsh aliases]] for its two subcommands. They also have the short names ~elb~ and
+~ekb~.
+
+#+name: emacs_buffers.bb
+#+header: :tangle script/emacs_buffers.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(ns emacs-buffers
+  (:require [babashka.process :refer [shell]]
+            [clojure.edn :as edn]
+            [clojure.string :as str]))
+<<list-elisp>>
+<<f:parse-buffers>>
+<<f:kill-elisp>>
+<<f:emacs-eval>>
+<<f:emacs-buffers-main>>
+#+end_src
+
+* Listing buffers
+
+#+name: list-elisp
+#+begin_src clojure
+(def list-elisp
+  "(mapconcat #'identity
+              (cl-sort (mapcar #'buffer-name (buffer-list))
+                       #'string-lessp :key #'downcase)
+              \"\\n\")")
+#+end_src
+
+~emacsclient~ prints the result as an Elisp string, with quotes around it and a
+backslash before every quote or backslash inside of it. Clojure's strings use the
+same escapes, so we can read it with Clojure's own reader.
+
+#+name: f:parse-buffers
+#+begin_src clojure
+(defn parse-buffers
+  "Return the buffer names in OUTPUT, which is what emacsclient printed."
+  [output]
+  (str/split-lines (edn/read-string output)))
+#+end_src
+
+#+name: t:parse-buffers
+#+begin_src clojure
+(deftest parse-buffers
+  (is (= ["*scratch*" "a \"quoted\" name" "back\\slash"]
+         (sut/parse-buffers
+          "\"*scratch*\na \\\"quoted\\\" name\\nback\\\\slash\"\n"))))
+#+end_src
+
+* Killing a buffer
+
+#+name: f:kill-elisp
+#+begin_src clojure
+(defn kill-elisp [buffer]
+  (format "(progn (switch-to-buffer %s)
+                  (or (kill-current-buffer) (with-editor-cancel t)))"
+          (pr-str buffer)))
+#+end_src
+
+~with-editor-cancel~ is dangerous, because it also silently deletes the file on
+disk! So we only call it if ~kill-current-buffer~ fails, which typically happens
+because Magit's ~with-editor-mode~ has made that function useless. We don't use
+~kill-this-buffer~, because it's only for the menu bar and signals an error here
+in Emacs 31.
+
+~pr-str~ goes the other way from [[f:parse-buffers][~parse-buffers~]] and turns the name into a string
+that Elisp can read, whatever characters it has.
+
+#+name: t:kill-elisp
+#+begin_src clojure
+(deftest kill-elisp
+  (is (str/includes? (sut/kill-elisp "a \"b\" \\c")
+                     "(switch-to-buffer \"a \\\"b\\\" \\\\c\")")))
+#+end_src
+
+* Running it
+
+#+name: f:emacs-eval
+#+begin_src clojure
+(defn emacs-eval [opts socket elisp]
+  (shell (merge {:continue true} opts)
+         "emacsclient" "--socket-name" socket "--eval" elisp))
+#+end_src
+
+#+name: f:emacs-buffers-main
+#+begin_src clojure
+(defn usage []
+  (binding [*out* *err*]
+    (println "usage: emacs_list_buffers [SOCKET]")
+    (println "       emacs_kill_buffer <SOCKET> <EMACS_BUFFER>"))
+  1)
+
+(defn -main [& [command socket buffer :as args]]
+  (case [command (count args)]
+    (["list" 1] ["list" 2])
+    (let [{:keys [exit out]} (emacs-eval {:out :string} (or socket "default")
+                                         list-elisp)]
+      (when (zero? exit)
+        (run! println (parse-buffers out)))
+      exit)
+    ["kill" 3] (:exit (emacs-eval {} socket (kill-elisp buffer)))
+    (usage)))
+
+(when (= *file* (System/getProperty "babashka.file"))
+  (System/exit (apply -main *command-line-args*)))
+#+end_src
+
+* Completion
+
+Zsh expands an alias before it looks for completions, so this is for the script
+and not for ~emacs_kill_buffer~. The socket is the script's second argument and the
+buffer is the third, after the subcommand.
+
+#+name: _emacs_buffers
+#+header: :tangle zsh/func/_emacs_buffers
+#+begin_src zsh
+#compdef emacs_buffers.bb
+
+_emacs_buffers() {
+	local context state state_descr line
+	local -a found
+	typeset -A opt_args
+
+	_arguments \
+		'1:command:(list kill)' \
+		'2:socket:->socket' \
+		'3:buffer:->buffer'
+
+	case $state in
+		(socket)
+			found=({${XDG_RUNTIME_DIR:-/nonexistent}/emacs,${TMPDIR:-/tmp}/emacs$UID}/*(N=:t)) # (ref:emacs-sockets)
+			compadd -a found
+			;;
+		(buffer)
+			[[ $words[2] == kill ]] || return
+			found=(${(f)"$(~/syscfg/script/emacs_buffers.bb list $words[3] 2>/dev/null)"})
+			compadd -a found
+			;;
+	esac
+}
+
+_emacs_buffers "$@"
+#+end_src
+
+Emacs puts its sockets in one of the two directories at [[(emacs-sockets)]]. It uses
+the second one if ~XDG_RUNTIME_DIR~ isn't set, as on macOS. The ~(N=:t)~ after them
+only keeps sockets, strips their directory, and allows for there to be none.
+
+We call the script by its path because aliases don't work inside of a completion
+function. ~compadd~ quotes the names for us, which matters because many buffers have
+a ~*~ or a space in their name.
+
+* Test file
+
+The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs these along with our other tests.
+
+#+name: emacs-buffers-test
+#+header: :tangle script/emacs_buffers_test.clj
+#+begin_src clojure
+(ns emacs-buffers-test
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is]]
+            [emacs-buffers :as sut]))
+<<t:parse-buffers>>
+<<t:kill-elisp>>
+#+end_src
