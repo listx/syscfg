@@ -215,7 +215,6 @@ alias jsq='jj squash'
 alias jst='jj status'
 alias jll='jj log'
 alias jr='jj rebase'
-alias jig='jjui'
 
 alias g='git'
 alias gbr='git branch --sort=committerdate'

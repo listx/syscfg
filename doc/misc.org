@@ -5,18 +5,6 @@
 
 These are small configurations which don't need a whole page of their own.
 
-* jjui
-
-The colors for ~jjui~, our terminal interface to Jujutsu.
-
-#+name: jjui-config
-#+header: :tangle jjui/config.toml
-#+begin_src toml
-[ui.colors]
-"selected" = {bg = "#22222f", bold = true }
-"status title" = { fg = "#000000", bg = "red", bold = true }
-#+end_src
-
 * less
 
 The ~lesskey~ [[Makefile-lesskey][Makefile rule]] links this to ~\~/.lesskey~ and runs ~lesskey~ on it. This
