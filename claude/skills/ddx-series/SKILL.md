@@ -244,6 +244,11 @@ commit that brings the plan up to date with what the series did. Find it with
 `git ls-files 'plan.org' '*/plan.org'`. The plan isn't a living doc, so don't
 leave it to a refresh.
 
+In an ldoc repo, look for `plan.ldoc` or `todo.ldoc` instead. ldoc has no `TODO`
+or `DONE`, so every item there is a section of its own, and every section is
+still open. The rules below apply there too, except that you delete the section
+of an item that the series completes. Git keeps its history.
+
 Read the whole plan, not only the item you worked on, because a series can
 also settle or change an item that nobody mentioned. Then:
 
@@ -286,7 +291,8 @@ it.
 
 ### Collapse tangled output
 
-In a literate repo, the tangled files repeat what the Org hunks already show.
+In a literate repo, the tangled files repeat what the hunks of the documents
+(`.org` or `.ldoc`) already show.
 In every commit, move all pieces of tangled files to the end of the layout,
 after every other piece and hunk message, and set `"collapsed": true` on each.
 ddx then shows only their headings until the reader unfolds them. Don't leave
@@ -299,8 +305,20 @@ series touches by passing every entry to `git log`, each in single quotes:
     git log --format= --name-only --no-renames <base>..<tip> -- \
         '<pathspec>'... | sort -u > tangled.txt
 
-Check that the list has no Org files or other handwritten ones. Then move and
-collapse their pieces, which keeps the order of everything else:
+In an ldoc repo (one with an `ldoc.toml`), ldoc itself knows which files are
+handwritten. Run this from the project's root, with the series' tip checked out:
+
+    git log --format= --name-only --no-renames <base>..<tip> -- ':!*.ldoc' \
+        | sort -u > files.txt
+    ldoc lint < files.txt | sort > handwritten.txt
+    comm -23 files.txt handwritten.txt > tangled.txt
+
+Lint exits with 1 if there are handwritten files, which is fine here. It reads the
+documents as they are now, so a tangled file that the series deletes counts as
+handwritten. Add such a file to `tangled.txt` by hand.
+
+In both cases, check that the list has no documents or other handwritten files.
+Then move and collapse their pieces, which keeps the order of everything else:
 
     jq --rawfile t tangled.txt '
       ($t | split("\n")) as $t
@@ -312,7 +330,7 @@ collapse their pieces, which keeps the order of everything else:
 ## Hunk messages
 
 Most hunks need no message. The commit message says what the commit does and
-why, the diff shows how, and in a literate program the Org prose inside the
+why, the diff shows how, and in a literate program the prose inside the
 hunks explains the code beside it. A hunk message that repeats any of these, or
 only names the step that follows, makes the reviewer read the same thing twice.
 
@@ -436,7 +454,7 @@ branch, but prefer commits in the series' history.
 
 ## Workflow
 
-1. If the repo has a `plan.org`, check that the last commit brings it up to date
+1. If the repo has a plan, check that the last commit brings it up to date
    (see "End with the plan").
 
 2. Find the base (normally `main`'s commit; see "Base each series on `main`")

@@ -1235,6 +1235,8 @@ The point of the format is explanation. When adding or changing code:
 7. Follow the project's prefixes for names. ldoc's own documents use `f:`
    (function), `data:`, `type:`, `const:`, `module:`, `t:` (test), `ti:` (a
    test's input), `ex:` (example), `make:`, `tbl:`, and `fig:`.
+8. Put overview or summary text right under the document's title, without a
+   heading of its own such as "Overview". This differs from the rule for Lilac.
 #+end_src
 
 The examples are passages from Lilac's documents that the Lilac skill uses too,
@@ -1435,7 +1437,8 @@ end.
 - Separate independent changes, even ones made for the same request. A new
   hotkey and a new idle timeout that run the same action are two commits.
 - Keep a change together with its own tests and documentation, and in a
-  literate program, the Org change together with its regenerated tangled files.
+  literate program, the change to the document together with its regenerated
+  tangled files.
 - Don't split off a step that breaks the build, or one too small to explain on
   its own, such as a typo fix in code that the same series adds.
 - Run the repo's checks (build, lint, tests) before each commit, not just
@@ -1610,10 +1613,10 @@ change, a set of cases, steps to follow, or parallel reasons.
 
 ## Literate programs
 
-In a literate program, such as a Lilac project where Org documents produce the
-code, the prose in the documents already explains how the code works and why it
-is shaped that way. The commit message and that prose should not cover the same
-ground, so keep the body shorter than usual.
+In a literate program, such as a Lilac or ldoc project where documents produce
+the code, the prose in the documents already explains how the code works and why
+it is shaped that way. The commit message and that prose should not cover the
+same ground, so keep the body shorter than usual.
 
 - Leave the design and how the code works to the prose. Summarize the action in
   a sentence or two, without restating what the changed prose says.
@@ -2223,6 +2226,11 @@ commit that brings the plan up to date with what the series did. Find it with
 `git ls-files 'plan.org' '*/plan.org'`. The plan isn't a living doc, so don't
 leave it to a refresh.
 
+In an ldoc repo, look for `plan.ldoc` or `todo.ldoc` instead. ldoc has no `TODO`
+or `DONE`, so every item there is a section of its own, and every section is
+still open. The rules below apply there too, except that you delete the section
+of an item that the series completes. Git keeps its history.
+
 Read the whole plan, not only the item you worked on, because a series can
 also settle or change an item that nobody mentioned. Then:
 
@@ -2265,7 +2273,8 @@ it.
 
 ### Collapse tangled output
 
-In a literate repo, the tangled files repeat what the Org hunks already show.
+In a literate repo, the tangled files repeat what the hunks of the documents
+(`.org` or `.ldoc`) already show.
 In every commit, move all pieces of tangled files to the end of the layout,
 after every other piece and hunk message, and set `"collapsed": true` on each.
 ddx then shows only their headings until the reader unfolds them. Don't leave
@@ -2278,8 +2287,20 @@ series touches by passing every entry to `git log`, each in single quotes:
     git log --format= --name-only --no-renames <base>..<tip> -- \
         '<pathspec>'... | sort -u > tangled.txt
 
-Check that the list has no Org files or other handwritten ones. Then move and
-collapse their pieces, which keeps the order of everything else:
+In an ldoc repo (one with an `ldoc.toml`), ldoc itself knows which files are
+handwritten. Run this from the project's root, with the series' tip checked out:
+
+    git log --format= --name-only --no-renames <base>..<tip> -- ':!*.ldoc' \
+        | sort -u > files.txt
+    ldoc lint < files.txt | sort > handwritten.txt
+    comm -23 files.txt handwritten.txt > tangled.txt
+
+Lint exits with 1 if there are handwritten files, which is fine here. It reads the
+documents as they are now, so a tangled file that the series deletes counts as
+handwritten. Add such a file to `tangled.txt` by hand.
+
+In both cases, check that the list has no documents or other handwritten files.
+Then move and collapse their pieces, which keeps the order of everything else:
 
     jq --rawfile t tangled.txt '
       ($t | split("\n")) as $t
@@ -2291,7 +2312,7 @@ collapse their pieces, which keeps the order of everything else:
 ## Hunk messages
 
 Most hunks need no message. The commit message says what the commit does and
-why, the diff shows how, and in a literate program the Org prose inside the
+why, the diff shows how, and in a literate program the prose inside the
 hunks explains the code beside it. A hunk message that repeats any of these, or
 only names the step that follows, makes the reviewer read the same thing twice.
 
@@ -2415,7 +2436,7 @@ branch, but prefer commits in the series' history.
 
 ## Workflow
 
-1. If the repo has a `plan.org`, check that the last commit brings it up to date
+1. If the repo has a plan, check that the last commit brings it up to date
    (see "End with the plan").
 
 2. Find the base (normally `main`'s commit; see "Base each series on `main`")
@@ -2827,16 +2848,18 @@ now; a design doc explains how and why it got that way.
    (at the top level if it has none), named `YYYY-MM-DD-<slug>.md` and dated
    the day the draft starts. The slug is a few lowercase words joined by
    hyphens.
-3. Keep an index in that directory (`index.md`, or `index.org` in a literate
-   repo) with a table of every design doc, newest first: its date, a link to
+3. Keep an index in that directory (`index.md`, or `index.org` or `index.ldoc`
+   in a literate repo) with a table of every design doc, newest first: its date, a link to
    it, and its status. Add a row for each new doc, and update the status
    there whenever it changes in the doc.
-4. In a literate repo (one with a `Lilac.toml`), write the doc as an Org
-   document instead, and follow the `lilac-literate-programming` skill. It
-   tangles no code; it only gets woven. Don't list it in the `index` block of
-   `design/index.org`, which holds only the template: design docs are
-   historical, so they stay out of the site contents, and the table is how
-   readers find them.
+4. In a literate repo, write the doc in the repo's own format instead. With a
+   `Lilac.toml`, that's Org, and the `lilac-literate-programming` skill
+   applies. With an `ldoc.toml`, it's ldoc, and the
+   `ldoc-literate-programming` skill applies. The doc tangles no code; it
+   only gets woven. Don't list it in the `index` block of
+   `design/index.org`, or in the `.contents` of `design/index.ldoc`, which
+   holds only the template: design docs are historical, so they stay out of
+   the site contents, and the table is how readers find them.
 
 ## Permalinks
 
@@ -2853,9 +2876,9 @@ a commit SHA. Never link through a branch name: branches move.
   other hosts, use their equivalent. With no web host, write
   `<path>:<start>-<end>@<short-sha>`.
 - Link to the smallest range that supports the claim: a function, not a file.
-- In a literate repo, link to the block instead, with an Org link such as
-  `[[id:<doc-id>::<block-name>][<block-name>]]`, so that Lilac checks it.
-  Still record the `Base`.
+- In a literate repo, link to the block or chunk instead, so that the build
+  checks the link. Write `[[id:<doc-id>::<block-name>][<block-name>]]` in
+  Org, or `<# <alias>::<chunk-name> #>` in ldoc. Still record the `Base`.
 
 ## Template
 
@@ -3021,7 +3044,7 @@ If that makes the doc too long, cut background, not the explanation.
   idea came up: "This idea was discovered in the process of writing this
   design."
 - Use American spelling, and ASCII only. Where you'd reach for a dash, use a
-  full stop, a colon, or parentheses (or `---` in Org).
+  full stop, a colon, or parentheses (or `---` in Org, but not in ldoc).
 - Use bold at most once per section, for the phrase that carries its main
   point. Don't start a paragraph with a bold label such as "**Why:**" or
   "**Note:**", except for the questions under "Open questions".
@@ -3518,7 +3541,7 @@ Rules for both:
    repo's other docs (at the top level if it has none). Name them
    `overview`, `architecture`, `data`, `conventions`, `invariants`, and
    `glossary`, plus a `decisions` directory with one file per ADR and an
-   index. Use `.md`, or `.org` in a literate repo.
+   index. Use `.md`, or in a literate repo, `.org` or `.ldoc`.
 3. Give `living/` an index of its own. It says what sets the living docs
    apart: they describe the code as it is, as of their `Freshness` commit.
    It lists each doc with a line on what it holds. Then it says which docs
@@ -3526,13 +3549,15 @@ Rules for both:
 4. Link that index from the repo's starting page, such as its README. If
    the starting page says what the project is, keep that to a sentence or
    two, and link to the overview for the rest, instead of repeating it.
-5. In a literate repo (one with a `Lilac.toml`), follow the
-   `lilac-literate-programming` skill. Unlike design docs, living docs are
-   current, so list `living` in the `index` block of the top-level
-   `index.org`, and each doc in the `index` block of `living/index.org`.
+5. In a literate repo, follow the `lilac-literate-programming` skill if it has
+   a `Lilac.toml`, or `ldoc-literate-programming` if it has an `ldoc.toml`.
+   Unlike design docs, living docs are current, so list `living` in the
+   `index` block of the top-level `index.org`, and each doc in the `index`
+   block of `living/index.org`. In ldoc, list `living/` and the docs in the
+   `.contents` of the same two `index.ldoc` files.
    The site contents then show them under a heading of their own. Check in
    the woven site that every doc is reachable from the start page. If the
-   repo already has a glossary (such as Org glossary terms in its docs),
+   repo already has a glossary (such as `::` glossary terms in its docs),
    extend that instead of starting a new one.
 
 ### The reading order
@@ -3575,7 +3600,8 @@ correctly, and that commit's date:
   glance, so the commit's date (`git show -s --format=%cs <sha>`) is enough.
 - Pin every permalink in the doc to that SHA, linking to the smallest range
   that supports the claim, as the `design-docs` skill describes. In a
-  literate repo, link to blocks with Org `id:` links instead.
+  literate repo, link to blocks instead, with Org `id:` links, or with links
+  such as `<# <alias>::<chunk-name> #>` in ldoc.
 - Bump the SHA on every refresh, even when nothing else in the doc changes.
 
 Link liberally. Links are what make a claim quick to check, and a reader
@@ -3586,9 +3612,9 @@ who jumps to one entry can't rely on a link in another.
 - Link outside tools and libraries, such as `git push` or a crate that the
   code depends on, to their own docs on the web.
 - In a literate repo, if no block covers the line that a claim needs, such
-  as one variant of an enum, add a Lilac line label to that line and link
-  to the label. Labels change the code's Org source, so add them in a
-  commit of their own, before the docs.
+  as one variant of an enum, add a line label to that line and link to the
+  label. Labels change the documents that the code comes from, so add them
+  in a commit of their own, before the docs.
 - Leave plain only what has nothing to link to: the project's own name,
   branch names such as `main`, placeholders such as `<id>`, and generic
   words such as "error".
@@ -3635,7 +3661,8 @@ live. Draw it as a tree in a code block, with the box-drawing lines of
 - List directories before files, each in alphabetical order, with a
   trailing `/` on each directory.
 - In a literate repo, mark each entry that is tangled output, such as with
-  "(tangled)", because a reader has to change its Org source instead.
+  "(tangled)", because a reader has to change the document that it comes
+  from instead.
 - A code block can't hold links, so the map names paths without linking
   them, unlike the rest of the docs.
 - The box-drawing characters are the one exception to ASCII only (see
@@ -3697,7 +3724,7 @@ or where state lives. Number them in order, and never renumber them:
     Consequences: what follows from it, good and bad.
 
 In Org, end the Status line with `\n`, or Lilac weaves the two lines as
-one.
+one. In ldoc, put a blank line between them, because it has no line breaks.
 
 Keep an index of all ADRs with their statuses, titled "Architectural
 decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
@@ -3829,7 +3856,7 @@ small (see "Refreshing the docs").
 <<prose:no-made-up-stories>>
 - Use American spelling, and ASCII only, apart from the lines of the map in
   the overview. Where you'd reach for a dash, use a full stop, a colon, or
-  parentheses (or `---` in Org).
+  parentheses (or `---` in Org, but not in ldoc).
 
 ### Sentences
 
@@ -3946,10 +3973,12 @@ it with the doc. Show the user each doc before committing it.
 
        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
 
-   It skips Org `id:` links, and prints a note that counts them. So in a
-   literate repo, find the commits that changed each linked block yourself:
+   It skips links to blocks, which are Org `id:` links and ldoc's `<# ... #>`
+   links, and prints a note that counts them. So in a literate repo, find the
+   commits that changed each linked block yourself, in Org or in ldoc:
 
        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
+       git log -s -L '/^\.code .*name=<chunk>\( \|$\)/,/^\.end code/:<file>.ldoc' <old>..<new>
 
    The overview's map has no links either. Add to the overview every commit
    that adds, deletes, or renames a top-level path or one that the map
@@ -4002,8 +4031,8 @@ it with the doc. Show the user each doc before committing it.
     isn't on the remote or in the target's history, or has the wrong date,
     and each link that isn't
     pinned to its doc's SHA, names a missing file, or points past the end of
-    one. Fix what it reports. It skips Org `id:` links, which the build
-    checks.
+    one. Fix what it reports. It skips links to blocks (Org `id:` links and
+    ldoc's `<# ... #>` links), which the build checks.
 
 Keep the diff of the docs small, because it's what the user reviews. Leave
 prose that's still true alone, even if you'd word it differently, and keep
@@ -4065,7 +4094,7 @@ into ~\~/.claude~, so both skills can name it as
 <<check-docs:plural>>
 <<check-docs:check-lag>>
 <<check-docs:touched>>
-<<check-docs:id-links>>
+<<check-docs:block-links>>
 <<check-docs:check-doc>>
 <<check-docs:main>>
 #+end_src
@@ -4273,19 +4302,27 @@ default, and the commits that a merge brings in are in the range anyway.
 #+end_src
 
 ~touched~ only knows the files behind the links that [[check-docs:links][~links~]] finds, which
-leaves out Org ~id:~ links. In a literate repo, those are nearly all the links
-that a doc has. An empty list there looks the same as "nothing changed", when
-it really means that we didn't look. So ~skipped-id-links~ returns a note that
-counts them, and whoever runs the script knows to check those blocks by hand.
+leaves out links to blocks: Org ~id:~ links, and in ldoc, links such as
+~<# parser::f:cell #>~. In a literate repo, those are nearly all the links that a
+doc has. An empty list there looks the same as "nothing changed", when it really
+means that we didn't look. So ~skipped-block-links~ returns a note that counts
+them, and whoever runs the script knows to check those blocks by hand.
 
-#+name: check-docs:id-links
+#+name: check-docs:block-links
 #+begin_src clojure
-(defn skipped-id-links [fresh lines]
-  (let [n (count (mapcat #(re-seq #"\[\[id:" %) lines))]
+(def block-link
+  #"\[\[id:|<#+ (?!(?:https?|mailto|file|commit):[^:])")
+
+(defn skipped-block-links [fresh lines]
+  (let [n (count (mapcat #(re-seq block-link %) lines))]
     (when (pos? n)
-      [[(:line fresh 1) (str "--touched skipped " (plural n "Org id: link")
-                             ", so check the linked blocks by hand")]])))
+      [[(:line fresh 1) (str "--touched skipped " (plural n "link")
+                             " to blocks, so check the linked blocks by hand")]])))
 #+end_src
+
+An ldoc link looks the same whether it leads to a chunk or to a web page, so
+~block-link~ leaves out the targets that start with a scheme. ldoc's other markup,
+such as ~<#b bold #>~, has a letter right after the ~#~, so it doesn't match.
 
 ~check-doc~ prints each problem in one doc as ~<doc>:<line>: <problem>~, the
 form that compilers use, so that an editor can jump to it, and each note the
@@ -4307,7 +4344,7 @@ same way, with ~note:~ before it. It returns how many problems it found.
         notes (concat
                (:notes lag)
                (when touched? (touched target fresh (links lines)))
-               (when touched? (skipped-id-links fresh lines)))]
+               (when touched? (skipped-block-links fresh lines)))]
     (doseq [[line problem] problems]
       (println (str doc ":" line ": " problem)))
     (doseq [[line note] notes]
@@ -4525,14 +4562,14 @@ A large repo won't fit in one context, so don't try to read all of it.
 
 Run these first, over every doc. They need no judgment, so script them where
 you can. The `fresh-living-docs` skill's check script already does the first
-three, except for Org `id:` links, which the build checks. Run it from the
-repo's root:
+three, except for links to blocks (Org `id:` links and ldoc's `<# ... #>`
+links), which the build checks. Run it from the repo's root:
 
     ~/.claude/skills/fresh-living-docs/check-docs.bb --target <audit commit> <doc>...
 
 1. Every link resolves: the file exists at the link's SHA, the line range is
-   inside it, and in a literate repo, the build passes (Lilac checks `id:`
-   links).
+   inside it, and in a literate repo, the build passes (it checks the links
+   to blocks).
 2. Every `Freshness` SHA is on the remote, and every link uses its doc's
    SHA.
 3. Every `Freshness` SHA is in the audit commit's history. The script also

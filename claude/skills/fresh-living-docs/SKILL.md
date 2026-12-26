@@ -72,7 +72,7 @@ Rules for both:
    repo's other docs (at the top level if it has none). Name them
    `overview`, `architecture`, `data`, `conventions`, `invariants`, and
    `glossary`, plus a `decisions` directory with one file per ADR and an
-   index. Use `.md`, or `.org` in a literate repo.
+   index. Use `.md`, or in a literate repo, `.org` or `.ldoc`.
 3. Give `living/` an index of its own. It says what sets the living docs
    apart: they describe the code as it is, as of their `Freshness` commit.
    It lists each doc with a line on what it holds. Then it says which docs
@@ -80,13 +80,15 @@ Rules for both:
 4. Link that index from the repo's starting page, such as its README. If
    the starting page says what the project is, keep that to a sentence or
    two, and link to the overview for the rest, instead of repeating it.
-5. In a literate repo (one with a `Lilac.toml`), follow the
-   `lilac-literate-programming` skill. Unlike design docs, living docs are
-   current, so list `living` in the `index` block of the top-level
-   `index.org`, and each doc in the `index` block of `living/index.org`.
+5. In a literate repo, follow the `lilac-literate-programming` skill if it has
+   a `Lilac.toml`, or `ldoc-literate-programming` if it has an `ldoc.toml`.
+   Unlike design docs, living docs are current, so list `living` in the
+   `index` block of the top-level `index.org`, and each doc in the `index`
+   block of `living/index.org`. In ldoc, list `living/` and the docs in the
+   `.contents` of the same two `index.ldoc` files.
    The site contents then show them under a heading of their own. Check in
    the woven site that every doc is reachable from the start page. If the
-   repo already has a glossary (such as Org glossary terms in its docs),
+   repo already has a glossary (such as `::` glossary terms in its docs),
    extend that instead of starting a new one.
 
 ### The reading order
@@ -129,7 +131,8 @@ correctly, and that commit's date:
   glance, so the commit's date (`git show -s --format=%cs <sha>`) is enough.
 - Pin every permalink in the doc to that SHA, linking to the smallest range
   that supports the claim, as the `design-docs` skill describes. In a
-  literate repo, link to blocks with Org `id:` links instead.
+  literate repo, link to blocks instead, with Org `id:` links, or with links
+  such as `<# <alias>::<chunk-name> #>` in ldoc.
 - Bump the SHA on every refresh, even when nothing else in the doc changes.
 
 Link liberally. Links are what make a claim quick to check, and a reader
@@ -140,9 +143,9 @@ who jumps to one entry can't rely on a link in another.
 - Link outside tools and libraries, such as `git push` or a crate that the
   code depends on, to their own docs on the web.
 - In a literate repo, if no block covers the line that a claim needs, such
-  as one variant of an enum, add a Lilac line label to that line and link
-  to the label. Labels change the code's Org source, so add them in a
-  commit of their own, before the docs.
+  as one variant of an enum, add a line label to that line and link to the
+  label. Labels change the documents that the code comes from, so add them
+  in a commit of their own, before the docs.
 - Leave plain only what has nothing to link to: the project's own name,
   branch names such as `main`, placeholders such as `<id>`, and generic
   words such as "error".
@@ -189,7 +192,8 @@ live. Draw it as a tree in a code block, with the box-drawing lines of
 - List directories before files, each in alphabetical order, with a
   trailing `/` on each directory.
 - In a literate repo, mark each entry that is tangled output, such as with
-  "(tangled)", because a reader has to change its Org source instead.
+  "(tangled)", because a reader has to change the document that it comes
+  from instead.
 - A code block can't hold links, so the map names paths without linking
   them, unlike the rest of the docs.
 - The box-drawing characters are the one exception to ASCII only (see
@@ -251,7 +255,7 @@ or where state lives. Number them in order, and never renumber them:
     Consequences: what follows from it, good and bad.
 
 In Org, end the Status line with `\n`, or Lilac weaves the two lines as
-one.
+one. In ldoc, put a blank line between them, because it has no line breaks.
 
 Keep an index of all ADRs with their statuses, titled "Architectural
 decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
@@ -388,7 +392,7 @@ small (see "Refreshing the docs").
   come from what the user said or what happened in the session.
 - Use American spelling, and ASCII only, apart from the lines of the map in
   the overview. Where you'd reach for a dash, use a full stop, a colon, or
-  parentheses (or `---` in Org).
+  parentheses (or `---` in Org, but not in ldoc).
 
 ### Sentences
 
@@ -528,10 +532,12 @@ it with the doc. Show the user each doc before committing it.
 
        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
 
-   It skips Org `id:` links, and prints a note that counts them. So in a
-   literate repo, find the commits that changed each linked block yourself:
+   It skips links to blocks, which are Org `id:` links and ldoc's `<# ... #>`
+   links, and prints a note that counts them. So in a literate repo, find the
+   commits that changed each linked block yourself, in Org or in ldoc:
 
        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
+       git log -s -L '/^\.code .*name=<chunk>\( \|$\)/,/^\.end code/:<file>.ldoc' <old>..<new>
 
    The overview's map has no links either. Add to the overview every commit
    that adds, deletes, or renames a top-level path or one that the map
@@ -584,8 +590,8 @@ it with the doc. Show the user each doc before committing it.
     isn't on the remote or in the target's history, or has the wrong date,
     and each link that isn't
     pinned to its doc's SHA, names a missing file, or points past the end of
-    one. Fix what it reports. It skips Org `id:` links, which the build
-    checks.
+    one. Fix what it reports. It skips links to blocks (Org `id:` links and
+    ldoc's `<# ... #>` links), which the build checks.
 
 Keep the diff of the docs small, because it's what the user reviews. Leave
 prose that's still true alone, even if you'd word it differently, and keep

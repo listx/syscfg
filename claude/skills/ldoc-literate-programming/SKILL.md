@@ -265,6 +265,8 @@ The point of the format is explanation. When adding or changing code:
 7. Follow the project's prefixes for names. ldoc's own documents use `f:`
    (function), `data:`, `type:`, `const:`, `module:`, `t:` (test), `ti:` (a
    test's input), `ex:` (example), `make:`, `tbl:`, and `fig:`.
+8. Put overview or summary text right under the document's title, without a
+   heading of its own such as "Overview". This differs from the rule for Lilac.
 
 ## Writing the prose
 
