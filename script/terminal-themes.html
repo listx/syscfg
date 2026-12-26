@@ -1,0 +1,276 @@
+<!DOCTYPE HTML><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Terminal color themes</title><link rel="stylesheet" href="/css/default.css"><link rel="stylesheet" href="/vendor/source-fonts/source-fonts.css">
+<script>
+  window.MathJax = {
+      loader: { paths: { "mathjax-newcm": "/vendor/mathjax-newcm-font" } },
+      output: { font: "mathjax-newcm" },
+  tex: {
+      tags: 'ams'
+  },
+  options: {
+      ignoreHtmlClass: 'verbatim|code'
+  }
+};
+</script>
+<script id="MathJax-script" async="" src="/vendor/mathjax/tex-mml-chtml.js"></script>
+</head><body><div class="navbar"><button id="hamburger" class="tocs-toggle-button" aria-label="Toggle table of contents sidebar" aria-expanded="false">&#x2630;</button><div class="breadcrumbs"><a href="https://syscfg.funloop.org"><span class="breadcrumb">Linus Arver&#39;s Dotfiles</span></a> <a href="https://github.com/listx/syscfg" class="repo-link" title="Source repository" aria-label="Source repository"><svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 16 16"
+     aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+<circle cx="4" cy="3" r="1.75"></circle>
+<circle cx="4" cy="13" r="1.75"></circle>
+<circle cx="12" cy="3" r="1.75"></circle>
+<path d="M4 4.75v6.5"></path>
+<path d="M12 4.75c0 4-8 3-8 6.5"></path>
+</g>
+</svg>
+</a> <span class="breadcrumb-separator">/</span> <a href="/script/index.html"><span class="breadcrumb">script</span></a> <span class="breadcrumb-separator">/</span> <a href="#top"><span class="breadcrumb">terminal-themes.org</span></a></div></div><nav id="tocs"><p class="widget-title gtoc-title">Site contents</p><nav class="gtoc"><ul><li><a href="/index.html">Introduction</a></li><li><a href="/bash.html">Bash</a></li><li><a href="/claude.html">Claude</a></li><li><a href="/clojure.html">Clojure</a></li><li><a href="/emacs.html">Emacs</a></li><li><a href="/ghostty.html">Ghostty</a></li><li><a href="/git.html">Git</a></li><li><a href="/gpg.html">GnuPG</a></li><li><a href="/jj.html">Jujutsu</a></li><li><a href="/keybindings.html">Keybindings (WIP)</a></li><li><a href="/misc.html">Miscellaneous</a></li><li><a href="/mpv.html">mpv</a></li><li><a href="/niri.html">niri</a></li><li><a href="/nix.html">Nix</a></li><li><a href="/notmuch.html">Notmuch</a></li><li><a href="/plan.html">Plan</a></li><li><a href="/rtorrent.html">rTorrent</a></li><li><a href="/script/index.html">System scripts</a><ul><li><a href="/script/find-long-lines.html">Find long lines</a></li><li><a href="/script/prepare-commit-msg.html">Git commit message hook</a></li><li><a href="/script/utilities.html">Utility scripts</a></li><li><a href="/script/terminal-themes.html" class="bold">Terminal color themes</a></li></ul></li><li><a href="/tmux.html">tmux</a></li><li><a href="/vim.html">Vim</a></li><li><a href="/zsh/index.html">Zsh</a></li></ul></nav><p class="widget-title toc-title">Page contents</p><nav class="toc"><div class="toc-entries"><ol><li class="toc-level-1"><div class="toc-entry"><span class="toc-counter">1</span><a href="#h-1-Overview">Overview</a></div></li><li class="toc-level-1"><div class="toc-entry"><span class="toc-counter">2</span><a href="#h-2-Types">Types</a></div></li><li class="toc-level-1"><div class="toc-entry"><span class="toc-counter">3</span><a href="#h-3-Printing-the-colors-for-Emacs">Printing the colors for Emacs</a></div></li><li class="toc-level-1"><div class="toc-entry"><span class="toc-counter">4</span><a href="#h-4-PastelDark">PastelDark</a></div></li><li class="toc-level-1"><div class="toc-entry"><span class="toc-counter">5</span><a href="#h-5-Showing-colors">Showing colors</a></div><ol><li class="toc-level-2"><div class="toc-entry"><span class="toc-counter">5.1</span><a href="#h-5.1-Painting-text">Painting text</a></div></li><li class="toc-level-2"><div class="toc-entry"><span class="toc-counter">5.2</span><a href="#h-5.2-Palette">Palette</a></div></li><li class="toc-level-2"><div class="toc-entry"><span class="toc-counter">5.3</span><a href="#h-5.3-The-other-240-colors">The other 240 colors</a></div></li><li class="toc-level-2"><div class="toc-entry"><span class="toc-counter">5.4</span><a href="#h-5.4-24-bit-colors">24-bit colors</a></div></li><li class="toc-level-2"><div class="toc-entry"><span class="toc-counter">5.5</span><a href="#h-5.5-Test-file">Test file</a></div></li></ol></li><li class="toc-level-1"><div class="toc-entry"><a href="#h--Page-metrics">Page metrics</a></div><ol><li class="toc-level-2"><div class="toc-entry"><a href="#h--Backlinks">Backlinks</a></div></li><li class="toc-level-2"><div class="toc-entry"><a href="#h--Tangled-files">Tangled files</a></div></li><li class="toc-level-2"><div class="toc-entry"><a href="#h--Named-cells">Named cells</a></div></li></ol></li></ol></div></nav></nav><main><h1 id="top">Terminal color themes</h1><hr class="title-underline"><div id="heading-container-h-1-Overview" class="heading-container"><h2 id="h-1-Overview"><span id="c-0" class="cell-idx"><a href="#h-1-Overview">1&ensp;Overview</a></span></h2><p><span id="c-1" class="cell-idx">We use a single color theme, <a href="#b-theme-pasteldark" class="internal-link" id="linkNumber-1">PastelDark</a>, which we define in Dhall. Nothing runs these files automatically. Instead, we copy the colors by hand to the two places that use them:</span></p><ul><li><p><span id="c-3" class="cell-idx"><a href="/ghostty.html#b-colors" class="internal-link" id="linkNumber-2">Ghostty</a> has them in its config, and</span></p></li><li><p><span id="c-5" class="cell-idx"><a href="/emacs.html#b-colors-generated" class="internal-link" id="linkNumber-3">Emacs</a> has a copy of the output of <a href="#b-list-colors-for-emacs" class="internal-link" id="linkNumber-4"><span class="code">listColorsForEmacs.dhall</span></a>.</span></p></li></ul></div><div id="heading-container-h-2-Types" class="heading-container"><h2 id="h-2-Types"><span id="c-7" class="cell-idx"><a href="#h-2-Types">2&ensp;Types</a></span></h2><p><span id="c-8" class="cell-idx"><a href="#b-theme-type" class="internal-link" id="linkNumber-5"><span class="code">Theme</span></a> is the type of the theme, and <a href="#b-palette-extra-type" class="internal-link" id="linkNumber-6"><span class="code">PaletteExtra</span></a> is the type of the extra named colors that it has in addition to its 16-color palette.</span></p><div id="c-9" class="cell-idx"><div class="block-container src" id="b-theme-type"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-theme-type">&#x1F517;</a></div><div class="block-meta"><code>theme-type</code><br><code><span class="bold">&#x1F3AF; script/terminal-themes/Theme</span></code></div><div class="block-meta-other hidden"><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">dhall</span></p></li></ul></div><pre class="block-body"><code>{ name : Text
+, text : Text
+, cursor : Text
+, background : Text
+, foreground : Text
+, palette16 : List Text
+, paletteExtra : ./PaletteExtra
+}</code></pre></div></div><div id="c-10" class="cell-idx"><div class="block-container src" id="b-palette-extra-type"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-palette-extra-type">&#x1F517;</a></div><div class="block-meta"><code>palette-extra-type</code><br><code><span class="bold">&#x1F3AF; script/terminal-themes/PaletteExtra</span></code></div><div class="block-meta-other hidden"><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">dhall</span></p></li></ul></div><pre class="block-body"><code>{ xBrightOrange : Text
+, xDarkGreen : Text
+, xAvocado : Text
+, xLime : Text
+, xMoss : Text
+, xUltraBrightMagenta : Text
+, xUltraBrightGreen : Text
+, xUltraBrightRed : Text
+, xGrey1 : Text
+, xGrey2 : Text
+}</code></pre></div></div></div><div id="heading-container-h-3-Printing-the-colors-for-Emacs" class="heading-container"><h2 id="h-3-Printing-the-colors-for-Emacs"><span id="c-11" class="cell-idx"><a href="#h-3-Printing-the-colors-for-Emacs">3&ensp;Printing the colors for Emacs</a></span></h2><p><span id="c-12" class="cell-idx"><a href="#b-to-color-map" class="internal-link" id="linkNumber-7"><span class="code">toColorMap.dhall</span></a> turns the theme into a list of color names and values, which <a href="#b-list-colors-for-emacs" class="internal-link" id="linkNumber-8"><span class="code">listColorsForEmacs.dhall</span></a> then prints as Elisp.</span></p><div id="c-13" class="cell-idx"><div class="block-container src" id="b-to-color-map"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-to-color-map">&#x1F517;</a></div><div class="block-meta"><code>to-color-map</code><br><code><span class="bold">&#x1F3AF; script/terminal-themes/toColorMap.dhall</span></code></div><div class="block-meta-other hidden"><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">dhall</span></p></li></ul></div><pre class="block-body"><code>let Enumerated = { index : Natural, value : Text }
+
+let Mapped = { mapKey : Text, mapValue : Text }
+
+let isIndex =
+      λ(idx : Natural) →
+      λ(n : Natural) →
+            Natural/isZero (Natural/subtract n idx)
+        &amp;&amp;  Natural/isZero (Natural/subtract idx n)
+
+let getColorName =
+      λ(idx : Natural) →
+        if    Natural/isZero idx
+        then  &quot;black&quot;
+        else  if isIndex 1 idx
+        then  &quot;red&quot;
+        else  if isIndex 2 idx
+        then  &quot;green&quot;
+        else  if isIndex 3 idx
+        then  &quot;yellow&quot;
+        else  if isIndex 4 idx
+        then  &quot;blue&quot;
+        else  if isIndex 5 idx
+        then  &quot;magenta&quot;
+        else  if isIndex 6 idx
+        then  &quot;cyan&quot;
+        else  if isIndex 7 idx
+        then  &quot;white&quot;
+        else  if isIndex 8 idx
+        then  &quot;brightblack&quot;
+        else  if isIndex 9 idx
+        then  &quot;brightred&quot;
+        else  if isIndex 10 idx
+        then  &quot;brightgreen&quot;
+        else  if isIndex 11 idx
+        then  &quot;brightyellow&quot;
+        else  if isIndex 12 idx
+        then  &quot;brightblue&quot;
+        else  if isIndex 13 idx
+        then  &quot;brightmagenta&quot;
+        else  if isIndex 14 idx
+        then  &quot;brightcyan&quot;
+        else  if isIndex 15 idx
+        then  &quot;brightwhite&quot;
+        else  &quot;?&quot;
+
+in  λ(theme : ./Theme) →
+        [ { mapKey = &quot;text&quot;, mapValue = theme.text }
+        , { mapKey = &quot;cursor&quot;, mapValue = theme.cursor }
+        , { mapKey = &quot;background&quot;, mapValue = theme.background }
+        , { mapKey = &quot;foreground&quot;, mapValue = theme.foreground }
+        ]
+      # List/fold
+          Enumerated
+          (List/reverse Enumerated (List/indexed Text theme.palette16))
+          (List Mapped)
+          ( λ(a : Enumerated) →
+            λ(b : List Mapped) →
+              b # [ { mapKey = getColorName a.index, mapValue = a.value } ]
+          )
+          ([] : List Mapped)
+      # toMap theme.paletteExtra</code></pre></div></div><div id="c-14" class="cell-idx"><div class="block-container src" id="b-list-colors-for-emacs"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-list-colors-for-emacs">&#x1F517;</a></div><div class="block-meta"><code>list-colors-for-emacs</code><br><code><span class="bold">&#x1F3AF; script/terminal-themes/listColorsForEmacs.dhall</span></code></div><div class="block-meta-other hidden"><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">dhall</span></p></li></ul></div><pre class="block-body"><code>let Mapped = { mapKey : Text, mapValue : Text }
+
+in  λ(theme : ./Theme) →
+      List/fold
+        Mapped
+        (List/reverse Mapped (./toColorMap.dhall theme))
+        Text
+        ( λ(a : Mapped) →
+          λ(b : Text) →
+                b
+            ++  &#39;&#39;
+                (setq l/color-${a.mapKey} &quot;${a.mapValue}&quot;)
+                &#39;&#39;
+        )
+        &quot;&quot;</code></pre></div></div></div><div id="heading-container-h-4-PastelDark" class="heading-container"><h2 id="h-4-PastelDark"><span id="c-15" class="cell-idx"><a href="#h-4-PastelDark">4&ensp;PastelDark</a></span></h2><div id="c-16" class="cell-idx"><div class="block-container src" id="b-theme-pasteldark"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-theme-pasteldark">&#x1F517;</a></div><div class="block-meta"><code>theme-pasteldark</code><br><code><span class="bold">&#x1F3AF; script/terminal-themes/themes/PastelDark.dhall</span></code></div><div class="block-meta-other hidden"><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">dhall</span></p></li></ul></div><pre class="block-body"><code>-- Color definition order for &quot;palette16&quot;.
+-- 00 black
+-- 01 red
+-- 02 green
+-- 03 yellow
+-- 04 blue
+-- 05 magenta
+-- 06 cyan
+-- 07 white
+-- 08 *bright* black
+-- 09 *bright* red
+-- 10 *bright* green
+-- 11 *bright* yellow
+-- 12 *bright* blue
+-- 13 *bright* magenta
+-- 14 *bright* cyan
+-- 15 *bright* white
+--
+-- The &quot;text&quot; field is only used by Alacritty to colorize the text (letter) of
+-- the current cursor position.
+{ name = &quot;PastelDark&quot;
+, cursor = &quot;#ffffff&quot;
+, text = &quot;#000000&quot;
+, background = &quot;#343c48&quot;
+, foreground = &quot;#e5e7ea&quot;
+, palette16 =
+  [ &quot;#22222f&quot;
+  , &quot;#e49f9f&quot;
+  , &quot;#91e380&quot;
+  , &quot;#eae47c&quot;
+  , &quot;#7cacd3&quot;
+  , &quot;#df9494&quot;
+  , &quot;#8cdbd8&quot;
+  , &quot;#e5e7ea&quot;
+  , &quot;#343c48&quot;
+  , &quot;#e5bfbf&quot;
+  , &quot;#afe0a1&quot;
+  , &quot;#f2fb9e&quot;
+  , &quot;#95add1&quot;
+  , &quot;#f2b0b0&quot;
+  , &quot;#b4f0f0&quot;
+  , &quot;#ffffff&quot;
+  ]
+, paletteExtra =
+  { xBrightOrange = &quot;#ffcfaf&quot;
+  , xDarkGreen = &quot;#2e3330&quot;
+  , xAvocado = &quot;#3f5f4f&quot;
+  , xLime = &quot;#ccff94&quot;
+  , xMoss = &quot;#86ab8e&quot;
+  , xUltraBrightMagenta = &quot;#ff00ff&quot;
+  , xUltraBrightGreen = &quot;#00ff00&quot;
+  , xUltraBrightRed = &quot;#ff0000&quot;
+  , xGrey1 = &quot;#1c1c1c&quot;
+  , xGrey2 = &quot;#262626&quot;
+  }
+}</code></pre></div></div></div><div id="heading-container-h-5-Showing-colors" class="heading-container"><h2 id="h-5-Showing-colors"><span id="c-17" class="cell-idx"><a href="#h-5-Showing-colors">5&ensp;Showing colors</a></span></h2><p><span id="c-18" class="cell-idx"><a href="#b-show-colors" class="internal-link" id="linkNumber-9"><span class="code">show_colors.bb</span></a> prints every kind of color that a terminal can show, so that we can check by eye that they look right. It&#39;s most useful after changing the theme, or when a program between us and the screen, such as tmux, might be changing the colors. To run it, do <span class="code">show_colors.bb</span>.</span></p><div id="c-19" class="cell-idx"><div class="block-container src" id="b-show-colors"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors">&#x1F517;</a></div><div class="block-meta"><code>show-colors</code><br><code><span class="bold">&#x1F3AF; script/show_colors.bb</span></code></div><div class="block-meta-other hidden"><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li><li><p><span class="code">shebang</span> = <span class="code">#!/usr/bin/env bb</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="kw">ns</span> show-colors
+  (<span class="at">:require</span> [clojure.string <span class="at">:as</span> <span class="kw">str</span>]))
+
+<a href="#b-show-colors-paint" class="internal-link" id="lb-b-show-colors~b-show-colors-paint">show-colors-paint</a>
+<a href="#b-show-colors-label-color" class="internal-link" id="lb-b-show-colors~b-show-colors-label-color">show-colors-label-color</a>
+<a href="#b-show-colors-palette" class="internal-link" id="lb-b-show-colors~b-show-colors-palette">show-colors-palette</a>
+<a href="#b-show-colors-index-to-rgb" class="internal-link" id="lb-b-show-colors~b-show-colors-index-to-rgb">show-colors-index-to-rgb</a>
+<a href="#b-show-colors-cell" class="internal-link" id="lb-b-show-colors~b-show-colors-cell">show-colors-cell</a>
+<a href="#b-show-colors-cube" class="internal-link" id="lb-b-show-colors~b-show-colors-cube">show-colors-cube</a>
+<a href="#b-show-colors-grays" class="internal-link" id="lb-b-show-colors~b-show-colors-grays">show-colors-grays</a>
+<a href="#b-show-colors-nearest-index" class="internal-link" id="lb-b-show-colors~b-show-colors-nearest-index">show-colors-nearest-index</a>
+<a href="#b-show-colors-hue" class="internal-link" id="lb-b-show-colors~b-show-colors-hue">show-colors-hue</a>
+<a href="#b-show-colors-gradients" class="internal-link" id="lb-b-show-colors~b-show-colors-gradients">show-colors-gradients</a>
+<a href="#b-show-colors-main" class="internal-link" id="lb-b-show-colors~b-show-colors-main">show-colors-main</a></code></pre></div></div><p><span id="c-20" class="cell-idx">A terminal has three kinds of colors, and we print a section for each one:</span></p><ol><li><p><span id="c-22" class="cell-idx">The first 16 colors are the <span class="italic">palette</span>. These come from the terminal&#39;s theme, so they should match <a href="#b-theme-pasteldark" class="internal-link" id="linkNumber-10">PastelDark</a>.</span></p></li><li><p><span id="c-24" class="cell-idx">The other 240 of the 256 numbered colors are the same in most terminals.</span></p></li><li><p><span id="c-26" class="cell-idx">24-bit colors give the exact amounts of red, green, and blue.</span></p></li></ol><div id="c-28" class="cell-idx"><div class="block-container src" id="b-show-colors-main"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-main">&#x1F517;</a></div><div class="block-meta"><code>show-colors-main</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-main" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> report </span>[]
+  (str/join <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>
+            (<span class="kw">concat</span> [<span class="st">&quot;Palette (0-15): should match the theme&quot;</span>]
+                    (palette-lines)
+                    [<span class="st">&quot;&quot;</span> <span class="st">&quot;Color cube (16-231)&quot;</span>]
+                    (cube-lines)
+                    [<span class="st">&quot;&quot;</span> <span class="st">&quot;Grays (232-255)&quot;</span>]
+                    (gray-lines)
+                    [<span class="st">&quot;&quot;</span> (<span class="kw">str</span> <span class="st">&quot;Gradients: 24-bit above, nearest of the 256&quot;</span>
+                             <span class="st">&quot; colors below&quot;</span>)]
+                    (gradient-lines <span class="dv">72</span>)
+                    [<span class="st">&quot;If both halves of a gradient have the same steps, 24-bit color isn&#39;t working.&quot;</span>])))
+
+(<span class="kw">when</span> (<span class="kw">=</span> <span class="va">*file*</span> (System/getProperty <span class="st">&quot;babashka.file&quot;</span>))
+  (<span class="kw">println</span> (<span class="kw">report</span>)))</code></pre></div></div></div><div id="heading-container-h-5.1-Painting-text" class="heading-container"><h3 id="h-5.1-Painting-text"><span id="c-29" class="cell-idx"><a href="#h-5.1-Painting-text">5.1&ensp;Painting text</a></span></h3><p><span id="c-30" class="cell-idx">We change colors with an escape sequence that holds a list of numeric codes, and go back to normal with the code 0.</span></p><div id="c-31" class="cell-idx"><div class="block-container src" id="b-show-colors-paint"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-paint">&#x1F517;</a></div><div class="block-meta"><code>show-colors-paint</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-paint" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> paint</span>
+  <span class="st">&quot;Wrap text in the escape sequences for the given color codes.&quot;</span>
+  [codes text]
+  (<span class="kw">str</span> <span class="st">&quot;\u001b[&quot;</span> (str/join <span class="st">&quot;;&quot;</span> codes) <span class="st">&quot;m&quot;</span> text <span class="st">&quot;\u001b[0m&quot;</span>))</code></pre></div></div></div><div id="heading-container-h-5.2-Palette" class="heading-container"><h3 id="h-5.2-Palette"><span id="c-32" class="cell-idx"><a href="#h-5.2-Palette">5.2&ensp;Palette</a></span></h3><p><span id="c-33" class="cell-idx">For each color we show normal text, bold text, and a background. Some terminals use the bright color for bold text, which we&#39;d see as a difference between the first two rows.</span></p><div id="c-34" class="cell-idx"><div class="block-container src" id="b-show-colors-palette"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-palette">&#x1F517;</a></div><div class="block-meta"><code>show-colors-palette</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-palette" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> palette-lines </span>[]
+  (<span class="kw">for</span> [start [<span class="dv">0</span> <span class="dv">8</span>]
+        [label codes] [[<span class="st">&quot;text&quot;</span> (<span class="kw">fn</span> [n] [<span class="dv">38</span> <span class="dv">5</span> n])]
+                       [<span class="st">&quot;bold&quot;</span> (<span class="kw">fn</span> [n] [<span class="dv">1</span> <span class="dv">38</span> <span class="dv">5</span> n])]
+                       [<span class="st">&quot;background&quot;</span> (<span class="kw">fn</span> [n] [<span class="dv">48</span> <span class="dv">5</span> n])]]]
+    (<span class="kw">str</span> (<span class="kw">format</span> <span class="st">&quot;%-11s&quot;</span> label)
+         (str/join (<span class="kw">for</span> [n (<span class="kw">range</span> start (<span class="kw">+</span> start <span class="dv">8</span>))]
+                     (paint (codes n) (<span class="kw">format</span> <span class="st">&quot;  %2d  &quot;</span> n)))))))</code></pre></div></div></div><div id="heading-container-h-5.3-The-other-240-colors" class="heading-container"><h3 id="h-5.3-The-other-240-colors"><span id="c-35" class="cell-idx"><a href="#h-5.3-The-other-240-colors">5.3&ensp;The other 240 colors</a></span></h3><p><span id="c-36" class="cell-idx">Colors 16 to 231 are a <span class="italic">cube</span>, with 6 levels each of red, green, and blue. The levels aren&#39;t evenly spaced. Colors 232 to 255 are grays, from dark to light.</span></p><div id="c-37" class="cell-idx"><div class="block-container src" id="b-show-colors-index-to-rgb"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-index-to-rgb">&#x1F517;</a></div><div class="block-meta"><code>show-colors-index-to-rgb</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-index-to-rgb" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> index-&gt;rgb</span>
+  <span class="st">&quot;The usual red, green, and blue of a numbered color from 16 to 255.&quot;</span>
+  [n]
+  (<span class="kw">if</span> (<span class="kw">&lt;</span> n <span class="dv">232</span>)
+    (<span class="kw">let</span> [level [<span class="dv">0</span> <span class="dv">95</span> <span class="dv">135</span> <span class="dv">175</span> <span class="dv">215</span> <span class="dv">255</span>]
+          i (<span class="kw">-</span> n <span class="dv">16</span>)]
+      [(level (<span class="kw">quot</span> i <span class="dv">36</span>)) (level (<span class="kw">mod</span> (<span class="kw">quot</span> i <span class="dv">6</span>) <span class="dv">6</span>)) (level (<span class="kw">mod</span> i <span class="dv">6</span>))])
+    (<span class="kw">vec</span> (<span class="kw">repeat</span> <span class="dv">3</span> (<span class="kw">+</span> <span class="dv">8</span> (<span class="kw">*</span> <span class="dv">10</span> (<span class="kw">-</span> n <span class="dv">232</span>)))))))</code></pre></div></div><div id="c-38" class="cell-idx"><div class="block-container src" id="b-t:index-to-rgb"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-t:index-to-rgb">&#x1F517;</a></div><div class="block-meta"><code>t:index-to-rgb</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors-test~b-t:index-to-rgb" class="internal-link"><span class="verbatim">show-colors-test</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">deftest</span><span class="fu"> index-&gt;rgb</span>
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">0</span> <span class="dv">0</span> <span class="dv">0</span>] (sut/index-&gt;rgb <span class="dv">16</span>)))
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">255</span> <span class="dv">0</span> <span class="dv">0</span>] (sut/index-&gt;rgb <span class="dv">196</span>)))
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">95</span> <span class="dv">135</span> <span class="dv">175</span>] (sut/index-&gt;rgb <span class="dv">67</span>)))
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">255</span> <span class="dv">255</span> <span class="dv">255</span>] (sut/index-&gt;rgb <span class="dv">231</span>)))
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">8</span> <span class="dv">8</span> <span class="dv">8</span>] (sut/index-&gt;rgb <span class="dv">232</span>)))
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">238</span> <span class="dv">238</span> <span class="dv">238</span>] (sut/index-&gt;rgb <span class="dv">255</span>))))</code></pre></div></div><p><span id="c-39" class="cell-idx">We print each color&#39;s number on top of it, in black or white, whichever is easier to read. Green looks much brighter to us than blue does, so <a href="#b-show-colors-label-color" class="internal-link" id="linkNumber-11"><span class="code">label-color</span></a> gives each part a different weight.</span></p><div id="c-40" class="cell-idx"><div class="block-container src" id="b-show-colors-label-color"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-label-color">&#x1F517;</a></div><div class="block-meta"><code>show-colors-label-color</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-label-color" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> label-color</span>
+  <span class="st">&quot;The numbered color, black or white, that is readable on top of rgb.&quot;</span>
+  [[r g b]]
+  (<span class="kw">if</span> (<span class="kw">&lt;</span> (<span class="kw">+</span> (<span class="kw">*</span> <span class="fl">0.299</span> r) (<span class="kw">*</span> <span class="fl">0.587</span> g) (<span class="kw">*</span> <span class="fl">0.114</span> b)) <span class="dv">128</span>) <span class="dv">231</span> <span class="dv">16</span>))</code></pre></div></div><div id="c-41" class="cell-idx"><div class="block-container src" id="b-t:label-color"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-t:label-color">&#x1F517;</a></div><div class="block-meta"><code>t:label-color</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors-test~b-t:label-color" class="internal-link"><span class="verbatim">show-colors-test</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">deftest</span><span class="fu"> label-color</span>
+  (<span class="kw">is</span> (<span class="kw">=</span> <span class="dv">231</span> (sut/label-color [<span class="dv">0</span> <span class="dv">0</span> <span class="dv">255</span>])))
+  (<span class="kw">is</span> (<span class="kw">=</span> <span class="dv">16</span> (sut/label-color [<span class="dv">0</span> <span class="dv">255</span> <span class="dv">0</span>]))))</code></pre></div></div><div id="c-42" class="cell-idx"><div class="block-container src" id="b-show-colors-cell"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-cell">&#x1F517;</a></div><div class="block-meta"><code>show-colors-cell</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-cell" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> cell </span>[n]
+  (paint [<span class="dv">48</span> <span class="dv">5</span> n <span class="dv">38</span> <span class="dv">5</span> (label-color (index-&gt;rgb n))] (<span class="kw">format</span> <span class="st">&quot;%4d&quot;</span> n)))</code></pre></div></div><p><span id="c-43" class="cell-idx">We cut the cube into 6 squares, one for each level of red. Three of them fit next to each other in 80 columns.</span></p><div id="c-44" class="cell-idx"><div class="block-container src" id="b-show-colors-cube"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-cube">&#x1F517;</a></div><div class="block-meta"><code>show-colors-cube</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-cube" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> cube-lines </span>[]
+  (<span class="kw">for</span> [reds [[<span class="dv">0</span> <span class="dv">1</span> <span class="dv">2</span>] [<span class="dv">3</span> <span class="dv">4</span> <span class="dv">5</span>]]
+        green (<span class="kw">range</span> <span class="dv">6</span>)]
+    (str/join <span class="st">&quot; &quot;</span> (<span class="kw">for</span> [red reds]
+                    (str/join (<span class="kw">for</span> [blue (<span class="kw">range</span> <span class="dv">6</span>)]
+                                (cell (<span class="kw">+</span> <span class="dv">16</span> (<span class="kw">*</span> <span class="dv">36</span> red) (<span class="kw">*</span> <span class="dv">6</span> green) blue))))))))</code></pre></div></div><div id="c-45" class="cell-idx"><div class="block-container src" id="b-show-colors-grays"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-grays">&#x1F517;</a></div><div class="block-meta"><code>show-colors-grays</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-grays" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> gray-lines </span>[]
+  (<span class="kw">for</span> [row (<span class="kw">partition</span> <span class="dv">12</span> (<span class="kw">range</span> <span class="dv">232</span> <span class="dv">256</span>))]
+    (str/join (<span class="kw">map</span> cell row))))</code></pre></div></div><p><span id="c-46" class="cell-idx">The test below checks that we show each of the 240 colors exactly once.</span></p><div id="c-47" class="cell-idx"><div class="block-container src" id="b-t:all-colors-shown"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-t:all-colors-shown">&#x1F517;</a></div><div class="block-meta"><code>t:all-colors-shown</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors-test~b-t:all-colors-shown" class="internal-link"><span class="verbatim">show-colors-test</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">deftest</span><span class="fu"> all-colors-shown</span>
+  (<span class="kw">is</span> (<span class="kw">=</span> (<span class="kw">range</span> <span class="dv">16</span> <span class="dv">256</span>)
+         (<span class="kw">-&gt;&gt;</span> (<span class="kw">concat</span> (sut/cube-lines) (sut/gray-lines))
+              (<span class="kw">mapcat</span> #(<span class="kw">re-seq</span> <span class="ss">#&quot;\[48;5;(\d+)&quot;</span> <span class="va">%</span>))
+              (<span class="kw">map</span> (<span class="kw">comp</span> parse-long <span class="kw">second</span>))
+              <span class="kw">sort</span>))))</code></pre></div></div></div><div id="heading-container-h-5.4-24-bit-colors" class="heading-container"><h3 id="h-5.4-24-bit-colors"><span id="c-48" class="cell-idx"><a href="#h-5.4-24-bit-colors">5.4&ensp;24-bit colors</a></span></h3><p><span id="c-49" class="cell-idx">A program that doesn&#39;t support 24-bit colors may replace them with the nearest of the 256 colors. This is easy to miss when looking at a gradient on its own. So right below each gradient, we print what it looks like after such a replacement. If 24-bit colors work, the upper half is smooth and the lower half has visible steps.</span></p><div id="c-50" class="cell-idx"><div class="block-container src" id="b-show-colors-gradients"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-gradients">&#x1F517;</a></div><div class="block-meta"><code>show-colors-gradients</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-gradients" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> gradient-lines </span>[width]
+  (<span class="kw">for</span> [color-at [(<span class="kw">fn</span> [t] [(<span class="kw">*</span> <span class="dv">255</span> t) <span class="dv">0</span> <span class="dv">0</span>])
+                  (<span class="kw">fn</span> [t] [<span class="dv">0</span> (<span class="kw">*</span> <span class="dv">255</span> t) <span class="dv">0</span>])
+                  (<span class="kw">fn</span> [t] [<span class="dv">0</span> <span class="dv">0</span> (<span class="kw">*</span> <span class="dv">255</span> t)])
+                  (<span class="kw">fn</span> [t] [(<span class="kw">*</span> <span class="dv">255</span> t) (<span class="kw">*</span> <span class="dv">255</span> t) (<span class="kw">*</span> <span class="dv">255</span> t)])
+                  hue-&gt;rgb]
+        <span class="at">:let</span> [colors (<span class="kw">for</span> [i (<span class="kw">range</span> width)]
+                       (<span class="kw">mapv</span> #(Math/round (<span class="kw">double</span> <span class="va">%</span>))
+                             (color-at (<span class="kw">/</span> i (<span class="kw">dec</span> width)))))]
+        codes [(<span class="kw">fn</span> [rgb] (<span class="kw">into</span> [<span class="dv">48</span> <span class="dv">2</span>] rgb))
+               (<span class="kw">fn</span> [rgb] [<span class="dv">48</span> <span class="dv">5</span> (nearest-index rgb)])]]
+    (str/join (<span class="kw">map</span> #(paint (codes <span class="va">%</span>) <span class="st">&quot; &quot;</span>) colors))))</code></pre></div></div><p><span id="c-51" class="cell-idx">The gradients are red, green, blue, gray, and finally all of the <span class="italic">hues</span>, which are the colors of the rainbow. <a href="#b-show-colors-hue" class="internal-link" id="linkNumber-12"><span class="code">hue-&gt;rgb</span></a> goes around them once, from red and back to red. Each of the three parts is at its highest for a third of the way, then falls, stays at zero for another third, and rises again. The three only differ in where they start.</span></p><div id="c-52" class="cell-idx"><div class="block-container src" id="b-show-colors-hue"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-hue">&#x1F517;</a></div><div class="block-meta"><code>show-colors-hue</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-hue" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> hue-&gt;rgb</span>
+  <span class="st">&quot;The fully saturated color at t, which goes from 0 (red) to 1 (red again).&quot;</span>
+  [t]
+  (<span class="kw">mapv</span> (<span class="kw">fn</span> [offset]
+          (<span class="kw">let</span> [x (<span class="kw">mod</span> (<span class="kw">+</span> (<span class="kw">*</span> <span class="dv">6</span> t) offset) <span class="dv">6</span>)]
+            (<span class="kw">*</span> <span class="dv">255</span> (<span class="kw">max</span> <span class="dv">0</span> (<span class="kw">min</span> <span class="dv">1</span> (<span class="kw">dec</span> (abs (<span class="kw">-</span> x <span class="dv">3</span>))))))))
+        [<span class="dv">0</span> <span class="dv">4</span> <span class="dv">2</span>]))</code></pre></div></div><div id="c-53" class="cell-idx"><div class="block-container src" id="b-t:hue-to-rgb"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-t:hue-to-rgb">&#x1F517;</a></div><div class="block-meta"><code>t:hue-to-rgb</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors-test~b-t:hue-to-rgb" class="internal-link"><span class="verbatim">show-colors-test</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">deftest</span><span class="fu"> hue-&gt;rgb</span>
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">255</span> <span class="dv">0</span> <span class="dv">0</span>] (sut/hue-&gt;rgb <span class="dv">0</span>) (sut/hue-&gt;rgb <span class="dv">1</span>)))
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">255</span> <span class="dv">255</span> <span class="dv">0</span>] (sut/hue-&gt;rgb <span class="fl">1/6</span>)))
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">0</span> <span class="dv">255</span> <span class="dv">0</span>] (sut/hue-&gt;rgb <span class="fl">1/3</span>)))
+  (<span class="kw">is</span> (<span class="kw">=</span> [<span class="dv">0</span> <span class="dv">0</span> <span class="dv">255</span>] (sut/hue-&gt;rgb <span class="fl">2/3</span>))))</code></pre></div></div><p><span id="c-54" class="cell-idx"><a href="#b-show-colors-nearest-index" class="internal-link" id="linkNumber-13"><span class="code">nearest-index</span></a> leaves out the palette, because its colors depend on the theme.</span></p><div id="c-55" class="cell-idx"><div class="block-container src" id="b-show-colors-nearest-index"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-nearest-index">&#x1F517;</a></div><div class="block-meta"><code>show-colors-nearest-index</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors~b-show-colors-nearest-index" class="internal-link"><span class="verbatim">show-colors</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">defn</span><span class="fu"> nearest-index</span>
+  <span class="st">&quot;The numbered color from 16 to 255 that is closest to rgb.&quot;</span>
+  [rgb]
+  (<span class="kw">apply</span> <span class="kw">min-key</span>
+         (<span class="kw">fn</span> [n] (<span class="kw">reduce</span> <span class="kw">+</span> (<span class="kw">map</span> #(<span class="kw">*</span> (<span class="kw">-</span> <span class="va">%1</span> <span class="va">%2</span>) (<span class="kw">-</span> <span class="va">%1</span> <span class="va">%2</span>)) rgb (index-&gt;rgb n))))
+         (<span class="kw">range</span> <span class="dv">16</span> <span class="dv">256</span>)))</code></pre></div></div><div id="c-56" class="cell-idx"><div class="block-container src" id="b-t:nearest-index"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-t:nearest-index">&#x1F517;</a></div><div class="block-meta"><code>t:nearest-index</code></div><div class="block-meta-other hidden"><p>Used by <a href="#lb-b-show-colors-test~b-t:nearest-index" class="internal-link"><span class="verbatim">show-colors-test</span></a>.</p><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="bu">deftest</span><span class="fu"> nearest-index</span>
+  (<span class="kw">is</span> (<span class="kw">=</span> <span class="dv">196</span> (sut/nearest-index [<span class="dv">250</span> <span class="dv">3</span> <span class="dv">3</span>])))
+  (<span class="kw">is</span> (<span class="kw">=</span> <span class="dv">232</span> (sut/nearest-index [<span class="dv">9</span> <span class="dv">8</span> <span class="dv">8</span>]))))</code></pre></div></div></div><div id="heading-container-h-5.5-Test-file" class="heading-container"><h3 id="h-5.5-Test-file"><span id="c-57" class="cell-idx"><a href="#h-5.5-Test-file">5.5&ensp;Test file</a></span></h3><p><span id="c-58" class="cell-idx">The <a href="/script/index.html#h-3.2-Tasks" class="internal-link" id="linkNumber-14"><span class="code">test</span> task</a> runs these along with our other tests.</span></p><div id="c-59" class="cell-idx"><div class="block-container src" id="b-show-colors-test"><div class="block-controls"><button class="toggle-block-meta-other" data-action="toggle-block-meta-other" aria-label="Other metadata" aria-expanded="false"></button><a href="#b-show-colors-test">&#x1F517;</a></div><div class="block-meta"><code>show-colors-test</code><br><code><span class="bold">&#x1F3AF; script/show_colors_test.clj</span></code></div><div class="block-meta-other hidden"><p>Other metadata key/value pairs:</p><ul><li><p><span class="code">__block_type</span> = <span class="code">src</span></p></li><li><p><span class="code">__src_language</span> = <span class="code">clojure</span></p></li></ul></div><pre class="block-body"><code class="sourceCode">(<span class="kw">ns</span> show-colors-test
+  (<span class="at">:require</span> [clojure.<span class="kw">test</span> <span class="at">:refer</span> [<span class="bu">deftest</span><span class="fu"> is</span>]]
+            [show-colors <span class="at">:as</span> sut]))
+<a href="#b-t:index-to-rgb" class="internal-link" id="lb-b-show-colors-test~b-t:index-to-rgb">t:index-to-rgb</a>
+<a href="#b-t:label-color" class="internal-link" id="lb-b-show-colors-test~b-t:label-color">t:label-color</a>
+<a href="#b-t:all-colors-shown" class="internal-link" id="lb-b-show-colors-test~b-t:all-colors-shown">t:all-colors-shown</a>
+<a href="#b-t:hue-to-rgb" class="internal-link" id="lb-b-show-colors-test~b-t:hue-to-rgb">t:hue-to-rgb</a>
+<a href="#b-t:nearest-index" class="internal-link" id="lb-b-show-colors-test~b-t:nearest-index">t:nearest-index</a></code></pre></div></div></div><div id="heading-container-h--Page-metrics" class="heading-container page-metrics"><h2 id="h--Page-metrics"><a href="#h--Page-metrics">Page metrics</a></h2></div><div id="heading-container-h--Backlinks" class="heading-container backlinks"><h3 id="h--Backlinks"><a href="#h--Backlinks">Backlinks (1)</a></h3><ol><li><a href="/ghostty.html">ghostty.org (1)</a><ol><li><a href="#b-theme-pasteldark"><span class="verbatim">theme-pasteldark</span></a><span class="verbatim"> &#x2190; </span><a href="/ghostty.html#c-21">¶ in § 1.5 Colors</a></li></ol></li></ol></div><div id="heading-container-h--Tangled-files" class="heading-container tangled-blocks"><h3 id="h--Tangled-files"><a href="#h--Tangled-files">Tangled files (7)</a></h3><ol><li><a href="#b-show-colors" class="verbatim">script/show_colors.bb</a></li><li><a href="#b-show-colors-test" class="verbatim">script/show_colors_test.clj</a></li><li><a href="#b-palette-extra-type" class="verbatim">script/terminal-themes/PaletteExtra</a></li><li><a href="#b-theme-type" class="verbatim">script/terminal-themes/Theme</a></li><li><a href="#b-list-colors-for-emacs" class="verbatim">script/terminal-themes/listColorsForEmacs.dhall</a></li><li><a href="#b-theme-pasteldark" class="verbatim">script/terminal-themes/themes/PastelDark.dhall</a></li><li><a href="#b-to-color-map" class="verbatim">script/terminal-themes/toColorMap.dhall</a></li></ol></div><div id="heading-container-h--Named-cells" class="heading-container named-cells"><h3 id="h--Named-cells"><a href="#h--Named-cells">Named cells (23)</a></h3><ol><li><a href="#b-list-colors-for-emacs"><span class="verbatim">list-colors-for-emacs</span></a></li><li><a href="#b-palette-extra-type"><span class="verbatim">palette-extra-type</span></a></li><li><a href="#b-show-colors"><span class="verbatim">show-colors</span></a></li><li><a href="#b-show-colors-cell"><span class="verbatim">show-colors-cell</span></a></li><li><a href="#b-show-colors-cube"><span class="verbatim">show-colors-cube</span></a></li><li><a href="#b-show-colors-gradients"><span class="verbatim">show-colors-gradients</span></a></li><li><a href="#b-show-colors-grays"><span class="verbatim">show-colors-grays</span></a></li><li><a href="#b-show-colors-hue"><span class="verbatim">show-colors-hue</span></a></li><li><a href="#b-show-colors-index-to-rgb"><span class="verbatim">show-colors-index-to-rgb</span></a></li><li><a href="#b-show-colors-label-color"><span class="verbatim">show-colors-label-color</span></a></li><li><a href="#b-show-colors-main"><span class="verbatim">show-colors-main</span></a></li><li><a href="#b-show-colors-nearest-index"><span class="verbatim">show-colors-nearest-index</span></a></li><li><a href="#b-show-colors-paint"><span class="verbatim">show-colors-paint</span></a></li><li><a href="#b-show-colors-palette"><span class="verbatim">show-colors-palette</span></a></li><li><a href="#b-show-colors-test"><span class="verbatim">show-colors-test</span></a></li><li><a href="#b-t:all-colors-shown"><span class="verbatim">t:all-colors-shown</span></a></li><li><a href="#b-t:hue-to-rgb"><span class="verbatim">t:hue-to-rgb</span></a></li><li><a href="#b-t:index-to-rgb"><span class="verbatim">t:index-to-rgb</span></a></li><li><a href="#b-t:label-color"><span class="verbatim">t:label-color</span></a></li><li><a href="#b-t:nearest-index"><span class="verbatim">t:nearest-index</span></a></li><li><a href="#b-theme-pasteldark"><span class="verbatim">theme-pasteldark</span></a></li><li><a href="#b-theme-type"><span class="verbatim">theme-type</span></a></li><li><a href="#b-to-color-map"><span class="verbatim">to-color-map</span></a></li></ol></div><footer><div class="lilac-stamp">Generated by <a href="https://lilac.funloop.org" class="external-link" target="_blank" rel="noopener noreferrer">Lilac</a></div></footer></main><script id="heading-ancestry" type="application/json">{"h--Backlinks":["h--Page-metrics"],"h--Named-cells":["h--Page-metrics"],"h--Page-metrics":[],"h--Tangled-files":["h--Page-metrics"],"h-1-Overview":[],"h-2-Types":[],"h-3-Printing-the-colors-for-Emacs":[],"h-4-PastelDark":[],"h-5-Showing-colors":[],"h-5.1-Painting-text":["h-5-Showing-colors"],"h-5.2-Palette":["h-5-Showing-colors"],"h-5.3-The-other-240-colors":["h-5-Showing-colors"],"h-5.4-24-bit-colors":["h-5-Showing-colors"],"h-5.5-Test-file":["h-5-Showing-colors"]}</script><script id="lilac-fe-script" src="/js/lilac.js"></script></body></html>
