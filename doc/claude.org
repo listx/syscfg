@@ -2224,6 +2224,11 @@ commit that brings the plan up to date with what the series did. Find it with
 `git ls-files 'plan.org' '*/plan.org'`. The plan isn't a living doc, so don't
 leave it to a refresh.
 
+In an ldoc repo, look for `plan.ldoc` or `todo.ldoc` instead. ldoc has no `TODO`
+or `DONE`, so every item there is a section of its own, and every section is
+still open. The rules below apply there too, except that you delete the section
+of an item that the series completes. Git keeps its history.
+
 Read the whole plan, not only the item you worked on, because a series can
 also settle or change an item that nobody mentioned. Then:
 
@@ -2429,7 +2434,7 @@ branch, but prefer commits in the series' history.
 
 ## Workflow
 
-1. If the repo has a `plan.org`, check that the last commit brings it up to date
+1. If the repo has a plan, check that the last commit brings it up to date
    (see "End with the plan").
 
 2. Find the base (normally `main`'s commit; see "Base each series on `main`")
