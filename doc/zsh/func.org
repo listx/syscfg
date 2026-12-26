@@ -1069,28 +1069,6 @@ _s() {
 _s "$@"
 #+end_src
 
-** ~tmux_list_sessions~
-
-List the ~tmux~ sessions on a remote machine.
-
-#+name: func-tmux-list-sessions
-#+header: :tangle zsh/func/tmux_list_sessions
-#+begin_src zsh
-#!/usr/bin/env zsh
-
-tmux_list_sessions()
-{
-	if (( $#@ != 2 )); then
-		echo >&2 "Usage: $0 <USER> <HOST>"
-		return 1
-	fi
-	local user="${1}"
-	local host="${2}"
-
-	2>/dev/null ssh "${user}@${host}" tmux list-sessions | cut -d: -f1
-}
-#+end_src
-
 * Prompt
 
 ** ~prompt_kody_setup~
