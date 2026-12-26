@@ -1,0 +1,154 @@
+From f29760edb7299aede5e9f6a4b8ea237cf9348a2b Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 26 Dec 2026 13:32:15 +1100
+Subject: [PATCH] jjui: drop
+
+We don't have jjui installed on k0 any more, so its colors, its Makefile
+rule and our "jig" alias did nothing.
+
+If you ran "make jjui" before, delete the symlink that is left over at
+~/.config/jjui.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/index.org     |  3 ---
+ doc/misc.org      | 12 ------------
+ doc/zsh/zshrc.org |  1 -
+ Makefile          |  3 ---
+ jjui/config.toml  |  3 ---
+ zsh/.zshrc        |  1 -
+ 6 files changed, 23 deletions(-)
+ delete mode 100644 jjui/config.toml
+
+diff --git a/doc/index.org b/doc/index.org
+index a2fd18af..51d47f16 100644
+--- a/doc/index.org
++++ b/doc/index.org
+@@ -179,12 +179,10 @@ S := $(shell cat ${H}/.hostname-short)
+ <<id:9c459df2-d228-40cb-a5d9-16c6d7b473c3::Makefile-ghostty>>
+ <<id:5a8a24bf-db01-4cf7-8985-e34f86f58ce3::Makefile-git>>
+ <<id:19751576-5ebe-4f2b-bcea-22d6054f6f99::Makefile-gpg>>
+ jj:
+ 	ln -fns ${C}/jj ${H}/.config/jj
+-jjui:
+-	ln -fns ${C}/jjui ${H}/.config/jjui
+ karabiner:
+ 	mkdir -p ${H}/.config/karabiner
+ 	ln -fns ${C}/karabiner/karabiner.json ${H}/.config/karabiner
+ <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-lesskey>>
+ <<id:adcc2f40-1a86-47f4-a22b-73968a118745::Makefile-melby>>
+@@ -219,11 +217,10 @@ zathura:
+ 	emacs \
+ 	ghostty \
+ 	git \
+ 	gpg \
+ 	jj \
+-	jjui \
+ 	karabiner \
+ 	lesskey \
+ 	melby \
+ 	mpv \
+ 	niri \
+diff --git a/doc/misc.org b/doc/misc.org
+index 6f6c648f..911f9f83 100644
+--- a/doc/misc.org
++++ b/doc/misc.org
+@@ -3,22 +3,10 @@
+ :END:
+ #+title: Miscellaneous
+ 
+ These are small configurations which don't need a whole page of their own.
+ 
+-* jjui
+-
+-The colors for ~jjui~, our terminal interface to Jujutsu.
+-
+-#+name: jjui-config
+-#+header: :tangle jjui/config.toml
+-#+begin_src toml
+-[ui.colors]
+-"selected" = {bg = "#22222f", bold = true }
+-"status title" = { fg = "#000000", bg = "red", bold = true }
+-#+end_src
+-
+ * less
+ 
+ The ~lesskey~ [[Makefile-lesskey][Makefile rule]] links this to ~\~/.lesskey~ and runs ~lesskey~ on it. This
+ sets up the backspace and delete keys, along with the default options in ~LESS~,
+ which the comments below explain.
+diff --git a/doc/zsh/zshrc.org b/doc/zsh/zshrc.org
+index 44108935..f1bc98d0 100644
+--- a/doc/zsh/zshrc.org
++++ b/doc/zsh/zshrc.org
+@@ -262,11 +262,10 @@ alias jbm='jj bookmark move -B'
+ alias jbs='jj bookmark set -B'
+ alias jsq='jj squash'
+ alias jst='jj status'
+ alias jll='jj log'
+ alias jr='jj rebase'
+-alias jig='jjui'
+ 
+ alias g='git'
+ alias gbr='git branch --sort=committerdate'
+ alias gc='git commit --verbose'
+ alias gca='git commit --verbose --amend'
+diff --git a/Makefile b/Makefile
+index 878ecb95..6b1c598c 100644
+--- a/Makefile
++++ b/Makefile
+@@ -46,12 +46,10 @@ git:
+ gpg:
+ 	ln -fns ${C}/gpg ${H}/.gnupg
+ 	ln -fs ${C}/gpg/gpg-agent.nixos.conf ${H}/.gnupg/gpg-agent.conf
+ jj:
+ 	ln -fns ${C}/jj ${H}/.config/jj
+-jjui:
+-	ln -fns ${C}/jjui ${H}/.config/jjui
+ karabiner:
+ 	mkdir -p ${H}/.config/karabiner
+ 	ln -fns ${C}/karabiner/karabiner.json ${H}/.config/karabiner
+ lesskey:
+ 	ln -fs ${C}/lesskey/cfg ${H}/.lesskey
+@@ -134,11 +132,10 @@ zsh:
+ 	emacs \
+ 	ghostty \
+ 	git \
+ 	gpg \
+ 	jj \
+-	jjui \
+ 	karabiner \
+ 	lesskey \
+ 	melby \
+ 	mpv \
+ 	niri \
+diff --git a/jjui/config.toml b/jjui/config.toml
+deleted file mode 100644
+index 18a27e4b..00000000
+--- a/jjui/config.toml
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[ui.colors]
+-"selected" = {bg = "#22222f", bold = true }
+-"status title" = { fg = "#000000", bg = "red", bold = true }
+diff --git a/zsh/.zshrc b/zsh/.zshrc
+index e2de522d..147cf155 100644
+--- a/zsh/.zshrc
++++ b/zsh/.zshrc
+@@ -213,11 +213,10 @@ alias jbm='jj bookmark move -B'
+ alias jbs='jj bookmark set -B'
+ alias jsq='jj squash'
+ alias jst='jj status'
+ alias jll='jj log'
+ alias jr='jj rebase'
+-alias jig='jjui'
+ 
+ alias g='git'
+ alias gbr='git branch --sort=committerdate'
+ alias gc='git commit --verbose'
+ alias gca='git commit --verbose --amend'
+
+base-commit: fd8e07b8b699a83dab3b006c1c5d72d4980bf6b9
+-- 
+2.56.1
+

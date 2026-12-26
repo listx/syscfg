@@ -1,0 +1,16 @@
+tree fad81b352b2f1af753ea4f724fa60466fc562afc
+parent fd8e07b8b699a83dab3b006c1c5d72d4980bf6b9
+author Linus Arver <linus@ucla.edu> 1798252335 +1100
+committer Linus Arver <linus@ucla.edu> 1798252401 +1100
+change-id mrylvnmmwokqtxknmmqousrxuposqsww
+
+jjui: drop
+
+We don't have jjui installed on k0 any more, so its colors, its Makefile
+rule and our "jig" alias did nothing.
+
+If you ran "make jjui" before, delete the symlink that is left over at
+~/.config/jjui.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
