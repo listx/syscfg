@@ -1,0 +1,175 @@
+From 86ca9ad87efe9307001a76d1a70c93847fb241a1 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 26 Dec 2026 16:45:57 +1100
+Subject: [PATCH] claude: ddx-series: delete finished items in ldoc plans
+
+A session in the ddx repo ended a series by marking two items in
+"plan.ldoc" as "DONE". They should have been deleted, and that took a
+separate request after the merge.
+
+364ceb15 (claude: ddx-series: update plans in ldoc repos too,
+2026-12-26) already said to delete them. But it also said that ldoc has
+no "TODO" or "DONE", and the headings in ddx's plan have both. The
+skill's description still only mentioned "plan.org", too.
+
+Give each kind of plan its own rule, and name the ldoc plans in the
+description. Also say what to do with links to a deleted section, because
+"ldoc check" reports them as broken.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                    | 38 +++++++++++++++++++------------
+ claude/skills/ddx-series/SKILL.md | 32 ++++++++++++++------------
+ 2 files changed, 42 insertions(+), 28 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 78e20ce8..22a47955 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1969,10 +1969,16 @@ the series itself, in its last commit. The living docs describe merged code, so
+ they wait for a refresh. The plan says what is left to do, and that changes
+ with every series. If the update waited too, a session could pick up an item
+ that another series has already finished. Because the update is part of the
+ series, an item turns ~DONE~ in the same merge that brings in the work.
+ 
++In an ldoc repo, the plan is a ~plan.ldoc~ or a ~todo.ldoc~, and a finished
++item is deleted there instead of being marked. ldoc gives ~TODO~ and ~DONE~ no
++meaning, but a plan can still have those words in its headings, for example
++because it was converted from Org. The skill says to delete the item even then,
++because otherwise such headings look like a reason to follow the Org rule.
++
+ The update gets a commit of its own, instead of being spread over the commits
+ that do the work. This way we can review what the series does to the plan in
+ one place, and Claude writes it when it knows what the whole series did and
+ what it left open. The rule lives in this skill, and not in one of its own or in
+ the [[id:00a0db98-5605-4c05-886f-e85d3b2f2d65][Lilac skill]], because this is the skill that Claude loads for every series. A
+@@ -1984,14 +1990,14 @@ separate skill would only help if Claude remembered to load it as well.
+ name: ddx-series
+ description: >-
+   Publish a task's commits as a ddx series for review. Use this at the end of
+   every task in which you made commits, after the last commit, and again
+   whenever you rewrite those commits (amend, rebase, squash, or add more), to
+-  publish the next version of the same series. If the repo has a plan.org with
+-  TODO items, this includes updating it in the series' last commit. Also use
+-  it when the user mentions ddx, a series, a layout, a hunk message, a cover
+-  letter, or review comments.
++  publish the next version of the same series. If the repo has a plan
++  (plan.org, plan.ldoc, or todo.ldoc), its update is part of the series, as
++  the last commit. Also use it when the user mentions ddx, a series, a layout,
++  a hunk message, a cover letter, or review comments.
+ ---
+ 
+ # Explaining commits with ddx
+ 
+ ddx reviews Git patch series. Each commit in a series has a *layout*: its hunks
+@@ -2224,26 +2230,30 @@ Some repos keep a `plan.org`, at the root or in a directory such as `doc/`,
+ with `TODO` items for planned work. In such a repo, end every series with one
+ commit that brings the plan up to date with what the series did. Find it with
+ `git ls-files 'plan.org' '*/plan.org'`. The plan isn't a living doc, so don't
+ leave it to a refresh.
+ 
+-In an ldoc repo, look for `plan.ldoc` or `todo.ldoc` instead. ldoc has no `TODO`
+-or `DONE`, so every item there is a section of its own, and every section is
+-still open. The rules below apply there too, except that you delete the section
+-of an item that the series completes. Git keeps its history.
++In an ldoc repo, look for `plan.ldoc` or `todo.ldoc` instead. Every item there
++is a section of its own, and a finished item is deleted, not marked `DONE`.
+ 
+ Read the whole plan, not only the item you worked on, because a series can
+ also settle or change an item that nobody mentioned. Then:
+ 
+-- Change `TODO` to `DONE` on each item that the series completes. Keep the
+-  item and its text. Clearing out `DONE` items is a separate job, which some
+-  repos do when they prepare a release.
+-- If the series completes only part of an item, leave it as `TODO`, and edit
+-  its text to say what is done and what is left.
++- In a `plan.org`, change `TODO` to `DONE` on each item that the series
++  completes. Keep the item and its text. Clearing out `DONE` items is a
++  separate job, which some repos do when they prepare a release.
++- In an ldoc plan, delete the whole section of each item that the series
++  completes, even if the headings there say `TODO` or `DONE`. Git keeps its
++  history. Leave alone any `DONE` sections that were there before the series.
++  If other text links to the deleted section's ID, `ldoc check` reports those
++  links. In the same commit, point each one at the document or section that
++  covers the topic now.
++- If the series completes only part of an item, leave it open, and edit its
++  text to say what is done and what is left.
+ - Correct any open item that the series makes wrong, such as one that names
+   code that the series renamed, or that waited for something it added.
+-- Add a `TODO` for each follow-up that the series leaves behind and that is
++- Add an item for each follow-up that the series leaves behind and that is
+   worth doing, such as those that the cover letter suggests. Put it where the
+   plan says new items go (usually the backlog), and check first that the plan
+   doesn't have it already. Don't add ideas that nobody would miss.
+ - Leave the rest alone. Don't reprioritize or reword items that the series
+   doesn't affect.
+diff --git a/claude/skills/ddx-series/SKILL.md b/claude/skills/ddx-series/SKILL.md
+index cd14c129..fb579482 100644
+--- a/claude/skills/ddx-series/SKILL.md
++++ b/claude/skills/ddx-series/SKILL.md
+@@ -2,14 +2,14 @@
+ name: ddx-series
+ description: >-
+   Publish a task's commits as a ddx series for review. Use this at the end of
+   every task in which you made commits, after the last commit, and again
+   whenever you rewrite those commits (amend, rebase, squash, or add more), to
+-  publish the next version of the same series. If the repo has a plan.org with
+-  TODO items, this includes updating it in the series' last commit. Also use
+-  it when the user mentions ddx, a series, a layout, a hunk message, a cover
+-  letter, or review comments.
++  publish the next version of the same series. If the repo has a plan
++  (plan.org, plan.ldoc, or todo.ldoc), its update is part of the series, as
++  the last commit. Also use it when the user mentions ddx, a series, a layout,
++  a hunk message, a cover letter, or review comments.
+ ---
+ 
+ # Explaining commits with ddx
+ 
+ ddx reviews Git patch series. Each commit in a series has a *layout*: its hunks
+@@ -242,26 +242,30 @@ Some repos keep a `plan.org`, at the root or in a directory such as `doc/`,
+ with `TODO` items for planned work. In such a repo, end every series with one
+ commit that brings the plan up to date with what the series did. Find it with
+ `git ls-files 'plan.org' '*/plan.org'`. The plan isn't a living doc, so don't
+ leave it to a refresh.
+ 
+-In an ldoc repo, look for `plan.ldoc` or `todo.ldoc` instead. ldoc has no `TODO`
+-or `DONE`, so every item there is a section of its own, and every section is
+-still open. The rules below apply there too, except that you delete the section
+-of an item that the series completes. Git keeps its history.
++In an ldoc repo, look for `plan.ldoc` or `todo.ldoc` instead. Every item there
++is a section of its own, and a finished item is deleted, not marked `DONE`.
+ 
+ Read the whole plan, not only the item you worked on, because a series can
+ also settle or change an item that nobody mentioned. Then:
+ 
+-- Change `TODO` to `DONE` on each item that the series completes. Keep the
+-  item and its text. Clearing out `DONE` items is a separate job, which some
+-  repos do when they prepare a release.
+-- If the series completes only part of an item, leave it as `TODO`, and edit
+-  its text to say what is done and what is left.
++- In a `plan.org`, change `TODO` to `DONE` on each item that the series
++  completes. Keep the item and its text. Clearing out `DONE` items is a
++  separate job, which some repos do when they prepare a release.
++- In an ldoc plan, delete the whole section of each item that the series
++  completes, even if the headings there say `TODO` or `DONE`. Git keeps its
++  history. Leave alone any `DONE` sections that were there before the series.
++  If other text links to the deleted section's ID, `ldoc check` reports those
++  links. In the same commit, point each one at the document or section that
++  covers the topic now.
++- If the series completes only part of an item, leave it open, and edit its
++  text to say what is done and what is left.
+ - Correct any open item that the series makes wrong, such as one that names
+   code that the series renamed, or that waited for something it added.
+-- Add a `TODO` for each follow-up that the series leaves behind and that is
++- Add an item for each follow-up that the series leaves behind and that is
+   worth doing, such as those that the cover letter suggests. Put it where the
+   plan says new items go (usually the backlog), and check first that the plan
+   doesn't have it already. Don't add ideas that nobody would miss.
+ - Leave the rest alone. Don't reprioritize or reword items that the series
+   doesn't affect.
+
+base-commit: fd8e07b8b699a83dab3b006c1c5d72d4980bf6b9
+-- 
+2.56.1
+

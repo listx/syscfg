@@ -1,0 +1,23 @@
+tree 3682eb5fd3c30b6fe7763b7eb98ef80a959f4435
+parent fd8e07b8b699a83dab3b006c1c5d72d4980bf6b9
+author Linus Arver <linus@ucla.edu> 1798263957 +1100
+committer Linus Arver <linus@ucla.edu> 1798267410 +1100
+change-id uxkxnroqotquplrlltpsuuosmyppkntq
+
+claude: ddx-series: delete finished items in ldoc plans
+
+A session in the ddx repo ended a series by marking two items in
+"plan.ldoc" as "DONE". They should have been deleted, and that took a
+separate request after the merge.
+
+364ceb15 (claude: ddx-series: update plans in ldoc repos too,
+2026-12-26) already said to delete them. But it also said that ldoc has
+no "TODO" or "DONE", and the headings in ddx's plan have both. The
+skill's description still only mentioned "plan.org", too.
+
+Give each kind of plan its own rule, and name the ldoc plans in the
+description. Also say what to do with links to a deleted section, because
+"ldoc check" reports them as broken.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
