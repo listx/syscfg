@@ -646,36 +646,6 @@ else
 fi
 #+end_src
 
-** ~git_copy_sha~
-
-Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
-~wl-copy~ from ~wl-clipboard~.
-
-#+name: func-git-copy-sha
-#+header: :tangle zsh/func/git_copy_sha
-#+begin_src zsh
-#!/usr/bin/env zsh
-
-git_copy_sha()
-{
-	! git_contents && return
-	local sha
-	sha=$(git rev-parse HEAD) || return
-	wl-copy --primary -n <<< "${sha}"
-	wl-copy -n <<< "${sha}"
-	printf '%s\n' "${sha}"
-}
-#+end_src
-
-The ~-n~ flag drops the newline that ~<<<~ adds, so that pasting the SHA doesn't
-also paste a newline.
-
-Each copy gets its own ~wl-copy~ call instead of a ~tee~ into two process
-substitutions. ~wl-copy~ leaves a process behind to serve the copied text, and
-with two process substitutions, the second ~wl-copy~ inherits the pipe that
-feeds the first. The first one then never sees the end of its input, and the
-function hangs.
-
 * Jujutsu
 
 ** ~jl~
