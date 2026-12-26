@@ -243,7 +243,6 @@ alias elb='emacs_list_buffers'
 alias v='nvim -p'
 
 # Find stuff.
-alias fl='find_long_lines '
 alias ff='f files'
 alias ffa='f all_files'
 alias fp='f procs'
