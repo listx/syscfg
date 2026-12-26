@@ -26,16 +26,18 @@ now; a design doc explains how and why it got that way.
    (at the top level if it has none), named `YYYY-MM-DD-<slug>.md` and dated
    the day the draft starts. The slug is a few lowercase words joined by
    hyphens.
-3. Keep an index in that directory (`index.md`, or `index.org` in a literate
-   repo) with a table of every design doc, newest first: its date, a link to
+3. Keep an index in that directory (`index.md`, or `index.org` or `index.ldoc`
+   in a literate repo) with a table of every design doc, newest first: its date, a link to
    it, and its status. Add a row for each new doc, and update the status
    there whenever it changes in the doc.
-4. In a literate repo (one with a `Lilac.toml`), write the doc as an Org
-   document instead, and follow the `lilac-literate-programming` skill. It
-   tangles no code; it only gets woven. Don't list it in the `index` block of
-   `design/index.org`, which holds only the template: design docs are
-   historical, so they stay out of the site contents, and the table is how
-   readers find them.
+4. In a literate repo, write the doc in the repo's own format instead. With a
+   `Lilac.toml`, that's Org, and the `lilac-literate-programming` skill
+   applies. With an `ldoc.toml`, it's ldoc, and the
+   `ldoc-literate-programming` skill applies. The doc tangles no code; it
+   only gets woven. Don't list it in the `index` block of
+   `design/index.org`, or in the `.contents` of `design/index.ldoc`, which
+   holds only the template: design docs are historical, so they stay out of
+   the site contents, and the table is how readers find them.
 
 ## Permalinks
 
@@ -52,9 +54,9 @@ a commit SHA. Never link through a branch name: branches move.
   other hosts, use their equivalent. With no web host, write
   `<path>:<start>-<end>@<short-sha>`.
 - Link to the smallest range that supports the claim: a function, not a file.
-- In a literate repo, link to the block instead, with an Org link such as
-  `[[id:<doc-id>::<block-name>][<block-name>]]`, so that Lilac checks it.
-  Still record the `Base`.
+- In a literate repo, link to the block or chunk instead, so that the build
+  checks the link. Write `[[id:<doc-id>::<block-name>][<block-name>]]` in
+  Org, or `<# <alias>::<chunk-name> #>` in ldoc. Still record the `Base`.
 
 ## Template
 
@@ -225,7 +227,7 @@ If that makes the doc too long, cut background, not the explanation.
   idea came up: "This idea was discovered in the process of writing this
   design."
 - Use American spelling, and ASCII only. Where you'd reach for a dash, use a
-  full stop, a colon, or parentheses (or `---` in Org).
+  full stop, a colon, or parentheses (or `---` in Org, but not in ldoc).
 - Use bold at most once per section, for the phrase that carries its main
   point. Don't start a paragraph with a bold label such as "**Why:**" or
   "**Note:**", except for the questions under "Open questions".

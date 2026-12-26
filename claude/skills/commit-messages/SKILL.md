@@ -26,7 +26,8 @@ end.
 - Separate independent changes, even ones made for the same request. A new
   hotkey and a new idle timeout that run the same action are two commits.
 - Keep a change together with its own tests and documentation, and in a
-  literate program, the Org change together with its regenerated tangled files.
+  literate program, the change to the document together with its regenerated
+  tangled files.
 - Don't split off a step that breaks the build, or one too small to explain on
   its own, such as a typo fix in code that the same series adds.
 - Run the repo's checks (build, lint, tests) before each commit, not just
@@ -219,10 +220,10 @@ change, a set of cases, steps to follow, or parallel reasons.
 
 ## Literate programs
 
-In a literate program, such as a Lilac project where Org documents produce the
-code, the prose in the documents already explains how the code works and why it
-is shaped that way. The commit message and that prose should not cover the same
-ground, so keep the body shorter than usual.
+In a literate program, such as a Lilac or ldoc project where documents produce
+the code, the prose in the documents already explains how the code works and why
+it is shaped that way. The commit message and that prose should not cover the
+same ground, so keep the body shorter than usual.
 
 - Leave the design and how the code works to the prose. Summarize the action in
   a sentence or two, without restating what the changed prose says.
