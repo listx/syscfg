@@ -4,10 +4,10 @@ description: >-
   Publish a task's commits as a ddx series for review. Use this at the end of
   every task in which you made commits, after the last commit, and again
   whenever you rewrite those commits (amend, rebase, squash, or add more), to
-  publish the next version of the same series. If the repo has a plan.org with
-  TODO items, this includes updating it in the series' last commit. Also use
-  it when the user mentions ddx, a series, a layout, a hunk message, a cover
-  letter, or review comments.
+  publish the next version of the same series. If the repo has a plan
+  (plan.org, plan.ldoc, or todo.ldoc), its update is part of the series, as
+  the last commit. Also use it when the user mentions ddx, a series, a layout,
+  a hunk message, a cover letter, or review comments.
 ---
 
 # Explaining commits with ddx
@@ -244,22 +244,26 @@ commit that brings the plan up to date with what the series did. Find it with
 `git ls-files 'plan.org' '*/plan.org'`. The plan isn't a living doc, so don't
 leave it to a refresh.
 
-In an ldoc repo, look for `plan.ldoc` or `todo.ldoc` instead. ldoc has no `TODO`
-or `DONE`, so every item there is a section of its own, and every section is
-still open. The rules below apply there too, except that you delete the section
-of an item that the series completes. Git keeps its history.
+In an ldoc repo, look for `plan.ldoc` or `todo.ldoc` instead. Every item there
+is a section of its own, and a finished item is deleted, not marked `DONE`.
 
 Read the whole plan, not only the item you worked on, because a series can
 also settle or change an item that nobody mentioned. Then:
 
-- Change `TODO` to `DONE` on each item that the series completes. Keep the
-  item and its text. Clearing out `DONE` items is a separate job, which some
-  repos do when they prepare a release.
-- If the series completes only part of an item, leave it as `TODO`, and edit
-  its text to say what is done and what is left.
+- In a `plan.org`, change `TODO` to `DONE` on each item that the series
+  completes. Keep the item and its text. Clearing out `DONE` items is a
+  separate job, which some repos do when they prepare a release.
+- In an ldoc plan, delete the whole section of each item that the series
+  completes, even if the headings there say `TODO` or `DONE`. Git keeps its
+  history. Leave alone any `DONE` sections that were there before the series.
+  If other text links to the deleted section's ID, `ldoc check` reports those
+  links. In the same commit, point each one at the document or section that
+  covers the topic now.
+- If the series completes only part of an item, leave it open, and edit its
+  text to say what is done and what is left.
 - Correct any open item that the series makes wrong, such as one that names
   code that the series renamed, or that waited for something it added.
-- Add a `TODO` for each follow-up that the series leaves behind and that is
+- Add an item for each follow-up that the series leaves behind and that is
   worth doing, such as those that the cover letter suggests. Put it where the
   plan says new items go (usually the backlog), and check first that the plan
   doesn't have it already. Don't add ideas that nobody would miss.
