@@ -1,0 +1,52 @@
+From 10acc4f7004fdf6949f22c1f9cfbe6653618d80a Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 26 Dec 2026 13:26:50 +1100
+Subject: [PATCH] claude: ldoc skill: say where overview text goes
+
+In Lilac documents we put such text under a heading of its own. ldoc's
+own documents have it right under the title, so do the same for ldoc.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                                   | 2 ++
+ claude/skills/ldoc-literate-programming/SKILL.md | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index edf784c0..78e20ce8 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1233,10 +1233,12 @@ The point of the format is explanation. When adding or changing code:
+ 6. Put tests next to the code that they test. Only the overall setup, such as
+    the runner and shared fixtures, has a place of its own.
+ 7. Follow the project's prefixes for names. ldoc's own documents use `f:`
+    (function), `data:`, `type:`, `const:`, `module:`, `t:` (test), `ti:` (a
+    test's input), `ex:` (example), `make:`, `tbl:`, and `fig:`.
++8. Put overview or summary text right under the document's title, without a
++   heading of its own such as "Overview". This differs from the rule for Lilac.
+ #+end_src
+ 
+ The examples are passages from Lilac's documents that the Lilac skill uses too,
+ rewritten in ldoc's syntax. ldoc's own documents would have been another source.
+ But we wrote Lilac's before Claude started helping, so they are a better model of
+diff --git a/claude/skills/ldoc-literate-programming/SKILL.md b/claude/skills/ldoc-literate-programming/SKILL.md
+index a9939a0a..a70c7f75 100644
+--- a/claude/skills/ldoc-literate-programming/SKILL.md
++++ b/claude/skills/ldoc-literate-programming/SKILL.md
+@@ -263,10 +263,12 @@ The point of the format is explanation. When adding or changing code:
+ 6. Put tests next to the code that they test. Only the overall setup, such as
+    the runner and shared fixtures, has a place of its own.
+ 7. Follow the project's prefixes for names. ldoc's own documents use `f:`
+    (function), `data:`, `type:`, `const:`, `module:`, `t:` (test), `ti:` (a
+    test's input), `ex:` (example), `make:`, `tbl:`, and `fig:`.
++8. Put overview or summary text right under the document's title, without a
++   heading of its own such as "Overview". This differs from the rule for Lilac.
+ 
+ ## Writing the prose
+ 
+ The prose is what makes a literate program worth reading, so give it the same
+ care as the code. Write it the way you would explain the code to a colleague
+-- 
+2.56.1
+

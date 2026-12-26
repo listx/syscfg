@@ -1,0 +1,16 @@
+tree 6092c01d4fac4bcc0f7934cb0b290ebe81c553f9
+parent 96ff582709c3917c77c7f1e49ac9cb2206aaaf33
+author Linus Arver <linus@ucla.edu> 1798251776 +1100
+committer Linus Arver <linus@ucla.edu> 1798251776 +1100
+change-id tzloqktollpxosltmzossmqvxkvquoln
+
+claude: cover ldoc in the commit and design doc skills
+
+Both skills described literate repos in terms of Lilac and Org only. In
+an ldoc repo, Claude would have written a design doc in the wrong
+format.
+
+Design docs in ldoc stay out of the site's contents, the same as in Org.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,141 @@
+From 96ff582709c3917c77c7f1e49ac9cb2206aaaf33 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 26 Dec 2026 13:22:42 +1100
+Subject: [PATCH] claude: ddx-series: collapse files tangled by ldoc
+
+The skill tells Claude to put tangled output at the bottom of each
+commit, collapsed. But it only knew how to find those files in a Lilac
+repo, from "nonTangledPathspecs". ldoc has no such setting.
+
+In an ldoc repo, take the list from `ldoc lint` instead. We tried this
+on a range of 3 commits in ldoc's own repo, and it told the 53 tangled
+files from the one that is handwritten.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                    | 21 +++++++++++++++++----
+ claude/skills/ddx-series/SKILL.md | 21 +++++++++++++++++----
+ 2 files changed, 34 insertions(+), 8 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 3b075b86..1ff21a62 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -2263,11 +2263,12 @@ it.
+   piece then shows only its own lines. Keep a hunk whole when all of it belongs
+   to one step.
+ 
+ ### Collapse tangled output
+ 
+-In a literate repo, the tangled files repeat what the Org hunks already show.
++In a literate repo, the tangled files repeat what the hunks of the documents
++(`.org` or `.ldoc`) already show.
+ In every commit, move all pieces of tangled files to the end of the layout,
+ after every other piece and hunk message, and set `"collapsed": true` on each.
+ ddx then shows only their headings until the reader unfolds them. Don't leave
+ them out, because `publish` needs every hunk placed.
+ 
+@@ -2276,12 +2277,24 @@ excludes it. Those entries are Git pathspecs, so list the tangled files that the
+ series touches by passing every entry to `git log`, each in single quotes:
+ 
+     git log --format= --name-only --no-renames <base>..<tip> -- \
+         '<pathspec>'... | sort -u > tangled.txt
+ 
+-Check that the list has no Org files or other handwritten ones. Then move and
+-collapse their pieces, which keeps the order of everything else:
++In an ldoc repo (one with an `ldoc.toml`), ldoc itself knows which files are
++handwritten. Run this from the project's root, with the series' tip checked out:
++
++    git log --format= --name-only --no-renames <base>..<tip> -- ':!*.ldoc' \
++        | sort -u > files.txt
++    ldoc lint < files.txt | sort > handwritten.txt
++    comm -23 files.txt handwritten.txt > tangled.txt
++
++Lint exits with 1 if there are handwritten files, which is fine here. It reads the
++documents as they are now, so a tangled file that the series deletes counts as
++handwritten. Add such a file to `tangled.txt` by hand.
++
++In both cases, check that the list has no documents or other handwritten files.
++Then move and collapse their pieces, which keeps the order of everything else:
+ 
+     jq --rawfile t tangled.txt '
+       ($t | split("\n")) as $t
+       | def tangled: (.new // .old).path | IN($t[]);
+         map(.layout |= map(select(tangled | not))
+@@ -2289,11 +2302,11 @@ collapse their pieces, which keeps the order of everything else:
+     ' layout.json > collapsed.json
+ 
+ ## Hunk messages
+ 
+ Most hunks need no message. The commit message says what the commit does and
+-why, the diff shows how, and in a literate program the Org prose inside the
++why, the diff shows how, and in a literate program the prose inside the
+ hunks explains the code beside it. A hunk message that repeats any of these, or
+ only names the step that follows, makes the reviewer read the same thing twice.
+ 
+ Think of a hunk message as the notes that Git contributors write below the
+ `---` line of a mailed patch. Those notes take part in the review but stay out
+diff --git a/claude/skills/ddx-series/SKILL.md b/claude/skills/ddx-series/SKILL.md
+index 97d7e273..9d3c9d5f 100644
+--- a/claude/skills/ddx-series/SKILL.md
++++ b/claude/skills/ddx-series/SKILL.md
+@@ -284,11 +284,12 @@ it.
+   piece then shows only its own lines. Keep a hunk whole when all of it belongs
+   to one step.
+ 
+ ### Collapse tangled output
+ 
+-In a literate repo, the tangled files repeat what the Org hunks already show.
++In a literate repo, the tangled files repeat what the hunks of the documents
++(`.org` or `.ldoc`) already show.
+ In every commit, move all pieces of tangled files to the end of the layout,
+ after every other piece and hunk message, and set `"collapsed": true` on each.
+ ddx then shows only their headings until the reader unfolds them. Don't leave
+ them out, because `publish` needs every hunk placed.
+ 
+@@ -297,12 +298,24 @@ excludes it. Those entries are Git pathspecs, so list the tangled files that the
+ series touches by passing every entry to `git log`, each in single quotes:
+ 
+     git log --format= --name-only --no-renames <base>..<tip> -- \
+         '<pathspec>'... | sort -u > tangled.txt
+ 
+-Check that the list has no Org files or other handwritten ones. Then move and
+-collapse their pieces, which keeps the order of everything else:
++In an ldoc repo (one with an `ldoc.toml`), ldoc itself knows which files are
++handwritten. Run this from the project's root, with the series' tip checked out:
++
++    git log --format= --name-only --no-renames <base>..<tip> -- ':!*.ldoc' \
++        | sort -u > files.txt
++    ldoc lint < files.txt | sort > handwritten.txt
++    comm -23 files.txt handwritten.txt > tangled.txt
++
++Lint exits with 1 if there are handwritten files, which is fine here. It reads the
++documents as they are now, so a tangled file that the series deletes counts as
++handwritten. Add such a file to `tangled.txt` by hand.
++
++In both cases, check that the list has no documents or other handwritten files.
++Then move and collapse their pieces, which keeps the order of everything else:
+ 
+     jq --rawfile t tangled.txt '
+       ($t | split("\n")) as $t
+       | def tangled: (.new // .old).path | IN($t[]);
+         map(.layout |= map(select(tangled | not))
+@@ -310,11 +323,11 @@ collapse their pieces, which keeps the order of everything else:
+     ' layout.json > collapsed.json
+ 
+ ## Hunk messages
+ 
+ Most hunks need no message. The commit message says what the commit does and
+-why, the diff shows how, and in a literate program the Org prose inside the
++why, the diff shows how, and in a literate program the prose inside the
+ hunks explains the code beside it. A hunk message that repeats any of these, or
+ only names the step that follows, makes the reviewer read the same thing twice.
+ 
+ Think of a hunk message as the notes that Git contributors write below the
+ `---` line of a mailed patch. Those notes take part in the review but stay out
+
+base-commit: 157639059ff5848fbdf7a9fdfbb58efc61ebe0c7
+-- 
+2.56.1
+

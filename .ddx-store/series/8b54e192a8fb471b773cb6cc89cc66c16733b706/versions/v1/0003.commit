@@ -1,0 +1,20 @@
+tree 172ac356d6e0c670734c3a448a4f61a6ef6a60c0
+parent 2f5f78ecca43c7d70daad3831954ce041aec5f8d
+author Linus Arver <linus@ucla.edu> 1798251778 +1100
+committer Linus Arver <linus@ucla.edu> 1798251789 +1100
+change-id qtzvzvxysoyzpxuntmlqqqvkutmtmtyo
+
+claude: cover ldoc in the living docs skills
+
+The skills for refreshing and auditing living docs only knew about Org,
+so a repo that uses ldoc had no advice on formats, links or line labels.
+
+Also teach check-docs.bb about ldoc's links. With "--touched", it counts
+the links to blocks, because it can't tell which commits changed those.
+It didn't recognize such links in ldoc, so it would have said nothing,
+which looks the same as "nothing changed".
+
+We ran the script on a throwaway repo with one doc in each format.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

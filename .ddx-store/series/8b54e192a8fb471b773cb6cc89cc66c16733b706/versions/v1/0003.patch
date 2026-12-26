@@ -1,0 +1,469 @@
+From 63687472f930d922e46c1a8cca5fc9408ebe54da Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 26 Dec 2026 13:22:58 +1100
+Subject: [PATCH] claude: cover ldoc in the living docs skills
+
+The skills for refreshing and auditing living docs only knew about Org,
+so a repo that uses ldoc had no advice on formats, links or line labels.
+
+Also teach check-docs.bb about ldoc's links. With "--touched", it counts
+the links to blocks, because it can't tell which commits changed those.
+It didn't recognize such links in ldoc, so it would have said nothing,
+which looks the same as "nothing changed".
+
+We ran the script on a throwaway repo with one doc in each format.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                                | 78 +++++++++++--------
+ claude/skills/audit-living-docs/SKILL.md      |  8 +-
+ claude/skills/fresh-living-docs/SKILL.md      | 40 ++++++----
+ claude/skills/fresh-living-docs/check-docs.bb | 13 ++--
+ 4 files changed, 81 insertions(+), 58 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 036cd669..e56bac94 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -3532,25 +3532,27 @@ Rules for both:
+ 1. Follow the repo's existing convention if it has one.
+ 2. Otherwise put them in a directory of their own, `living/`, beside the
+    repo's other docs (at the top level if it has none). Name them
+    `overview`, `architecture`, `data`, `conventions`, `invariants`, and
+    `glossary`, plus a `decisions` directory with one file per ADR and an
+-   index. Use `.md`, or `.org` in a literate repo.
++   index. Use `.md`, or in a literate repo, `.org` or `.ldoc`.
+ 3. Give `living/` an index of its own. It says what sets the living docs
+    apart: they describe the code as it is, as of their `Freshness` commit.
+    It lists each doc with a line on what it holds. Then it says which docs
+    to read, and in what order (see "The reading order").
+ 4. Link that index from the repo's starting page, such as its README. If
+    the starting page says what the project is, keep that to a sentence or
+    two, and link to the overview for the rest, instead of repeating it.
+-5. In a literate repo (one with a `Lilac.toml`), follow the
+-   `lilac-literate-programming` skill. Unlike design docs, living docs are
+-   current, so list `living` in the `index` block of the top-level
+-   `index.org`, and each doc in the `index` block of `living/index.org`.
++5. In a literate repo, follow the `lilac-literate-programming` skill if it has
++   a `Lilac.toml`, or `ldoc-literate-programming` if it has an `ldoc.toml`.
++   Unlike design docs, living docs are current, so list `living` in the
++   `index` block of the top-level `index.org`, and each doc in the `index`
++   block of `living/index.org`. In ldoc, list `living/` and the docs in the
++   `.contents` of the same two `index.ldoc` files.
+    The site contents then show them under a heading of their own. Check in
+    the woven site that every doc is reachable from the start page. If the
+-   repo already has a glossary (such as Org glossary terms in its docs),
++   repo already has a glossary (such as `::` glossary terms in its docs),
+    extend that instead of starting a new one.
+ 
+ ### The reading order
+ 
+ Write the reading order as a short algorithm in Knuth's style, adapted to
+@@ -3589,24 +3591,25 @@ correctly, and that commit's date:
+   on it with the same SHA.
+ - The SHA is the source of truth. The date is only for a reader's first
+   glance, so the commit's date (`git show -s --format=%cs <sha>`) is enough.
+ - Pin every permalink in the doc to that SHA, linking to the smallest range
+   that supports the claim, as the `design-docs` skill describes. In a
+-  literate repo, link to blocks with Org `id:` links instead.
++  literate repo, link to blocks instead, with Org `id:` links, or with links
++  such as `<# <alias>::<chunk-name> #>` in ldoc.
+ - Bump the SHA on every refresh, even when nothing else in the doc changes.
+ 
+ Link liberally. Links are what make a claim quick to check, and a reader
+ who jumps to one entry can't rely on a link in another.
+ 
+ - Link each function, type, constant, file, or command that an entry
+   names, in every entry that names it.
+ - Link outside tools and libraries, such as `git push` or a crate that the
+   code depends on, to their own docs on the web.
+ - In a literate repo, if no block covers the line that a claim needs, such
+-  as one variant of an enum, add a Lilac line label to that line and link
+-  to the label. Labels change the code's Org source, so add them in a
+-  commit of their own, before the docs.
++  as one variant of an enum, add a line label to that line and link to the
++  label. Labels change the documents that the code comes from, so add them
++  in a commit of their own, before the docs.
+ - Leave plain only what has nothing to link to: the project's own name,
+   branch names such as `main`, placeholders such as `<id>`, and generic
+   words such as "error".
+ 
+ Links break when the code moves, and that's the point: a refresh finds each
+@@ -3649,11 +3652,12 @@ live. Draw it as a tree in a code block, with the box-drawing lines of
+ - Say what each entry holds, not how it works, and name the doc that says
+   more where one does. Line the comments up in one column.
+ - List directories before files, each in alphabetical order, with a
+   trailing `/` on each directory.
+ - In a literate repo, mark each entry that is tangled output, such as with
+-  "(tangled)", because a reader has to change its Org source instead.
++  "(tangled)", because a reader has to change the document that it comes
++  from instead.
+ - A code block can't hold links, so the map names paths without linking
+   them, unlike the rest of the docs.
+ - The box-drawing characters are the one exception to ASCII only (see
+   "Voice").
+ 
+@@ -3711,11 +3715,11 @@ or where state lives. Number them in order, and never renumber them:
+     Decision: what we chose.
+     Alternatives: what we rejected, and why, in a sentence each.
+     Consequences: what follows from it, good and bad.
+ 
+ In Org, end the Status line with `\n`, or Lilac weaves the two lines as
+-one.
++one. In ldoc, put a blank line between them, because it has no line breaks.
+ 
+ Keep an index of all ADRs with their statuses, titled "Architectural
+ decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+ body doesn't change, and a reversed decision gets a new ADR that
+ supersedes the old one. The exception is a change that refines the
+@@ -3843,11 +3847,11 @@ small (see "Refreshing the docs").
+ - Be plain. These docs are for looking things up, so keep the relaxed asides
+   of a commit message or a design doc out of them.
+ <<prose:no-made-up-stories>>
+ - Use American spelling, and ASCII only, apart from the lines of the map in
+   the overview. Where you'd reach for a dash, use a full stop, a colon, or
+-  parentheses (or `---` in Org).
++  parentheses (or `---` in Org, but not in ldoc).
+ 
+ ### Sentences
+ 
+ Read each sentence once, at normal speed, and check that it parses on that
+ first pass.
+@@ -3960,14 +3964,16 @@ it with the doc. Show the user each doc before committing it.
+    longer hold. The check script lists them, from each doc's `Freshness`
+    commit to the target:
+ 
+        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
+ 
+-   It skips Org `id:` links, and prints a note that counts them. So in a
+-   literate repo, find the commits that changed each linked block yourself:
++   It skips links to blocks, which are Org `id:` links and ldoc's `<# ... #>`
++   links, and prints a note that counts them. So in a literate repo, find the
++   commits that changed each linked block yourself, in Org or in ldoc:
+ 
+        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
++       git log -s -L '/^\.code .*name=<chunk>\( \|$\)/,/^\.end code/:<file>.ldoc' <old>..<new>
+ 
+    The overview's map has no links either. Add to the overview every commit
+    that adds, deletes, or renames a top-level path or one that the map
+    lists:
+ 
+@@ -4016,12 +4022,12 @@ it with the doc. Show the user each doc before committing it.
+ 
+     It reports each `Freshness` line that is missing, names a commit that
+     isn't on the remote or in the target's history, or has the wrong date,
+     and each link that isn't
+     pinned to its doc's SHA, names a missing file, or points past the end of
+-    one. Fix what it reports. It skips Org `id:` links, which the build
+-    checks.
++    one. Fix what it reports. It skips links to blocks (Org `id:` links and
++    ldoc's `<# ... #>` links), which the build checks.
+ 
+ Keep the diff of the docs small, because it's what the user reviews. Leave
+ prose that's still true alone, even if you'd word it differently, and keep
+ the order of sections and entries.
+ 
+@@ -4079,11 +4085,11 @@ into ~\~/.claude~, so both skills can name it as
+ <<check-docs:check-link>>
+ <<check-docs:check-freshness>>
+ <<check-docs:plural>>
+ <<check-docs:check-lag>>
+ <<check-docs:touched>>
+-<<check-docs:id-links>>
++<<check-docs:block-links>>
+ <<check-docs:check-doc>>
+ <<check-docs:main>>
+ #+end_src
+ 
+ As in the hook, ~run~ runs a command and returns its output, or ~nil~ if it
+@@ -4287,24 +4293,32 @@ default, and the commits that a merge brings in are in the range anyway.
+                                            commit))]]
+         [(:line fresh) (str reference " touches " (str/join ", " changed))]))))
+ #+end_src
+ 
+ ~touched~ only knows the files behind the links that [[check-docs:links][~links~]] finds, which
+-leaves out Org ~id:~ links. In a literate repo, those are nearly all the links
+-that a doc has. An empty list there looks the same as "nothing changed", when
+-it really means that we didn't look. So ~skipped-id-links~ returns a note that
+-counts them, and whoever runs the script knows to check those blocks by hand.
++leaves out links to blocks: Org ~id:~ links, and in ldoc, links such as
++~<# parser::f:cell #>~. In a literate repo, those are nearly all the links that a
++doc has. An empty list there looks the same as "nothing changed", when it really
++means that we didn't look. So ~skipped-block-links~ returns a note that counts
++them, and whoever runs the script knows to check those blocks by hand.
+ 
+-#+name: check-docs:id-links
++#+name: check-docs:block-links
+ #+begin_src clojure
+-(defn skipped-id-links [fresh lines]
+-  (let [n (count (mapcat #(re-seq #"\[\[id:" %) lines))]
++(def block-link
++  #"\[\[id:|<#+ (?!(?:https?|mailto|file|commit):[^:])")
++
++(defn skipped-block-links [fresh lines]
++  (let [n (count (mapcat #(re-seq block-link %) lines))]
+     (when (pos? n)
+-      [[(:line fresh 1) (str "--touched skipped " (plural n "Org id: link")
+-                             ", so check the linked blocks by hand")]])))
++      [[(:line fresh 1) (str "--touched skipped " (plural n "link")
++                             " to blocks, so check the linked blocks by hand")]])))
+ #+end_src
+ 
++An ldoc link looks the same whether it leads to a chunk or to a web page, so
++~block-link~ leaves out the targets that start with a scheme. ldoc's other markup,
++such as ~<#b bold #>~, has a letter right after the ~#~, so it doesn't match.
++
+ ~check-doc~ prints each problem in one doc as ~<doc>:<line>: <problem>~, the
+ form that compilers use, so that an editor can jump to it, and each note the
+ same way, with ~note:~ before it. It returns how many problems it found.
+ 
+ #+name: check-docs:check-doc
+@@ -4321,11 +4335,11 @@ same way, with ~note:~ before it. It returns how many problems it found.
+                         :when problem]
+                     [(:line link) (str "link to " (:path link) " " problem)]))
+         notes (concat
+                (:notes lag)
+                (when touched? (touched target fresh (links lines)))
+-               (when touched? (skipped-id-links fresh lines)))]
++               (when touched? (skipped-block-links fresh lines)))]
+     (doseq [[line problem] problems]
+       (println (str doc ":" line ": " problem)))
+     (doseq [[line note] notes]
+       (println (str doc ":" line ": note: " note)))
+     (count problems)))
+@@ -4539,18 +4553,18 @@ A large repo won't fit in one context, so don't try to read all of it.
+ 
+ ## Mechanical checks
+ 
+ Run these first, over every doc. They need no judgment, so script them where
+ you can. The `fresh-living-docs` skill's check script already does the first
+-three, except for Org `id:` links, which the build checks. Run it from the
+-repo's root:
++three, except for links to blocks (Org `id:` links and ldoc's `<# ... #>`
++links), which the build checks. Run it from the repo's root:
+ 
+     ~/.claude/skills/fresh-living-docs/check-docs.bb --target <audit commit> <doc>...
+ 
+ 1. Every link resolves: the file exists at the link's SHA, the line range is
+-   inside it, and in a literate repo, the build passes (Lilac checks `id:`
+-   links).
++   inside it, and in a literate repo, the build passes (it checks the links
++   to blocks).
+ 2. Every `Freshness` SHA is on the remote, and every link uses its doc's
+    SHA.
+ 3. Every `Freshness` SHA is in the audit commit's history. The script also
+    notes how many commits and days behind the audit commit each doc is. A
+    doc should be behind only by its last refresh's own commits, and by a
+diff --git a/claude/skills/audit-living-docs/SKILL.md b/claude/skills/audit-living-docs/SKILL.md
+index de6d1325..f93f3817 100644
+--- a/claude/skills/audit-living-docs/SKILL.md
++++ b/claude/skills/audit-living-docs/SKILL.md
+@@ -55,18 +55,18 @@ A large repo won't fit in one context, so don't try to read all of it.
+ 
+ ## Mechanical checks
+ 
+ Run these first, over every doc. They need no judgment, so script them where
+ you can. The `fresh-living-docs` skill's check script already does the first
+-three, except for Org `id:` links, which the build checks. Run it from the
+-repo's root:
++three, except for links to blocks (Org `id:` links and ldoc's `<# ... #>`
++links), which the build checks. Run it from the repo's root:
+ 
+     ~/.claude/skills/fresh-living-docs/check-docs.bb --target <audit commit> <doc>...
+ 
+ 1. Every link resolves: the file exists at the link's SHA, the line range is
+-   inside it, and in a literate repo, the build passes (Lilac checks `id:`
+-   links).
++   inside it, and in a literate repo, the build passes (it checks the links
++   to blocks).
+ 2. Every `Freshness` SHA is on the remote, and every link uses its doc's
+    SHA.
+ 3. Every `Freshness` SHA is in the audit commit's history. The script also
+    notes how many commits and days behind the audit commit each doc is. A
+    doc should be behind only by its last refresh's own commits, and by a
+diff --git a/claude/skills/fresh-living-docs/SKILL.md b/claude/skills/fresh-living-docs/SKILL.md
+index 0bba0fe6..66a7b896 100644
+--- a/claude/skills/fresh-living-docs/SKILL.md
++++ b/claude/skills/fresh-living-docs/SKILL.md
+@@ -70,25 +70,27 @@ Rules for both:
+ 1. Follow the repo's existing convention if it has one.
+ 2. Otherwise put them in a directory of their own, `living/`, beside the
+    repo's other docs (at the top level if it has none). Name them
+    `overview`, `architecture`, `data`, `conventions`, `invariants`, and
+    `glossary`, plus a `decisions` directory with one file per ADR and an
+-   index. Use `.md`, or `.org` in a literate repo.
++   index. Use `.md`, or in a literate repo, `.org` or `.ldoc`.
+ 3. Give `living/` an index of its own. It says what sets the living docs
+    apart: they describe the code as it is, as of their `Freshness` commit.
+    It lists each doc with a line on what it holds. Then it says which docs
+    to read, and in what order (see "The reading order").
+ 4. Link that index from the repo's starting page, such as its README. If
+    the starting page says what the project is, keep that to a sentence or
+    two, and link to the overview for the rest, instead of repeating it.
+-5. In a literate repo (one with a `Lilac.toml`), follow the
+-   `lilac-literate-programming` skill. Unlike design docs, living docs are
+-   current, so list `living` in the `index` block of the top-level
+-   `index.org`, and each doc in the `index` block of `living/index.org`.
++5. In a literate repo, follow the `lilac-literate-programming` skill if it has
++   a `Lilac.toml`, or `ldoc-literate-programming` if it has an `ldoc.toml`.
++   Unlike design docs, living docs are current, so list `living` in the
++   `index` block of the top-level `index.org`, and each doc in the `index`
++   block of `living/index.org`. In ldoc, list `living/` and the docs in the
++   `.contents` of the same two `index.ldoc` files.
+    The site contents then show them under a heading of their own. Check in
+    the woven site that every doc is reachable from the start page. If the
+-   repo already has a glossary (such as Org glossary terms in its docs),
++   repo already has a glossary (such as `::` glossary terms in its docs),
+    extend that instead of starting a new one.
+ 
+ ### The reading order
+ 
+ Write the reading order as a short algorithm in Knuth's style, adapted to
+@@ -127,24 +129,25 @@ correctly, and that commit's date:
+   on it with the same SHA.
+ - The SHA is the source of truth. The date is only for a reader's first
+   glance, so the commit's date (`git show -s --format=%cs <sha>`) is enough.
+ - Pin every permalink in the doc to that SHA, linking to the smallest range
+   that supports the claim, as the `design-docs` skill describes. In a
+-  literate repo, link to blocks with Org `id:` links instead.
++  literate repo, link to blocks instead, with Org `id:` links, or with links
++  such as `<# <alias>::<chunk-name> #>` in ldoc.
+ - Bump the SHA on every refresh, even when nothing else in the doc changes.
+ 
+ Link liberally. Links are what make a claim quick to check, and a reader
+ who jumps to one entry can't rely on a link in another.
+ 
+ - Link each function, type, constant, file, or command that an entry
+   names, in every entry that names it.
+ - Link outside tools and libraries, such as `git push` or a crate that the
+   code depends on, to their own docs on the web.
+ - In a literate repo, if no block covers the line that a claim needs, such
+-  as one variant of an enum, add a Lilac line label to that line and link
+-  to the label. Labels change the code's Org source, so add them in a
+-  commit of their own, before the docs.
++  as one variant of an enum, add a line label to that line and link to the
++  label. Labels change the documents that the code comes from, so add them
++  in a commit of their own, before the docs.
+ - Leave plain only what has nothing to link to: the project's own name,
+   branch names such as `main`, placeholders such as `<id>`, and generic
+   words such as "error".
+ 
+ Links break when the code moves, and that's the point: a refresh finds each
+@@ -187,11 +190,12 @@ live. Draw it as a tree in a code block, with the box-drawing lines of
+ - Say what each entry holds, not how it works, and name the doc that says
+   more where one does. Line the comments up in one column.
+ - List directories before files, each in alphabetical order, with a
+   trailing `/` on each directory.
+ - In a literate repo, mark each entry that is tangled output, such as with
+-  "(tangled)", because a reader has to change its Org source instead.
++  "(tangled)", because a reader has to change the document that it comes
++  from instead.
+ - A code block can't hold links, so the map names paths without linking
+   them, unlike the rest of the docs.
+ - The box-drawing characters are the one exception to ASCII only (see
+   "Voice").
+ 
+@@ -249,11 +253,11 @@ or where state lives. Number them in order, and never renumber them:
+     Decision: what we chose.
+     Alternatives: what we rejected, and why, in a sentence each.
+     Consequences: what follows from it, good and bad.
+ 
+ In Org, end the Status line with `\n`, or Lilac weaves the two lines as
+-one.
++one. In ldoc, put a blank line between them, because it has no line breaks.
+ 
+ Keep an index of all ADRs with their statuses, titled "Architectural
+ decisions". ADRs grow instead of being rewritten: once accepted, an ADR's
+ body doesn't change, and a reversed decision gets a new ADR that
+ supersedes the old one. The exception is a change that refines the
+@@ -386,11 +390,11 @@ small (see "Refreshing the docs").
+   of a commit message or a design doc out of them.
+ - Never make up the user's opinions, feelings, or stories. A candid aside must
+   come from what the user said or what happened in the session.
+ - Use American spelling, and ASCII only, apart from the lines of the map in
+   the overview. Where you'd reach for a dash, use a full stop, a colon, or
+-  parentheses (or `---` in Org).
++  parentheses (or `---` in Org, but not in ldoc).
+ 
+ ### Sentences
+ 
+ Read each sentence once, at normal speed, and check that it parses on that
+ first pass.
+@@ -526,14 +530,16 @@ it with the doc. Show the user each doc before committing it.
+    longer hold. The check script lists them, from each doc's `Freshness`
+    commit to the target:
+ 
+        ~/.claude/skills/fresh-living-docs/check-docs.bb --target <target> --touched <doc>...
+ 
+-   It skips Org `id:` links, and prints a note that counts them. So in a
+-   literate repo, find the commits that changed each linked block yourself:
++   It skips links to blocks, which are Org `id:` links and ldoc's `<# ... #>`
++   links, and prints a note that counts them. So in a literate repo, find the
++   commits that changed each linked block yourself, in Org or in ldoc:
+ 
+        git log -s -L '/^#+name: <block>$/,/^#+end_src/:<file>.org' <old>..<new>
++       git log -s -L '/^\.code .*name=<chunk>\( \|$\)/,/^\.end code/:<file>.ldoc' <old>..<new>
+ 
+    The overview's map has no links either. Add to the overview every commit
+    that adds, deletes, or renames a top-level path or one that the map
+    lists:
+ 
+@@ -582,12 +588,12 @@ it with the doc. Show the user each doc before committing it.
+ 
+     It reports each `Freshness` line that is missing, names a commit that
+     isn't on the remote or in the target's history, or has the wrong date,
+     and each link that isn't
+     pinned to its doc's SHA, names a missing file, or points past the end of
+-    one. Fix what it reports. It skips Org `id:` links, which the build
+-    checks.
++    one. Fix what it reports. It skips links to blocks (Org `id:` links and
++    ldoc's `<# ... #>` links), which the build checks.
+ 
+ Keep the diff of the docs small, because it's what the user reviews. Leave
+ prose that's still true alone, even if you'd word it differently, and keep
+ the order of sections and entries.
+ 
+diff --git a/claude/skills/fresh-living-docs/check-docs.bb b/claude/skills/fresh-living-docs/check-docs.bb
+index d2f36162..d4fd689b 100755
+--- a/claude/skills/fresh-living-docs/check-docs.bb
++++ b/claude/skills/fresh-living-docs/check-docs.bb
+@@ -109,15 +109,18 @@
+                                   str/split-lines)
+                   reference (str/trim (run "git" "show" "--no-patch" "--format=reference"
+                                            commit))]]
+         [(:line fresh) (str reference " touches " (str/join ", " changed))]))))
+ 
+-(defn skipped-id-links [fresh lines]
+-  (let [n (count (mapcat #(re-seq #"\[\[id:" %) lines))]
++(def block-link
++  #"\[\[id:|<#+ (?!(?:https?|mailto|file|commit):[^:])")
++
++(defn skipped-block-links [fresh lines]
++  (let [n (count (mapcat #(re-seq block-link %) lines))]
+     (when (pos? n)
+-      [[(:line fresh 1) (str "--touched skipped " (plural n "Org id: link")
+-                             ", so check the linked blocks by hand")]])))
++      [[(:line fresh 1) (str "--touched skipped " (plural n "link")
++                             " to blocks, so check the linked blocks by hand")]])))
+ 
+ (defn check-doc [{:keys [target touched?]} doc]
+   (let [lines (str/split-lines (slurp doc))
+         fresh (freshness lines)
+         lag (check-lag target fresh)
+@@ -129,11 +132,11 @@
+                         :when problem]
+                     [(:line link) (str "link to " (:path link) " " problem)]))
+         notes (concat
+                (:notes lag)
+                (when touched? (touched target fresh (links lines)))
+-               (when touched? (skipped-id-links fresh lines)))]
++               (when touched? (skipped-block-links fresh lines)))]
+     (doseq [[line problem] problems]
+       (println (str doc ":" line ": " problem)))
+     (doseq [[line note] notes]
+       (println (str doc ":" line ": note: " note)))
+     (count problems)))
+-- 
+2.56.1
+

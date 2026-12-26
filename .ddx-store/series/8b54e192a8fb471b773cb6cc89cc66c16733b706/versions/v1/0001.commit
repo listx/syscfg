@@ -1,0 +1,18 @@
+tree 7c42b2d3c450c4cc4470113c4b065d9d3553c278
+parent 157639059ff5848fbdf7a9fdfbb58efc61ebe0c7
+author Linus Arver <linus@ucla.edu> 1798251762 +1100
+committer Linus Arver <linus@ucla.edu> 1798251774 +1100
+change-id lrwnopxwnmmukxmoslkyrmztpkmsuqsl
+
+claude: ddx-series: collapse files tangled by ldoc
+
+The skill tells Claude to put tangled output at the bottom of each
+commit, collapsed. But it only knew how to find those files in a Lilac
+repo, from "nonTangledPathspecs". ldoc has no such setting.
+
+In an ldoc repo, take the list from `ldoc lint` instead. We tried this
+on a range of 3 commits in ldoc's own repo, and it told the 53 tangled
+files from the one that is handwritten.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

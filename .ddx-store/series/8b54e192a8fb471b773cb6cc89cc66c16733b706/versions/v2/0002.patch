@@ -1,0 +1,222 @@
+From 2f5f78ecca43c7d70daad3831954ce041aec5f8d Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sat, 26 Dec 2026 13:22:56 +1100
+Subject: [PATCH] claude: cover ldoc in the commit and design doc skills
+
+Both skills described literate repos in terms of Lilac and Org only. In
+an ldoc repo, Claude would have written a design doc in the wrong
+format.
+
+Design docs in ldoc stay out of the site's contents, the same as in Org.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/claude.org                         | 37 ++++++++++++++------------
+ claude/skills/commit-messages/SKILL.md | 11 ++++----
+ claude/skills/design-docs/SKILL.md     | 26 +++++++++---------
+ 3 files changed, 40 insertions(+), 34 deletions(-)
+
+diff --git a/doc/claude.org b/doc/claude.org
+index 1ff21a62..036cd669 100644
+--- a/doc/claude.org
++++ b/doc/claude.org
+@@ -1433,11 +1433,12 @@ end.
+   moving code into a new function is one commit, and fixing a bug in it is the
+   next.
+ - Separate independent changes, even ones made for the same request. A new
+   hotkey and a new idle timeout that run the same action are two commits.
+ - Keep a change together with its own tests and documentation, and in a
+-  literate program, the Org change together with its regenerated tangled files.
++  literate program, the change to the document together with its regenerated
++  tangled files.
+ - Don't split off a step that breaks the build, or one too small to explain on
+   its own, such as a typo fix in code that the same series adds.
+ - Run the repo's checks (build, lint, tests) before each commit, not just
+   before the last.
+ 
+@@ -1608,14 +1609,14 @@ change, a set of cases, steps to follow, or parallel reasons.
+ 3) Check that the body accounts for every part of the diff, at the level of why
+    rather than how.
+ 
+ ## Literate programs
+ 
+-In a literate program, such as a Lilac project where Org documents produce the
+-code, the prose in the documents already explains how the code works and why it
+-is shaped that way. The commit message and that prose should not cover the same
+-ground, so keep the body shorter than usual.
++In a literate program, such as a Lilac or ldoc project where documents produce
++the code, the prose in the documents already explains how the code works and why
++it is shaped that way. The commit message and that prose should not cover the
++same ground, so keep the body shorter than usual.
+ 
+ - Leave the design and how the code works to the prose. Summarize the action in
+   a sentence or two, without restating what the changed prose says.
+ - Use the body for what doesn't belong in the document: what prompted the change
+   (such as the symptom of a bug), the history around it (such as earlier commits
+@@ -2838,20 +2839,22 @@ now; a design doc explains how and why it got that way.
+    match their format, naming, and index.
+ 2. Otherwise put them in a `design` directory beside the repo's other docs
+    (at the top level if it has none), named `YYYY-MM-DD-<slug>.md` and dated
+    the day the draft starts. The slug is a few lowercase words joined by
+    hyphens.
+-3. Keep an index in that directory (`index.md`, or `index.org` in a literate
+-   repo) with a table of every design doc, newest first: its date, a link to
++3. Keep an index in that directory (`index.md`, or `index.org` or `index.ldoc`
++   in a literate repo) with a table of every design doc, newest first: its date, a link to
+    it, and its status. Add a row for each new doc, and update the status
+    there whenever it changes in the doc.
+-4. In a literate repo (one with a `Lilac.toml`), write the doc as an Org
+-   document instead, and follow the `lilac-literate-programming` skill. It
+-   tangles no code; it only gets woven. Don't list it in the `index` block of
+-   `design/index.org`, which holds only the template: design docs are
+-   historical, so they stay out of the site contents, and the table is how
+-   readers find them.
++4. In a literate repo, write the doc in the repo's own format instead. With a
++   `Lilac.toml`, that's Org, and the `lilac-literate-programming` skill
++   applies. With an `ldoc.toml`, it's ldoc, and the
++   `ldoc-literate-programming` skill applies. The doc tangles no code; it
++   only gets woven. Don't list it in the `index` block of
++   `design/index.org`, or in the `.contents` of `design/index.ldoc`, which
++   holds only the template: design docs are historical, so they stay out of
++   the site contents, and the table is how readers find them.
+ 
+ ## Permalinks
+ 
+ Link every claim about existing code to the code, with a permalink pinned to
+ a commit SHA. Never link through a branch name: branches move.
+@@ -2864,13 +2867,13 @@ a commit SHA. Never link through a branch name: branches move.
+ - For a GitHub remote, link as
+   `https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<start>-L<end>`. For
+   other hosts, use their equivalent. With no web host, write
+   `<path>:<start>-<end>@<short-sha>`.
+ - Link to the smallest range that supports the claim: a function, not a file.
+-- In a literate repo, link to the block instead, with an Org link such as
+-  `[[id:<doc-id>::<block-name>][<block-name>]]`, so that Lilac checks it.
+-  Still record the `Base`.
++- In a literate repo, link to the block or chunk instead, so that the build
++  checks the link. Write `[[id:<doc-id>::<block-name>][<block-name>]]` in
++  Org, or `<# <alias>::<chunk-name> #>` in ldoc. Still record the `Base`.
+ 
+ ## Template
+ 
+ Keep the whole doc readable in about ten minutes. Most docs need only a page
+ or two. Cut background before cutting alternatives.
+@@ -3032,11 +3035,11 @@ If that makes the doc too long, cut background, not the explanation.
+ - Be honest about uncertainty, but only where it's real: "It may be the case
+   that ...", "It would be nice to ...". In Future work, say how an unrelated
+   idea came up: "This idea was discovered in the process of writing this
+   design."
+ - Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+-  full stop, a colon, or parentheses (or `---` in Org).
++  full stop, a colon, or parentheses (or `---` in Org, but not in ldoc).
+ - Use bold at most once per section, for the phrase that carries its main
+   point. Don't start a paragraph with a bold label such as "**Why:**" or
+   "**Note:**", except for the questions under "Open questions".
+ 
+ ### Sentences
+diff --git a/claude/skills/commit-messages/SKILL.md b/claude/skills/commit-messages/SKILL.md
+index f97864b8..aea6fcca 100644
+--- a/claude/skills/commit-messages/SKILL.md
++++ b/claude/skills/commit-messages/SKILL.md
+@@ -24,11 +24,12 @@ end.
+   moving code into a new function is one commit, and fixing a bug in it is the
+   next.
+ - Separate independent changes, even ones made for the same request. A new
+   hotkey and a new idle timeout that run the same action are two commits.
+ - Keep a change together with its own tests and documentation, and in a
+-  literate program, the Org change together with its regenerated tangled files.
++  literate program, the change to the document together with its regenerated
++  tangled files.
+ - Don't split off a step that breaks the build, or one too small to explain on
+   its own, such as a typo fix in code that the same series adds.
+ - Run the repo's checks (build, lint, tests) before each commit, not just
+   before the last.
+ 
+@@ -217,14 +218,14 @@ change, a set of cases, steps to follow, or parallel reasons.
+ 3) Check that the body accounts for every part of the diff, at the level of why
+    rather than how.
+ 
+ ## Literate programs
+ 
+-In a literate program, such as a Lilac project where Org documents produce the
+-code, the prose in the documents already explains how the code works and why it
+-is shaped that way. The commit message and that prose should not cover the same
+-ground, so keep the body shorter than usual.
++In a literate program, such as a Lilac or ldoc project where documents produce
++the code, the prose in the documents already explains how the code works and why
++it is shaped that way. The commit message and that prose should not cover the
++same ground, so keep the body shorter than usual.
+ 
+ - Leave the design and how the code works to the prose. Summarize the action in
+   a sentence or two, without restating what the changed prose says.
+ - Use the body for what doesn't belong in the document: what prompted the change
+   (such as the symptom of a bug), the history around it (such as earlier commits
+diff --git a/claude/skills/design-docs/SKILL.md b/claude/skills/design-docs/SKILL.md
+index 6f797f2a..5e4bfc9f 100644
+--- a/claude/skills/design-docs/SKILL.md
++++ b/claude/skills/design-docs/SKILL.md
+@@ -24,20 +24,22 @@ now; a design doc explains how and why it got that way.
+    match their format, naming, and index.
+ 2. Otherwise put them in a `design` directory beside the repo's other docs
+    (at the top level if it has none), named `YYYY-MM-DD-<slug>.md` and dated
+    the day the draft starts. The slug is a few lowercase words joined by
+    hyphens.
+-3. Keep an index in that directory (`index.md`, or `index.org` in a literate
+-   repo) with a table of every design doc, newest first: its date, a link to
++3. Keep an index in that directory (`index.md`, or `index.org` or `index.ldoc`
++   in a literate repo) with a table of every design doc, newest first: its date, a link to
+    it, and its status. Add a row for each new doc, and update the status
+    there whenever it changes in the doc.
+-4. In a literate repo (one with a `Lilac.toml`), write the doc as an Org
+-   document instead, and follow the `lilac-literate-programming` skill. It
+-   tangles no code; it only gets woven. Don't list it in the `index` block of
+-   `design/index.org`, which holds only the template: design docs are
+-   historical, so they stay out of the site contents, and the table is how
+-   readers find them.
++4. In a literate repo, write the doc in the repo's own format instead. With a
++   `Lilac.toml`, that's Org, and the `lilac-literate-programming` skill
++   applies. With an `ldoc.toml`, it's ldoc, and the
++   `ldoc-literate-programming` skill applies. The doc tangles no code; it
++   only gets woven. Don't list it in the `index` block of
++   `design/index.org`, or in the `.contents` of `design/index.ldoc`, which
++   holds only the template: design docs are historical, so they stay out of
++   the site contents, and the table is how readers find them.
+ 
+ ## Permalinks
+ 
+ Link every claim about existing code to the code, with a permalink pinned to
+ a commit SHA. Never link through a branch name: branches move.
+@@ -50,13 +52,13 @@ a commit SHA. Never link through a branch name: branches move.
+ - For a GitHub remote, link as
+   `https://github.com/<owner>/<repo>/blob/<sha>/<path>#L<start>-L<end>`. For
+   other hosts, use their equivalent. With no web host, write
+   `<path>:<start>-<end>@<short-sha>`.
+ - Link to the smallest range that supports the claim: a function, not a file.
+-- In a literate repo, link to the block instead, with an Org link such as
+-  `[[id:<doc-id>::<block-name>][<block-name>]]`, so that Lilac checks it.
+-  Still record the `Base`.
++- In a literate repo, link to the block or chunk instead, so that the build
++  checks the link. Write `[[id:<doc-id>::<block-name>][<block-name>]]` in
++  Org, or `<# <alias>::<chunk-name> #>` in ldoc. Still record the `Base`.
+ 
+ ## Template
+ 
+ Keep the whole doc readable in about ten minutes. Most docs need only a page
+ or two. Cut background before cutting alternatives.
+@@ -223,11 +225,11 @@ If that makes the doc too long, cut background, not the explanation.
+ - Be honest about uncertainty, but only where it's real: "It may be the case
+   that ...", "It would be nice to ...". In Future work, say how an unrelated
+   idea came up: "This idea was discovered in the process of writing this
+   design."
+ - Use American spelling, and ASCII only. Where you'd reach for a dash, use a
+-  full stop, a colon, or parentheses (or `---` in Org).
++  full stop, a colon, or parentheses (or `---` in Org, but not in ldoc).
+ - Use bold at most once per section, for the phrase that carries its main
+   point. Don't start a paragraph with a bold label such as "**Why:**" or
+   "**Note:**", except for the questions under "Open questions".
+ 
+ ### Sentences
+-- 
+2.56.1
+

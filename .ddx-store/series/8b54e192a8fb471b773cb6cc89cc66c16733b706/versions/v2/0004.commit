@@ -1,0 +1,16 @@
+tree 080f87103a8dd064e2753512d3298f3d975509ee
+parent 63687472f930d922e46c1a8cca5fc9408ebe54da
+author Linus Arver <linus@ucla.edu> 1798252008 +1100
+committer Linus Arver <linus@ucla.edu> 1798252008 +1100
+change-id xryqkwlomxtpruvonkvquomzkxurwxlp
+
+claude: ddx-series: update plans in ldoc repos too
+
+The skill only knew plans in Org, where a finished item goes from TODO
+to DONE. ldoc has no such keywords.
+
+In an ldoc repo, delete the section of a finished item instead. This way
+the plan only holds open items, and Git still has the old ones.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
