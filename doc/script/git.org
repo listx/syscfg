@@ -1,0 +1,103 @@
+:PROPERTIES:
+:ID:       ac3d9a70-5c3a-47ee-a080-3ff16f0f7639
+:END:
+#+title: Git scripts
+
+* Overview
+
+These are Babashka scripts that wrap Git. We run them by their
+[[id:9b76d360-8483-4449-b3a5-6c3678defc58::zshrc-aliases][Zsh aliases]].
+
+* ~gst~
+
+Run ~git status~, and also show any stashes and assume-unchanged files. Git never
+mentions the latter on its own, so it's easy to forget that a file is marked that
+way and wonder why Git ignores our changes to it.
+
+#+name: gst.bb
+#+header: :tangle script/git/gst.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(ns gst
+  (:require [babashka.process :refer [shell]]
+            [clojure.string :as str]))
+<<f:assume-unchanged>>
+<<f:gst-section>>
+<<f:gst-main>>
+#+end_src
+
+~git ls-files -v~ puts a letter before each path, and it's in lowercase for the
+files that are marked as assume-unchanged.
+
+#+name: f:assume-unchanged
+#+begin_src clojure
+(defn assume-unchanged
+  "Return those LINES of git ls-files -v that are assume-unchanged files."
+  [lines]
+  (filter #(re-find #"^[a-z]" %) lines))
+#+end_src
+
+#+name: t:assume-unchanged
+#+begin_src clojure
+(deftest assume-unchanged
+  (is (= ["h marked"] (sut/assume-unchanged ["H normal" "h marked" "S skip"]))))
+#+end_src
+
+#+name: f:gst-section
+#+begin_src clojure
+(defn section
+  "Return LINES under a TITLE in the given 256-color, or nil if there are none."
+  [color title lines]
+  (when (seq lines)
+    (str/join "\n" (cons (format "\n\u001b[1;38;5;%dm-- %s --\u001b[0m"
+                                 color title)
+                         lines))))
+#+end_src
+
+#+name: t:gst-section
+#+begin_src clojure
+(deftest section
+  (is (nil? (sut/section 196 "STASH" [])))
+  (is (= "\n\u001b[1;38;5;196m-- STASH --\u001b[0m\na\nb"
+         (sut/section 196 "STASH" ["a" "b"]))))
+#+end_src
+
+#+name: f:gst-main
+#+begin_src clojure
+(defn -main []
+  (let [git-lines (fn [& args]
+                    (->> (apply shell {:out :string} "git" args)
+                         :out
+                         str/split-lines
+                         (remove str/blank?)))
+        {:keys [exit out]} (shell {:out :string :err :string :continue true}
+                                  "git" "rev-parse" "--show-toplevel" "HEAD")] ; (ref:gst-guard)
+    (when (zero? exit)
+      (shell "git" "-c" "color.status=always" "status")
+      (->> [(section 196 "STASH" (git-lines "stash" "list"))
+            (section 201 "ASSUME UNCHANGED"
+                     (assume-unchanged
+                      (git-lines "-C" (first (str/split-lines out))
+                                 "ls-files" "-v")))]
+           (remove nil?)
+           (run! println)))))
+
+(when (= *file* (System/getProperty "babashka.file"))
+  (-main))
+#+end_src
+
+We print nothing if we aren't in a work tree, or if the repository has no commits
+yet. The single command at [[(gst-guard)]] fails in both cases, because
+~--show-toplevel~ needs a work tree and ~HEAD~ needs a commit. When it doesn't
+fail, its first line is the top of the work tree. We run ~git ls-files~ from there
+because it only lists the files below the directory that it runs in.
+
+#+name: gst-test
+#+header: :tangle script/git/gst_test.clj
+#+begin_src clojure
+(ns gst-test
+  (:require [clojure.test :refer [deftest is]]
+            [gst :as sut]))
+<<t:assume-unchanged>>
+<<t:gst-section>>
+#+end_src

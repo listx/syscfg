@@ -237,6 +237,7 @@ alias grc='git rebase --continue'
 alias gp='git push'
 alias grv='git remote --verbose'
 alias gtag='~/syscfg/script/gtag.sh'
+alias gst='~/syscfg/script/git/gst.bb'
 
 alias ekb='emacs_kill_buffer'
 alias elb='emacs_list_buffers'
