@@ -57,14 +57,14 @@ A large repo won't fit in one context, so don't try to read all of it.
 
 Run these first, over every doc. They need no judgment, so script them where
 you can. The `fresh-living-docs` skill's check script already does the first
-three, except for Org `id:` links, which the build checks. Run it from the
-repo's root:
+three, except for links to blocks (Org `id:` links and ldoc's `<# ... #>`
+links), which the build checks. Run it from the repo's root:
 
     ~/.claude/skills/fresh-living-docs/check-docs.bb --target <audit commit> <doc>...
 
 1. Every link resolves: the file exists at the link's SHA, the line range is
-   inside it, and in a literate repo, the build passes (Lilac checks `id:`
-   links).
+   inside it, and in a literate repo, the build passes (it checks the links
+   to blocks).
 2. Every `Freshness` SHA is on the remote, and every link uses its doc's
    SHA.
 3. Every `Freshness` SHA is in the audit commit's history. The script also
