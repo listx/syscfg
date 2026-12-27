@@ -138,18 +138,14 @@ get_cmd_duration()
 	echo "%B%F{yellow}${str}%f%b "
 }
 
-# melbyd rejects an empty MELBY_LAST_CMD_DURATION_MS as "not an integer", even
-# though it's optional, so we pass 0 if no command ran. Melby hides durations
-# that short anyway.
 get_melby_info()
 {
 	if ! HOST="$(cat ~/.hostname-short || hostname)" \
 		 MELBY_ZSH_KEYMAP_INDICATOR="${global_keymap_indicator}" \
 		 MELBY_LAST_CMD_EXIT_STATUS="${global_exit_status}" \
-		 MELBY_LAST_CMD_DURATION_MS="${global_cmd_duration_ms:-0}" \
+		 MELBY_LAST_CMD_DURATION_MS="${global_cmd_duration_ms:-}" \
 		 MELBY_PATH_ALIASES_FILE="${HOME}/.zsh/path-aliases" \
-		 MELBY_DIR="${HOME}/.melby" \
-		 melbyc --config ~/.melby/melby.lua view --shell-pid "$$" 2>/dev/null; then
+		 melbyc --config ~/.melby/melby.lua --shell-pid "$$" 2>/dev/null; then
 		local path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
 		local git_info="$(~/syscfg/script/git/gsts.bb for_prompt)"
 		print -r -- "global_prompt_path_short=${(qq)path_short}" #
