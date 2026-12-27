@@ -24,6 +24,10 @@ claude:
 	ln -fns ${C}/claude/skills ${H}/.claude/skills
 	ln -fns ${C}/claude/hooks ${H}/.claude/hooks
 
+ddx:
+	mkdir -p ${H}/.config/ddx
+	ln -fs ${C}/ddx/config.toml ${H}/.config/ddx/config.toml
+
 emacs:
 	git -C ${C} submodule update --init --recursive ${C}/emacs/doom-upstream
 	# Point .emacs.d to upstream doom code.
@@ -129,6 +133,7 @@ zsh:
 	bash \
 	claude \
 	clojure \
+	ddx \
 	emacs \
 	ghostty \
 	git \
