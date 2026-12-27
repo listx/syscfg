@@ -940,10 +940,7 @@ summarizes the (surprisingly similar) 1:1 analogy:
 | windows  (smallest viewable unit) | panes  (smallest viewable unit) |
 
 Both Emacs and tmux support running multiple daemons and servers on the same
-machine, respectively. In practice we only need a single tmux server. On the
-Emacs side we do use multiple daemons, one for organizing notes and another for
-everything else; having multiple daemons allows us to easily have different
-colors for each daemon instance.
+machine, respectively. In practice we only need one of each.
 
 #+name: workspaces
 #+begin_src elisp
@@ -1626,11 +1623,7 @@ generic ~+~ and ~-~ rules for lines like ~+++ b/foo~.
 (use-package! doom-themes
   :config
   (advice-add 'doom-init-theme-h :after #'l/reset-faces)
-  (cond
-   ((string= "l" (daemonp))
-    (load-theme 'doom-one t))
-   (t
-    (load-theme 'doom-zenburn t))))
+  (load-theme 'doom-zenburn t))
 #+end_src
 
 The colors loaded by doom-themes can be inspected with the =doom-themes--colors=

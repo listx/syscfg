@@ -1849,11 +1849,7 @@ Also add the number of windows in the window configuration."
 (use-package! doom-themes
   :config
   (advice-add 'doom-init-theme-h :after #'l/reset-faces)
-  (cond
-   ((string= "l" (daemonp))
-    (load-theme 'doom-one t))
-   (t
-    (load-theme 'doom-zenburn t))))
+  (load-theme 'doom-zenburn t))
 
 ;; Enable soft word-wrap almost everywhere (including elisp).
 (+global-word-wrap-mode +1)
