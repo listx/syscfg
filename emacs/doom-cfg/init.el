@@ -40,7 +40,6 @@
        editorconfig
        (eval +overlay)
        lookup
-       lsp
        magit
        terraform
 
@@ -48,27 +47,27 @@
        (:if IS-MAC macos)
 
        :lang
-       (cc +lsp)
-       (clojure +lsp)
+       cc
+       clojure
        data
        dhall
-       (elixir +lsp)
+       elixir
        emacs-lisp
-       (go +lsp)
-       (haskell +lsp)
-       (javascript +lsp)
-       (json +lsp)
-       (latex +lsp)
-       (lua +lsp)
+       go
+       haskell
+       javascript
+       json
+       latex
+       lua
        markdown
        nix
        (org +roam2)
-       (python +lsp)
+       python
        rest
-       (rust +lsp)
-       (sh +lsp)
-       (web +lsp)
-       (yaml +lsp)
+       rust
+       sh
+       web
+       yaml
 
        :email
        notmuch

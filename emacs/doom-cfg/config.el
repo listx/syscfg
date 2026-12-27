@@ -1191,13 +1191,6 @@ details."
         c-basic-offset 8
         tab-width 8))
 
-(map! :after ccls
-      :map (c-mode-map c++-mode-map)
-      :mnvi "C-h" nil
-      :mnvi "C-l" nil
-      :mnvi "C-k" nil
-      :mnvi "C-j" nil)
-
 (defun l/set-tab-width-to-8 ()
   (interactive)
   (setq tab-width 8)
@@ -1684,18 +1677,6 @@ Also add the number of windows in the window configuration."
   (flycheck-previous-error)
   (evil-scroll-line-to-center nil))
 
-(after! lsp-mode
-  ;; Disable some cosmetics because of an annoying "Error processing message
-  ;; (args-out-of-range ..." error that happens every time we eval a buffer.
-  ;; See
-  ;; https://github.com/emacs-lsp/lsp-mode/issues/3586#issuecomment-1166620517.
-  (setq lsp-enable-symbol-highlighting nil)
-  ;; Disable autoformatting of YAML files, because it can result in huge
-  ;; indentation (whitespace) changes with no semantic difference.
-  (setq lsp-yaml-format-enable nil)
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]bazel-.*\\'")
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.cache\\'"))
-
 (map! :after evil
       :leader
       :mnv "c," #'evilnc-comment-or-uncomment-lines)
@@ -1785,11 +1766,6 @@ Also add the number of windows in the window configuration."
        :background ,(doom-color 'base6)
        :foreground ,(doom-color 'base0)
        :box nil)
-
-    ; LSP-related faces.
-    `(lsp-lens-face      :foreground  ,(doom-lighten (doom-color 'grey) 0.3))
-    `(lsp-details-face   :foreground  ,(doom-lighten (doom-color 'grey) 0.3))
-    `(lsp-signature-face :foreground  ,(doom-lighten (doom-color 'grey) 0.3))
 
     `(mode-line
        :weight bold
