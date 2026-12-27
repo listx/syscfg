@@ -4,15 +4,20 @@
             [clojure.test :refer [deftest is testing]]
             [name-windows :as sut]))
 (deftest get-window-type
-  (is (= :other-command (sut/get-window-type "" "")))
-  (is (= :other-command (sut/get-window-type "" "some-command")))
-  (is (= :zsh (sut/get-window-type "" "zsh")))
-  (is (= :ssh (sut/get-window-type "ssh" "some-command")))
-  (is (= :ssh (sut/get-window-type "" "ssh")))
-  (is (= :emacs (sut/get-window-type "emacsclient" "emacsclient")))
-  (is (= :claude (sut/get-window-type "claude" "claude")))
-  (is (= :tig (sut/get-window-type "tig" "tig")))
-  (is (= :ddx (sut/get-window-type "" "ddx"))))
+  (is (= :other-command (sut/get-window-type "" "" false)))
+  (is (= :other-command (sut/get-window-type "" "some-command" false)))
+  (is (= :zsh (sut/get-window-type "" "zsh" false)))
+  (is (= :ssh (sut/get-window-type "ssh" "some-command" false)))
+  (is (= :ssh (sut/get-window-type "" "ssh" false)))
+  (is (= :emacs (sut/get-window-type "emacsclient" "emacsclient" false)))
+  (is (= :claude (sut/get-window-type "claude" "claude" false)))
+  (is (= :tig (sut/get-window-type "tig" "tig" false)))
+  (is (= :ddx (sut/get-window-type "" "ddx" false)))
+  (testing "a version number is only Claude Code if the pane has a session"
+    (is (= :claude (sut/get-window-type "" "2.1.358" true)))
+    (is (= :other-command (sut/get-window-type "" "2.1.358" false))))
+  (testing "a session doesn't hide what else runs in its pane"
+    (is (= :zsh (sut/get-window-type "" "zsh" true)))))
 
 (deftest get-modified-window-name
   (let [window {:manual-name "" :command "some-command" :pane-id "%2"
@@ -83,6 +88,13 @@
                       "@name")))
           (finally
             (fs/delete-tree root)))))
+    (testing "Claude Code that runs under its version number"
+      (is (= {"@name" "c (ddx-e8)" "@color" "red"}
+             (select-keys
+              (sut/window-options (merge window {:command "2.1.358"})
+                                  identity
+                                  [{"name" "ddx-e8" "tmux" "k0-0:@1.%2"}])
+              ["@name" "@color"]))))
     (testing "only changed options are set"
       (is (empty? (sut/set-option-args (merge window options) options)))
       (is (= ["set" "-w" "-t" "@1" "@name" "/l" ";"]

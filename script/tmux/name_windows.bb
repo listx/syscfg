@@ -24,13 +24,16 @@
 
 (defn get-window-type
   [manual-name
-   pane-current-command]
+   pane-current-command
+   claude-session?]
   (cond
     (or (str/starts-with? manual-name "ssh")
         (= pane-current-command "ssh")) :ssh
     (= pane-current-command "zsh") :zsh
     (= pane-current-command "emacsclient") :emacs
-    (= pane-current-command "claude") :claude
+    (or (= pane-current-command "claude")
+        (and claude-session?
+             (re-matches #"\d+\.\d+\.\d+" pane-current-command))) :claude
     (= pane-current-command "tig") :tig
     (= pane-current-command "ddx") :ddx
     :else :other-command))
@@ -96,8 +99,9 @@
 (defn window-options
   "Return the options that WINDOW should have."
   [window shorten claude-sessions]
-  (let [{:keys [manual-name command path]} window
-        window-type (get-window-type manual-name command)
+  (let [{:keys [manual-name command path pane-id]} window
+        claude-session? (some? (claude-session-name claude-sessions pane-id))
+        window-type (get-window-type manual-name command claude-session?)
         long-path (or (when (#{:tig :ddx} window-type) (find-repo-root path))
                       path)
         short-path (if (= long-path (window "@long_path"))
