@@ -54,10 +54,9 @@ lines through ~melbyc~.
 
 ** Installation
 
-~\~/.melby~ links to the ~melby~ directory here. We only track ~melby.lua~ and
-the [[melby-systemd-env][old environment file]]. The ~.gitignore~ ignores everything else in there,
-because the daemon can keep files of its own in ~\~/.melby~, such as its socket
-on macOS.
+~\~/.melby~ links to the ~melby~ directory here. We only track ~melby.lua~.
+The ~.gitignore~ ignores everything else in there, because the daemon can keep
+files of its own in ~\~/.melby~, such as its socket on macOS.
 
 #+name: Makefile-melby
 #+begin_src makefile
@@ -283,20 +282,6 @@ function Config.placeholder_view (env, shell_pid)
     {name="MELBY_SHELL_MESSAGES", val={}, type="array"},
   })
 end
-#+end_src
-
-** Environment of the old daemon
-
-Only Melby's old daemon, the one written in Elixir, reads this file. We keep it
-for a while, together with the other files of that daemon in ~\~/.melby~, so
-that going back only takes reverting one commit and rebuilding.
-
-#+name: melby-systemd-env
-#+header: :tangle melby/systemd/env
-#+begin_src conf
-PATH=/home/l/.nix-profile/bin:/run/wrappers/bin:/etc/profiles/per-user/l/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin
-# Disable debug logs. To enable them, use MIX_ENV=dev.
-MIX_ENV=prod
 #+end_src
 
 * SSH
