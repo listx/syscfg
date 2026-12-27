@@ -61,11 +61,6 @@ lesskey:
 
 melby:
 	ln -fns ${C}/melby ${H}/.melby
-	set -e && \
-		melby_location=$$(readlink $$(which melbyd)) && \
-		for f in $${melby_location%/bin/melbyd}/share/melby/sample/*; do \
-			[ "$${f##*/}" = melby.lua ] || cp -f "$$f" ${H}/.melby; \
-		done
 
 mpv:
 	ln -fns ${C}/mpv ${H}/.config/mpv

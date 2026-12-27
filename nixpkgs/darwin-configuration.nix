@@ -1,9 +1,8 @@
 { config, lib, pkgs, ... }:
 
-let
-  melby-release = import "${HOME}/prog/melby/package/build.nix";
-  HOME = config.system.primaryUserHome;
-in {
+{
+  imports = [ /Users/l/prog/melby/gleam/darwin-module.nix ];
+
   nixpkgs.config.allowUnfree = true;
 
   # List packages installed in system profile.
@@ -28,8 +27,6 @@ in {
     jless
     jq
     jujutsu
-    melby-release.melby-client
-    melby-release.melby-daemon
     ncdu
     neovim
     niv
@@ -96,27 +93,7 @@ in {
     texlivePackages.raleway
   ];
 
-  # Enable melbyd with launchd.
-  launchd.user.agents.melbyd = {
-    script = "${melby-release.melby-daemon}/bin/melbyd start";
-    # Find Nix's git before Apple's /usr/bin/git.
-    path = [
-      "/run/current-system/sw/bin"
-      "/nix/var/nix/profiles/default/bin"
-      "/usr/bin"
-      "/bin"
-      "/usr/sbin"
-      "/sbin"
-    ];
-    environment = {
-      RELEASE_COOKIE = "${HOME}/.melby/cookie";
-      LUA_PATH = "${HOME}/.melby/?.lua";
-    };
-    serviceConfig = {
-      KeepAlive = true;
-      RunAtLoad = true;
-    };
-  };
+  services.melby.enable = true;
 
   # Auto upgrade nix package and the daemon service.
   nix.package = pkgs.nix;

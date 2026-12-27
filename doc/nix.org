@@ -250,11 +250,11 @@ This includes many more packages to set up a more complete Linux experience.
 #+begin_src nix
 { config, pkgs, ... }:
 
-let
-  melby-release = import "/home/l/prog/melby/package/build.nix";
-in
 {
-  imports = [ ./minimal.nix ];
+  imports = [
+    ./minimal.nix
+    /home/l/prog/melby/gleam/nixos-module.nix
+  ];
 
   environment.systemPackages = with pkgs; [
     <<pkgs:essentials>>
@@ -325,7 +325,7 @@ in
 
   <<nixos/extra.nix-speech>>
 
-  <<nix:melby-service>>
+  <<nix:melby>>
 
   virtualisation.docker.enable = true;
   virtualisation.docker.storageDriver = "overlay2";
@@ -392,69 +392,18 @@ services.speechd.enable = false;
 
 *** Melby daemon
 
-Melby's own install instructions use ~nix-env -if ./release.nix~, which puts
-the client and daemon in the user profile, and then has us symlink the
-~melby.service~ unit that ships with the daemon into
-~\~/.config/systemd/user~ by hand. Doing that on top of
-[[nixos/extra.nix]] leaves two copies of Melby installed, and the copy in
-~\~/.nix-profile~ wins because it comes first in ~PATH~. So NixOS owns Melby
-instead: the system packages provide ~melbyc~ and ~melbyd~, and this user
-service runs the same daemon build, just as the ~launchd~ agent does for
-[[nixpkgs/darwin-configuration.nix][nix-darwin]].
+Melby makes our [[id:adcc2f40-1a86-47f4-a22b-73968a118745::melby-view][shell prompt]]. It comes with a module for NixOS and one for
+nix-darwin, and we import them from our clone of Melby. Both modules have the
+same option, so this block is also in [[nixpkgs/darwin-configuration.nix]].
 
-The unit mirrors the one in Melby's daemon package. The daemon finds its
-cookie and Lua config under ~\~/.melby~, and gets the rest of its environment
-(notably a ~PATH~ that can find ~git~) from the
-[[id:adcc2f40-1a86-47f4-a22b-73968a118745::melby-systemd-env][environment file]].
-Settings from ~EnvironmentFile~ override ~Environment~, so that file's ~PATH~
-also replaces the minimal one NixOS gives every service. ~StartLimitIntervalSec
-= 0~ and ~Restart = "always"~ keep restarting the daemon no matter how often it
-crashes, because the shell prompt depends on it.
-
-With ~Type = "simple"~, systemd would count the daemon as started as soon as
-it forks, but the Erlang VM needs a couple more seconds before ~melbyd~ listens
-on its port. Until then ~melbyc~ fails with "Connection refused", for example
-right after ~nixos-rebuild switch~ finishes. So ~ExecStartPost~ polls until
-the port accepts a TCP connection, and systemd only marks the unit active after
-that. The check uses Bash's ~/dev/tcp~, so it needs nothing beyond Bash and
-~sleep~. It reads ~MELBYD_PORT~ if the environment file sets it, and otherwise
-uses 50051, the daemon's default port for release builds. If the port is still
-closed after 30 seconds, the check fails, the start counts as failed, and
-~Restart~ tries again. ~TimeoutStartSec~ leaves room for the full 30 seconds
-of polling.
-
-#+name: nix:melby-service
+#+name: nix:melby
 #+begin_src nix
-systemd.user.services.melby = {
-  description = "melby service";
-  after = [ "network.target" ];
-  wantedBy = [ "default.target" ];
-  startLimitIntervalSec = 0;
-  serviceConfig = {
-    ExecStart = "${melby-release.melby-daemon}/bin/melbyd start";
-    ExecStartPost = "${pkgs.writeShellScript "melbyd-wait-for-port" ''
-      port=''${MELBYD_PORT:-50051}
-      while (( SECONDS < 30 )); do
-        if (exec 3<>/dev/tcp/127.0.0.1/"$port") 2>/dev/null; then
-          exit 0
-        fi
-        ${pkgs.coreutils}/bin/sleep 0.1
-      done
-      echo "melbyd did not accept connections on port $port within 30s" >&2
-      exit 1
-    ''}";
-    TimeoutStartSec = 45;
-    Environment = [
-      "RELEASE_COOKIE=%h/.melby/cookie"
-      "LUA_PATH=%h/.melby/?.lua"
-    ];
-    EnvironmentFile = "%h/.melby/systemd/env";
-    Restart = "always";
-    RestartSec = 1;
-    Type = "simple";
-  };
-};
+services.melby.enable = true;
 #+end_src
+
+The module installs the client, ~melbyc~, and runs the daemon as a user service
+called ~melby-daemon~. It also gives the daemon a ~PATH~ that has our own ~git~
+and ~jj~.
 
 *** Essentials
 
@@ -498,8 +447,6 @@ hunspellDicts.en_US
 jless
 jq
 jujutsu
-melby-release.melby-client
-melby-release.melby-daemon
 ncdu
 neovim
 niv
@@ -749,26 +696,19 @@ host runs.
 
 [[https://github.com/nix-darwin/nix-darwin][nix-darwin]] is useful for making Mac laptops behave similar to NixOS.
 
-The ~melbyd~ agent needs its own [[(melbyd-path)][~PATH~]]. The daemon builds the prompt by
-running ~git~ (and a few scripts) in the current directory, but ~launchd~ only
-gives agents ~/usr/bin:/bin:/usr/sbin:/sbin~. There ~git~ is Apple's
-~/usr/bin/git~, a stub that runs Xcode's copy and refuses to run at all until
-the Xcode license has been accepted again, which every Xcode update requires.
-Then every Git query fails and the prompt silently loses its Git part. Putting
-the system profile first makes the daemon use the same Nix ~git~ as our shell,
-like the ~PATH~ in the [[id:adcc2f40-1a86-47f4-a22b-73968a118745::melby-systemd-env][environment file]] that the NixOS service reads. We list
-the directories ourselves instead of reusing ~environment.systemPath~, because
-that one contains a literal ~$HOME~ that ~launchd~ would not expand.
+As on NixOS, [[nix:melby][Melby]] comes from a module in our clone of it. The path to the module
+has to be literal. We can't build it from ~config.system.primaryUserHome~,
+because Nix has to read all ~imports~ before it can work out ~config~, and would
+end up in an infinite recursion.
 
 #+name: nixpkgs/darwin-configuration.nix
 #+header: :tangle nixpkgs/darwin-configuration.nix
 #+begin_src nix
 { config, lib, pkgs, ... }:
 
-let
-  melby-release = import "${HOME}/prog/melby/package/build.nix";
-  HOME = config.system.primaryUserHome;
-in {
+{
+  imports = [ /Users/l/prog/melby/gleam/darwin-module.nix ];
+
   nixpkgs.config.allowUnfree = true;
 
   # List packages installed in system profile.
@@ -794,27 +734,7 @@ in {
     texlivePackages.raleway
   ];
 
-  # Enable melbyd with launchd.
-  launchd.user.agents.melbyd = {
-    script = "${melby-release.melby-daemon}/bin/melbyd start";
-    # Find Nix's git before Apple's /usr/bin/git. (ref:melbyd-path)
-    path = [
-      "/run/current-system/sw/bin"
-      "/nix/var/nix/profiles/default/bin"
-      "/usr/bin"
-      "/bin"
-      "/usr/sbin"
-      "/sbin"
-    ];
-    environment = {
-      RELEASE_COOKIE = "${HOME}/.melby/cookie";
-      LUA_PATH = "${HOME}/.melby/?.lua";
-    };
-    serviceConfig = {
-      KeepAlive = true;
-      RunAtLoad = true;
-    };
-  };
+  <<nix:melby>>
 
   # Auto upgrade nix package and the daemon service.
   nix.package = pkgs.nix;

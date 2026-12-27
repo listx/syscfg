@@ -54,26 +54,19 @@ lines through ~melbyc~.
 
 ** Installation
 
-~\~/.melby~ links to the ~melby~ directory here. Melby ships sample Lua modules
-(such as ~Git.lua~) that our configuration ~require~s, so the
-[[Makefile-melby][Makefile rule]] copies those in from the installed ~melbyd~ package. We don't
-track the copies (the ~.gitignore~ ignores ~melby/*~), because they belong to
-Melby and change whenever Melby does.
-
-The exception is ~melby.lua~ itself. It started out as Melby's sample too, but
-we've changed it enough that it is our own configuration now, so we track it
-below and the rule skips the sample's copy instead of overwriting ours.
+~\~/.melby~ links to the ~melby~ directory here. We only track ~melby.lua~ and
+the [[melby-systemd-env][old environment file]]. The ~.gitignore~ ignores everything else in there,
+because the daemon can keep files of its own in ~\~/.melby~, such as its socket
+on macOS.
 
 #+name: Makefile-melby
 #+begin_src makefile
 melby:
 	ln -fns ${C}/melby ${H}/.melby
-	set -e && \
-		melby_location=$$(readlink $$(which melbyd)) && \
-		for f in $${melby_location%/bin/melbyd}/share/melby/sample/*; do \
-			[ "$${f##*/}" = melby.lua ] || cp -f "$$f" ${H}/.melby; \
-		done
 #+end_src
+
+The daemon and its client come from Melby's own modules for [[id:82cbef73-61b9-43e7-9df6-7b2771000733::nix:melby][NixOS and
+nix-darwin]].
 
 #+name: gitignore-melby
 #+begin_src gitignore
@@ -83,22 +76,21 @@ melby/*
 
 ** Configuration
 
-~melbyd~ loads this file into a Lua VM, checks it by running
-[[melby-view-tests][its tests]] against fake resources, and then calls [[melby-view][~Config.view~]] each
-time a shell asks for its prompt. ~melbyd~ reloads the file whenever it
-changes, so edits take effect without restarting the daemon.
+~melbyd~ loads this file into a Lua VM, and then calls [[melby-view][~Config.view~]] each time
+a shell asks for its prompt. It reloads the file whenever it changes, so edits
+take effect without restarting the daemon.
 
 #+header: :tangle melby/melby.lua
 #+begin_src lua
 <<melby-header>>
-<<melby-render-options>>
-<<melby-view-params-types>>
-<<melby-view-tests>>
+<<melby-config>>
 <<melby-view>>
-<<melby-return>>
+<<melby-placeholder-view>>
 #+end_src
 
-The modules we load come from Melby's samples (see [[Makefile-melby][Installation]]).
+The ~Repo~ module comes with the daemon, so we don't need a copy of it. If we
+ever want to change it, we can put our own ~Repo.lua~ next to ~melby.lua~, because
+the daemon looks there first.
 
 #+name: melby-header
 #+begin_src lua
@@ -116,116 +108,28 @@ The modules we load come from Melby's samples (see [[Makefile-melby][Installatio
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- FIXME: Make LUA_PATH also include $HOME/.melby/?.lua.
--- FIXME: Make melbyc use the above path as a default if it's there, and only
--- overwrite it with the FILEPATH argument (move this FILEPATH argument to an
--- optional, not required, flag).
-local Git = require "Git"
+local Repo = require "Repo"
 #+end_src
 
-~render_options~ controls how ~melbyd~ turns widgets into text: here, ANSI
-escape sequences with 24-bit color.
+When the state of a repo changes, the daemon calls ~Config.notify~ with the old
+and the new state. It returns the messages that our shells in that repo should
+show. We use the function that comes with ~Repo~, which tells us how much we have
+staged.
 
-#+name: melby-render-options
+#+name: melby-config
 #+begin_src lua
-Config = {}
-Config["render_options"] = {
-  format = "RENDER_FORMAT_UNIX_TERMINAL",
-  color_depth = "RENDER_COLOR_DEPTH_24_BIT"
-}
-#+end_src
-
-These are the inputs that ~Config.view~ accepts, with their types. ~melbyd~
-uses them to validate both real requests from ~melbyc~ and the fake inputs in
-the [[melby-view-tests][tests]].
-
-#+name: melby-view-params-types
-#+begin_src lua
--- This is required for both verification and reducing the inputs (env vars) to
--- a known subset.
--- FIXME: Also, strip the given env vars coming from melbyc down to only these
--- env vars. This forces the user to be explicity up-front (at this level)
--- exactly which env vars they expect to use.
--- FIXME: Require that these env vars are specified as keys for each element in
--- Config.validation's env_vars
-Config.view_params_types = {
-  env={
-    HOME                      = {"required", "path"},
-    HOST                      = {"required", "string"},
-    MELBY_DIR                  = {"required", "path"},
-    MELBY_LAST_CMD_EXIT_STATUS = {"required", "int"},
-    -- 0 if no command ran (C-c, or an empty Enter).
-    MELBY_LAST_CMD_DURATION_MS = {"optional", "uint"},
-    -- "pathblob" is like "path", except that it represents the *contents* of a
-    -- path. The filename is generated automatically using a temp folder plus
-    -- the name of the env var.
-    MELBY_PATH_ALIASES_FILE    = {"required", "pathblob"},
-    MELBY_TIME_ZONE            = {"optional", "string"},
-    MELBY_UNIX_SECONDS         = {"optional", "uint"},
-    MELBY_ZSH_KEYMAP_INDICATOR = {"required", "string"},
-    PWD                       = {"required", "path"},
-    USER                      = {"required", "string"},
-  },
-  shell_pid                   = {"required", "uint"}
-}
-#+end_src
-
-Before ~melbyd~ uses a new version of this file, it runs ~Config.view~ with
-these fake inputs and checks that the output contains the expected substrings.
-
-#+name: melby-view-tests
-#+begin_src lua
--- Return an array of array of env var overrides and substrings. For the
--- substrings, these are substrings that must be present in the output of the
--- Config.view() function.
---
--- We have to override some env vars because otherwise they become polluted with
--- real paths that are coming from the actual melbyc invocation. For the
--- "preview" (fake) environment we want to control, ideally, all the env vars in
--- allowed_env_vars...!
---
--- FIXME: Set all env vars in allowed_env_vars to make it deterministic. Also
--- probably set the shell_pid as well to make the function truly pure.
--- FIXME: rename env_var_overrides to something else because we're overriding
--- _every_ env var that matters to us.
-Config.view_tests = {
-  -- time_idx 0
-  {env={
-    HOME                      = "/home/alice",
-    HOST                      = "laptop",
-    -- We don't actually need to have a real /home/alice/.melby folder with other
-    -- Lua files in it, because by the time this entire config is read, we
-    -- already parsed in all the Lua files we need. So this MELBY_DIR is really
-    -- just a placeholder.
-    MELBY_DIR                  = "/home/alice/.melby",
-    MELBY_LAST_CMD_EXIT_STATUS = "0",
-    MELBY_LAST_CMD_DURATION_MS = "83500",
-    -- this is a "blobpath". the actual value here used in the env var will
-    -- point to a temporary filename which has the contents here.
-    MELBY_PATH_ALIASES_FILE    =
-        [[
-            # Notes and dotfiles.
-            hash -d    l=${HOME}/lo
-            hash -d    s=${HOME}/syscfg
-        ]],
-    MELBY_TIME_ZONE            = "America/Los_Angeles",
-    MELBY_UNIX_SECONDS         = "1679032715",
-    MELBY_ZSH_KEYMAP_INDICATOR = "I",
-    PWD                       = "/repo/a",
-    USER                      = "alice",
-   },
-  -- FIXME: move shell_pid to an env_var to unify all inputs into env_vars.
-  shell_pid                   = "54311",
-  expected_substrings={"Git...", "1m23s"}},
-}
+Config = {notify=Repo.notify}
 #+end_src
 
 ~Config.view~ builds the prompt from two lines of widgets. The first line has
 the local time and UTC time (with the day of the week in kanji), the Zsh keymap
 indicator, the last command's exit status (only if it failed), how long the
 last command ran (only if it took at least 2 seconds), ~user@host~, and
-the current directory, shortened with our path aliases. The second line has Git
-information for the current directory. It returns a shell script that sets ~MELBY_PS1_LINE1~,
+the current directory, shortened with our path aliases. The second line has
+information about the Git or Jujutsu repo that we're in. The daemon passes it in
+as ~repo~, which is ~nil~ outside of a repo.
+
+~Config.view~ returns a shell script that sets ~MELBY_PS1_LINE1~,
 ~MELBY_PS1_LINE2~, and ~MELBY_SHELL_MESSAGES~, which our Zsh prompt evaluates.
 
 The two prompt lines go through ~melbyd.zsh_prompt_escape~, which wraps each
@@ -238,7 +142,7 @@ part of the prompt, so they stay unescaped.
 
 #+name: melby-view
 #+begin_src lua
-function Config.view (env, shell_pid)
+function Config.view (env, shell_pid, repo)
   local widgets_ps1_line1 = {}
   local widgets_ps1_line2 = {}
   -- FIXME: We need a fake version of get_path_aliases as well, because we don't
@@ -328,13 +232,6 @@ function Config.view (env, shell_pid)
     table.insert(widgets_ps1_line1, cmd_duration)
   end
 
-  -- Create a one-shot message for testing (when we want to publish an ad-hoc
-  -- message).
-  --
-  --local message = {topic="srs_Git", from="/home/l/prog/melby", payload={level="info", text="Hello world"}}
-  --
-  --melbyd.broadcast("srs_Git", message)
-
   user = env["USER"] or "user"
   host = env["HOST"] or "host"
   user_host = {str=(user .. "@" .. host)}
@@ -343,17 +240,7 @@ function Config.view (env, shell_pid)
   pwd_pretty = {str=pwd_pretty_str, fg="cyan", styles={"bold"}}
   table.insert(widgets_ps1_line1, pwd_pretty)
 
-  -- Note that because Git:read() returns very quickly (we designed the backend
-  -- to be asynchronous), we don't need to worry about parallelism at the Lua
-  -- configuration level.
-  --
-  -- Get git information for PWD, if any. We use "MELBY_DIR" so that we can use
-  -- it in the Git.readers() function for calling custom scripts at custom
-  -- locations (wherever MELBY_DIR points to).
-  local git_standard_resource = Git:read(env, {"PWD", "MELBY_DIR"})
-  -- Use the standard widgets that come with the "Git.lua" module.
-  local git_widgets = Git.view(git_standard_resource)
-  for _, w in ipairs(git_widgets) do
+  for _, w in ipairs(Repo.view(repo)) do
     table.insert(widgets_ps1_line2, w)
   end
 
@@ -365,19 +252,7 @@ function Config.view (env, shell_pid)
   local ps1_line2 = melbyd.zsh_prompt_escape(
     melbyd.render(widgets_ps1_line2, {str=" "}))
 
-  -- We need to get messages first because we need to subscribe first. Otherwise
-  -- Git SRS will start first and we'll miss its first broadcast (how long the
-  -- initial read took).
-  local messages = melbyd.get_shell_messages(shell_pid,
-                                            {Git},
-                                            {PWD=env["PWD"]})
-  local message_strs = {}
-  for _, message in ipairs(messages) do
-    if message["topic"] == "srs_Git" then
-      message_str = Git.message_to_string(message, pwd_pretty_options)
-    end
-    table.insert(message_strs, message_str .. "\n")
-  end
+  local message_strs = Repo.messages(repo, pwd_pretty_options)
 
   -- Create a dictionary of shell variables to create.
   export = {}
@@ -392,16 +267,29 @@ function Config.view (env, shell_pid)
 end
 #+end_src
 
-#+name: melby-return
+If ~Config.view~ takes too long, the daemon calls ~Config.placeholder_view~
+instead, so that the shell doesn't have to wait. It has to set the same
+variables, so we show ~...~ on the first line and leave the rest empty.
+
+#+name: melby-placeholder-view
 #+begin_src lua
--- This line is to force evaluation of these loaded modules by Luerl, such that
--- they show up in the loaded vm state.
-return {g = Git}
+function Config.placeholder_view (env, shell_pid)
+  local loading = {str="...", fg="yellow", styles={"bold"}}
+  return melbyd.to_shell_script({
+    {name="MELBY_PS1_LINE1",
+     val=melbyd.zsh_prompt_escape(melbyd.render({loading}, {str=" "})),
+     type="string"},
+    {name="MELBY_PS1_LINE2", val="", type="string"},
+    {name="MELBY_SHELL_MESSAGES", val={}, type="array"},
+  })
+end
 #+end_src
 
-** Running the daemon under ~systemd~
+** Environment of the old daemon
 
-The environment for running Melby's daemon under ~systemd~.
+Only Melby's old daemon, the one written in Elixir, reads this file. We keep it
+for a while, together with the other files of that daemon in ~\~/.melby~, so
+that going back only takes reverting one commit and rebuilding.
 
 #+name: melby-systemd-env
 #+header: :tangle melby/systemd/env
