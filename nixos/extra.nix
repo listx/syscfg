@@ -1,10 +1,10 @@
 { config, pkgs, ... }:
 
-let
-  melby-release = import "/home/l/prog/melby/package/build.nix";
-in
 {
-  imports = [ ./minimal.nix ];
+  imports = [
+    ./minimal.nix
+    /home/l/prog/melby/gleam/nixos-module.nix
+  ];
 
   environment.systemPackages = with pkgs; [
     babashka-unwrapped
@@ -27,8 +27,6 @@ in
     jless
     jq
     jujutsu
-    melby-release.melby-client
-    melby-release.melby-daemon
     ncdu
     neovim
     niv
@@ -131,35 +129,7 @@ in
 
   services.speechd.enable = false;
 
-  systemd.user.services.melby = {
-    description = "melby service";
-    after = [ "network.target" ];
-    wantedBy = [ "default.target" ];
-    startLimitIntervalSec = 0;
-    serviceConfig = {
-      ExecStart = "${melby-release.melby-daemon}/bin/melbyd start";
-      ExecStartPost = "${pkgs.writeShellScript "melbyd-wait-for-port" ''
-        port=''${MELBYD_PORT:-50051}
-        while (( SECONDS < 30 )); do
-          if (exec 3<>/dev/tcp/127.0.0.1/"$port") 2>/dev/null; then
-            exit 0
-          fi
-          ${pkgs.coreutils}/bin/sleep 0.1
-        done
-        echo "melbyd did not accept connections on port $port within 30s" >&2
-        exit 1
-      ''}";
-      TimeoutStartSec = 45;
-      Environment = [
-        "RELEASE_COOKIE=%h/.melby/cookie"
-        "LUA_PATH=%h/.melby/?.lua"
-      ];
-      EnvironmentFile = "%h/.melby/systemd/env";
-      Restart = "always";
-      RestartSec = 1;
-      Type = "simple";
-    };
-  };
+  services.melby.enable = true;
 
   virtualisation.docker.enable = true;
   virtualisation.docker.storageDriver = "overlay2";
