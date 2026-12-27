@@ -7,7 +7,6 @@
        vertico
 
        :ui
-       deft
        doom
        hl-todo
        modeline
@@ -18,9 +17,7 @@
        file-templates
        fold
        (format +onsave)
-       multiple-cursors
        parinfer
-       rotate-text
        word-wrap
 
        :emacs

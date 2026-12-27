@@ -62,7 +62,6 @@ DOOM requires 3 configuration files in the =$DOOMDIR=:
        vertico
 
        :ui
-       deft
        doom
        hl-todo
        modeline
@@ -73,9 +72,7 @@ DOOM requires 3 configuration files in the =$DOOMDIR=:
        file-templates
        fold
        (format +onsave)
-       multiple-cursors
        parinfer
-       rotate-text
        word-wrap
 
        :emacs
