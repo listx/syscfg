@@ -1,0 +1,48 @@
+:PROPERTIES:
+:ID:       ee367968-92b9-4bf7-8340-211f3fa0b359
+:END:
+#+title: ddx
+
+ddx is our tool for reviewing Git patch series. This document only has its
+configuration. How Claude uses ddx to explain its commits is a [[id:cae3bffb-5b01-4db7-9ca4-e1af3562699a][separate topic]].
+
+* Configuration
+
+#+name: ddx-config
+#+header: :tangle ddx/config.toml
+#+begin_src toml
+<<lsp-rust>>
+#+end_src
+
+ddx reads its configuration from ~\~/.config/ddx/config.toml~. The ~ddx~
+[[Makefile-ddx][Makefile rule]] links only this file, the way we do it for [[id:9c459df2-d228-40cb-a5d9-16c6d7b473c3::Makefile-ghostty][Ghostty]].
+
+#+name: Makefile-ddx
+#+begin_src makefile
+ddx:
+	mkdir -p ${H}/.config/ddx
+	ln -fs ${C}/ddx/config.toml ${H}/.config/ddx/config.toml
+#+end_src
+
+Note that ddx can also write to this file, because ~ddx repo~ adds and removes
+the repositories that its TUI shows. ddx follows the link, so the change lands
+in the tangled ~ddx/config.toml~ in this repo. The next time we tangle, Lilac
+overwrites that file. To keep such a change, copy it into this document first.
+
+** Language servers
+
+ddx asks a language server which functions, types, and so on a series touches.
+It shows them in its SYMBOLS list, and ~ddx symbols~ prints them. Each language
+needs its own server, and ddx picks the server by the extension of the file.
+
+#+name: lsp-rust
+#+begin_src toml
+[lsp.rust]
+command = ["rust-analyzer"]
+extensions = ["rs"]
+#+end_src
+
+We don't install ~rust-analyzer~ for the whole system. Instead, it comes from
+the Nix shell of each Rust project, so that its version matches the project's
+toolchain. This means that we have to start ddx from such a shell. Otherwise,
+ddx says that it couldn't start ~rust-analyzer~ where the symbols would be.
