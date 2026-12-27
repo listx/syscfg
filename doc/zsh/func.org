@@ -570,6 +570,12 @@ stores in a global just as it does the exit status. The tick only calls
 ~construct_prompt~, never ~precmd~, so the duration stays fixed across redraws
 until the next command finishes.
 
+If melbyd is down, ~get_melby_info~ prints its own values for ~set_globals~ to
+source. So they have to be quoted, as at [[(prompt-quote)]], because they include the
+names of the current directory and branch. Both can have almost any characters in
+them. Without the quotes, Zsh would run ~cmd~ if we were on a branch named
+~x$(cmd)~.
+
 #+name: func-prompt-kody-setup
 #+header: :tangle zsh/func/prompt_kody_setup
 #+begin_src zsh
@@ -732,11 +738,11 @@ get_melby_info()
 		 MELBY_PATH_ALIASES_FILE="${HOME}/.zsh/path-aliases" \
 		 MELBY_DIR="${HOME}/.melby" \
 		 melbyc --config ~/.melby/melby.lua view --shell-pid "$$" 2>/dev/null; then
-		cat <<EOF
-global_prompt_path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
-global_prompt_git="$(~/syscfg/script/git/gsts.bb for_prompt)"
-MELBY_PS1=
-EOF
+		local path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
+		local git_info="$(~/syscfg/script/git/gsts.bb for_prompt)"
+		print -r -- "global_prompt_path_short=${(qq)path_short}" # (ref:prompt-quote)
+		print -r -- "global_prompt_git=${(qq)git_info}"
+		print -r -- "MELBY_PS1="
 	fi
 }
 
