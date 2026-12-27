@@ -1334,138 +1334,49 @@ details."
 (map! :leader
       :desc "quit/session" "Q" doom-leader-quit/session-map
       :desc "l/quit-buffer" "q" #'l/quit-buffer)
+
 (defun l/quit-buffer ()
-  "Tries to escape the current buffer by closing it (or moving to a
-non-auxiliary buffer if possible). Calls `l/gc-views' to handle any sort of
-window management issues."
+  "Close the current view, after finishing any with-editor session in it."
   (interactive)
-  (let* ((original-bufname (buffer-name))
-         (aux-buffer-rgx "^ *\*.+\*$")
-         (is-aux-buffer (l/buffer-looks-like original-bufname '("^ *\*.+\*$")))
-         (buffers (mapcar 'buffer-name (buffer-list)))
-         (primary-buffers-count
-           (length
-             (seq-filter
-               '(lambda (bufname) (not (string-match "^ *\*.+\*$" bufname)))
-               buffers)))
-         (primary-buffer-exists (> primary-buffers-count 0)))
+  (when (bound-and-true-p with-editor-mode)
+    (cond ((not (buffer-modified-p))
+           (with-editor-finish t))
+          ((y-or-n-p "Unsaved changes. Cancel the editing of this buffer?")
+           (with-editor-cancel t))
+          (t
+           (user-error "Not quitting"))))
+  (l/gc-views)
+  (balance-windows))
 
-    ; If we're on a magit-controlled buffer, do what magit expects and simulate
-    ; pressing C-c C-c (with-editor-finish).
-    (catch 'my-catch
-      (progn
-        (if (bound-and-true-p with-editor-mode)
-          (if (buffer-modified-p)
-            ; If there are any unsaved changes, either discard those changes or
-            ; do nothing.
-            (if
-              (y-or-n-p
-               (concat "l/quit-buffer: Invoke (with-editor-cancel) "
-                       "to cancel the editing of this buffer?"))
-              (with-editor-cancel t)
-              ; Use catch/throw to stop execution.
-              (throw 'my-catch
-                     (message "l/quit-buffer: Aborting (doing nothing).")))
-            (with-editor-finish t)))
-        ; Close the current view (or exit the editor entirely), but only if we
-        ; originally tried to close a non-"auxiliary" buffer. An "auxiliary"
-        ; buffer is any buffer that is created in support of another major
-        ; buffer. For example, if we open buffer "A", but then run `M-x
-        ; describe-function' so that we're on a "*Help*" buffer, do NOT close
-        ; the view (and exit emacs). In other words, such "auxiliary" buffers,
-        ; when we want to quit from them, we merely want to just switch over to
-        ; a primary (non-auxiliary) buffer.
-        ;
-        ; If we *only* have auxiliary buffers, then of course just quit.
-        (if (and is-aux-buffer primary-buffer-exists)
-          ; Cycle through previous buffers until we hit a primary
-          ; (non-auxiliary) buffer.
-          (progn
-            (catch 'buffer-cycle-detected
-              (while
-                (string-match "^ *\*.+\*$" (buffer-name))
-                ; Break loop if somehow our aux-buffer-rgx failed to account for
-                ; all hidden/aux buffers and we are just looping over and over
-                ; among the same list of actual auxiliary buffers.
-                (if (string= original-bufname (buffer-name))
-                  (throw 'buffer-cycle-detected
-                    (message
-                     (concat "l/quit-buffer: Buffer cycle detected among "
-                             "auxiliary buffers; invoking `l/gc-views'.")))
-                  (previous-buffer))))
-            ; If we've broken the loop (due to a cycle), run (l/gc-views) as
-            ; it is better than doing nothing.
-            (l/gc-views)
-            (balance-windows))
-          (l/gc-views)
-          (balance-windows))))))
-
-; Either close the current window, or if only one windw, use the ":q" Evil
-; command; this simulates the ":q" behavior of Vim when used with tabs to
-; garbage-collect the current "view".
 (defun l/gc-views ()
-  "Vimlike ':q' behavior: close current window if there are split windows;
-otherwise, close current tab."
+  "Close the current window, or else the current tab, or else the frame."
   (interactive)
-  (let ((one-tab (= 1 (length (tab-bar-tabs))))
-        (one-window (one-window-p)))
-    (cond
-      ; If current tab has split windows in it, close the current live
-      ; window.
-      ((not one-window) (delete-window) nil)
-      ; If there are multiple tabs, close the current one.
-      ((not one-tab) (tab-bar-close-tab) nil)
-      ; Closing the last tab deletes the frame, which kills the buffers of
-      ; its workspace. Settle any unsaved changes in them first.
-      ((not (l/settle-unsaved-workspace-buffers))
-       (message "l/gc-views: Aborting (doing nothing).")
-       nil)
-      ; If there is only one tab, just try to quit (calling tab-bar-close-tab
-      ; will not work, because if fails if there is only one tab).
-      (one-tab
-        (progn
-          ; When closing the last frame of a graphic client, close everything we
-          ; can. This is to catch graphical emacsclients that do not clean up
-          ; after themselves.
-          (if (display-graphic-p)
-            (progn
-              ; Minibuffers can create their own frames --- but they can linger
-              ; around as an invisible frame even after they are deleted. Delete
-              ; all other frames whenever we exit from a single visible daemon
-              ; frame, because there is no point in keeping them around. If
-              ; anything they can hinder detection of "is there a visible
-              ; frame?" logic from the shell.
-              (delete-other-frames)
-              ; While we're at it, also close all buffers, because it's annoying
-              ; to have things like Helm minibuffers and the like sitting
-              ; around.
-              (mapc
-                'kill-buffer
-                (seq-filter
-                  (lambda (bufname)
-                    (not (l/buffer-looks-like bufname
-                          '(
-                            ; Do not delete buffers that may be open which are for git
-                            ; rebasing and committing. This is in case these buffers
-                            ; are open in other clients which may still be working on
-                            ; these buffers.
-                            "^COMMIT_EDITMSG"
-                            "^git-rebase-todo"
-                            ; This catches buffers like 'addp-hunk-edit.diff' which is
-                            ; used during surgical edits of what to stage ('e' option
-                            ; to the 'git add -p' command).
-                            ".*hunk-edit.diff"
-                            ; Don't delete system buffers buffers.
-                            "^\*Messages\*"))))
-                  (mapcar 'buffer-name (buffer-list))))))
-          (cl-letf (((symbol-function 'save-some-buffers) #'ignore))
-            (evil-quit))) nil))))
+  (cond ((not (one-window-p))
+         (delete-window))
+        ((cdr (tab-bar-tabs))
+         (tab-bar-close-tab))
+        ((not (l/settle-unsaved-workspace-buffers))
+         (message "Not quitting"))
+        (t
+         (when (display-graphic-p)
+           (l/clean-up-graphic-client))
+         (cl-letf (((symbol-function 'save-some-buffers) #'ignore))
+           (evil-quit)))))
 
-(defun l/buffer-looks-like (bufname regexes)
-  "Return t if the buffer name looks like any of the given regexes."
-  (interactive)
-  (eval (cons 'or (mapcar
-                   (lambda (rgx) (string-match rgx bufname)) regexes))))
+(defvar l/buffers-to-keep
+  '("^COMMIT_EDITMSG" "^git-rebase-todo" "hunk-edit\\.diff" "^\\*Messages\\*")
+  "Regexps for names of buffers that `l/clean-up-graphic-client' keeps.")
+
+(defun l/clean-up-graphic-client ()
+  "Delete all other frames, and kill all buffers but `l/buffers-to-keep'."
+  (delete-other-frames)
+  (dolist (buffer (buffer-list))
+    ;; Killing one buffer can kill others, whose names are then nil.
+    (when-let* ((name (buffer-name buffer)))
+      (unless (seq-some (lambda (regexp) (string-match-p regexp name))
+                        l/buffers-to-keep)
+        (kill-buffer buffer)))))
+
 (defun l/settle-unsaved-workspace-buffers ()
   "Offer to save the modified buffers of the current workspace, and return
 non-nil if none of them is left with unsaved changes. Ask before discarding
