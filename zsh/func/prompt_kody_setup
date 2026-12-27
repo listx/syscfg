@@ -152,7 +152,7 @@ get_melby_info()
 		 melbyc --config ~/.melby/melby.lua view --shell-pid "$$" 2>/dev/null; then
 		cat <<EOF
 global_prompt_path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
-global_prompt_git="$(gsts for_prompt)"
+global_prompt_git="$(~/syscfg/script/git/gsts.bb for_prompt)"
 MELBY_PS1=
 EOF
 	fi

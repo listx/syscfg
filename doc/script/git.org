@@ -101,3 +101,294 @@ because it only lists the files below the directory that it runs in.
 <<t:assume-unchanged>>
 <<t:gst-section>>
 #+end_src
+
+* ~gsts~
+
+Summarize the state of a repository in one short line. Our Zsh prompt also shows
+it, if melbyd isn't there to do it.
+
+For example, ~38632365:C2-1:main~ is the commit ~38632365~ on the branch ~main~. The
+four characters in the middle say what's in the work tree. Each one is a ~-~ if
+there's nothing to say:
+
+  1) ~C~ means that there are changes, ~S~ that they're all staged, and ~X~ that only
+     some of them are.
+
+  2) The next is the number of untracked files.
+
+  3) Then comes the number of stashes.
+
+  4) The last is the number of [[f:assume-unchanged][assume-unchanged]] files.
+
+A number above 9 shows up as a ~!~, so that it's always one character. If the
+branch has an upstream, then a triangle at the end says that we're ahead of it
+(up) or behind it (down), and a dot that we're neither.
+
+#+name: gsts.bb
+#+header: :tangle script/git/gsts.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(ns gsts
+  (:require [babashka.process :refer [shell]]
+            [clojure.string :as str]))
+<<f:parse-status>>
+<<f:gsts-segments>>
+<<f:render-ansi>>
+<<f:render-prompt>>
+<<f:gsts-main>>
+#+end_src
+
+** Collecting the state
+
+A single ~git status~ can tell us almost everything. This matters for the prompt,
+which refreshes every second.
+
+#+name: f:parse-status
+#+begin_src clojure
+(defn parse-status
+  "Parse the output of git status --porcelain=v2 --branch --show-stash."
+  [output]
+  (let [lines (str/split-lines output)
+        header (fn [k] (some #(second (re-find (re-pattern (str "^# " k " (.*)")) %))
+                             lines))
+        changes (keep #(re-find #"^[12u] (.)(.)" %) lines)
+        [ahead behind] (some->> (header "branch.ab") (re-seq #"\d+") (map parse-long))]
+    {:branch (header "branch.head")
+     :staged? (boolean (some (fn [[_ x _]] (not= "." x)) changes))
+     :unstaged? (boolean (some (fn [[_ _ y]] (not= "." y)) changes))
+     :untracked (count (filter #(str/starts-with? % "? ") lines))
+     :stashed (or (some-> (header "stash") parse-long) 0)
+     :ahead ahead
+     :behind behind}))
+#+end_src
+
+Lines that start with ~#~ are headers. Each changed file has a line that starts
+with ~1~, ~2~, or ~u~, followed by two characters. The first is about the staged
+changes in the file and the second is about the other ones, and a ~.~ means that
+there are none. Untracked files start with a ~?~.
+
+#+name: t:parse-status
+#+begin_src clojure
+(deftest parse-status
+  (is (= {:branch "main" :staged? true :unstaged? true :untracked 2 :stashed 3
+          :ahead 1 :behind 0}
+         (sut/parse-status
+          (str/join "\n" ["# branch.oid 1234"
+                          "# branch.head main"
+                          "# branch.upstream origin/main"
+                          "# branch.ab +1 -0"
+                          "# stash 3"
+                          "1 M. N... 100644 100644 100644 1 2 staged"
+                          "1 .M N... 100644 100644 100644 1 2 unstaged"
+                          "? a"
+                          "? b"]))))
+  (is (= {:branch "(detached)" :staged? false :unstaged? false :untracked 0
+          :stashed 0 :ahead nil :behind nil}
+         (sut/parse-status "# branch.oid 1234\n# branch.head (detached)\n"))))
+#+end_src
+
+** Rendering it
+
+We first turn the state into /segments/. A segment is either plain text, or a pair
+of a color and the text that has it.
+
+#+name: f:gsts-segments
+#+begin_src clojure
+(defn segments [{:keys [hash branch staged? unstaged? untracked stashed
+                        assume-unchanged ahead behind]}]
+  (let [digit (fn [color n]
+                (cond (zero? n) "-"
+                      (< 9 n) [color "!"]
+                      :else [color (str n)]))]
+    (remove nil?
+            [(str hash ":")
+             (cond (and staged? unstaged?) [208 "X"]
+                   unstaged? ["green" "C"]
+                   staged? ["magenta" "S"]
+                   :else "-")
+             (digit "yellow" untracked)
+             (digit 196 stashed)
+             (digit 201 assume-unchanged)
+             (when (not= "(detached)" branch) (str ":" branch)) ; (ref:gsts-detached)
+             (when (and ahead (pos? ahead)) ["green" "\u25b2"])
+             (when (and behind (pos? behind)) ["red" "\u25bc"])
+             (when (= 0 ahead behind) ["default" "\u25cf"])])))
+#+end_src
+
+With a detached ~HEAD~ there's no branch to show at [[(gsts-detached)]], and the hash
+already says where we are.
+
+#+name: t:gsts-segments
+#+begin_src clojure
+(deftest segments
+  (let [state {:hash "abc" :branch "main" :staged? false :unstaged? false
+               :untracked 0 :stashed 0 :assume-unchanged 0}]
+    (is (= ["abc:" "-" "-" "-" "-" ":main"] (sut/segments state)))
+    (is (= ["abc:" "-" "-" "-" "-"]
+           (sut/segments (assoc state :branch "(detached)"))))
+    (is (= ["abc:" [208 "X"] ["yellow" "9"] [196 "!"] [201 "1"] ":main"
+            ["green" "\u25b2"] ["red" "\u25bc"]]
+           (sut/segments (assoc state :staged? true :unstaged? true :untracked 9
+                                :stashed 10 :assume-unchanged 1
+                                :ahead 1 :behind 2))))
+    (is (= ["default" "\u25cf"]
+           (last (sut/segments (assoc state :ahead 0 :behind 0)))))))
+#+end_src
+
+There are two ways to show the segments. A terminal needs ANSI escape sequences,
+but the prompt needs Zsh's own escapes such as ~%F{green}~, or else Zsh would count
+the invisible characters toward the width of the prompt.
+
+#+name: f:render-ansi
+#+begin_src clojure
+(def ansi-colors
+  {"red" 31 "green" 32 "yellow" 33 "magenta" 35 "default" 39})
+
+(defn render-ansi [segment]
+  (if (string? segment)
+    segment
+    (let [[color text] segment]
+      (format "\u001b[1;%sm%s\u001b[0m"
+              (or (ansi-colors color) (str "38;5;" color))
+              text))))
+#+end_src
+
+#+name: f:render-prompt
+#+begin_src clojure
+(defn render-prompt [segment]
+  (if (string? segment)
+    (str/replace segment "%" "%%")
+    (let [[color text] segment]
+      (format "%%B%%F{%s}%s%%b%%f" color text))))
+#+end_src
+
+#+name: t:gsts-render
+#+begin_src clojure
+(deftest render
+  (is (= ":50%" (sut/render-ansi ":50%")))
+  (is (= ":50%%" (sut/render-prompt ":50%")))
+  (is (= "\u001b[1;32mC\u001b[0m" (sut/render-ansi ["green" "C"])))
+  (is (= "\u001b[1;38;5;208mX\u001b[0m" (sut/render-ansi [208 "X"])))
+  (is (= "%B%F{208}X%b%f" (sut/render-prompt [208 "X"]))))
+#+end_src
+
+** Running it
+
+#+name: f:gsts-main
+#+begin_src clojure
+(defn state
+  "Return the state of the repository at DIR, or nil if there's none to show."
+  [dir]
+  (let [git (fn [& args]
+              (let [{:keys [exit out]}
+                    (apply shell {:out :string :err :string :continue true}
+                           "git" "-C" dir args)]
+                (when (zero? exit) out)))]
+    (when-let [out (git "rev-parse" "--show-toplevel" "--short" "HEAD")]
+      (let [[root hash] (str/split-lines out)]
+        (assoc (parse-status (git "status" "--porcelain=v2" "--branch"
+                                  "--show-stash" "--untracked-files=all"))
+               :hash hash
+               :assume-unchanged (->> (git "-C" root "ls-files" "-v")
+                                      str/split-lines
+                                      (filter #(re-find #"^[a-z]" %))
+                                      count))))))
+
+(defn -main [& [for-prompt]]
+  (when-let [state (state ".")]
+    (println (str (str/join (map (if (= "for_prompt" for-prompt)
+                                   render-prompt
+                                   render-ansi)
+                                 (segments state)))
+                  " "))))
+
+(when (= *file* (System/getProperty "babashka.file"))
+  (apply -main *command-line-args*))
+#+end_src
+
+Like [[f:gst-main][~gst~]], this prints nothing without a work tree or any commits.
+
+#+name: t:gsts-state
+#+begin_src clojure
+(deftest state
+  (with-repo
+    (fn [dir]
+      (is (nil? (sut/state dir)))
+      (doseq [file ["a" "b"]]
+        (spit (str dir "/" file) "old"))
+      (git dir "add" ".")
+      (git dir "commit" "-m" "commit")
+      (git dir "update-index" "--assume-unchanged" "b")
+      (spit (str dir "/a") "new")
+      (spit (str dir "/c") "new")
+      (is (= {:hash (git dir "rev-parse" "--short" "HEAD")
+              :branch "main" :staged? false :unstaged? true :untracked 1
+              :stashed 0 :assume-unchanged 1 :ahead nil :behind nil}
+             (sut/state dir))))))
+#+end_src
+
+#+name: gsts-test
+#+header: :tangle script/git/gsts_test.clj
+#+begin_src clojure
+(ns gsts-test
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is]]
+            [git-fixture :refer [git with-repo]]
+            [gsts :as sut]))
+<<t:parse-status>>
+<<t:gsts-segments>>
+<<t:gsts-render>>
+<<t:gsts-state>>
+#+end_src
+
+* Test setup
+
+The tests run against real repositories, which we make in a temporary directory
+and delete afterward. The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs them along with our other tests.
+
+#+name: git-fixture
+#+header: :tangle script/git/git_fixture.clj
+#+begin_src clojure
+(ns git-fixture
+  (:require [babashka.fs :as fs]
+            [babashka.process :refer [shell]]
+            [clojure.string :as str]))
+<<git-fixture-env>>
+<<f:fixture-git>>
+<<f:with-repo>>
+#+end_src
+
+CI has no Git identity, and our own configuration could change what Git does in
+a test. So we ignore the user's configuration here and give a made-up identity.
+
+#+name: git-fixture-env
+#+begin_src clojure
+(def env
+  {"GIT_CONFIG_GLOBAL" "/dev/null"
+   "GIT_CONFIG_SYSTEM" "/dev/null"
+   "GIT_AUTHOR_NAME" "Test"
+   "GIT_AUTHOR_EMAIL" "test@example.com"
+   "GIT_COMMITTER_NAME" "Test"
+   "GIT_COMMITTER_EMAIL" "test@example.com"})
+#+end_src
+
+#+name: f:fixture-git
+#+begin_src clojure
+(defn git
+  "Run Git in DIR and return what it prints."
+  [dir & args]
+  (-> (apply shell {:out :string :err :string :extra-env env}
+             "git" "-C" (str dir) args)
+      :out
+      str/trim-newline))
+#+end_src
+
+#+name: f:with-repo
+#+begin_src clojure
+(defn with-repo
+  "Call F with the directory of a new, empty repository."
+  [f]
+  (fs/with-temp-dir [dir {}]
+    (git dir "init" "--initial-branch=main")
+    (f (str dir))))
+#+end_src
