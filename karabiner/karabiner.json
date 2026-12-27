@@ -43,26 +43,6 @@
                                     }
                                 ],
                                 "type": "basic"
-                            },
-                            {
-                                "description": "Run GUI emacsclient to edit text",
-                                "from": {
-                                    "key_code": "spacebar",
-                                    "modifiers": {
-                                        "mandatory": [
-                                            "left_command",
-                                            "left_control",
-                                            "left_option",
-                                            "left_shift"
-                                        ]
-                                    }
-                                },
-                                "to": [
-                                    {
-                                        "shell_command": "/run/current-system/sw/bin/emacsclient --alternate-editor='' --eval '(emacs-everywhere)'"
-                                    }
-                                ],
-                                "type": "basic"
                             }
                         ]
                     }
