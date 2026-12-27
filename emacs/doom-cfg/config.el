@@ -607,10 +607,6 @@ LINK-NAME."
                  'l/org-export-md-scrub-invalid-links))
 
 (after! org
-  (add-hook 'org-mode-hook
-            (lambda ()
-              (display-fill-column-indicator-mode 1)))
-
   (defun l/org-export-as-markdown-to-clipboard (include-parent-heading)
     "Like doom's +org/export-to-clipboard, but (1) always exports to markdown, (2)
   always processes only the current subtree around point, and (3) pipes to a
@@ -743,9 +739,6 @@ LINK-NAME."
   ; completed between 12AM and 4AM are recorded as 23:59 of the previous day.
   (setq org-extend-today-until 4
         org-use-effective-time t)
-  (add-hook 'org-mode-hook #'(lambda () (when (not (string-equal (file-name-extension (or (buffer-file-name) "")) "jjdescription")) (setq fill-column 80))))
-  (add-hook 'org-mode-hook 'turn-on-auto-fill)
-
   (use-package! org-appear
     :config
     ;; Hide emphasis markers (e.g., *foo*, /foo/, =foo=).
@@ -1197,9 +1190,6 @@ details."
   (setq c-basic-offset 8)
   (setq sh-basic-offset 8))
 (add-hook 'makefile-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-automake-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-gmake-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-bsdmake-mode-hook #'l/set-tab-width-to-8)
 
 (defvar l/c-like-modes '(c-mode))
 (defvar l/banned-auto-format-dirs '("prog/git"))
@@ -1759,7 +1749,6 @@ Also add the number of windows in the window configuration."
 
 (use-package! vim-empty-lines-mode
   :config
-  (add-hook 'org-mode-hook 'vim-empty-lines-mode)
   (add-hook 'prog-mode-hook 'vim-empty-lines-mode)
   (add-hook 'text-mode-hook 'vim-empty-lines-mode))
 

@@ -1847,7 +1847,6 @@ keymap there, and we give it a label and put ~org-export-dispatch~ under ~e d~.
                  'l/org-export-md-scrub-invalid-links))
 
 (after! org
-  <<l/display-fill-column-indicator-mode>>
   <<l/org-export-as-markdown-to-clipboard>>
   ; Make calendars in agenda start on Monday.
   (setq calendar-week-start-day 1)
@@ -1890,7 +1889,6 @@ keymap there, and we give it a label and put ~org-export-dispatch~ under ~e d~.
   ; completed between 12AM and 4AM are recorded as 23:59 of the previous day.
   (setq org-extend-today-until 4
         org-use-effective-time t)
-  <<set-auto-fill-mode>>
   <<org-appear>>
   ;; Turn on dynamic headline numbering (org-num-mode) because it helps us
   ;; understand roughly where we are in the headline hierarchy.
@@ -2251,16 +2249,6 @@ change org-directory. It must be set before org loads!
 
 <<org-mark-done-with-note>>
 <<org-mark-done-when-rescheduling>>
-#+end_src
-
-** Auto-fill mode
-
-Automatically insert newlines after 80 characters as we type.
-
-#+name: set-auto-fill-mode
-#+begin_src elisp
-(add-hook 'org-mode-hook #'(lambda () (when (not (string-equal (file-name-extension (or (buffer-file-name) "")) "jjdescription")) (setq fill-column 80))))
-(add-hook 'org-mode-hook 'turn-on-auto-fill)
 #+end_src
 
 ** Wrappers for common operations
@@ -2763,7 +2751,8 @@ wide.
 
 * Makefiles
 
-Set indentation to 8.
+Set indentation to 8. The modes for GNU, BSD, and Automake makefiles are all
+derived from ~makefile-mode~, so they run its hook too.
 
 #+name: makefile
 #+begin_src elisp
@@ -2773,9 +2762,6 @@ Set indentation to 8.
   (setq c-basic-offset 8)
   (setq sh-basic-offset 8))
 (add-hook 'makefile-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-automake-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-gmake-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-bsdmake-mode-hook #'l/set-tab-width-to-8)
 #+end_src
 
 * Notmuch
@@ -2945,6 +2931,10 @@ See [[https://emacs.stackexchange.com/a/36279/13006][this post]] from 2017 which
 #+end_src
 
 * Text
+
+Break lines automatically as we type, and draw a vertical line at the
+~fill-column~, which Doom sets to 80. This also covers Org and Markdown, because
+their major modes are derived from ~text-mode~ and so run its hook.
 
 #+name: text
 #+begin_src elisp
@@ -3380,7 +3370,6 @@ for it in the daemon too.
 
 (use-package! vim-empty-lines-mode
   :config
-  (add-hook 'org-mode-hook 'vim-empty-lines-mode)
   (add-hook 'prog-mode-hook 'vim-empty-lines-mode)
   (add-hook 'text-mode-hook 'vim-empty-lines-mode))
 
@@ -3520,20 +3509,6 @@ mode-line escape, so we double any ~%~ in the buffer name.
     (if (string-empty-p l/frame-title-project)
         name
       (concat l/frame-title-project ":" name))))
-#+end_src
-
-*** Org
-
-**** Enable display-fill-column-indicator-mode
-
-Use =display-fill-column-indicator-mode= which draws a vertical line down the
-buffer (at the =fill-column=, which is typically 80, instead).
-
-#+name: l/display-fill-column-indicator-mode
-#+begin_src elisp
-(add-hook 'org-mode-hook
-          (lambda ()
-            (display-fill-column-indicator-mode 1)))
 #+end_src
 
 ** Spelling
