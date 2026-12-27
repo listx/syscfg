@@ -237,13 +237,16 @@ alias grc='git rebase --continue'
 alias gp='git push'
 alias grv='git remote --verbose'
 alias gtag='~/syscfg/script/gtag.sh'
+alias gst='~/syscfg/script/git/gst.bb'
+alias gsts='~/syscfg/script/git/gsts.bb'
 
+alias emacs_kill_buffer='~/syscfg/script/emacs_buffers.bb kill'
+alias emacs_list_buffers='~/syscfg/script/emacs_buffers.bb list'
 alias ekb='emacs_kill_buffer'
 alias elb='emacs_list_buffers'
 alias v='nvim -p'
 
 # Find stuff.
-alias fl='find_long_lines '
 alias ff='f files'
 alias ffa='f all_files'
 alias fp='f procs'

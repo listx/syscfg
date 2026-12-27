@@ -5,7 +5,9 @@
 
 #+name: index
 #+begin_src txt
+emacs-buffers.org
 find-long-lines.org
+git.org
 prepare-commit-msg.org
 utilities.org
 terminal-themes.org
@@ -57,7 +59,7 @@ The ~test~ task runs all of our Clojure tests. It uses Cognitect's
 
 #+name: tasks
 #+begin_src clojure
-test {:extra-paths [".", "tmux"]
+test {:extra-paths [".", "git", "tmux"]
       :extra-deps {io.github.cognitect-labs/test-runner
                    {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
       :task (exec 'cognitect.test-runner.api/test)

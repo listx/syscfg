@@ -97,6 +97,19 @@ the custom layout.
 :ID:       bef2fe4b-33e3-4583-91c0-03ebb408ffa9
 :END:
 
+** TODO Design a better search interface
+:PROPERTIES:
+:ID:       290079e8-d2ec-44d5-a02c-4f98048d98c9
+:END:
+
+We search filenames, text, and processes with [[id:fd0afd0c-d608-4ad5-83ff-6a080a62bc66::func-f][~f~]] and its three helper functions.
+They are still in Zsh, unlike our other functions that don't need the interactive
+shell. Porting them to Babashka exactly as they are would carry over an interface
+that we don't like much.
+
+Write a design doc first, for a search interface that is cleaner, faster, and can
+do more.
+
 * Icebox
 :PROPERTIES:
 :ID:       9da63346-ea7c-4f0b-82fe-1a9f1e9ac52d
