@@ -2707,6 +2707,11 @@ digits of each candidate against them. ddx can add a note after the ID, such as
 ~(rewrites lines from patch 4)~, so we allow any text there, as long as a space
 separates it from the ID.
 
+In a jj repo, newer versions of ddx also print the commit's change ID before the
+commit ID, as in ~1 mvykstvx cca6049~. We skip it. The two can't be confused,
+because jj writes change IDs with only the letters from ~k~ to ~z~, and none of
+those are hex digits.
+
 #+name: ddx-check:covered
 #+begin_src clojure
 (def covered
@@ -2715,7 +2720,7 @@ separates it from the ID.
              :let [shown (run ddx "show" series)]
              :when shown
              line (str/split-lines shown)
-             :let [[_ short] (re-find #"^\s+\d+ ([0-9a-f]{7,})(?:\s|$)" line)]
+             :let [[_ short] (re-find #"^\s+\d+ (?:[k-z]+ )?([0-9a-f]{7,})(?:\s|$)" line)]
              :when short]
          short)))
 #+end_src
