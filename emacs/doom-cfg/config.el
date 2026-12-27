@@ -1144,7 +1144,7 @@ details."
   (map! :leader
         :desc "JIRA ticket" "o j" #'l/browse-jira-ticket-at-point))
 
-(let ((dir (expand-file-name "~/prog/lilac-ng/emacs")))
+(let ((dir (expand-file-name "~/prog/ldoc/emacs")))
   (when (file-exists-p (expand-file-name "ldoc-mode.el" dir))
     (add-to-list 'load-path dir)
     (autoload 'ldoc-mode "ldoc-mode" nil t)

@@ -2859,7 +2859,7 @@ repo has a major mode for ~.ldoc~ files, which looks much like our setup for
 
 #+name: ldoc
 #+begin_src elisp
-(let ((dir (expand-file-name "~/prog/lilac-ng/emacs")))
+(let ((dir (expand-file-name "~/prog/ldoc/emacs")))
   (when (file-exists-p (expand-file-name "ldoc-mode.el" dir))
     (add-to-list 'load-path dir)
     (autoload 'ldoc-mode "ldoc-mode" nil t)
