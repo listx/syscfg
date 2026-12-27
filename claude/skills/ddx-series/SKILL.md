@@ -200,9 +200,8 @@ the user has given a good verdict on its message and on every piece.
 
 ## Publish as Claude
 
-Run every ddx command that writes (`publish`, `comment`, `reply`, `resolve`,
-`answered`) as Claude, not as the user, by overriding Git's identity in the
-environment:
+Run every ddx command that writes (`publish`, `comment`, `reply`, `resolve`) as
+Claude, not as the user, by overriding Git's identity in the environment:
 
     GIT_CONFIG_COUNT=2 \
     GIT_CONFIG_KEY_0=user.email GIT_CONFIG_VALUE_0=noreply@anthropic.com \
@@ -531,9 +530,8 @@ series for them yet.
   Answer questions directly. Where a comment asks for a change, say exactly
   how you'll make it, quoting the new code or prose when it's short, so that
   the user can question it in the same thread.
-- Once you've replied to a thread, mark it with
-  `ddx answered <series-id> <thread-id>`, so that the user can see which
-  threads wait on them.
+- Your reply marks the thread as answered by itself, so that the user can see
+  which threads wait on them.
 - Don't rewrite the commits while the discussion goes on. The threads discuss
   the commits that the version shows.
 - Publish the next version only when the discussion on this one has ended:
