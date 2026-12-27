@@ -10,37 +10,6 @@
 We use [[https://github.com/doomemacs/doomemacs][Doom Emacs]] as a base configuration, and further customize
 it here in literate form.
 
-** About the top-level PROPERTY settings for this buffer
-
-  - These property settings take effect when the buffer is loaded. So that means
-    if you change these settings, you have to reload the buffer for them to take
-    effect.
-
-  - We set =:tangle no-export= by default for all source code blocks. This is
-    because the =literate= DOOM module by default tangles all emacs-lisp source
-    code blocks to =config.el=, which defeats the purpose of literate programming
-    (where the raw order of how things are defined do **not** dictate how the end
-    result looks like).
-
-  - We set =:noweb no-export= to enable Noweb's =<<LINK>>= syntax in all source
-    code blocks during **tangling** (=config.el= generation) and **evaluation**
-    (when running a code snippet from org-mode with ~C-c C-c~). However when we
-    export this org-mode file (e.g., publish it to HTML), we do **NOT** expand it
-    because we want to reveal the underlying noweb structure to the reader.
-    Anyway, turning on noweb for tangling and evaluating allows us to inject
-    source code anywhere and also define them freely.
-
-** Guiding principles
-
-  - **Modular output** :: We make sure that the output file(s) that are "tangled"
-    out of here stay nice and clean in a modular way. We do **NOT** want to have a
-    giant 2000 line file with everything in it with no modularity, because it
-    hurts readability for the case where we want to debug our configuration at the
-    raw Emacs lisp level.
-
-  - **Bird's eye view** :: We discuss the most important high-level topics first,
-    and leave the finer details at the end.
-
 * Makefile
 :PROPERTIES:
 :ID:       1a89ad75-4234-4fa9-93d0-27c62d220502
@@ -209,58 +178,16 @@ still type a ~,~ to access the leader key after typing ~, u~).
 
 * =$DOOMDIR/packages.el=
 
+To install a package, declare it here, run ~doom sync~, and restart Emacs. Doom's
+[[https://github.com/doomemacs/doomemacs/blob/master/docs/getting_started.org#package-management][documentation]] explains the other things that ~package!~ can do, such as pinning
+a package or taking it from another repo.
+
 #+name: packages.el
 #+header: :tangle emacs/doom-cfg/packages.el
 #+begin_src elisp
 ;; -*- no-byte-compile: t; -*-
 ;;; $DOOMDIR/packages.el
 
-;; To install a package with Doom you must declare them here and run 'doom sync'
-;; on the command line, then restart Emacs for the changes to take effect -- or
-;; use 'M-x doom/reload'.
-
-;; To install SOME-PACKAGE from MELPA, ELPA or emacsmirror:
-;(package! some-package)
-
-;; To install a package directly from a remote git repo, you must specify a
-;; `:recipe'. You'll find documentation on what `:recipe' accepts here:
-;; https://github.com/raxod502/straight.el#the-recipe-format
-;(package! another-package
-;  :recipe (:host github :repo "username/repo"))
-
-;; If the package you are trying to install does not contain a PACKAGENAME.el
-;; file, or is located in a subdirectory of the repo, you'll need to specify
-;; `:files' in the `:recipe':
-;(package! this-package
-;  :recipe (:host github :repo "username/repo"
-;           :files ("some-file.el" "src/lisp/*.el")))
-
-;; If you'd like to disable a package included with Doom, you can do so here
-;; with the `:disable' property:
-;(package! builtin-package :disable t)
-
-;; You can override the recipe of a built in package without having to specify
-;; all the properties for `:recipe'. These will inherit the rest of its recipe
-;; from Doom or MELPA/ELPA/Emacsmirror:
-;(package! builtin-package :recipe (:nonrecursive t))
-;(package! builtin-package-2 :recipe (:repo "myfork/package"))
-
-;; Specify a `:branch' to install a package from a particular branch or tag.
-;; This is required for some packages whose default branch isn't 'master' (which
-;; our package manager can't deal with; see raxod502/straight.el#279)
-;(package! builtin-package :recipe (:branch "develop"))
-
-;; Use `:pin' to specify a particular commit to install.
-;(package! builtin-package :pin "1a2b3c4d5e")
-
-
-;; Doom's packages are pinned to a specific commit and updated from release to
-;; release. The `unpin!' macro allows you to unpin single packages...
-;(unpin! pinned-package)
-;; ...or multiple packages
-;(unpin! pinned-package another-pinned-package)
-;; ...Or *all* packages (NOT RECOMMENDED; will likely break things)
-;(unpin! t)
 (package! auto-dim-other-buffers)
 (package! citeproc)
 (package! git-gutter)
@@ -309,7 +236,6 @@ other configurations that are pulled in. And so we define it first here.
 <<org-roam>>
 <<jira-ticket>>
 <<ldoc>>
-<<elixir>>
 <<clojure>>
 <<cinch>>
 <<c-indentation>>
@@ -351,25 +277,7 @@ other configurations that are pulled in. And so we define it first here.
 <<misc-ui>>
 <<tty-cursor-blink>>
 <<tty-title>>
-<<known-emacs-bugs>>
 <<spelling>>
-
-;; Here are some additional functions/macros that could help you configure Doom:
-;;
-;; - `load!' for loading external *.el files relative to this one
-;; - `use-package!' for configuring packages
-;; - `after!' for running code after a package has loaded
-;; - `add-load-path!' for adding directories to the `load-path', relative to
-;;   this file. Emacs searches the `load-path' when you load packages with
-;;   `require' or `use-package'.
-;; - `map!' for binding new keys
-;;
-;; To get information about any of these functions/macros, move the cursor over
-;; the highlighted symbol at press 'K' (non-evil users must press 'C-c c k').
-;; This will open documentation for it, including demos of how they are used.
-;;
-;; You can also try 'gd' (or 'C-c c d') to jump to their definition and see how
-;; they are implemented.
 #+end_src
 
 * DOOM bug workarounds
@@ -957,16 +865,7 @@ so holding Space down got stuck. A count overrides the default of 10 lines, so
              (evil-next-line cnt))))
 #+end_src
 
-***** Alternate way to map a binding with modifiers
-
-We can map C-M-S-SPACE with the following binding. This may be useful if
-"C-M-S-SPC" doesn't work using the usual key binding notation in Emacs.
-
-#+begin_src elisp
-(map! :m (apply 'l/char-mods 32 '(C M S)) (cmd!! #'l/scroll-jump 20))
-#+end_src
-
-**** Intra-buffer navigation
+**** Inter-buffer navigation
 
 We remap H and L keys because they do almost-useless things (go to the top and
 bottom of the current window).
@@ -2458,9 +2357,6 @@ change org-directory. It must be set before org loads!
     (setq org-agenda-files reduced)))
 (l/reset-org-agenda-files)
 
-;; Disable spellcheck.
-(remove-hook 'org-mode-hook #'flyspell-mode)
-
 <<org-mark-done-with-note>>
 <<org-mark-done-when-rescheduling>>
 #+end_src
@@ -2955,16 +2851,6 @@ We load the mode straight from our checkout of Cinch, because the language still
 changes, and the mode in the checkout knows the same syntax as the compiler next
 to it. Not every machine has that checkout, so we first check that the file is
 there.
-
-* Elixir
-
-#+name: elixir
-#+begin_src elisp
-(map! :after alchemist
-      :map alchemist-mode-map
-      :mnvi "C-k" nil
-      :mnvi "C-j" nil)
-#+end_src
 
 * C (C, C++, Objective-C, etc)
 
@@ -3755,37 +3641,6 @@ mode-line escape, so we double any ~%~ in the buffer name.
         name
       (concat l/frame-title-project ":" name))))
 #+end_src
-
-*** TTY buffers and flickering
-
-[[https://github.com/emacs-mirror/emacs/commit/cbac94b4aeecdf57e2a1f3e95e27ec76505ae964][Emacs 29.1 introduced]] =tty--set-output-buffer-size= which allows you to increase
-the default buffer size. By default this is system-dependent, but can be as low
-as 512 on some systems. It depends on the value of =BUFSIZ= in
-=/usr/include/stdio.h=. For example, it could look like
-
-#+begin_src c
-#define BUFSIZ 8192
-#+end_src
-
-Setting a higher buffer size will make the underlying I/O buffering system
-perform fewer "flushing" of the terminal display, resulting in less flickering.
-The original author of the patch that introduced =tty--set-output-buffer-size=
-setting suggested [[https://lists.gnu.org/archive/html/bug-gnu-emacs/2022-09/msg00904.html][64KB]]. Unfortunately, invoking this function results in the TTY
-being suspended and resumed (in order to pick up the new setting), and makes it
-unusable because it makes =emacsclient= get suspended as a background job,
-breaking the display completely in the process.
-
-#+name: known-emacs-bugs
-#+begin_src elisp
-;; Broken. See README.org for discussion.
-;; (tty--set-output-buffer-size (* 128 1024))
-#+end_src
-
-On a related note, there is [[https://www.reddit.com/r/emacs/comments/q2r3sc/comment/hglcbhq/?utm_source=share&utm_medium=web2x&context=3][an idea]] to use "DEC private mode 2026" to achieve
-even better buffering (essentially "double buffering"). However, this has not
-been upstreamed yet. For reference [[https://github.com/wez/wezterm/blob/6c7aa8159f8072ff3afdcb7dfa6852665f7ab58d/docs/escape-sequences.md?plain=1#L355][WezTerm supports mode 2026]]. See [[https://gist.github.com/Patryk27/c7b9dac8113f4ccdb2ef74e0083d9d41][this patch]]
-for how it would work in Emacs (using a different code than 2026 but the idea is
-the same).
 
 *** Org
 

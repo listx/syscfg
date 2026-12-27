@@ -939,9 +939,6 @@ LINK-NAME."
     (setq org-agenda-files reduced)))
 (l/reset-org-agenda-files)
 
-;; Disable spellcheck.
-(remove-hook 'org-mode-hook #'flyspell-mode)
-
 (setq org-log-done 'note)
 
 (setq org-log-redeadline 'note)
@@ -1162,11 +1159,6 @@ details."
   (add-hook '+lookup-definition-functions
             #'+lookup-xref-definitions-backend-fn nil t))
 (add-hook 'ldoc-mode-hook #'l/ldoc-lookup)
-
-(map! :after alchemist
-      :map alchemist-mode-map
-      :mnvi "C-k" nil
-      :mnvi "C-j" nil)
 
 (map! :after cider
       :map cider-repl-mode-map
@@ -1944,29 +1936,9 @@ Also add the number of windows in the window configuration."
         name
       (concat l/frame-title-project ":" name))))
 
-;; Broken. See README.org for discussion.
-;; (tty--set-output-buffer-size (* 128 1024))
-
 (use-package! jinx
   :hook (doom-first-buffer . global-jinx-mode)
   :config
   (setq jinx-languages "en_US en_AU")
   (push 'org-table (alist-get 'org-mode jinx-exclude-faces))
   (map! [remap ispell-word] #'jinx-correct))
-
-;; Here are some additional functions/macros that could help you configure Doom:
-;;
-;; - `load!' for loading external *.el files relative to this one
-;; - `use-package!' for configuring packages
-;; - `after!' for running code after a package has loaded
-;; - `add-load-path!' for adding directories to the `load-path', relative to
-;;   this file. Emacs searches the `load-path' when you load packages with
-;;   `require' or `use-package'.
-;; - `map!' for binding new keys
-;;
-;; To get information about any of these functions/macros, move the cursor over
-;; the highlighted symbol at press 'K' (non-evil users must press 'C-c c k').
-;; This will open documentation for it, including demos of how they are used.
-;;
-;; You can also try 'gd' (or 'C-c c d') to jump to their definition and see how
-;; they are implemented.
