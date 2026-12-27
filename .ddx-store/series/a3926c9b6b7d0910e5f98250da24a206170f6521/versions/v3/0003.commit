@@ -1,0 +1,14 @@
+tree b2ef69576f40e3fb7db8ac42a0586540768c7664
+parent 06d96a2d0abe5ac931c0dffe72415abaf1146f4f
+author Linus Arver <linus@ucla.edu> 1798329082 +1100
+committer Linus Arver <linus@ucla.edu> 1798329082 +1100
+change-id towrrspsytzkxnvkkvvuuqrqnzywnnty
+
+zsh: delete find_long_lines()
+
+We already have a "find_long_lines.bb", which is the one that we use
+for our Org files. Having two different tools with the same name is
+confusing, so drop the zsh function and its "fl" alias.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

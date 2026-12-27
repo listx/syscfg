@@ -1,0 +1,1 @@
+{"v":1,"id":"d3c17d1ffeeab40046e4e1a2e7bf1dea","author":"linus@ucla.edu","time":1798330977,"type":"comment","anchor":{"kind":"code","version":2,"commit":"cbc0fbf48e6a388f11e01f4ca328392e9de12717","side":"new","path":"doc/script/git.org","blob":"c426c2ff14d4b1f8014934d5f55b1625bbb79338","lines":{"start":277,"count":66}},"text":"Just delete gflat if nothing uses it."}

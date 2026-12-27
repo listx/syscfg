@@ -1,0 +1,12 @@
+tree 9760b618092d7e1eb9008dc0f462feb7fa330560
+parent 2cbad0b4c337320b11eea35c6d3ad92ca56b4084
+author Linus Arver <linus@ucla.edu> 1798329414 +1100
+committer Linus Arver <linus@ucla.edu> 1798331137 +1100
+change-id yntvkpyqpoxqwnryqooyqzxozmmxqzrk
+
+zsh: delete gflat()
+
+Nothing uses it. It is not in our shell history either.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

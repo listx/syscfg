@@ -1,0 +1,275 @@
+From cbc0fbf48e6a388f11e01f4ca328392e9de12717 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 10:56:54 +1100
+Subject: [PATCH] gflat: port to Babashka
+
+There should be no functional change.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/script/git.org        | 66 +++++++++++++++++++++++++++++++++++++++
+ doc/zsh/func.org          | 40 ------------------------
+ doc/zsh/zshrc.org         |  1 +
+ script/git/gflat.bb       | 25 +++++++++++++++
+ script/git/gflat_test.clj |  8 +++++
+ zsh/.zshrc                |  1 +
+ zsh/func/gflat            | 31 ------------------
+ 7 files changed, 101 insertions(+), 71 deletions(-)
+ create mode 100755 script/git/gflat.bb
+ create mode 100644 script/git/gflat_test.clj
+ delete mode 100644 zsh/func/gflat
+
+diff --git a/doc/script/git.org b/doc/script/git.org
+index b467d198..c426c2ff 100644
+--- a/doc/script/git.org
++++ b/doc/script/git.org
+@@ -272,10 +272,76 @@ because it only lists the files below the directory that it runs in.
+             [gst :as sut]))
+ <<t:assume-unchanged>>
+ <<t:gst-section>>
+ #+end_src
+ 
++* ~gflat~
++
++Flatten the last N commits into the oldest one of them. This is a shortcut for
++~git rebase -i HEAD\~N~ where we change every ~pick~ after the first into an ~f~,
++which is short for ~fixup~.
++
++#+name: gflat.bb
++#+header: :tangle script/git/gflat.bb
++#+header: :shebang #!/usr/bin/env bb
++#+begin_src clojure
++(ns gflat
++  (:require [babashka.process :refer [shell]]))
++<<f:rebase-base>>
++<<f:gflat-main>>
++#+end_src
++
++Instead of a number, we also take the commit to rebase onto. With a number below
++2 there would be nothing to flatten.
++
++#+name: f:rebase-base
++#+begin_src clojure
++(defn rebase-base
++  "Return the commit to rebase onto for ARG, or nil if ARG is too small."
++  [arg]
++  (if (re-matches #"\d+" arg)
++    (let [n (bigint arg)]
++      (when (<= 2 n)
++        (str "HEAD~" n)))
++    arg))
++#+end_src
++
++#+name: t:rebase-base
++#+begin_src clojure
++(deftest rebase-base
++  (is (= "HEAD~2" (sut/rebase-base "2") (sut/rebase-base "002")))
++  (is (= "main" (sut/rebase-base "main")))
++  (is (nil? (sut/rebase-base "1")))
++  (is (nil? (sut/rebase-base "0"))))
++#+end_src
++
++#+name: f:gflat-main
++#+begin_src clojure
++(defn -main [& args]
++  (let [base (some-> (first args) rebase-base)
++        fail (fn [message] (println message) 1)]
++    (cond
++      (not= 1 (count args)) (fail "gflat: Need exactly 1 argument.")
++      (nil? base) (fail "gflat: Numerical argument must be at least 2.")
++      :else (:exit (shell {:continue true
++                           :extra-env {"GIT_SEQUENCE_EDITOR"
++                                       "sed -i -e '2,$s/^pick/f/'"}}
++                          "git" "rebase" "-i" base)))))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (System/exit (apply -main *command-line-args*)))
++#+end_src
++
++#+name: gflat-test
++#+header: :tangle script/git/gflat_test.clj
++#+begin_src clojure
++(ns gflat-test
++  (:require [clojure.test :refer [deftest is]]
++            [gflat :as sut]))
++<<t:rebase-base>>
++#+end_src
++
+ * Test setup
+ 
+ The tests run against real repositories, which we make in a temporary directory
+ and delete afterward. The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs them along with our other tests.
+ 
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index 2f7baa4f..e835d4a4 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -616,50 +616,10 @@ else
+ 		echo "${l_status} "
+ 	fi
+ fi
+ #+end_src
+ 
+-** ~gflat~
+-
+-Flatten the last N commits with an interactive rebase.
+-
+-#+name: func-gflat
+-#+header: :tangle zsh/func/gflat
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-# Shortcut for "git rebase -i HEAD~<N>" where <N> is a positive integer, and
+-# where "f" is used to flatten all commits up to the oldest (topmost in rebase
+-# buffer) commit.
+-gflat()
+-{
+-	if (( $# != 1 )); then
+-		printf "gflat: Need exactly 1 argument.\n"
+-		return 1
+-	# The odd-looking "<->" pattern is a zsh-ism tht checks to see that the
+-	# string only has digits [1].
+-	# [1]: https://www.zsh.org/mla/users/2007/msg00084.html
+-	elif [[ "$1" == <-> ]]; then
+-		# Strip any leading zeroes [1].
+-		# [1]: https://groups.google.com/d/msg/comp.unix.shell/VI8nIp1plWc/WOhfzd16ug8J
+-		n="${1#${1%%[!0]*}}"
+-
+-		if (( n < 2 )); then
+-			printf "gflat: Numerical argument must be at least 2.\n"
+-			return 1
+-		fi
+-
+-		arg=HEAD~"${n}"
+-	# The argument may be a commit-ish.
+-	else
+-		arg="$1"
+-	fi
+-
+-	GIT_SEQUENCE_EDITOR="sed -i -e '2,\$s/^pick/f/'" git rebase -i "${arg}"
+-}
+-#+end_src
+-
+ ** ~git_copy_sha~
+ 
+ Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
+ ~wl-copy~ from ~wl-clipboard~.
+ 
+diff --git a/doc/zsh/zshrc.org b/doc/zsh/zshrc.org
+index 595b3438..c18f3027 100644
+--- a/doc/zsh/zshrc.org
++++ b/doc/zsh/zshrc.org
+@@ -285,10 +285,11 @@ alias gr='git rebase'
+ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
+ alias gst='~/syscfg/script/git/gst.bb'
++alias gflat='~/syscfg/script/git/gflat.bb'
+ alias git_check_linearity='~/syscfg/script/git/check_linearity.bb'
+ 
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+diff --git a/script/git/gflat.bb b/script/git/gflat.bb
+new file mode 100755
+index 00000000..bbdf632f
+--- /dev/null
++++ b/script/git/gflat.bb
+@@ -0,0 +1,25 @@
++#!/usr/bin/env bb
++(ns gflat
++  (:require [babashka.process :refer [shell]]))
++(defn rebase-base
++  "Return the commit to rebase onto for ARG, or nil if ARG is too small."
++  [arg]
++  (if (re-matches #"\d+" arg)
++    (let [n (bigint arg)]
++      (when (<= 2 n)
++        (str "HEAD~" n)))
++    arg))
++
++(defn -main [& args]
++  (let [base (some-> (first args) rebase-base)
++        fail (fn [message] (println message) 1)]
++    (cond
++      (not= 1 (count args)) (fail "gflat: Need exactly 1 argument.")
++      (nil? base) (fail "gflat: Numerical argument must be at least 2.")
++      :else (:exit (shell {:continue true
++                           :extra-env {"GIT_SEQUENCE_EDITOR"
++                                       "sed -i -e '2,$s/^pick/f/'"}}
++                          "git" "rebase" "-i" base)))))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (System/exit (apply -main *command-line-args*)))
+diff --git a/script/git/gflat_test.clj b/script/git/gflat_test.clj
+new file mode 100644
+index 00000000..8caf15c3
+--- /dev/null
++++ b/script/git/gflat_test.clj
+@@ -0,0 +1,8 @@
++(ns gflat-test
++  (:require [clojure.test :refer [deftest is]]
++            [gflat :as sut]))
++(deftest rebase-base
++  (is (= "HEAD~2" (sut/rebase-base "2") (sut/rebase-base "002")))
++  (is (= "main" (sut/rebase-base "main")))
++  (is (nil? (sut/rebase-base "1")))
++  (is (nil? (sut/rebase-base "0"))))
+diff --git a/zsh/.zshrc b/zsh/.zshrc
+index d0423beb..0216a356 100644
+--- a/zsh/.zshrc
++++ b/zsh/.zshrc
+@@ -236,10 +236,11 @@ alias gr='git rebase'
+ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
+ alias gst='~/syscfg/script/git/gst.bb'
++alias gflat='~/syscfg/script/git/gflat.bb'
+ alias git_check_linearity='~/syscfg/script/git/check_linearity.bb'
+ 
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+diff --git a/zsh/func/gflat b/zsh/func/gflat
+deleted file mode 100644
+index 9da709d9..00000000
+--- a/zsh/func/gflat
++++ /dev/null
+@@ -1,31 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-# Shortcut for "git rebase -i HEAD~<N>" where <N> is a positive integer, and
+-# where "f" is used to flatten all commits up to the oldest (topmost in rebase
+-# buffer) commit.
+-gflat()
+-{
+-	if (( $# != 1 )); then
+-		printf "gflat: Need exactly 1 argument.\n"
+-		return 1
+-	# The odd-looking "<->" pattern is a zsh-ism tht checks to see that the
+-	# string only has digits [1].
+-	# [1]: https://www.zsh.org/mla/users/2007/msg00084.html
+-	elif [[ "$1" == <-> ]]; then
+-		# Strip any leading zeroes [1].
+-		# [1]: https://groups.google.com/d/msg/comp.unix.shell/VI8nIp1plWc/WOhfzd16ug8J
+-		n="${1#${1%%[!0]*}}"
+-
+-		if (( n < 2 )); then
+-			printf "gflat: Numerical argument must be at least 2.\n"
+-			return 1
+-		fi
+-
+-		arg=HEAD~"${n}"
+-	# The argument may be a commit-ish.
+-	else
+-		arg="$1"
+-	fi
+-
+-	GIT_SEQUENCE_EDITOR="sed -i -e '2,\$s/^pick/f/'" git rebase -i "${arg}"
+-}
+-- 
+2.56.1
+

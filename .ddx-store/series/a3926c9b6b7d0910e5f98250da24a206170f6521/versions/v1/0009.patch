@@ -1,0 +1,812 @@
+From a45feff27c302045a3b67ebfc60acefaed201696 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 11:09:28 +1100
+Subject: [PATCH] gsts: port to Babashka
+
+This was the last function that used git_contents(), so delete that one
+too.
+
+Collect most of the state with a single "git status", instead of one Git
+command for each part of it. Also drop the output for bare repositories.
+We never got that far in one, because "git status" fails there and
+git_contents() ran it first.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/script/git.org         | 239 +++++++++++++++++++++++++++++++++++++
+ doc/zsh/func.org           | 152 +----------------------
+ doc/zsh/zshrc.org          |   1 +
+ script/git/gsts.bb         |  85 +++++++++++++
+ script/git/gsts_test.clj   |  58 +++++++++
+ zsh/.zshrc                 |   1 +
+ zsh/func/git_contents      |  11 --
+ zsh/func/gsts              | 119 ------------------
+ zsh/func/prompt_kody_setup |   2 +-
+ 9 files changed, 386 insertions(+), 282 deletions(-)
+ create mode 100755 script/git/gsts.bb
+ create mode 100644 script/git/gsts_test.clj
+ delete mode 100644 zsh/func/git_contents
+ delete mode 100644 zsh/func/gsts
+
+diff --git a/doc/script/git.org b/doc/script/git.org
+index 653ffa42..a05b2239 100644
+--- a/doc/script/git.org
++++ b/doc/script/git.org
+@@ -362,10 +362,249 @@ Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
+     (shell {:in sha} "wl-copy")))
+ #+end_src
+ 
+ We trim the newline from the SHA, so that pasting it doesn't also paste a newline.
+ 
++* ~gsts~
++
++Summarize the state of a repository in one short line. Our Zsh prompt also shows
++it, if melbyd isn't there to do it.
++
++For example, ~38632365:C2-1:main~ is the commit ~38632365~ on the branch ~main~. The
++four characters in the middle say what's in the work tree. Each one is a ~-~ if
++there's nothing to say:
++
++  1) ~C~ means that there are changes, ~S~ that they're all staged, and ~X~ that only
++     some of them are.
++
++  2) The next is the number of untracked files.
++
++  3) Then comes the number of stashes.
++
++  4) The last is the number of [[f:assume-unchanged][assume-unchanged]] files.
++
++A number above 9 shows up as a ~!~, so that it's always one character. If the
++branch has an upstream, then a triangle at the end says that we're ahead of it
++(up) or behind it (down), and a dot that we're neither.
++
++#+name: gsts.bb
++#+header: :tangle script/git/gsts.bb
++#+header: :shebang #!/usr/bin/env bb
++#+begin_src clojure
++(ns gsts
++  (:require [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++<<f:parse-status>>
++<<f:gsts-segments>>
++<<f:render-ansi>>
++<<f:render-prompt>>
++<<f:gsts-main>>
++#+end_src
++
++** Collecting the state
++
++A single ~git status~ can tell us almost everything. This matters for the prompt,
++which refreshes every second.
++
++#+name: f:parse-status
++#+begin_src clojure
++(defn parse-status
++  "Parse the output of git status --porcelain=v2 --branch --show-stash."
++  [output]
++  (let [lines (str/split-lines output)
++        header (fn [k] (some #(second (re-find (re-pattern (str "^# " k " (.*)")) %))
++                             lines))
++        changes (keep #(re-find #"^[12u] (.)(.)" %) lines)
++        [ahead behind] (some->> (header "branch.ab") (re-seq #"\d+") (map parse-long))]
++    {:branch (header "branch.head")
++     :staged? (boolean (some (fn [[_ x _]] (not= "." x)) changes))
++     :unstaged? (boolean (some (fn [[_ _ y]] (not= "." y)) changes))
++     :untracked (count (filter #(str/starts-with? % "? ") lines))
++     :stashed (or (some-> (header "stash") parse-long) 0)
++     :ahead ahead
++     :behind behind}))
++#+end_src
++
++Lines that start with ~#~ are headers. Each changed file has a line that starts
++with ~1~, ~2~, or ~u~, followed by two characters. The first is about the staged
++changes in the file and the second is about the other ones, and a ~.~ means that
++there are none. Untracked files start with a ~?~.
++
++#+name: t:parse-status
++#+begin_src clojure
++(deftest parse-status
++  (is (= {:branch "main" :staged? true :unstaged? true :untracked 2 :stashed 3
++          :ahead 1 :behind 0}
++         (sut/parse-status
++          (str/join "\n" ["# branch.oid 1234"
++                          "# branch.head main"
++                          "# branch.upstream origin/main"
++                          "# branch.ab +1 -0"
++                          "# stash 3"
++                          "1 M. N... 100644 100644 100644 1 2 staged"
++                          "1 .M N... 100644 100644 100644 1 2 unstaged"
++                          "? a"
++                          "? b"]))))
++  (is (= {:branch "(detached)" :staged? false :unstaged? false :untracked 0
++          :stashed 0 :ahead nil :behind nil}
++         (sut/parse-status "# branch.oid 1234\n# branch.head (detached)\n"))))
++#+end_src
++
++** Rendering it
++
++We first turn the state into /segments/. A segment is either plain text, or a pair
++of a color and the text that has it.
++
++#+name: f:gsts-segments
++#+begin_src clojure
++(defn segments [{:keys [hash branch staged? unstaged? untracked stashed
++                        assume-unchanged ahead behind]}]
++  (let [digit (fn [color n]
++                (cond (zero? n) "-"
++                      (< 9 n) [color "!"]
++                      :else [color (str n)]))]
++    (remove nil?
++            [(str hash ":")
++             (cond (and staged? unstaged?) [208 "X"]
++                   unstaged? ["green" "C"]
++                   staged? ["magenta" "S"]
++                   :else "-")
++             (digit "yellow" untracked)
++             (digit 196 stashed)
++             (digit 201 assume-unchanged)
++             (when (not= "(detached)" branch) (str ":" branch)) ; (ref:gsts-detached)
++             (when (and ahead (pos? ahead)) ["green" "\u25b2"])
++             (when (and behind (pos? behind)) ["red" "\u25bc"])
++             (when (= 0 ahead behind) ["default" "\u25cf"])])))
++#+end_src
++
++With a detached ~HEAD~ there's no branch to show at [[(gsts-detached)]], and the hash
++already says where we are.
++
++#+name: t:gsts-segments
++#+begin_src clojure
++(deftest segments
++  (let [state {:hash "abc" :branch "main" :staged? false :unstaged? false
++               :untracked 0 :stashed 0 :assume-unchanged 0}]
++    (is (= ["abc:" "-" "-" "-" "-" ":main"] (sut/segments state)))
++    (is (= ["abc:" "-" "-" "-" "-"]
++           (sut/segments (assoc state :branch "(detached)"))))
++    (is (= ["abc:" [208 "X"] ["yellow" "9"] [196 "!"] [201 "1"] ":main"
++            ["green" "\u25b2"] ["red" "\u25bc"]]
++           (sut/segments (assoc state :staged? true :unstaged? true :untracked 9
++                                :stashed 10 :assume-unchanged 1
++                                :ahead 1 :behind 2))))
++    (is (= ["default" "\u25cf"]
++           (last (sut/segments (assoc state :ahead 0 :behind 0)))))))
++#+end_src
++
++There are two ways to show the segments. A terminal needs ANSI escape sequences,
++but the prompt needs Zsh's own escapes such as ~%F{green}~, or else Zsh would count
++the invisible characters toward the width of the prompt.
++
++#+name: f:render-ansi
++#+begin_src clojure
++(def ansi-colors
++  {"red" 31 "green" 32 "yellow" 33 "magenta" 35 "default" 39})
++
++(defn render-ansi [segment]
++  (if (string? segment)
++    segment
++    (let [[color text] segment]
++      (format "\u001b[1;%sm%s\u001b[0m"
++              (or (ansi-colors color) (str "38;5;" color))
++              text))))
++#+end_src
++
++#+name: f:render-prompt
++#+begin_src clojure
++(defn render-prompt [segment]
++  (if (string? segment)
++    (str/replace segment "%" "%%")
++    (let [[color text] segment]
++      (format "%%B%%F{%s}%s%%b%%f" color text))))
++#+end_src
++
++#+name: t:gsts-render
++#+begin_src clojure
++(deftest render
++  (is (= ":50%" (sut/render-ansi ":50%")))
++  (is (= ":50%%" (sut/render-prompt ":50%")))
++  (is (= "\u001b[1;32mC\u001b[0m" (sut/render-ansi ["green" "C"])))
++  (is (= "\u001b[1;38;5;208mX\u001b[0m" (sut/render-ansi [208 "X"])))
++  (is (= "%B%F{208}X%b%f" (sut/render-prompt [208 "X"]))))
++#+end_src
++
++** Running it
++
++#+name: f:gsts-main
++#+begin_src clojure
++(defn state
++  "Return the state of the repository at DIR, or nil if there's none to show."
++  [dir]
++  (let [git (fn [& args]
++              (let [{:keys [exit out]}
++                    (apply shell {:out :string :err :string :continue true}
++                           "git" "-C" dir args)]
++                (when (zero? exit) out)))]
++    (when-let [out (git "rev-parse" "--show-toplevel" "--short" "HEAD")]
++      (let [[root hash] (str/split-lines out)]
++        (assoc (parse-status (git "status" "--porcelain=v2" "--branch"
++                                  "--show-stash" "--untracked-files=all"))
++               :hash hash
++               :assume-unchanged (->> (git "-C" root "ls-files" "-v")
++                                      str/split-lines
++                                      (filter #(re-find #"^[a-z]" %))
++                                      count))))))
++
++(defn -main [& [for-prompt]]
++  (when-let [state (state ".")]
++    (println (str (str/join (map (if (= "for_prompt" for-prompt)
++                                   render-prompt
++                                   render-ansi)
++                                 (segments state)))
++                  " "))))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (apply -main *command-line-args*))
++#+end_src
++
++Like [[f:gst-main][~gst~]], this prints nothing without a work tree or any commits.
++
++#+name: t:gsts-state
++#+begin_src clojure
++(deftest state
++  (with-repo
++    (fn [dir]
++      (is (nil? (sut/state dir)))
++      (doseq [file ["a" "b"]]
++        (spit (str dir "/" file) "old"))
++      (git dir "add" ".")
++      (git dir "commit" "-m" "commit")
++      (git dir "update-index" "--assume-unchanged" "b")
++      (spit (str dir "/a") "new")
++      (spit (str dir "/c") "new")
++      (is (= {:hash (git dir "rev-parse" "--short" "HEAD")
++              :branch "main" :staged? false :unstaged? true :untracked 1
++              :stashed 0 :assume-unchanged 1 :ahead nil :behind nil}
++             (sut/state dir))))))
++#+end_src
++
++#+name: gsts-test
++#+header: :tangle script/git/gsts_test.clj
++#+begin_src clojure
++(ns gsts-test
++  (:require [clojure.string :as str]
++            [clojure.test :refer [deftest is]]
++            [git-fixture :refer [git with-repo]]
++            [gsts :as sut]))
++<<t:parse-status>>
++<<t:gsts-segments>>
++<<t:gsts-render>>
++<<t:gsts-state>>
++#+end_src
++
+ * Test setup
+ 
+ The tests run against real repositories, which we make in a temporary directory
+ and delete afterward. The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs them along with our other tests.
+ 
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index 9885a66f..6f1fa647 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -466,160 +466,10 @@ dirs_navigate()
+ 		cd -0 && dir_info brief
+ 	fi
+ }
+ #+end_src
+ 
+-* Git
+-
+-** ~git_contents~
+-
+-Check that we're in a Git repo with at least one commit. Several of the functions below use this as a guard.
+-
+-#+name: func-git-contents
+-#+header: :tangle zsh/func/git_contents
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-git_contents()
+-{
+-	# git-status: Is this a git repo?
+-	# git-log: If so, does it actually have any commits? (I.e., it may be the case
+-	# that this is a fresh repo without any commits yet, but where there are
+-	# still staged files such that git-ls-files is non-empty.
+-	git status &> /dev/null && # (1)
+-		git log --max-count 1 &> /dev/null # (2)
+-}
+-#+end_src
+-
+-** ~gsts~
+-
+-Summarize a repo's state compactly: its ref and hash, markers for changed, untracked, and stashed files, and its divergence from upstream.
+-
+-#+name: func-gsts
+-#+header: :tangle zsh/func/gsts
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-gsts_print()
+-{
+-	if [[ $for_prompt == for_prompt ]]; then
+-		print -n $1
+-	else
+-		print -nP $1
+-	fi
+-}
+-
+-gsts_hash()
+-{
+-	local g_hash=$(git rev-parse --short HEAD)
+-	gsts_print "$g_hash"
+-}
+-
+-gsts_ref()
+-{
+-	local g_ref=$(git rev-parse --abbrev-ref HEAD)
+-	if [[ $g_ref == HEAD ]]; then
+-		g_ref=" $(git rev-parse HEAD)"
+-	fi
+-	gsts_print "$g_ref"
+-}
+-
+-# Adapted from http://www.zsh.org/mla/users/2016/msg00664.html.
+-gsts_upstream_divergence() {
+-	git rev-parse @{upstream} >/dev/null 2>&1 || return
+-	local -a x
+-	x=( $(git rev-list --left-right --count HEAD...@{upstream}) )
+-	if (( x[1] )) || (( x[2] )); then
+-		if (( x[1] )); then
+-			gsts_print "%B%F{green}\u25b2%b%f"
+-		fi
+-		if (( x[2] )); then
+-			gsts_print "%B%F{red}\u25bc%b%f"
+-		fi
+-	else
+-		gsts_print "%B%F{default}\u25cf%b%f"
+-	fi
+-}
+-
+-gsts_bare()
+-{
+-	local g_ref=$(gsts_ref)
+-	local g_hash=$(gsts_hash)
+-	gsts_print "<bare>:$g_hash:$g_ref"
+-}
+-
+-gsts_nonbare()
+-{
+-	local g_path=$(git rev-parse --show-toplevel)
+-
+-	local g_ref=$(gsts_ref)
+-	local g_hash=$(gsts_hash)
+-
+-	local g_diff=$(git diff)
+-	local g_diffc=$(git diff --cached)
+-	local g_changed="-"
+-	if [[ -n $g_diff && -n $g_diffc ]]; then
+-		g_changed="%B%F{208}X%b%f"
+-	elif [[ -n $g_diff ]]; then
+-		g_changed="%B%F{green}C%b%f"
+-	elif [[ -n $g_diffc ]]; then
+-		g_changed="%B%F{magenta}S%b%f"
+-	fi
+-
+-	local g_untracked=$(git -C "$g_path" ls-files --other --exclude-standard \
+-		| wc -l)
+-	if (( $g_untracked == 0 )); then
+-		g_untracked="-"
+-	else
+-		if (( $g_untracked > 9 )); then
+-			g_untracked="!"
+-		fi
+-		g_untracked="%B%F{yellow}${g_untracked}%b%f"
+-	fi
+-
+-	local g_stashed=$(git stash list | wc -l)
+-	if (( $g_stashed == 0 )); then
+-		g_stashed="-"
+-	else
+-		if (( $g_stashed > 9 )); then
+-			g_stashed="!"
+-		fi
+-		g_stashed="%B%F{196}${g_stashed}%b%f"
+-	fi
+-
+-	local g_assume_unchanged=$(git -C "$g_path" ls-files -v | grep "^[[:lower:]]" | wc -l)
+-	if (( $g_assume_unchanged == 0 )); then
+-		g_assume_unchanged="-"
+-	else
+-		if (( $g_assume_unchanged > 9 )); then
+-			g_assume_unchanged="!"
+-		fi
+-		g_assume_unchanged="%B%F{201}$g_assume_unchanged%b%f"
+-	fi
+-
+-	gsts_print "$g_hash:$g_changed$g_untracked$g_stashed$g_assume_unchanged"
+-	if [[ $g_ref[1] != ' ' ]]; then
+-		gsts_print ":$g_ref"
+-	fi
+-	gsts_upstream_divergence
+-}
+-
+-local for_prompt=$1
+-local l_status
+-
+-! git_contents && return
+-
+-if [[ $(git rev-parse --is-bare-repository) == true ]]; then
+-	gsts_bare
+-else
+-	l_status="$(gsts_nonbare)"
+-	if [[ -n "${l_status}" ]]; then
+-		echo "${l_status} "
+-	fi
+-fi
+-#+end_src
+-
+ * Jujutsu
+ 
+ ** ~jl~
+ 
+ Run ~jj log~, showing only as many commits as fit in the terminal.
+@@ -882,11 +732,11 @@ get_melby_info()
+ 		 MELBY_PATH_ALIASES_FILE="${HOME}/.zsh/path-aliases" \
+ 		 MELBY_DIR="${HOME}/.melby" \
+ 		 melbyc --config ~/.melby/melby.lua view --shell-pid "$$" 2>/dev/null; then
+ 		cat <<EOF
+ global_prompt_path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
+-global_prompt_git="$(gsts for_prompt)"
++global_prompt_git="$(~/syscfg/script/git/gsts.bb for_prompt)"
+ MELBY_PS1=
+ EOF
+ 	fi
+ }
+ 
+diff --git a/doc/zsh/zshrc.org b/doc/zsh/zshrc.org
+index ca65e24b..7d1b71e4 100644
+--- a/doc/zsh/zshrc.org
++++ b/doc/zsh/zshrc.org
+@@ -287,10 +287,11 @@ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
+ alias gst='~/syscfg/script/git/gst.bb'
+ alias gflat='~/syscfg/script/git/gflat.bb'
+ alias git_copy_sha='~/syscfg/script/git/copy_sha.bb'
++alias gsts='~/syscfg/script/git/gsts.bb'
+ alias git_check_linearity='~/syscfg/script/git/check_linearity.bb'
+ 
+ alias emacs_kill_buffer='~/syscfg/script/emacs_buffers.bb kill'
+ alias emacs_list_buffers='~/syscfg/script/emacs_buffers.bb list'
+ alias ekb='emacs_kill_buffer'
+diff --git a/script/git/gsts.bb b/script/git/gsts.bb
+new file mode 100755
+index 00000000..bff92f4a
+--- /dev/null
++++ b/script/git/gsts.bb
+@@ -0,0 +1,85 @@
++#!/usr/bin/env bb
++(ns gsts
++  (:require [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++(defn parse-status
++  "Parse the output of git status --porcelain=v2 --branch --show-stash."
++  [output]
++  (let [lines (str/split-lines output)
++        header (fn [k] (some #(second (re-find (re-pattern (str "^# " k " (.*)")) %))
++                             lines))
++        changes (keep #(re-find #"^[12u] (.)(.)" %) lines)
++        [ahead behind] (some->> (header "branch.ab") (re-seq #"\d+") (map parse-long))]
++    {:branch (header "branch.head")
++     :staged? (boolean (some (fn [[_ x _]] (not= "." x)) changes))
++     :unstaged? (boolean (some (fn [[_ _ y]] (not= "." y)) changes))
++     :untracked (count (filter #(str/starts-with? % "? ") lines))
++     :stashed (or (some-> (header "stash") parse-long) 0)
++     :ahead ahead
++     :behind behind}))
++
++(defn segments [{:keys [hash branch staged? unstaged? untracked stashed
++                        assume-unchanged ahead behind]}]
++  (let [digit (fn [color n]
++                (cond (zero? n) "-"
++                      (< 9 n) [color "!"]
++                      :else [color (str n)]))]
++    (remove nil?
++            [(str hash ":")
++             (cond (and staged? unstaged?) [208 "X"]
++                   unstaged? ["green" "C"]
++                   staged? ["magenta" "S"]
++                   :else "-")
++             (digit "yellow" untracked)
++             (digit 196 stashed)
++             (digit 201 assume-unchanged)
++             (when (not= "(detached)" branch) (str ":" branch)) ;
++             (when (and ahead (pos? ahead)) ["green" "\u25b2"])
++             (when (and behind (pos? behind)) ["red" "\u25bc"])
++             (when (= 0 ahead behind) ["default" "\u25cf"])])))
++
++(def ansi-colors
++  {"red" 31 "green" 32 "yellow" 33 "magenta" 35 "default" 39})
++
++(defn render-ansi [segment]
++  (if (string? segment)
++    segment
++    (let [[color text] segment]
++      (format "\u001b[1;%sm%s\u001b[0m"
++              (or (ansi-colors color) (str "38;5;" color))
++              text))))
++
++(defn render-prompt [segment]
++  (if (string? segment)
++    (str/replace segment "%" "%%")
++    (let [[color text] segment]
++      (format "%%B%%F{%s}%s%%b%%f" color text))))
++
++(defn state
++  "Return the state of the repository at DIR, or nil if there's none to show."
++  [dir]
++  (let [git (fn [& args]
++              (let [{:keys [exit out]}
++                    (apply shell {:out :string :err :string :continue true}
++                           "git" "-C" dir args)]
++                (when (zero? exit) out)))]
++    (when-let [out (git "rev-parse" "--show-toplevel" "--short" "HEAD")]
++      (let [[root hash] (str/split-lines out)]
++        (assoc (parse-status (git "status" "--porcelain=v2" "--branch"
++                                  "--show-stash" "--untracked-files=all"))
++               :hash hash
++               :assume-unchanged (->> (git "-C" root "ls-files" "-v")
++                                      str/split-lines
++                                      (filter #(re-find #"^[a-z]" %))
++                                      count))))))
++
++(defn -main [& [for-prompt]]
++  (when-let [state (state ".")]
++    (println (str (str/join (map (if (= "for_prompt" for-prompt)
++                                   render-prompt
++                                   render-ansi)
++                                 (segments state)))
++                  " "))))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (apply -main *command-line-args*))
+diff --git a/script/git/gsts_test.clj b/script/git/gsts_test.clj
+new file mode 100644
+index 00000000..a6970d30
+--- /dev/null
++++ b/script/git/gsts_test.clj
+@@ -0,0 +1,58 @@
++(ns gsts-test
++  (:require [clojure.string :as str]
++            [clojure.test :refer [deftest is]]
++            [git-fixture :refer [git with-repo]]
++            [gsts :as sut]))
++(deftest parse-status
++  (is (= {:branch "main" :staged? true :unstaged? true :untracked 2 :stashed 3
++          :ahead 1 :behind 0}
++         (sut/parse-status
++          (str/join "\n" ["# branch.oid 1234"
++                          "# branch.head main"
++                          "# branch.upstream origin/main"
++                          "# branch.ab +1 -0"
++                          "# stash 3"
++                          "1 M. N... 100644 100644 100644 1 2 staged"
++                          "1 .M N... 100644 100644 100644 1 2 unstaged"
++                          "? a"
++                          "? b"]))))
++  (is (= {:branch "(detached)" :staged? false :unstaged? false :untracked 0
++          :stashed 0 :ahead nil :behind nil}
++         (sut/parse-status "# branch.oid 1234\n# branch.head (detached)\n"))))
++
++(deftest segments
++  (let [state {:hash "abc" :branch "main" :staged? false :unstaged? false
++               :untracked 0 :stashed 0 :assume-unchanged 0}]
++    (is (= ["abc:" "-" "-" "-" "-" ":main"] (sut/segments state)))
++    (is (= ["abc:" "-" "-" "-" "-"]
++           (sut/segments (assoc state :branch "(detached)"))))
++    (is (= ["abc:" [208 "X"] ["yellow" "9"] [196 "!"] [201 "1"] ":main"
++            ["green" "\u25b2"] ["red" "\u25bc"]]
++           (sut/segments (assoc state :staged? true :unstaged? true :untracked 9
++                                :stashed 10 :assume-unchanged 1
++                                :ahead 1 :behind 2))))
++    (is (= ["default" "\u25cf"]
++           (last (sut/segments (assoc state :ahead 0 :behind 0)))))))
++
++(deftest render
++  (is (= ":50%" (sut/render-ansi ":50%")))
++  (is (= ":50%%" (sut/render-prompt ":50%")))
++  (is (= "\u001b[1;32mC\u001b[0m" (sut/render-ansi ["green" "C"])))
++  (is (= "\u001b[1;38;5;208mX\u001b[0m" (sut/render-ansi [208 "X"])))
++  (is (= "%B%F{208}X%b%f" (sut/render-prompt [208 "X"]))))
++
++(deftest state
++  (with-repo
++    (fn [dir]
++      (is (nil? (sut/state dir)))
++      (doseq [file ["a" "b"]]
++        (spit (str dir "/" file) "old"))
++      (git dir "add" ".")
++      (git dir "commit" "-m" "commit")
++      (git dir "update-index" "--assume-unchanged" "b")
++      (spit (str dir "/a") "new")
++      (spit (str dir "/c") "new")
++      (is (= {:hash (git dir "rev-parse" "--short" "HEAD")
++              :branch "main" :staged? false :unstaged? true :untracked 1
++              :stashed 0 :assume-unchanged 1 :ahead nil :behind nil}
++             (sut/state dir))))))
+diff --git a/zsh/.zshrc b/zsh/.zshrc
+index 51ef4701..fc098c29 100644
+--- a/zsh/.zshrc
++++ b/zsh/.zshrc
+@@ -238,10 +238,11 @@ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
+ alias gst='~/syscfg/script/git/gst.bb'
+ alias gflat='~/syscfg/script/git/gflat.bb'
+ alias git_copy_sha='~/syscfg/script/git/copy_sha.bb'
++alias gsts='~/syscfg/script/git/gsts.bb'
+ alias git_check_linearity='~/syscfg/script/git/check_linearity.bb'
+ 
+ alias emacs_kill_buffer='~/syscfg/script/emacs_buffers.bb kill'
+ alias emacs_list_buffers='~/syscfg/script/emacs_buffers.bb list'
+ alias ekb='emacs_kill_buffer'
+diff --git a/zsh/func/git_contents b/zsh/func/git_contents
+deleted file mode 100644
+index c0335d73..00000000
+--- a/zsh/func/git_contents
++++ /dev/null
+@@ -1,11 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-git_contents()
+-{
+-	# git-status: Is this a git repo?
+-	# git-log: If so, does it actually have any commits? (I.e., it may be the case
+-	# that this is a fresh repo without any commits yet, but where there are
+-	# still staged files such that git-ls-files is non-empty.
+-	git status &> /dev/null && # (1)
+-		git log --max-count 1 &> /dev/null # (2)
+-}
+diff --git a/zsh/func/gsts b/zsh/func/gsts
+deleted file mode 100644
+index 710143ba..00000000
+--- a/zsh/func/gsts
++++ /dev/null
+@@ -1,119 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-gsts_print()
+-{
+-	if [[ $for_prompt == for_prompt ]]; then
+-		print -n $1
+-	else
+-		print -nP $1
+-	fi
+-}
+-
+-gsts_hash()
+-{
+-	local g_hash=$(git rev-parse --short HEAD)
+-	gsts_print "$g_hash"
+-}
+-
+-gsts_ref()
+-{
+-	local g_ref=$(git rev-parse --abbrev-ref HEAD)
+-	if [[ $g_ref == HEAD ]]; then
+-		g_ref=" $(git rev-parse HEAD)"
+-	fi
+-	gsts_print "$g_ref"
+-}
+-
+-# Adapted from http://www.zsh.org/mla/users/2016/msg00664.html.
+-gsts_upstream_divergence() {
+-	git rev-parse @{upstream} >/dev/null 2>&1 || return
+-	local -a x
+-	x=( $(git rev-list --left-right --count HEAD...@{upstream}) )
+-	if (( x[1] )) || (( x[2] )); then
+-		if (( x[1] )); then
+-			gsts_print "%B%F{green}\u25b2%b%f"
+-		fi
+-		if (( x[2] )); then
+-			gsts_print "%B%F{red}\u25bc%b%f"
+-		fi
+-	else
+-		gsts_print "%B%F{default}\u25cf%b%f"
+-	fi
+-}
+-
+-gsts_bare()
+-{
+-	local g_ref=$(gsts_ref)
+-	local g_hash=$(gsts_hash)
+-	gsts_print "<bare>:$g_hash:$g_ref"
+-}
+-
+-gsts_nonbare()
+-{
+-	local g_path=$(git rev-parse --show-toplevel)
+-
+-	local g_ref=$(gsts_ref)
+-	local g_hash=$(gsts_hash)
+-
+-	local g_diff=$(git diff)
+-	local g_diffc=$(git diff --cached)
+-	local g_changed="-"
+-	if [[ -n $g_diff && -n $g_diffc ]]; then
+-		g_changed="%B%F{208}X%b%f"
+-	elif [[ -n $g_diff ]]; then
+-		g_changed="%B%F{green}C%b%f"
+-	elif [[ -n $g_diffc ]]; then
+-		g_changed="%B%F{magenta}S%b%f"
+-	fi
+-
+-	local g_untracked=$(git -C "$g_path" ls-files --other --exclude-standard \
+-		| wc -l)
+-	if (( $g_untracked == 0 )); then
+-		g_untracked="-"
+-	else
+-		if (( $g_untracked > 9 )); then
+-			g_untracked="!"
+-		fi
+-		g_untracked="%B%F{yellow}${g_untracked}%b%f"
+-	fi
+-
+-	local g_stashed=$(git stash list | wc -l)
+-	if (( $g_stashed == 0 )); then
+-		g_stashed="-"
+-	else
+-		if (( $g_stashed > 9 )); then
+-			g_stashed="!"
+-		fi
+-		g_stashed="%B%F{196}${g_stashed}%b%f"
+-	fi
+-
+-	local g_assume_unchanged=$(git -C "$g_path" ls-files -v | grep "^[[:lower:]]" | wc -l)
+-	if (( $g_assume_unchanged == 0 )); then
+-		g_assume_unchanged="-"
+-	else
+-		if (( $g_assume_unchanged > 9 )); then
+-			g_assume_unchanged="!"
+-		fi
+-		g_assume_unchanged="%B%F{201}$g_assume_unchanged%b%f"
+-	fi
+-
+-	gsts_print "$g_hash:$g_changed$g_untracked$g_stashed$g_assume_unchanged"
+-	if [[ $g_ref[1] != ' ' ]]; then
+-		gsts_print ":$g_ref"
+-	fi
+-	gsts_upstream_divergence
+-}
+-
+-local for_prompt=$1
+-local l_status
+-
+-! git_contents && return
+-
+-if [[ $(git rev-parse --is-bare-repository) == true ]]; then
+-	gsts_bare
+-else
+-	l_status="$(gsts_nonbare)"
+-	if [[ -n "${l_status}" ]]; then
+-		echo "${l_status} "
+-	fi
+-fi
+diff --git a/zsh/func/prompt_kody_setup b/zsh/func/prompt_kody_setup
+index a05a94cc..43237f94 100644
+--- a/zsh/func/prompt_kody_setup
++++ b/zsh/func/prompt_kody_setup
+@@ -150,11 +150,11 @@ get_melby_info()
+ 		 MELBY_PATH_ALIASES_FILE="${HOME}/.zsh/path-aliases" \
+ 		 MELBY_DIR="${HOME}/.melby" \
+ 		 melbyc --config ~/.melby/melby.lua view --shell-pid "$$" 2>/dev/null; then
+ 		cat <<EOF
+ global_prompt_path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
+-global_prompt_git="$(gsts for_prompt)"
++global_prompt_git="$(~/syscfg/script/git/gsts.bb for_prompt)"
+ MELBY_PS1=
+ EOF
+ 	fi
+ }
+ 
+-- 
+2.56.1
+

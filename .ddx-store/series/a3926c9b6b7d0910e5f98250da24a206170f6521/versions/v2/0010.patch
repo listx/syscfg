@@ -1,0 +1,94 @@
+From c1170e36f4822d6ccb8cb59c9cc5e3aaed2b17fb Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 11:15:46 +1100
+Subject: [PATCH] zsh: prompt: don't run code from branch names
+
+If melbyd is down, we build the prompt from values that we print as
+shell code and then source. But we didn't quote them, so the shell also
+expanded what was inside. Git allows "$" and parentheses in the name of
+a branch, so checking out a branch from someone else was enough for
+their code to run every second. The name of a directory could do the
+same. To reproduce it, stop melbyd and run this in a Git repo:
+
+    git checkout -b 'x$(id>/tmp/oops)'
+
+Quote both values with zsh's "(qq)" flag. There's no test, because our
+tests only cover the Babashka scripts.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/zsh/func.org           | 16 +++++++++++-----
+ zsh/func/prompt_kody_setup | 10 +++++-----
+ 2 files changed, 16 insertions(+), 10 deletions(-)
+
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index 6f1fa647..8d189494 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -568,10 +568,16 @@ The prompt shows how long the last command ran, like an automatic ~time~.
+ ~preexec~ records the start time and ~precmd~ computes the duration, which it
+ stores in a global just as it does the exit status. The tick only calls
+ ~construct_prompt~, never ~precmd~, so the duration stays fixed across redraws
+ until the next command finishes.
+ 
++If melbyd is down, ~get_melby_info~ prints its own values for ~set_globals~ to
++source. So they have to be quoted, as at [[(prompt-quote)]], because they include the
++names of the current directory and branch. Both can have almost any characters in
++them. Without the quotes, Zsh would run ~cmd~ if we were on a branch named
++~x$(cmd)~.
++
+ #+name: func-prompt-kody-setup
+ #+header: :tangle zsh/func/prompt_kody_setup
+ #+begin_src zsh
+ <<kody-setup>>
+ <<kody-construct-prompt>>
+@@ -730,15 +736,15 @@ get_melby_info()
+ 		 MELBY_LAST_CMD_EXIT_STATUS="${global_exit_status}" \
+ 		 MELBY_LAST_CMD_DURATION_MS="${global_cmd_duration_ms:-0}" \
+ 		 MELBY_PATH_ALIASES_FILE="${HOME}/.zsh/path-aliases" \
+ 		 MELBY_DIR="${HOME}/.melby" \
+ 		 melbyc --config ~/.melby/melby.lua view --shell-pid "$$" 2>/dev/null; then
+-		cat <<EOF
+-global_prompt_path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
+-global_prompt_git="$(~/syscfg/script/git/gsts.bb for_prompt)"
+-MELBY_PS1=
+-EOF
++		local path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
++		local git_info="$(~/syscfg/script/git/gsts.bb for_prompt)"
++		print -r -- "global_prompt_path_short=${(qq)path_short}" # (ref:prompt-quote)
++		print -r -- "global_prompt_git=${(qq)git_info}"
++		print -r -- "MELBY_PS1="
+ 	fi
+ }
+ 
+ # Set global variables used for prompt generation. This function is only
+ # executed once. That is, even in cases where we press ESC to enter "Normal"
+diff --git a/zsh/func/prompt_kody_setup b/zsh/func/prompt_kody_setup
+index 43237f94..86ee79c9 100644
+--- a/zsh/func/prompt_kody_setup
++++ b/zsh/func/prompt_kody_setup
+@@ -148,15 +148,15 @@ get_melby_info()
+ 		 MELBY_LAST_CMD_EXIT_STATUS="${global_exit_status}" \
+ 		 MELBY_LAST_CMD_DURATION_MS="${global_cmd_duration_ms:-0}" \
+ 		 MELBY_PATH_ALIASES_FILE="${HOME}/.zsh/path-aliases" \
+ 		 MELBY_DIR="${HOME}/.melby" \
+ 		 melbyc --config ~/.melby/melby.lua view --shell-pid "$$" 2>/dev/null; then
+-		cat <<EOF
+-global_prompt_path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
+-global_prompt_git="$(~/syscfg/script/git/gsts.bb for_prompt)"
+-MELBY_PS1=
+-EOF
++		local path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
++		local git_info="$(~/syscfg/script/git/gsts.bb for_prompt)"
++		print -r -- "global_prompt_path_short=${(qq)path_short}" #
++		print -r -- "global_prompt_git=${(qq)git_info}"
++		print -r -- "MELBY_PS1="
+ 	fi
+ }
+ 
+ # Set global variables used for prompt generation. This function is only
+ # executed once. That is, even in cases where we press ESC to enter "Normal"
+-- 
+2.56.1
+

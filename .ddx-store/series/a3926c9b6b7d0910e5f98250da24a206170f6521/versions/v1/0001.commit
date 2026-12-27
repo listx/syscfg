@@ -1,0 +1,13 @@
+tree d5b204bf74a3036aea78ab505bf27e0e9835e57a
+parent 38632365cf9b400e52db03951a7a6075c2c24a3d
+author Linus Arver <linus@ucla.edu> 1798329076 +1100
+committer Linus Arver <linus@ucla.edu> 1798329076 +1100
+change-id rwpunqkplxxxzmvnlyqwlottosyqzous
+
+zsh: delete rand_open()
+
+Nothing in our configuration calls it any more. Its last message also
+printed "$chosen", a variable that it never set.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

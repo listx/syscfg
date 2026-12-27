@@ -1,0 +1,21 @@
+tree 8beec51f52519d510f20cdb9cf2001e6c2a984a9
+parent a8702a4b7fa7cf9bc422048d723a10e0b5af692a
+author Linus Arver <linus@ucla.edu> 1798330168 +1100
+committer Linus Arver <linus@ucla.edu> 1798331144 +1100
+change-id nxkyvuqylvmvvwlslwuqlwymnzqmqxvy
+
+gsts: port to Babashka
+
+This was the last function that used git_contents(), so delete that one
+too.
+
+Collect most of the state with a single "git status", instead of one Git
+command for each part of it. Also drop the output for bare repositories.
+We never got that far in one, because "git status" fails there and
+git_contents() ran it first.
+
+One of the tests needs a real repository, so add a small fixture that
+makes a temporary one.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,176 @@
+From 080e5ea3408763cfe7a22ddf9142ea3030b7e89f Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 10:56:58 +1100
+Subject: [PATCH] git_copy_sha: port to Babashka
+
+Print the SHA before we copy it, so that we still see it if wl-copy
+fails. There are no tests, because all that this does is to run "git"
+and "wl-copy".
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/script/git.org     | 24 ++++++++++++++++++++++++
+ doc/zsh/func.org       | 30 ------------------------------
+ doc/zsh/zshrc.org      |  1 +
+ script/git/copy_sha.bb | 12 ++++++++++++
+ zsh/.zshrc             |  1 +
+ zsh/func/git_copy_sha  | 11 -----------
+ 6 files changed, 38 insertions(+), 41 deletions(-)
+ create mode 100755 script/git/copy_sha.bb
+ delete mode 100644 zsh/func/git_copy_sha
+
+diff --git a/doc/script/git.org b/doc/script/git.org
+index c426c2ff..653ffa42 100644
+--- a/doc/script/git.org
++++ b/doc/script/git.org
+@@ -338,10 +338,34 @@ Instead of a number, we also take the commit to rebase onto. With a number below
+   (:require [clojure.test :refer [deftest is]]
+             [gflat :as sut]))
+ <<t:rebase-base>>
+ #+end_src
+ 
++* ~git_copy_sha~
++
++Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
++~wl-copy~ from ~wl-clipboard~. If there's no such commit, we do nothing.
++
++#+name: copy_sha.bb
++#+header: :tangle script/git/copy_sha.bb
++#+header: :shebang #!/usr/bin/env bb
++#+begin_src clojure
++(ns copy-sha
++  (:require [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++
++(let [{:keys [exit out]} (shell {:out :string :err :string :continue true}
++                                "git" "rev-parse" "--verify" "HEAD")
++      sha (str/trim out)]
++  (when (zero? exit)
++    (println sha)
++    (shell {:in sha} "wl-copy" "--primary")
++    (shell {:in sha} "wl-copy")))
++#+end_src
++
++We trim the newline from the SHA, so that pasting it doesn't also paste a newline.
++
+ * Test setup
+ 
+ The tests run against real repositories, which we make in a temporary directory
+ and delete afterward. The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs them along with our other tests.
+ 
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index e835d4a4..e8533da1 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -616,40 +616,10 @@ else
+ 		echo "${l_status} "
+ 	fi
+ fi
+ #+end_src
+ 
+-** ~git_copy_sha~
+-
+-Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
+-~wl-copy~ from ~wl-clipboard~.
+-
+-#+name: func-git-copy-sha
+-#+header: :tangle zsh/func/git_copy_sha
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-git_copy_sha()
+-{
+-	! git_contents && return
+-	local sha
+-	sha=$(git rev-parse HEAD) || return
+-	wl-copy --primary -n <<< "${sha}"
+-	wl-copy -n <<< "${sha}"
+-	printf '%s\n' "${sha}"
+-}
+-#+end_src
+-
+-The ~-n~ flag drops the newline that ~<<<~ adds, so that pasting the SHA doesn't
+-also paste a newline.
+-
+-Each copy gets its own ~wl-copy~ call instead of a ~tee~ into two process
+-substitutions. ~wl-copy~ leaves a process behind to serve the copied text, and
+-with two process substitutions, the second ~wl-copy~ inherits the pipe that
+-feeds the first. The first one then never sees the end of its input, and the
+-function hangs.
+-
+ * Jujutsu
+ 
+ ** ~jl~
+ 
+ Run ~jj log~, showing only as many commits as fit in the terminal.
+diff --git a/doc/zsh/zshrc.org b/doc/zsh/zshrc.org
+index c18f3027..598b4fb1 100644
+--- a/doc/zsh/zshrc.org
++++ b/doc/zsh/zshrc.org
+@@ -286,10 +286,11 @@ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
+ alias gst='~/syscfg/script/git/gst.bb'
+ alias gflat='~/syscfg/script/git/gflat.bb'
++alias git_copy_sha='~/syscfg/script/git/copy_sha.bb'
+ alias git_check_linearity='~/syscfg/script/git/check_linearity.bb'
+ 
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+diff --git a/script/git/copy_sha.bb b/script/git/copy_sha.bb
+new file mode 100755
+index 00000000..9a682060
+--- /dev/null
++++ b/script/git/copy_sha.bb
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bb
++(ns copy-sha
++  (:require [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++
++(let [{:keys [exit out]} (shell {:out :string :err :string :continue true}
++                                "git" "rev-parse" "--verify" "HEAD")
++      sha (str/trim out)]
++  (when (zero? exit)
++    (println sha)
++    (shell {:in sha} "wl-copy" "--primary")
++    (shell {:in sha} "wl-copy")))
+diff --git a/zsh/.zshrc b/zsh/.zshrc
+index 0216a356..0b18913f 100644
+--- a/zsh/.zshrc
++++ b/zsh/.zshrc
+@@ -237,10 +237,11 @@ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
+ alias gst='~/syscfg/script/git/gst.bb'
+ alias gflat='~/syscfg/script/git/gflat.bb'
++alias git_copy_sha='~/syscfg/script/git/copy_sha.bb'
+ alias git_check_linearity='~/syscfg/script/git/check_linearity.bb'
+ 
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+diff --git a/zsh/func/git_copy_sha b/zsh/func/git_copy_sha
+deleted file mode 100644
+index 1f36f48c..00000000
+--- a/zsh/func/git_copy_sha
++++ /dev/null
+@@ -1,11 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-git_copy_sha()
+-{
+-	! git_contents && return
+-	local sha
+-	sha=$(git rev-parse HEAD) || return
+-	wl-copy --primary -n <<< "${sha}"
+-	wl-copy -n <<< "${sha}"
+-	printf '%s\n' "${sha}"
+-}
+-- 
+2.56.1
+

@@ -1,0 +1,110 @@
+From c0c420dece62358c26212bfcfc2263d06a81a2d9 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 10:56:54 +1100
+Subject: [PATCH] zsh: delete gflat()
+
+Nothing uses it. It is not in our shell history either.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/zsh/func.org | 40 ----------------------------------------
+ zsh/func/gflat   | 31 -------------------------------
+ 2 files changed, 71 deletions(-)
+ delete mode 100644 zsh/func/gflat
+
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index 534498ea..ee69c3d9 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -644,50 +644,10 @@ else
+ 		echo "${l_status} "
+ 	fi
+ fi
+ #+end_src
+ 
+-** ~gflat~
+-
+-Flatten the last N commits with an interactive rebase.
+-
+-#+name: func-gflat
+-#+header: :tangle zsh/func/gflat
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-# Shortcut for "git rebase -i HEAD~<N>" where <N> is a positive integer, and
+-# where "f" is used to flatten all commits up to the oldest (topmost in rebase
+-# buffer) commit.
+-gflat()
+-{
+-	if (( $# != 1 )); then
+-		printf "gflat: Need exactly 1 argument.\n"
+-		return 1
+-	# The odd-looking "<->" pattern is a zsh-ism tht checks to see that the
+-	# string only has digits [1].
+-	# [1]: https://www.zsh.org/mla/users/2007/msg00084.html
+-	elif [[ "$1" == <-> ]]; then
+-		# Strip any leading zeroes [1].
+-		# [1]: https://groups.google.com/d/msg/comp.unix.shell/VI8nIp1plWc/WOhfzd16ug8J
+-		n="${1#${1%%[!0]*}}"
+-
+-		if (( n < 2 )); then
+-			printf "gflat: Numerical argument must be at least 2.\n"
+-			return 1
+-		fi
+-
+-		arg=HEAD~"${n}"
+-	# The argument may be a commit-ish.
+-	else
+-		arg="$1"
+-	fi
+-
+-	GIT_SEQUENCE_EDITOR="sed -i -e '2,\$s/^pick/f/'" git rebase -i "${arg}"
+-}
+-#+end_src
+-
+ ** ~git_copy_sha~
+ 
+ Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
+ ~wl-copy~ from ~wl-clipboard~.
+ 
+diff --git a/zsh/func/gflat b/zsh/func/gflat
+deleted file mode 100644
+index 9da709d9..00000000
+--- a/zsh/func/gflat
++++ /dev/null
+@@ -1,31 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-# Shortcut for "git rebase -i HEAD~<N>" where <N> is a positive integer, and
+-# where "f" is used to flatten all commits up to the oldest (topmost in rebase
+-# buffer) commit.
+-gflat()
+-{
+-	if (( $# != 1 )); then
+-		printf "gflat: Need exactly 1 argument.\n"
+-		return 1
+-	# The odd-looking "<->" pattern is a zsh-ism tht checks to see that the
+-	# string only has digits [1].
+-	# [1]: https://www.zsh.org/mla/users/2007/msg00084.html
+-	elif [[ "$1" == <-> ]]; then
+-		# Strip any leading zeroes [1].
+-		# [1]: https://groups.google.com/d/msg/comp.unix.shell/VI8nIp1plWc/WOhfzd16ug8J
+-		n="${1#${1%%[!0]*}}"
+-
+-		if (( n < 2 )); then
+-			printf "gflat: Numerical argument must be at least 2.\n"
+-			return 1
+-		fi
+-
+-		arg=HEAD~"${n}"
+-	# The argument may be a commit-ish.
+-	else
+-		arg="$1"
+-	fi
+-
+-	GIT_SEQUENCE_EDITOR="sed -i -e '2,\$s/^pick/f/'" git rebase -i "${arg}"
+-}
+-- 
+2.56.1
+

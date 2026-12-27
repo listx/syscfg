@@ -1,0 +1,41 @@
+From 7c104b0c09256c476cd568d2a1e4e93e2a5c17ea Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 11:09:45 +1100
+Subject: [PATCH] plan: add an item for a better search interface
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/plan.org | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/doc/plan.org b/doc/plan.org
+index c7ec0a25..372f9bcb 100644
+--- a/doc/plan.org
++++ b/doc/plan.org
+@@ -95,9 +95,22 @@ the custom layout.
+ ** TODO pre-commit: add nixfmt formatter to linter
+ :PROPERTIES:
+ :ID:       bef2fe4b-33e3-4583-91c0-03ebb408ffa9
+ :END:
+ 
++** TODO Design a better search interface
++:PROPERTIES:
++:ID:       290079e8-d2ec-44d5-a02c-4f98048d98c9
++:END:
++
++We search filenames, text, and processes with [[id:fd0afd0c-d608-4ad5-83ff-6a080a62bc66::func-f][~f~]] and its three helper functions.
++They are still in Zsh, unlike our other functions that don't need the interactive
++shell. Porting them to Babashka exactly as they are would carry over an interface
++that we don't like much.
++
++Write a design doc first, for a search interface that is cleaner, faster, and can
++do more.
++
+ * Icebox
+ :PROPERTIES:
+ :ID:       9da63346-ea7c-4f0b-82fe-1a9f1e9ac52d
+ :END:
+-- 
+2.56.1
+

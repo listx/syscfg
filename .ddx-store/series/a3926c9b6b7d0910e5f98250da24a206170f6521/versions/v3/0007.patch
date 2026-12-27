@@ -1,0 +1,345 @@
+From af8218287017587c3b51c8e95925565dd74d8116 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 10:56:51 +1100
+Subject: [PATCH] gst: port to Babashka
+
+This is the first of a few commits that move our zsh functions into
+Babashka scripts. We want to use Babashka for more of our scripts, and
+zsh only for what has to run inside of the interactive shell.
+
+This also fixes stash messages with a "%" or a backslash in them. The
+old function passed them to printf as part of its format.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/script/git.org      | 103 ++++++++++++++++++++++++++++++++++++++++
+ doc/script/index.org    |   3 +-
+ doc/zsh/func.org        |  28 -----------
+ doc/zsh/zshrc.org       |   1 +
+ script/bb.edn           |   2 +-
+ script/git/gst.bb       |  37 +++++++++++++++
+ script/git/gst_test.clj |  10 ++++
+ zsh/.zshrc              |   1 +
+ zsh/func/gst            |  19 --------
+ 9 files changed, 155 insertions(+), 49 deletions(-)
+ create mode 100644 doc/script/git.org
+ create mode 100755 script/git/gst.bb
+ create mode 100644 script/git/gst_test.clj
+ delete mode 100644 zsh/func/gst
+
+diff --git a/doc/script/git.org b/doc/script/git.org
+new file mode 100644
+index 00000000..602d1158
+--- /dev/null
++++ b/doc/script/git.org
+@@ -0,0 +1,103 @@
++:PROPERTIES:
++:ID:       ac3d9a70-5c3a-47ee-a080-3ff16f0f7639
++:END:
++#+title: Git scripts
++
++* Overview
++
++These are Babashka scripts that wrap Git. We run them by their
++[[id:9b76d360-8483-4449-b3a5-6c3678defc58::zshrc-aliases][Zsh aliases]].
++
++* ~gst~
++
++Run ~git status~, and also show any stashes and assume-unchanged files. Git never
++mentions the latter on its own, so it's easy to forget that a file is marked that
++way and wonder why Git ignores our changes to it.
++
++#+name: gst.bb
++#+header: :tangle script/git/gst.bb
++#+header: :shebang #!/usr/bin/env bb
++#+begin_src clojure
++(ns gst
++  (:require [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++<<f:assume-unchanged>>
++<<f:gst-section>>
++<<f:gst-main>>
++#+end_src
++
++~git ls-files -v~ puts a letter before each path, and it's in lowercase for the
++files that are marked as assume-unchanged.
++
++#+name: f:assume-unchanged
++#+begin_src clojure
++(defn assume-unchanged
++  "Return those LINES of git ls-files -v that are assume-unchanged files."
++  [lines]
++  (filter #(re-find #"^[a-z]" %) lines))
++#+end_src
++
++#+name: t:assume-unchanged
++#+begin_src clojure
++(deftest assume-unchanged
++  (is (= ["h marked"] (sut/assume-unchanged ["H normal" "h marked" "S skip"]))))
++#+end_src
++
++#+name: f:gst-section
++#+begin_src clojure
++(defn section
++  "Return LINES under a TITLE in the given 256-color, or nil if there are none."
++  [color title lines]
++  (when (seq lines)
++    (str/join "\n" (cons (format "\n\u001b[1;38;5;%dm-- %s --\u001b[0m"
++                                 color title)
++                         lines))))
++#+end_src
++
++#+name: t:gst-section
++#+begin_src clojure
++(deftest section
++  (is (nil? (sut/section 196 "STASH" [])))
++  (is (= "\n\u001b[1;38;5;196m-- STASH --\u001b[0m\na\nb"
++         (sut/section 196 "STASH" ["a" "b"]))))
++#+end_src
++
++#+name: f:gst-main
++#+begin_src clojure
++(defn -main []
++  (let [git-lines (fn [& args]
++                    (->> (apply shell {:out :string} "git" args)
++                         :out
++                         str/split-lines
++                         (remove str/blank?)))
++        {:keys [exit out]} (shell {:out :string :err :string :continue true}
++                                  "git" "rev-parse" "--show-toplevel" "HEAD")] ; (ref:gst-guard)
++    (when (zero? exit)
++      (shell "git" "-c" "color.status=always" "status")
++      (->> [(section 196 "STASH" (git-lines "stash" "list"))
++            (section 201 "ASSUME UNCHANGED"
++                     (assume-unchanged
++                      (git-lines "-C" (first (str/split-lines out))
++                                 "ls-files" "-v")))]
++           (remove nil?)
++           (run! println)))))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (-main))
++#+end_src
++
++We print nothing if we aren't in a work tree, or if the repository has no commits
++yet. The single command at [[(gst-guard)]] fails in both cases, because
++~--show-toplevel~ needs a work tree and ~HEAD~ needs a commit. When it doesn't
++fail, its first line is the top of the work tree. We run ~git ls-files~ from there
++because it only lists the files below the directory that it runs in.
++
++#+name: gst-test
++#+header: :tangle script/git/gst_test.clj
++#+begin_src clojure
++(ns gst-test
++  (:require [clojure.test :refer [deftest is]]
++            [gst :as sut]))
++<<t:assume-unchanged>>
++<<t:gst-section>>
++#+end_src
+diff --git a/doc/script/index.org b/doc/script/index.org
+index 4a3d323a..f23d11b0 100644
+--- a/doc/script/index.org
++++ b/doc/script/index.org
+@@ -4,10 +4,11 @@
+ #+title: System scripts
+ 
+ #+name: index
+ #+begin_src txt
+ find-long-lines.org
++git.org
+ prepare-commit-msg.org
+ utilities.org
+ terminal-themes.org
+ #+end_src
+ 
+@@ -55,11 +56,11 @@ The ~test~ task runs all of our Clojure tests. It uses Cognitect's
+ [[https://github.com/cognitect-labs/test-runner][test runner]], which finds the tests on its own, similar to Python's
+ ~python -m unittest discover~. To run them, do ~bb test~ in ~script/~.
+ 
+ #+name: tasks
+ #+begin_src clojure
+-test {:extra-paths [".", "tmux"]
++test {:extra-paths [".", "git", "tmux"]
+       :extra-deps {io.github.cognitect-labs/test-runner
+                    {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
+       :task (exec 'cognitect.test-runner.api/test)
+       :exec-args {:dirs ["."]}
+       :org.babashka/cli {:coerce {:nses [:symbol]
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index e289db52..e8533da1 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -488,38 +488,10 @@ git_contents()
+ 	git status &> /dev/null && # (1)
+ 		git log --max-count 1 &> /dev/null # (2)
+ }
+ #+end_src
+ 
+-** ~gst~
+-
+-Run ~git status~, and also show any stashes and assume-unchanged files.
+-
+-#+name: func-gst
+-#+header: :tangle zsh/func/gst
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-gst()
+-{
+-	! git_contents && return
+-
+-	local ce="\x1b[0m"
+-
+-	git -c color.status=always status
+-	local gstash=$(git stash list)
+-	if [[ -n "$gstash" ]]; then
+-		printf "\n\x1b[1;38;5;196m-- STASH --${ce}\n$gstash\n"
+-	fi
+-	local groot=$(git rev-parse --show-toplevel)
+-	local gau=$(git -C "$groot" ls-files -v | grep "^[[:lower:]]")
+-	if [[ -n "$gau" ]]; then
+-		printf "\n\x1b[1;38;5;201m-- ASSUME UNCHANGED --${ce}\n$gau\n"
+-	fi
+-}
+-#+end_src
+-
+ ** ~gsts~
+ 
+ Summarize a repo's state compactly: its ref and hash, markers for changed, untracked, and stashed files, and its divergence from upstream.
+ 
+ #+name: func-gsts
+diff --git a/doc/zsh/zshrc.org b/doc/zsh/zshrc.org
+index c3941173..1dc765e7 100644
+--- a/doc/zsh/zshrc.org
++++ b/doc/zsh/zshrc.org
+@@ -284,10 +284,11 @@ alias gu='gau && gcu && gp' # Useful for saving work immediately in note-taking
+ alias gr='git rebase'
+ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
++alias gst='~/syscfg/script/git/gst.bb'
+ 
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+ 
+diff --git a/script/bb.edn b/script/bb.edn
+index 25ca9195..6be9ed3c 100644
+--- a/script/bb.edn
++++ b/script/bb.edn
+@@ -1,9 +1,9 @@
+ {:paths [
+     "git/hooks"]
+  :tasks {
+-    test {:extra-paths [".", "tmux"]
++    test {:extra-paths [".", "git", "tmux"]
+           :extra-deps {io.github.cognitect-labs/test-runner
+                        {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
+           :task (exec 'cognitect.test-runner.api/test)
+           :exec-args {:dirs ["."]}
+           :org.babashka/cli {:coerce {:nses [:symbol]
+diff --git a/script/git/gst.bb b/script/git/gst.bb
+new file mode 100755
+index 00000000..c6e00231
+--- /dev/null
++++ b/script/git/gst.bb
+@@ -0,0 +1,37 @@
++#!/usr/bin/env bb
++(ns gst
++  (:require [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++(defn assume-unchanged
++  "Return those LINES of git ls-files -v that are assume-unchanged files."
++  [lines]
++  (filter #(re-find #"^[a-z]" %) lines))
++
++(defn section
++  "Return LINES under a TITLE in the given 256-color, or nil if there are none."
++  [color title lines]
++  (when (seq lines)
++    (str/join "\n" (cons (format "\n\u001b[1;38;5;%dm-- %s --\u001b[0m"
++                                 color title)
++                         lines))))
++
++(defn -main []
++  (let [git-lines (fn [& args]
++                    (->> (apply shell {:out :string} "git" args)
++                         :out
++                         str/split-lines
++                         (remove str/blank?)))
++        {:keys [exit out]} (shell {:out :string :err :string :continue true}
++                                  "git" "rev-parse" "--show-toplevel" "HEAD")] ;
++    (when (zero? exit)
++      (shell "git" "-c" "color.status=always" "status")
++      (->> [(section 196 "STASH" (git-lines "stash" "list"))
++            (section 201 "ASSUME UNCHANGED"
++                     (assume-unchanged
++                      (git-lines "-C" (first (str/split-lines out))
++                                 "ls-files" "-v")))]
++           (remove nil?)
++           (run! println)))))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (-main))
+diff --git a/script/git/gst_test.clj b/script/git/gst_test.clj
+new file mode 100644
+index 00000000..9efdfe5f
+--- /dev/null
++++ b/script/git/gst_test.clj
+@@ -0,0 +1,10 @@
++(ns gst-test
++  (:require [clojure.test :refer [deftest is]]
++            [gst :as sut]))
++(deftest assume-unchanged
++  (is (= ["h marked"] (sut/assume-unchanged ["H normal" "h marked" "S skip"]))))
++
++(deftest section
++  (is (nil? (sut/section 196 "STASH" [])))
++  (is (= "\n\u001b[1;38;5;196m-- STASH --\u001b[0m\na\nb"
++         (sut/section 196 "STASH" ["a" "b"]))))
+diff --git a/zsh/.zshrc b/zsh/.zshrc
+index 9ee1a03b..62158cc2 100644
+--- a/zsh/.zshrc
++++ b/zsh/.zshrc
+@@ -235,10 +235,11 @@ alias gu='gau && gcu && gp' # Useful for saving work immediately in note-taking
+ alias gr='git rebase'
+ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
++alias gst='~/syscfg/script/git/gst.bb'
+ 
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+ 
+diff --git a/zsh/func/gst b/zsh/func/gst
+deleted file mode 100644
+index a0968da5..00000000
+--- a/zsh/func/gst
++++ /dev/null
+@@ -1,19 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-gst()
+-{
+-	! git_contents && return
+-
+-	local ce="\x1b[0m"
+-
+-	git -c color.status=always status
+-	local gstash=$(git stash list)
+-	if [[ -n "$gstash" ]]; then
+-		printf "\n\x1b[1;38;5;196m-- STASH --${ce}\n$gstash\n"
+-	fi
+-	local groot=$(git rev-parse --show-toplevel)
+-	local gau=$(git -C "$groot" ls-files -v | grep "^[[:lower:]]")
+-	if [[ -n "$gau" ]]; then
+-		printf "\n\x1b[1;38;5;201m-- ASSUME UNCHANGED --${ce}\n$gau\n"
+-	fi
+-}
+-- 
+2.56.1
+

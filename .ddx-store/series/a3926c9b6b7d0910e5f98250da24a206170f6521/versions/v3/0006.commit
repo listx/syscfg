@@ -1,0 +1,13 @@
+tree edce36635e354c29a323f7800399e0f5da0a0929
+parent c0c420dece62358c26212bfcfc2263d06a81a2d9
+author Linus Arver <linus@ucla.edu> 1798329418 +1100
+committer Linus Arver <linus@ucla.edu> 1798331139 +1100
+change-id lqyrmvzrzutrovzuywwutoorytkpvrwk
+
+zsh: delete git_copy_sha()
+
+We always copy the SHA of a commit with tig, which has its own binding
+for it.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,13 @@
+tree 6d929dcfd14ad9212039d45638e7f4d89e74cee0
+parent 5f25c40720526fe0702740549c36fa5f2c6874c2
+author Linus Arver <linus@ucla.edu> 1798329411 +1100
+committer Linus Arver <linus@ucla.edu> 1798329411 +1100
+change-id spyqpwyuturyvzrwvuospxorrszrouqx
+
+gst: port to Babashka
+
+This also fixes stash messages with a "%" or a backslash in them. The
+old function passed them to printf as part of its format.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

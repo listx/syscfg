@@ -1,0 +1,10 @@
+tree ed48b1d053879d6dde2bafa5777baff3d585f381
+parent e99066dd23b823fa36890c792d7cdb634a35ece6
+author Linus Arver <linus@ucla.edu> 1798330185 +1100
+committer Linus Arver <linus@ucla.edu> 1798331147 +1100
+change-id lxyumorwkykskopurtrpxlmruwplvpvy
+
+plan: add an item for a better search interface
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

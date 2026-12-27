@@ -1,0 +1,81 @@
+From b8f057ecc5a2c7dcfea1d8d8e9eeded56b3ae345 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 10:56:58 +1100
+Subject: [PATCH] zsh: delete git_copy_sha()
+
+We always copy the SHA of a commit with tig, which has its own binding
+for it.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/zsh/func.org      | 30 ------------------------------
+ zsh/func/git_copy_sha | 11 -----------
+ 2 files changed, 41 deletions(-)
+ delete mode 100644 zsh/func/git_copy_sha
+
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index ee69c3d9..e289db52 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -644,40 +644,10 @@ else
+ 		echo "${l_status} "
+ 	fi
+ fi
+ #+end_src
+ 
+-** ~git_copy_sha~
+-
+-Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
+-~wl-copy~ from ~wl-clipboard~.
+-
+-#+name: func-git-copy-sha
+-#+header: :tangle zsh/func/git_copy_sha
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-git_copy_sha()
+-{
+-	! git_contents && return
+-	local sha
+-	sha=$(git rev-parse HEAD) || return
+-	wl-copy --primary -n <<< "${sha}"
+-	wl-copy -n <<< "${sha}"
+-	printf '%s\n' "${sha}"
+-}
+-#+end_src
+-
+-The ~-n~ flag drops the newline that ~<<<~ adds, so that pasting the SHA doesn't
+-also paste a newline.
+-
+-Each copy gets its own ~wl-copy~ call instead of a ~tee~ into two process
+-substitutions. ~wl-copy~ leaves a process behind to serve the copied text, and
+-with two process substitutions, the second ~wl-copy~ inherits the pipe that
+-feeds the first. The first one then never sees the end of its input, and the
+-function hangs.
+-
+ * Jujutsu
+ 
+ ** ~jl~
+ 
+ Run ~jj log~, showing only as many commits as fit in the terminal.
+diff --git a/zsh/func/git_copy_sha b/zsh/func/git_copy_sha
+deleted file mode 100644
+index 1f36f48c..00000000
+--- a/zsh/func/git_copy_sha
++++ /dev/null
+@@ -1,11 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-git_copy_sha()
+-{
+-	! git_contents && return
+-	local sha
+-	sha=$(git rev-parse HEAD) || return
+-	wl-copy --primary -n <<< "${sha}"
+-	wl-copy -n <<< "${sha}"
+-	printf '%s\n' "${sha}"
+-}
+-- 
+2.56.1
+

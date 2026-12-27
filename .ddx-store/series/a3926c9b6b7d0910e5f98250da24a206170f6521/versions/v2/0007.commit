@@ -1,0 +1,14 @@
+tree c927e2e3f56e1ab2d57591529defa99342282658
+parent cbc0fbf48e6a388f11e01f4ca328392e9de12717
+author Linus Arver <linus@ucla.edu> 1798329418 +1100
+committer Linus Arver <linus@ucla.edu> 1798329418 +1100
+change-id lqyrmvzrzutrovzuywwutoorytkpvrwk
+
+git_copy_sha: port to Babashka
+
+Print the SHA before we copy it, so that we still see it if wl-copy
+fails. There are no tests, because all that this does is to run "git"
+and "wl-copy".
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

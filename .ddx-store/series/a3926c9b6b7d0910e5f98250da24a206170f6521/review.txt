@@ -1,0 +1,1803 @@
+series a3926c9b6b7d0910e5f98250da24a206170f6521
+author noreply@anthropic.com
+
+v1 on 3863236
+  cover letter:
+    zsh: move functions into Babashka scripts
+    
+    Many of our zsh functions don't need the interactive shell at all. We'd
+    like to use Babashka for these, for the sake of consistency and
+    simplicity, and because it lets us test them.
+    
+    [patch 1] to [patch 3] delete three functions that we don't use, so that
+    we don't have to port them. [patch 4] to [patch 9] then port one command
+    each. The commands keep their names, which are now aliases for the
+    scripts. [patch 4] also adds the fixture for tests that need a real
+    repository.
+    
+    Look hardest at [patch 9], because the prompt falls back to gsts when
+    melbyd is down, and at [patch 8], which kills Emacs buffers and also
+    changes how their completion works.
+    
+    The functions that stay in zsh either need the shell itself, such as
+    univ_open() and dir_info(), or only wrap a command or two, such as s()
+    and susp(). The f() family stays for now too. We'd rather design a
+    better search interface than port that one as it is, so [patch 10] adds
+    an item for it to the plan.
+    
+      [patch 1] zsh: delete rand_open()
+      [patch 2] zsh: delete tmux_list_sessions()
+      [patch 3] zsh: delete find_long_lines()
+      [patch 4] git_check_linearity: port to Babashka
+      [patch 5] gst: port to Babashka
+      [patch 6] gflat: port to Babashka
+      [patch 7] git_copy_sha: port to Babashka
+      [patch 8] emacs_{list,kill}_buffer: port to Babashka
+      [patch 9] gsts: port to Babashka
+      [patch 10] plan: add an item for a better search interface
+  1 46df721
+  2 06d96a2
+  3 d26caa5
+  4 5f25c40
+  5 0d0b1db
+  6 cbc0fbf
+  7 080e5ea
+  8 ab53082
+  9 a45feff
+  10 7c104b0
+
+v2 on 3863236
+  cover letter:
+    zsh: move functions into Babashka scripts
+    
+    This version adds [patch 10], which fixes a security problem in the
+    prompt that we found while porting gsts. The other commits are the same
+    as in v1.
+    
+    Many of our zsh functions don't need the interactive shell at all. We'd
+    like to use Babashka for these, for the sake of consistency and
+    simplicity, and because it lets us test them.
+    
+    [patch 1] to [patch 3] delete three functions that we don't use, so that
+    we don't have to port them. [patch 4] to [patch 9] then port one command
+    each. The commands keep their names, which are now aliases for the
+    scripts. [patch 4] also adds the fixture for tests that need a real
+    repository.
+    
+    Look hardest at [patch 9], because the prompt falls back to gsts when
+    melbyd is down, and at [patch 8], which kills Emacs buffers and also
+    changes how their completion works.
+    
+    The functions that stay in zsh either need the shell itself, such as
+    univ_open() and dir_info(), or only wrap a command or two, such as s()
+    and susp(). The f() family stays for now too. We'd rather design a
+    better search interface than port that one as it is, so [patch 11] adds
+    an item for it to the plan.
+    
+      [patch 1] zsh: delete rand_open()
+      [patch 2] zsh: delete tmux_list_sessions()
+      [patch 3] zsh: delete find_long_lines()
+      [patch 4] git_check_linearity: port to Babashka
+      [patch 5] gst: port to Babashka
+      [patch 6] gflat: port to Babashka
+      [patch 7] git_copy_sha: port to Babashka
+      [patch 8] emacs_{list,kill}_buffer: port to Babashka
+      [patch 9] gsts: port to Babashka
+      [patch 10] zsh: prompt: don't run code from branch names
+      [patch 11] plan: add an item for a better search interface
+  1 46df721
+  2 06d96a2
+  3 d26caa5
+  4 5f25c40
+  5 0d0b1db
+  6 cbc0fbf
+  7 080e5ea
+  8 ab53082
+  9 a45feff
+  10 c1170e3
+  11 e036f2e
+
+v3 on 3863236
+  cover letter:
+    zsh: move functions into Babashka scripts
+    
+    This version answers the review of v2. Nothing uses
+    git_check_linearity(), gflat() or git_copy_sha(), so [patch 4] to
+    [patch 6] now delete them instead of porting them. gst is now the first
+    port, in [patch 7]. The fixture for tests that need a real repository
+    moved to [patch 9], which is the only commit that still uses it. The
+    rest is the same as in v2.
+    
+    Many of our zsh functions don't need the interactive shell at all. We'd
+    like to use Babashka for these, for the sake of consistency and
+    simplicity, and because it lets us test them.
+    
+    [patch 1] to [patch 6] delete the functions that we don't use, so that
+    we don't have to port them. [patch 7] to [patch 9] then port the others.
+    The commands keep their names, which are now aliases for the scripts.
+    [patch 10] fixes a security problem in the prompt that we found while
+    porting gsts.
+    
+    Look hardest at [patch 9], because the prompt falls back to gsts when
+    melbyd is down, and at [patch 8], which kills Emacs buffers and also
+    changes how their completion works.
+    
+    The functions that stay in zsh either need the shell itself, such as
+    univ_open() and dir_info(), or only wrap a command or two, such as s()
+    and susp(). The f() family stays for now too. We'd rather design a
+    better search interface than port that one as it is, so [patch 11] adds
+    an item for it to the plan.
+    
+      [patch 1] zsh: delete rand_open()
+      [patch 2] zsh: delete tmux_list_sessions()
+      [patch 3] zsh: delete find_long_lines()
+      [patch 4] zsh: delete git_check_linearity()
+      [patch 5] zsh: delete gflat()
+      [patch 6] zsh: delete git_copy_sha()
+      [patch 7] gst: port to Babashka
+      [patch 8] emacs_{list,kill}_buffer: port to Babashka
+      [patch 9] gsts: port to Babashka
+      [patch 10] zsh: prompt: don't run code from branch names
+      [patch 11] plan: add an item for a better search interface
+  1 46df721
+  2 06d96a2
+  3 d26caa5
+  4 2cbad0b
+  5 c0c420d
+  6 b8f057e
+  7 af82182
+  8 a8702a4
+  9 9dd6f0f
+  10 e99066d
+  11 741a8f6
+
+thread 583774b on v2 4:5f25c40 doc/script/git.org:1-233 (new), answered
+  583774b linus@ucla.edu:
+  │ Just delete git_check_linearity if nothing uses it.
+  └── 251134c noreply@anthropic.com:
+        Done in v3: nothing uses it, and it isn't in your shell history, so
+        2cbad0b4c337 (patch 4) deletes it instead.
+
+thread d3c17d1 on v2 6:cbc0fbf doc/script/git.org:277-342 (new), answered
+  d3c17d1 linus@ucla.edu:
+  │ Just delete gflat if nothing uses it.
+  └── 133e38e noreply@anthropic.com:
+        Done in v3: nothing uses it, and it isn't in your shell history, so
+        c0c420dece62 (patch 5) deletes it instead.
+
+thread 9d86e39 on v2 7:080e5ea doc/script/git.org:343-366 (new), answered
+  9d86e39 linus@ucla.edu:
+  │ If tig doesn't use this, delete it. We always copy the SHA with tig.
+  └── 7fc28fc noreply@anthropic.com:
+        Done in v3: tig doesn't use it. Its "y" bindings run "git rev-parse" and
+        copy-clipboard.sh themselves. So b8f057ecc5a2 (patch 6) deletes it
+        instead.
+
+reviews
+  v2 6:cbc0fbf: Reviewed-by from linus@ucla.edu
+  v2 7:080e5ea: Reviewed-by from linus@ucla.edu
+
+v3 of a3926c9, by noreply@anthropic.com
+
+cover letter
+zsh: move functions into Babashka scripts
+
+This version answers the review of v2. Nothing uses
+git_check_linearity(), gflat() or git_copy_sha(), so [patch 4] to
+[patch 6] now delete them instead of porting them. gst is now the first
+port, in [patch 7]. The fixture for tests that need a real repository
+moved to [patch 9], which is the only commit that still uses it. The
+rest is the same as in v2.
+
+Many of our zsh functions don't need the interactive shell at all. We'd
+like to use Babashka for these, for the sake of consistency and
+simplicity, and because it lets us test them.
+
+[patch 1] to [patch 6] delete the functions that we don't use, so that
+we don't have to port them. [patch 7] to [patch 9] then port the others.
+The commands keep their names, which are now aliases for the scripts.
+[patch 10] fixes a security problem in the prompt that we found while
+porting gsts.
+
+Look hardest at [patch 9], because the prompt falls back to gsts when
+melbyd is down, and at [patch 8], which kills Emacs buffers and also
+changes how their completion works.
+
+The functions that stay in zsh either need the shell itself, such as
+univ_open() and dir_info(), or only wrap a command or two, such as s()
+and susp(). The f() family stays for now too. We'd rather design a
+better search interface than port that one as it is, so [patch 11] adds
+an item for it to the plan.
+
+  [patch 1] zsh: delete rand_open()
+  [patch 2] zsh: delete tmux_list_sessions()
+  [patch 3] zsh: delete find_long_lines()
+  [patch 4] zsh: delete git_check_linearity()
+  [patch 5] zsh: delete gflat()
+  [patch 6] zsh: delete git_copy_sha()
+  [patch 7] gst: port to Babashka
+  [patch 8] emacs_{list,kill}_buffer: port to Babashka
+  [patch 9] gsts: port to Babashka
+  [patch 10] zsh: prompt: don't run code from branch names
+  [patch 11] plan: add an item for a better search interface
+
+commit 1 of 11: 46df721
+zsh: delete rand_open()
+
+Nothing in our configuration calls it any more. Its last message also
+printed "$chosen", a variable that it never set.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/zsh/func.org @@
+}
+#+end_src
+
+** ~rand_open~
+
+Shuffle the files with the given extensions into a list, and open that list with the given command.
+
+#+name: func-rand-open
+#+header: :tangle zsh/func/rand_open
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+# rand_open() [recurse/norecurse] ['command string'] [extensions...]
+
+# Find all files matching the extension (recursively or not), and store the
+# filenames as a list in `/tmp/rand_open_files`. Then, use the given command
+# string to open this list of files.
+
+rand_open()
+{
+        :>/tmp/rand_open_files
+        recurse_flag=$1
+        command=$2
+        if [[ -n $3 ]]; then
+                output_ext=".$3"
+        else
+                output_ext=""
+        fi
+        output_file=/tmp/rand_open_files${output_ext}
+        regex_str=".*\\.\\("
+        find_recurse=""
+        shift 3
+
+        for ext in $*; do
+                regex_str+="$ext\\|"
+        done
+
+        regex_str+="\\)$"
+
+        if [[ $recurse_flag == "norecurse" ]]; then
+                find_recurse="-maxdepth 1"
+        fi
+
+        find -L $PWD ${(z)find_recurse} -type f -iregex $regex_str \
+                | shuf --random-source /dev/urandom \
+                > $output_file
+
+        if [[ $(wc -l $output_file | cut -d ' ' -f 1) -gt 0 ]]; then
+                ${(z)command} $output_file
+                echo "Chose file \`$chosen'"
+        else
+                echo "No files to choose."
+        fi
+}
+#+end_src
+
+* Git
+
+** ~git_contents~
+
+@@ zsh/func/rand_open (deleted) @@ 44 lines folded
+
+commit 2 of 11: 06d96a2
+zsh: delete tmux_list_sessions()
+
+Nothing in our configuration calls it, and the completion for s() has
+its own fixed list of hosts.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/zsh/func.org @@
+_s "$@"
+#+end_src
+
+** ~tmux_list_sessions~
+
+List the ~tmux~ sessions on a remote machine.
+
+#+name: func-tmux-list-sessions
+#+header: :tangle zsh/func/tmux_list_sessions
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+tmux_list_sessions()
+{
+        if (( $#@ != 2 )); then
+                echo >&2 "Usage: $0 <USER> <HOST>"
+                return 1
+        fi
+        local user="${1}"
+        local host="${2}"
+
+        2>/dev/null ssh "${user}@${host}" tmux list-sessions | cut -d: -f1
+}
+#+end_src
+
+* Prompt
+
+** ~prompt_kody_setup~
+
+@@ zsh/func/tmux_list_sessions (deleted) @@ 13 lines folded
+
+commit 3 of 11: d26caa5
+zsh: delete find_long_lines()
+
+We already have a "find_long_lines.bb", which is the one that we use
+for our Org files. Having two different tools with the same name is
+confusing, so drop the zsh function and its "fl" alias.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/zsh/func.org @@
+}
+#+end_src
+
+** ~find_long_lines~
+
+Find files with lines that are too long (80 columns by default).
+
+#+name: func-find-long-lines
+#+header: :tangle zsh/func/find_long_lines
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+# Find files with lines that have 80+ columns.
+# Usage: find_long_lines TABWIDTH [DIRECTORY] [COLUMNS]
+
+find_long_lines() {
+        # Search current directory by default.
+        tabwidth="${1}"
+        dir="${2:-.}"
+
+        # Search lines longer than 80 columns by default.
+        columns="${3:-80}"
+        ((columns++))
+
+        if (( $# < 1 )) || (( $# > 3 )); then
+                echo "usage: $0 TABWIDTH [DIRECTORY] [COLUMNS]"
+                return 1
+        fi
+
+        if [[ ! -d "$dir" ]]; then
+                echo "directory \`$dir' does not exist"
+                return 1
+        elif [[ -z $tabwidth ]]; then
+                echo "second argument must contain a number"
+                return 1
+        fi
+
+        find "$dir" -type f -not -path "$dir/.git"\
+                -exec sh -c "expand -t $tabwidth {} | grep -n \".\{${columns}\}\"" \; -print
+}
+#+end_src
+
+* Files and directories
+
+** ~univ_open~
+
+@@ doc/zsh/zshrc.org @@
+alias v='nvim -p'
+
+# Find stuff.
+alias fl='find_long_lines '
+alias ff='f files'
+alias ffa='f all_files'
+alias fp='f procs'
+
+@@ zsh/.zshrc @@ 1 lines folded
+
+@@ zsh/func/find_long_lines (deleted) @@ 30 lines folded
+
+commit 4 of 11: 2cbad0b
+zsh: delete git_check_linearity()
+
+Nothing uses it. It is not in our shell history either.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/zsh/func.org @@
+}
+#+end_src
+
+** ~git_check_linearity~
+
+Check that every commit in a range has one parent and at most one child.
+
+#+name: func-git-check-linearity
+#+header: :tangle zsh/func/git_check_linearity
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+# Check if given range of commits all have just 1 parent and at most 1 child (0
+# children if commit is at HEAD).
+
+git_check_linearity_usage()
+{
+        cat <<EOF
+usage: git_check_linearity COMMIT_RANGE_START [COMMIT_RANGE_END]
+EOF
+}
+
+git_check_linearity()
+{
+        if ! git_contents; then
+                echo "Not a git repo; aborting."
+                return 1
+        fi
+
+        case $# in
+                1)
+                        if [[ -z ${1:-} ]]; then
+                                git_check_linearity_usage
+                                return 1
+                        fi
+                        typeset -r commit_range_start=$1
+                        typeset -r commit_range_end=$1
+                        ;;
+                2)
+                        if [[ -z ${1:-} ]] ||
+                                [[ -z ${2:-} ]]; then
+                                git_check_linearity_usage
+                                return 1
+                        fi
+                        typeset -r commit_range_start=$1
+                        typeset -r commit_range_end=$2
+                        ;;
+                *)
+                        git_check_linearity_usage
+                        return 1
+                        ;;
+        esac
+
+        typeset -r commit_range=$commit_range_start^..$commit_range_end
+
+        # Convert commit range into a list of commits, from newest to oldest.
+        typeset -r commits=($(git rev-list $commit_range))
+        if ! (( $#commits )); then
+                echo "Invalid commit range; aborting."
+                return 1
+        fi
+
+        # Check that all commits in COMMIT_RANGE have only 1 parent, and at most 1
+        # child (there will be no children if COMMIT_RANGE ends at a branch tip).
+        # Just check if each line exceeds 81 characters (excluding newline). There
+        # will be 81 characters if there is just 1 parent (current commit's 40-char
+        # hash, space character, and 40-char hash of parent). We do the same thing
+        # for checking the number of children.
+        git rev-list --parents $commit_range \
+                | while read -Ar hashes; do
+                if (( $#hashes > 2 )); then
+                        echo "More than 1 parent detected for $hashes[1]:"
+                        echo "$(git log --oneline --no-walk $hashes[1])"
+                        for hash in ${hashes[@]:1}; do
+                                echo "  $(git log --oneline --no-walk $hash)"
+                        done
+                        return 1
+                fi
+        done
+
+        git rev-list --children $commit_range \
+                | while read -Ar hashes; do
+                if (( $#hashes > 2 )); then
+                        echo "More than 1 child detected for $hashes[1]:"
+                        echo "$(git log --oneline --no-walk $hashes[1])"
+                        for hash in ${hashes[@]:1}; do
+                                echo "  $(git log --oneline --no-walk $hash)"
+                        done
+                        return 1
+                fi
+        done
+        # For children, we have to check the newest and oldest commit's children.
+        # This is because the newest commit in the commit range is not covered by
+        # `git rev-list --children $commit_range'. For the oldest commit, consider
+        # the following case:
+        #
+        #     B
+        #    /
+        #   A-C
+        #
+        # where A is the oldest and B and C are child commits. If we specify a range
+        # A^..B, then C is *not* shown by `git rev-list --children A^..B', because
+        # the "..B" acts as a short-circuit, preventing C from being shown. For
+        # these reasons, we have to use the trick with `--all' and `grep' below.
+        git rev-list --all --children \
+                | grep "^${commits[1]}\|^${commits[-1]}" \
+                | while read -Ar hashes; do
+                if (( $#hashes > 2 )); then
+                        echo "More than 1 child detected for $hashes[1]:"
+                        echo "$(git log --oneline --no-walk $hashes[1])"
+                        for hash in ${hashes[@]:1}; do
+                                echo "  $(git log --oneline --no-walk $hash)"
+                        done
+                        return 1
+                fi
+        done
+
+        return 0
+}
+
+git_check_linearity $@
+#+end_src
+
+** ~git_copy_sha~
+
+Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
+
+@@ zsh/func/git_check_linearity (deleted) @@ 111 lines folded
+
+  threads on this commit in earlier versions
+
+    thread 583774b on v2 4:5f25c40 doc/script/git.org:1-233 (new), answered
+      583774b linus@ucla.edu:
+      │ Just delete git_check_linearity if nothing uses it.
+      └── 251134c noreply@anthropic.com:
+            Done in v3: nothing uses it, and it isn't in your shell history, so
+            2cbad0b4c337 (patch 4) deletes it instead.
+
+commit 5 of 11: c0c420d
+zsh: delete gflat()
+
+Nothing uses it. It is not in our shell history either.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/zsh/func.org @@
+fi
+#+end_src
+
+** ~gflat~
+
+Flatten the last N commits with an interactive rebase.
+
+#+name: func-gflat
+#+header: :tangle zsh/func/gflat
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+# Shortcut for "git rebase -i HEAD~<N>" where <N> is a positive integer, and
+# where "f" is used to flatten all commits up to the oldest (topmost in rebase
+# buffer) commit.
+gflat()
+{
+        if (( $# != 1 )); then
+                printf "gflat: Need exactly 1 argument.\n"
+                return 1
+        # The odd-looking "<->" pattern is a zsh-ism tht checks to see that the
+        # string only has digits [1].
+        # [1]: https://www.zsh.org/mla/users/2007/msg00084.html
+        elif [[ "$1" == <-> ]]; then
+                # Strip any leading zeroes [1].
+                # [1]: https://groups.google.com/d/msg/comp.unix.shell/VI8nIp1plWc/WOhfzd16ug8J
+                n="${1#${1%%[!0]*}}"
+
+                if (( n < 2 )); then
+                        printf "gflat: Numerical argument must be at least 2.\n"
+                        return 1
+                fi
+
+                arg=HEAD~"${n}"
+        # The argument may be a commit-ish.
+        else
+                arg="$1"
+        fi
+
+        GIT_SEQUENCE_EDITOR="sed -i -e '2,\$s/^pick/f/'" git rebase -i "${arg}"
+}
+#+end_src
+
+** ~git_copy_sha~
+
+Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
+
+@@ zsh/func/gflat (deleted) @@ 31 lines folded
+
+  threads on this commit in earlier versions
+
+    thread d3c17d1 on v2 6:cbc0fbf doc/script/git.org:277-342 (new), answered
+      d3c17d1 linus@ucla.edu:
+      │ Just delete gflat if nothing uses it.
+      └── 133e38e noreply@anthropic.com:
+            Done in v3: nothing uses it, and it isn't in your shell history, so
+            c0c420dece62 (patch 5) deletes it instead.
+
+commit 6 of 11: b8f057e
+zsh: delete git_copy_sha()
+
+We always copy the SHA of a commit with tig, which has its own binding
+for it.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/zsh/func.org @@
+fi
+#+end_src
+
+** ~git_copy_sha~
+
+Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
+~wl-copy~ from ~wl-clipboard~.
+
+#+name: func-git-copy-sha
+#+header: :tangle zsh/func/git_copy_sha
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+git_copy_sha()
+{
+        ! git_contents && return
+        local sha
+        sha=$(git rev-parse HEAD) || return
+        wl-copy --primary -n <<< "${sha}"
+        wl-copy -n <<< "${sha}"
+        printf '%s\n' "${sha}"
+}
+#+end_src
+
+The ~-n~ flag drops the newline that ~<<<~ adds, so that pasting the SHA doesn't
+also paste a newline.
+
+Each copy gets its own ~wl-copy~ call instead of a ~tee~ into two process
+substitutions. ~wl-copy~ leaves a process behind to serve the copied text, and
+with two process substitutions, the second ~wl-copy~ inherits the pipe that
+feeds the first. The first one then never sees the end of its input, and the
+function hangs.
+
+* Jujutsu
+
+** ~jl~
+
+@@ zsh/func/git_copy_sha (deleted) @@ 11 lines folded
+
+  threads on this commit in earlier versions
+
+    thread 9d86e39 on v2 7:080e5ea doc/script/git.org:343-366 (new), answered
+      9d86e39 linus@ucla.edu:
+      │ If tig doesn't use this, delete it. We always copy the SHA with tig.
+      └── 7fc28fc noreply@anthropic.com:
+            Done in v3: tig doesn't use it. Its "y" bindings run "git rev-parse" and
+            copy-clipboard.sh themselves. So b8f057ecc5a2 (patch 6) deletes it
+            instead.
+
+commit 7 of 11: af82182
+gst: port to Babashka
+
+This is the first of a few commits that move our zsh functions into
+Babashka scripts. We want to use Babashka for more of our scripts, and
+zsh only for what has to run inside of the interactive shell.
+
+This also fixes stash messages with a "%" or a backslash in them. The
+old function passed them to printf as part of its format.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/script/git.org (new file) @@
+:PROPERTIES:
+:ID:       ac3d9a70-5c3a-47ee-a080-3ff16f0f7639
+:END:
+#+title: Git scripts
+
+* Overview
+
+These are Babashka scripts that wrap Git. We run them by their
+[[id:9b76d360-8483-4449-b3a5-6c3678defc58::zshrc-aliases][Zsh aliases]].
+
+* ~gst~
+
+Run ~git status~, and also show any stashes and assume-unchanged files. Git never
+mentions the latter on its own, so it's easy to forget that a file is marked that
+way and wonder why Git ignores our changes to it.
+
+#+name: gst.bb
+#+header: :tangle script/git/gst.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(ns gst
+  (:require [babashka.process :refer [shell]]
+            [clojure.string :as str]))
+<<f:assume-unchanged>>
+<<f:gst-section>>
+<<f:gst-main>>
+#+end_src
+
+~git ls-files -v~ puts a letter before each path, and it's in lowercase for the
+files that are marked as assume-unchanged.
+
+#+name: f:assume-unchanged
+#+begin_src clojure
+(defn assume-unchanged
+  "Return those LINES of git ls-files -v that are assume-unchanged files."
+  [lines]
+  (filter #(re-find #"^[a-z]" %) lines))
+#+end_src
+
+#+name: t:assume-unchanged
+#+begin_src clojure
+(deftest assume-unchanged
+  (is (= ["h marked"] (sut/assume-unchanged ["H normal" "h marked" "S skip"]))))
+#+end_src
+
+#+name: f:gst-section
+#+begin_src clojure
+(defn section
+  "Return LINES under a TITLE in the given 256-color, or nil if there are none."
+  [color title lines]
+  (when (seq lines)
+    (str/join "\n" (cons (format "\n\u001b[1;38;5;%dm-- %s --\u001b[0m"
+                                 color title)
+                         lines))))
+#+end_src
+
+#+name: t:gst-section
+#+begin_src clojure
+(deftest section
+  (is (nil? (sut/section 196 "STASH" [])))
+  (is (= "\n\u001b[1;38;5;196m-- STASH --\u001b[0m\na\nb"
+         (sut/section 196 "STASH" ["a" "b"]))))
+#+end_src
+
+#+name: f:gst-main
+#+begin_src clojure
+(defn -main []
+  (let [git-lines (fn [& args]
+                    (->> (apply shell {:out :string} "git" args)
+                         :out
+                         str/split-lines
+                         (remove str/blank?)))
+        {:keys [exit out]} (shell {:out :string :err :string :continue true}
+                                  "git" "rev-parse" "--show-toplevel" "HEAD")] ; (ref:gst-guard)
+    (when (zero? exit)
+      (shell "git" "-c" "color.status=always" "status")
+      (->> [(section 196 "STASH" (git-lines "stash" "list"))
+            (section 201 "ASSUME UNCHANGED"
+                     (assume-unchanged
+                      (git-lines "-C" (first (str/split-lines out))
+                                 "ls-files" "-v")))]
+           (remove nil?)
+           (run! println)))))
+
+(when (= *file* (System/getProperty "babashka.file"))
+  (-main))
+#+end_src
+
+We print nothing if we aren't in a work tree, or if the repository has no commits
+yet. The single command at [[(gst-guard)]] fails in both cases, because
+~--show-toplevel~ needs a work tree and ~HEAD~ needs a commit. When it doesn't
+fail, its first line is the top of the work tree. We run ~git ls-files~ from there
+because it only lists the files below the directory that it runs in.
+
+#+name: gst-test
+#+header: :tangle script/git/gst_test.clj
+#+begin_src clojure
+(ns gst-test
+  (:require [clojure.test :refer [deftest is]]
+            [gst :as sut]))
+<<t:assume-unchanged>>
+<<t:gst-section>>
+#+end_src
+
+@@ doc/script/index.org @@
+#+name: index
+#+begin_src txt
+find-long-lines.org
+git.org
+prepare-commit-msg.org
+utilities.org
+terminal-themes.org
+
+@@ doc/script/index.org @@
+
+#+name: tasks
+#+begin_src clojure
+test {:extra-paths [".", "tmux"]
+test {:extra-paths [".", "git", "tmux"]
+      :extra-deps {io.github.cognitect-labs/test-runner
+                   {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
+      :task (exec 'cognitect.test-runner.api/test)
+
+@@ doc/zsh/func.org @@
+}
+#+end_src
+
+** ~gst~
+
+Run ~git status~, and also show any stashes and assume-unchanged files.
+
+#+name: func-gst
+#+header: :tangle zsh/func/gst
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+gst()
+{
+        ! git_contents && return
+
+        local ce="\x1b[0m"
+
+        git -c color.status=always status
+        local gstash=$(git stash list)
+        if [[ -n "$gstash" ]]; then
+                printf "\n\x1b[1;38;5;196m-- STASH --${ce}\n$gstash\n"
+        fi
+        local groot=$(git rev-parse --show-toplevel)
+        local gau=$(git -C "$groot" ls-files -v | grep "^[[:lower:]]")
+        if [[ -n "$gau" ]]; then
+                printf "\n\x1b[1;38;5;201m-- ASSUME UNCHANGED --${ce}\n$gau\n"
+        fi
+}
+#+end_src
+
+** ~gsts~
+
+Summarize a repo's state compactly: its ref and hash, markers for changed, untracked, and stashed files, and its divergence from upstream.
+
+@@ doc/zsh/zshrc.org @@
+alias gp='git push'
+alias grv='git remote --verbose'
+alias gtag='~/syscfg/script/gtag.sh'
+alias gst='~/syscfg/script/git/gst.bb'
+
+alias ekb='emacs_kill_buffer'
+alias elb='emacs_list_buffers'
+
+@@ script/git/gst.bb (new file) @@ 37 lines folded
+
+@@ script/bb.edn @@ 2 lines folded
+
+@@ zsh/.zshrc @@ 1 lines folded
+
+@@ script/git/gst_test.clj (new file) @@ 10 lines folded
+
+@@ zsh/func/gst (deleted) @@ 19 lines folded
+
+commit 8 of 11: a8702a4
+emacs_{list,kill}_buffer: port to Babashka
+
+Make both functions subcommands of one script, "emacs_buffers.bb".
+Buffer names with a quote or a backslash in them now work, because we
+quote them for Elisp instead of pasting them in as they are.
+
+Also fix the completion. It offered buffers for the first argument of
+emacs_kill_buffer(), but that one is the socket. Offer the sockets
+there, and the buffers of the chosen socket after it.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/script/emacs-buffers.org (new file) @@
+:PROPERTIES:
+:ID:       2017ebc5-5c52-46a3-bcf9-497510f310c4
+:END:
+#+title: Emacs buffers
+
+* Overview
+
+This script lists and kills the buffers of a running Emacs server. Killing one is
+how we revive ~emacsclient~ when it hangs. That happens when a buffer waits for
+input that will never come, because we can't reach the buffer from the client that
+hangs.
+
+We run it as ~emacs_list_buffers~ and ~emacs_kill_buffer~, which are
+[[id:9b76d360-8483-4449-b3a5-6c3678defc58::zshrc-aliases][Zsh aliases]] for its two subcommands. They also have the short names ~elb~ and
+~ekb~.
+
+#+name: emacs_buffers.bb
+#+header: :tangle script/emacs_buffers.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(ns emacs-buffers
+  (:require [babashka.process :refer [shell]]
+            [clojure.edn :as edn]
+            [clojure.string :as str]))
+<<list-elisp>>
+<<f:parse-buffers>>
+<<f:kill-elisp>>
+<<f:emacs-eval>>
+<<f:emacs-buffers-main>>
+#+end_src
+
+* Listing buffers
+
+#+name: list-elisp
+#+begin_src clojure
+(def list-elisp
+  "(mapconcat #'identity
+              (cl-sort (mapcar #'buffer-name (buffer-list))
+                       #'string-lessp :key #'downcase)
+              \"\\n\")")
+#+end_src
+
+~emacsclient~ prints the result as an Elisp string, with quotes around it and a
+backslash before every quote or backslash inside of it. Clojure's strings use the
+same escapes, so we can read it with Clojure's own reader.
+
+#+name: f:parse-buffers
+#+begin_src clojure
+(defn parse-buffers
+  "Return the buffer names in OUTPUT, which is what emacsclient printed."
+  [output]
+  (str/split-lines (edn/read-string output)))
+#+end_src
+
+#+name: t:parse-buffers
+#+begin_src clojure
+(deftest parse-buffers
+  (is (= ["*scratch*" "a \"quoted\" name" "back\\slash"]
+         (sut/parse-buffers
+          "\"*scratch*\na \\\"quoted\\\" name\\nback\\\\slash\"\n"))))
+#+end_src
+
+* Killing a buffer
+
+#+name: f:kill-elisp
+#+begin_src clojure
+(defn kill-elisp [buffer]
+  (format "(progn (switch-to-buffer %s)
+                  (or (kill-current-buffer) (with-editor-cancel t)))"
+          (pr-str buffer)))
+#+end_src
+
+~with-editor-cancel~ is dangerous, because it also silently deletes the file on
+disk! So we only call it if ~kill-current-buffer~ fails, which typically happens
+because Magit's ~with-editor-mode~ has made that function useless. We don't use
+~kill-this-buffer~, because it's only for the menu bar and signals an error here
+in Emacs 31.
+
+~pr-str~ goes the other way from [[f:parse-buffers][~parse-buffers~]] and turns the name into a string
+that Elisp can read, whatever characters it has.
+
+#+name: t:kill-elisp
+#+begin_src clojure
+(deftest kill-elisp
+  (is (str/includes? (sut/kill-elisp "a \"b\" \\c")
+                     "(switch-to-buffer \"a \\\"b\\\" \\\\c\")")))
+#+end_src
+
+* Running it
+
+#+name: f:emacs-eval
+#+begin_src clojure
+(defn emacs-eval [opts socket elisp]
+  (shell (merge {:continue true} opts)
+         "emacsclient" "--socket-name" socket "--eval" elisp))
+#+end_src
+
+#+name: f:emacs-buffers-main
+#+begin_src clojure
+(defn usage []
+  (binding [*out* *err*]
+    (println "usage: emacs_list_buffers [SOCKET]")
+    (println "       emacs_kill_buffer <SOCKET> <EMACS_BUFFER>"))
+  1)
+
+(defn -main [& [command socket buffer :as args]]
+  (case [command (count args)]
+    (["list" 1] ["list" 2])
+    (let [{:keys [exit out]} (emacs-eval {:out :string} (or socket "default")
+                                         list-elisp)]
+      (when (zero? exit)
+        (run! println (parse-buffers out)))
+      exit)
+    ["kill" 3] (:exit (emacs-eval {} socket (kill-elisp buffer)))
+    (usage)))
+
+(when (= *file* (System/getProperty "babashka.file"))
+  (System/exit (apply -main *command-line-args*)))
+#+end_src
+
+* Completion
+
+Zsh expands an alias before it looks for completions, so this is for the script
+and not for ~emacs_kill_buffer~. The socket is the script's second argument and the
+buffer is the third, after the subcommand.
+
+#+name: _emacs_buffers
+#+header: :tangle zsh/func/_emacs_buffers
+#+begin_src zsh
+#compdef emacs_buffers.bb
+
+_emacs_buffers() {
+        local context state state_descr line
+        local -a found
+        typeset -A opt_args
+
+        _arguments \
+                '1:command:(list kill)' \
+                '2:socket:->socket' \
+                '3:buffer:->buffer'
+
+        case $state in
+                (socket)
+                        found=({${XDG_RUNTIME_DIR:-/nonexistent}/emacs,${TMPDIR:-/tmp}/emacs$UID}/*(N=:t)) # (ref:emacs-sockets)
+                        compadd -a found
+                        ;;
+                (buffer)
+                        [[ $words[2] == kill ]] || return
+                        found=(${(f)"$(~/syscfg/script/emacs_buffers.bb list $words[3] 2>/dev/null)"})
+                        compadd -a found
+                        ;;
+        esac
+}
+
+_emacs_buffers "$@"
+#+end_src
+
+Emacs puts its sockets in one of the two directories at [[(emacs-sockets)]]. It uses
+the second one if ~XDG_RUNTIME_DIR~ isn't set, as on macOS. The ~(N=:t)~ after them
+only keeps sockets, strips their directory, and allows for there to be none.
+
+We call the script by its path because aliases don't work inside of a completion
+function. ~compadd~ quotes the names for us, which matters because many buffers have
+a ~*~ or a space in their name.
+
+* Test file
+
+The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs these along with our other tests.
+
+#+name: emacs-buffers-test
+#+header: :tangle script/emacs_buffers_test.clj
+#+begin_src clojure
+(ns emacs-buffers-test
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is]]
+            [emacs-buffers :as sut]))
+<<t:parse-buffers>>
+<<t:kill-elisp>>
+#+end_src
+
+@@ doc/script/index.org @@
+
+#+name: index
+#+begin_src txt
+emacs-buffers.org
+find-long-lines.org
+git.org
+prepare-commit-msg.org
+
+@@ doc/zsh/func.org @@
+}
+#+end_src
+
+* Emacs
+
+** ~emacs_list_buffers~
+
+List the buffers of a running Emacs server.
+
+#+name: func-emacs-list-buffers
+#+header: :tangle zsh/func/emacs_list_buffers
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+emacs_list_buffers()
+{
+        local buffers
+        local socket="${1:-default}"
+        elisp=$(cat << EOF
+        (let*
+                (
+                        (buffers (mapcar 'buffer-name (buffer-list)))
+                        (sorted-buffers (cl-sort buffers 'string-lessp :key 'downcase))
+                        (output (mapconcat (function identity) sorted-buffers "\n")))
+                output
+        )
+EOF
+        )
+
+        # Get list of all buffers.
+        buffers="$(emacsclient --socket "${socket}" -e "${elisp}")"
+        # Remove leading and trailing quotations.
+        buffers="${buffers:1:-1}"
+        # Change into an array.
+        buffers=(${(f)"$(echo $buffers)"})
+
+        for buffer in "${buffers[@]}"; do
+                echo "$buffer"
+        done
+}
+#+end_src
+
+** ~emacs_kill_buffer~
+
+Kill a buffer in a running Emacs server. This revives ~emacsclient~ when it hangs on a buffer waiting for input.
+
+#+name: func-emacs-kill-buffer
+#+header: :tangle zsh/func/emacs_kill_buffer
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+# Used to revive emacsclient whenever it starts hanging due to some buffer
+# waiting on input (which will never come, because it is hanging).
+emacs_kill_buffer()
+{
+        if (( $# != 2 )); then
+                >&2 echo "usage: $0 <SOCKET> <EMACS_BUFFER>"
+                return 1
+        fi
+
+        local socket="${1}"
+        local buffer
+        local elisp
+        buffer="${2}"
+        elisp=$(cat << EOF
+        (let*
+                (
+                        (kill-me "${buffer}"))
+                (switch-to-buffer kill-me)
+
+                ; (with-editor-cancel) is dangerous because it also silently deletes the
+                ; file on disk! Only invoke it if (kill-current-buffer) fails (typically
+                ; due to the function having been made useless by magit's with-editor
+                ; mode). Don't use (kill-this-buffer), which is only for the menu bar
+                ; and signals an error here in Emacs 31.
+                (or (kill-current-buffer) (with-editor-cancel t))
+        )
+EOF
+        )
+
+        emacsclient --socket "${socket}" -e "${elisp}"
+}
+#+end_src
+
+** ~_emacs_kill_buffer~
+
+Completion for [[func-emacs-kill-buffer][~emacs_kill_buffer~]], offering the buffers from [[func-emacs-list-buffers][~emacs_list_buffers~]].
+
+#+name: func--emacs-kill-buffer
+#+header: :tangle zsh/func/_emacs_kill_buffer
+#+begin_src zsh
+#compdef emacs_kill_buffer
+
+# Adapted from https://unix.stackexchange.com/questions/239528/dynamic-zsh-autocomplete-for-custom-commands.
+_emacs_kill_buffer() {
+        local state
+
+        _arguments '1: :->buffer'
+        case $state in
+                (buffer) _arguments '1:buffers:(${(f)"$(emacs_list_buffers)"})' ;;
+        *) ;;
+        esac
+}
+
+_emacs_kill_buffer "$@"
+#+end_src
+
+* Remote machines
+
+** ~s~
+
+@@ doc/zsh/zshrc.org @@
+alias gtag='~/syscfg/script/gtag.sh'
+alias gst='~/syscfg/script/git/gst.bb'
+
+alias emacs_kill_buffer='~/syscfg/script/emacs_buffers.bb kill'
+alias emacs_list_buffers='~/syscfg/script/emacs_buffers.bb list'
+alias ekb='emacs_kill_buffer'
+alias elb='emacs_list_buffers'
+alias v='nvim -p'
+
+@@ script/emacs_buffers.bb (new file) @@ 44 lines folded
+
+@@ zsh/.zshrc @@ 2 lines folded
+
+@@ script/emacs_buffers_test.clj (new file) @@ 12 lines folded
+
+@@ zsh/func/_emacs_buffers (new file) @@ 26 lines folded
+
+@@ zsh/func/_emacs_kill_buffer (deleted) @@ 14 lines folded
+
+@@ zsh/func/emacs_kill_buffer (deleted) @@ 33 lines folded
+
+@@ zsh/func/emacs_list_buffers (deleted) @@ 28 lines folded
+
+commit 9 of 11: 9dd6f0f
+gsts: port to Babashka
+
+This was the last function that used git_contents(), so delete that one
+too.
+
+Collect most of the state with a single "git status", instead of one Git
+command for each part of it. Also drop the output for bare repositories.
+We never got that far in one, because "git status" fails there and
+git_contents() ran it first.
+
+One of the tests needs a real repository, so add a small fixture that
+makes a temporary one.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+I compared this with the old function in 18 repository states, such as
+ahead, diverged, detached and in the middle of a conflict, both for the
+terminal and for the prompt. The output was the same in all of them.
+Ten runs for the prompt took about 0.4s, and 0.52s before.
+
+@@ doc/script/git.org @@
+<<t:assume-unchanged>>
+<<t:gst-section>>
+#+end_src
+
+* ~gsts~
+
+Summarize the state of a repository in one short line. Our Zsh prompt also shows
+it, if melbyd isn't there to do it.
+
+For example, ~38632365:C2-1:main~ is the commit ~38632365~ on the branch ~main~. The
+four characters in the middle say what's in the work tree. Each one is a ~-~ if
+there's nothing to say:
+
+  1) ~C~ means that there are changes, ~S~ that they're all staged, and ~X~ that only
+     some of them are.
+
+  2) The next is the number of untracked files.
+
+  3) Then comes the number of stashes.
+
+  4) The last is the number of [[f:assume-unchanged][assume-unchanged]] files.
+
+A number above 9 shows up as a ~!~, so that it's always one character. If the
+branch has an upstream, then a triangle at the end says that we're ahead of it
+(up) or behind it (down), and a dot that we're neither.
+
+#+name: gsts.bb
+#+header: :tangle script/git/gsts.bb
+#+header: :shebang #!/usr/bin/env bb
+#+begin_src clojure
+(ns gsts
+  (:require [babashka.process :refer [shell]]
+            [clojure.string :as str]))
+<<f:parse-status>>
+<<f:gsts-segments>>
+<<f:render-ansi>>
+<<f:render-prompt>>
+<<f:gsts-main>>
+#+end_src
+
+** Collecting the state
+
+A single ~git status~ can tell us almost everything. This matters for the prompt,
+which refreshes every second.
+
+#+name: f:parse-status
+#+begin_src clojure
+(defn parse-status
+  "Parse the output of git status --porcelain=v2 --branch --show-stash."
+  [output]
+  (let [lines (str/split-lines output)
+        header (fn [k] (some #(second (re-find (re-pattern (str "^# " k " (.*)")) %))
+                             lines))
+        changes (keep #(re-find #"^[12u] (.)(.)" %) lines)
+        [ahead behind] (some->> (header "branch.ab") (re-seq #"\d+") (map parse-long))]
+    {:branch (header "branch.head")
+     :staged? (boolean (some (fn [[_ x _]] (not= "." x)) changes))
+     :unstaged? (boolean (some (fn [[_ _ y]] (not= "." y)) changes))
+     :untracked (count (filter #(str/starts-with? % "? ") lines))
+     :stashed (or (some-> (header "stash") parse-long) 0)
+     :ahead ahead
+     :behind behind}))
+#+end_src
+
+Lines that start with ~#~ are headers. Each changed file has a line that starts
+with ~1~, ~2~, or ~u~, followed by two characters. The first is about the staged
+changes in the file and the second is about the other ones, and a ~.~ means that
+there are none. Untracked files start with a ~?~.
+
+#+name: t:parse-status
+#+begin_src clojure
+(deftest parse-status
+  (is (= {:branch "main" :staged? true :unstaged? true :untracked 2 :stashed 3
+          :ahead 1 :behind 0}
+         (sut/parse-status
+          (str/join "\n" ["# branch.oid 1234"
+                          "# branch.head main"
+                          "# branch.upstream origin/main"
+                          "# branch.ab +1 -0"
+                          "# stash 3"
+                          "1 M. N... 100644 100644 100644 1 2 staged"
+                          "1 .M N... 100644 100644 100644 1 2 unstaged"
+                          "? a"
+                          "? b"]))))
+  (is (= {:branch "(detached)" :staged? false :unstaged? false :untracked 0
+          :stashed 0 :ahead nil :behind nil}
+         (sut/parse-status "# branch.oid 1234\n# branch.head (detached)\n"))))
+#+end_src
+
+** Rendering it
+
+We first turn the state into /segments/. A segment is either plain text, or a pair
+of a color and the text that has it.
+
+#+name: f:gsts-segments
+#+begin_src clojure
+(defn segments [{:keys [hash branch staged? unstaged? untracked stashed
+                        assume-unchanged ahead behind]}]
+  (let [digit (fn [color n]
+                (cond (zero? n) "-"
+                      (< 9 n) [color "!"]
+                      :else [color (str n)]))]
+    (remove nil?
+            [(str hash ":")
+             (cond (and staged? unstaged?) [208 "X"]
+                   unstaged? ["green" "C"]
+                   staged? ["magenta" "S"]
+                   :else "-")
+             (digit "yellow" untracked)
+             (digit 196 stashed)
+             (digit 201 assume-unchanged)
+             (when (not= "(detached)" branch) (str ":" branch)) ; (ref:gsts-detached)
+             (when (and ahead (pos? ahead)) ["green" "\u25b2"])
+             (when (and behind (pos? behind)) ["red" "\u25bc"])
+             (when (= 0 ahead behind) ["default" "\u25cf"])])))
+#+end_src
+
+With a detached ~HEAD~ there's no branch to show at [[(gsts-detached)]], and the hash
+already says where we are.
+
+#+name: t:gsts-segments
+#+begin_src clojure
+(deftest segments
+  (let [state {:hash "abc" :branch "main" :staged? false :unstaged? false
+               :untracked 0 :stashed 0 :assume-unchanged 0}]
+    (is (= ["abc:" "-" "-" "-" "-" ":main"] (sut/segments state)))
+    (is (= ["abc:" "-" "-" "-" "-"]
+           (sut/segments (assoc state :branch "(detached)"))))
+    (is (= ["abc:" [208 "X"] ["yellow" "9"] [196 "!"] [201 "1"] ":main"
+            ["green" "\u25b2"] ["red" "\u25bc"]]
+           (sut/segments (assoc state :staged? true :unstaged? true :untracked 9
+                                :stashed 10 :assume-unchanged 1
+                                :ahead 1 :behind 2))))
+    (is (= ["default" "\u25cf"]
+           (last (sut/segments (assoc state :ahead 0 :behind 0)))))))
+#+end_src
+
+There are two ways to show the segments. A terminal needs ANSI escape sequences,
+but the prompt needs Zsh's own escapes such as ~%F{green}~, or else Zsh would count
+the invisible characters toward the width of the prompt.
+
+#+name: f:render-ansi
+#+begin_src clojure
+(def ansi-colors
+  {"red" 31 "green" 32 "yellow" 33 "magenta" 35 "default" 39})
+
+(defn render-ansi [segment]
+  (if (string? segment)
+    segment
+    (let [[color text] segment]
+      (format "\u001b[1;%sm%s\u001b[0m"
+              (or (ansi-colors color) (str "38;5;" color))
+              text))))
+#+end_src
+
+#+name: f:render-prompt
+#+begin_src clojure
+(defn render-prompt [segment]
+  (if (string? segment)
+    (str/replace segment "%" "%%")
+    (let [[color text] segment]
+      (format "%%B%%F{%s}%s%%b%%f" color text))))
+#+end_src
+
+#+name: t:gsts-render
+#+begin_src clojure
+(deftest render
+  (is (= ":50%" (sut/render-ansi ":50%")))
+  (is (= ":50%%" (sut/render-prompt ":50%")))
+  (is (= "\u001b[1;32mC\u001b[0m" (sut/render-ansi ["green" "C"])))
+  (is (= "\u001b[1;38;5;208mX\u001b[0m" (sut/render-ansi [208 "X"])))
+  (is (= "%B%F{208}X%b%f" (sut/render-prompt [208 "X"]))))
+#+end_src
+
+** Running it
+
+#+name: f:gsts-main
+#+begin_src clojure
+(defn state
+  "Return the state of the repository at DIR, or nil if there's none to show."
+  [dir]
+  (let [git (fn [& args]
+              (let [{:keys [exit out]}
+                    (apply shell {:out :string :err :string :continue true}
+                           "git" "-C" dir args)]
+                (when (zero? exit) out)))]
+    (when-let [out (git "rev-parse" "--show-toplevel" "--short" "HEAD")]
+      (let [[root hash] (str/split-lines out)]
+        (assoc (parse-status (git "status" "--porcelain=v2" "--branch"
+                                  "--show-stash" "--untracked-files=all"))
+               :hash hash
+               :assume-unchanged (->> (git "-C" root "ls-files" "-v")
+                                      str/split-lines
+                                      (filter #(re-find #"^[a-z]" %))
+                                      count))))))
+
+(defn -main [& [for-prompt]]
+  (when-let [state (state ".")]
+    (println (str (str/join (map (if (= "for_prompt" for-prompt)
+                                   render-prompt
+                                   render-ansi)
+                                 (segments state)))
+                  " "))))
+
+(when (= *file* (System/getProperty "babashka.file"))
+  (apply -main *command-line-args*))
+#+end_src
+
+Like [[f:gst-main][~gst~]], this prints nothing without a work tree or any commits.
+
+#+name: t:gsts-state
+#+begin_src clojure
+(deftest state
+  (with-repo
+    (fn [dir]
+      (is (nil? (sut/state dir)))
+      (doseq [file ["a" "b"]]
+        (spit (str dir "/" file) "old"))
+      (git dir "add" ".")
+      (git dir "commit" "-m" "commit")
+      (git dir "update-index" "--assume-unchanged" "b")
+      (spit (str dir "/a") "new")
+      (spit (str dir "/c") "new")
+      (is (= {:hash (git dir "rev-parse" "--short" "HEAD")
+              :branch "main" :staged? false :unstaged? true :untracked 1
+              :stashed 0 :assume-unchanged 1 :ahead nil :behind nil}
+             (sut/state dir))))))
+#+end_src
+
+#+name: gsts-test
+#+header: :tangle script/git/gsts_test.clj
+#+begin_src clojure
+(ns gsts-test
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is]]
+            [git-fixture :refer [git with-repo]]
+            [gsts :as sut]))
+<<t:parse-status>>
+<<t:gsts-segments>>
+<<t:gsts-render>>
+<<t:gsts-state>>
+#+end_src
+
+* Test setup
+
+The tests run against real repositories, which we make in a temporary directory
+and delete afterward. The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs them along with our other tests.
+
+#+name: git-fixture
+#+header: :tangle script/git/git_fixture.clj
+#+begin_src clojure
+(ns git-fixture
+  (:require [babashka.fs :as fs]
+            [babashka.process :refer [shell]]
+            [clojure.string :as str]))
+<<git-fixture-env>>
+<<f:fixture-git>>
+<<f:with-repo>>
+#+end_src
+
+CI has no Git identity, and our own configuration could change what Git does in
+a test. So we ignore the user's configuration here and give a made-up identity.
+
+#+name: git-fixture-env
+#+begin_src clojure
+(def env
+  {"GIT_CONFIG_GLOBAL" "/dev/null"
+   "GIT_CONFIG_SYSTEM" "/dev/null"
+   "GIT_AUTHOR_NAME" "Test"
+   "GIT_AUTHOR_EMAIL" "test@example.com"
+   "GIT_COMMITTER_NAME" "Test"
+   "GIT_COMMITTER_EMAIL" "test@example.com"})
+#+end_src
+
+#+name: f:fixture-git
+#+begin_src clojure
+(defn git
+  "Run Git in DIR and return what it prints."
+  [dir & args]
+  (-> (apply shell {:out :string :err :string :extra-env env}
+             "git" "-C" (str dir) args)
+      :out
+      str/trim-newline))
+#+end_src
+
+#+name: f:with-repo
+#+begin_src clojure
+(defn with-repo
+  "Call F with the directory of a new, empty repository."
+  [f]
+  (fs/with-temp-dir [dir {}]
+    (git dir "init" "--initial-branch=main")
+    (f (str dir))))
+#+end_src
+
+@@ doc/zsh/func.org @@
+}
+#+end_src
+
+* Git
+
+** ~git_contents~
+
+Check that we're in a Git repo with at least one commit. Several of the functions below use this as a guard.
+
+#+name: func-git-contents
+#+header: :tangle zsh/func/git_contents
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+git_contents()
+{
+        # git-status: Is this a git repo?
+        # git-log: If so, does it actually have any commits? (I.e., it may be the case
+        # that this is a fresh repo without any commits yet, but where there are
+        # still staged files such that git-ls-files is non-empty.
+        git status &> /dev/null && # (1)
+                git log --max-count 1 &> /dev/null # (2)
+}
+#+end_src
+
+** ~gsts~
+
+Summarize a repo's state compactly: its ref and hash, markers for changed, untracked, and stashed files, and its divergence from upstream.
+
+#+name: func-gsts
+#+header: :tangle zsh/func/gsts
+#+begin_src zsh
+#!/usr/bin/env zsh
+
+gsts_print()
+{
+        if [[ $for_prompt == for_prompt ]]; then
+                print -n $1
+        else
+                print -nP $1
+        fi
+}
+
+gsts_hash()
+{
+        local g_hash=$(git rev-parse --short HEAD)
+        gsts_print "$g_hash"
+}
+
+gsts_ref()
+{
+        local g_ref=$(git rev-parse --abbrev-ref HEAD)
+        if [[ $g_ref == HEAD ]]; then
+                g_ref=" $(git rev-parse HEAD)"
+        fi
+        gsts_print "$g_ref"
+}
+
+# Adapted from http://www.zsh.org/mla/users/2016/msg00664.html.
+gsts_upstream_divergence() {
+        git rev-parse @{upstream} >/dev/null 2>&1 || return
+        local -a x
+        x=( $(git rev-list --left-right --count HEAD...@{upstream}) )
+        if (( x[1] )) || (( x[2] )); then
+                if (( x[1] )); then
+                        gsts_print "%B%F{green}\u25b2%b%f"
+                fi
+                if (( x[2] )); then
+                        gsts_print "%B%F{red}\u25bc%b%f"
+                fi
+        else
+                gsts_print "%B%F{default}\u25cf%b%f"
+        fi
+}
+
+gsts_bare()
+{
+        local g_ref=$(gsts_ref)
+        local g_hash=$(gsts_hash)
+        gsts_print "<bare>:$g_hash:$g_ref"
+}
+
+gsts_nonbare()
+{
+        local g_path=$(git rev-parse --show-toplevel)
+
+        local g_ref=$(gsts_ref)
+        local g_hash=$(gsts_hash)
+
+        local g_diff=$(git diff)
+        local g_diffc=$(git diff --cached)
+        local g_changed="-"
+        if [[ -n $g_diff && -n $g_diffc ]]; then
+                g_changed="%B%F{208}X%b%f"
+        elif [[ -n $g_diff ]]; then
+                g_changed="%B%F{green}C%b%f"
+        elif [[ -n $g_diffc ]]; then
+                g_changed="%B%F{magenta}S%b%f"
+        fi
+
+        local g_untracked=$(git -C "$g_path" ls-files --other --exclude-standard \
+                | wc -l)
+        if (( $g_untracked == 0 )); then
+                g_untracked="-"
+        else
+                if (( $g_untracked > 9 )); then
+                        g_untracked="!"
+                fi
+                g_untracked="%B%F{yellow}${g_untracked}%b%f"
+        fi
+
+        local g_stashed=$(git stash list | wc -l)
+        if (( $g_stashed == 0 )); then
+                g_stashed="-"
+        else
+                if (( $g_stashed > 9 )); then
+                        g_stashed="!"
+                fi
+                g_stashed="%B%F{196}${g_stashed}%b%f"
+        fi
+
+        local g_assume_unchanged=$(git -C "$g_path" ls-files -v | grep "^[[:lower:]]" | wc -l)
+        if (( $g_assume_unchanged == 0 )); then
+                g_assume_unchanged="-"
+        else
+                if (( $g_assume_unchanged > 9 )); then
+                        g_assume_unchanged="!"
+                fi
+                g_assume_unchanged="%B%F{201}$g_assume_unchanged%b%f"
+        fi
+
+        gsts_print "$g_hash:$g_changed$g_untracked$g_stashed$g_assume_unchanged"
+        if [[ $g_ref[1] != ' ' ]]; then
+                gsts_print ":$g_ref"
+        fi
+        gsts_upstream_divergence
+}
+
+local for_prompt=$1
+local l_status
+
+! git_contents && return
+
+if [[ $(git rev-parse --is-bare-repository) == true ]]; then
+        gsts_bare
+else
+        l_status="$(gsts_nonbare)"
+        if [[ -n "${l_status}" ]]; then
+                echo "${l_status} "
+        fi
+fi
+#+end_src
+
+* Jujutsu
+
+** ~jl~
+
+@@ doc/zsh/func.org @@
+                 melbyc --config ~/.melby/melby.lua view --shell-pid "$$" 2>/dev/null; then
+                cat <<EOF
+global_prompt_path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
+global_prompt_git="$(gsts for_prompt)"
+global_prompt_git="$(~/syscfg/script/git/gsts.bb for_prompt)"
+MELBY_PS1=
+EOF
+        fi
+
+@@ doc/zsh/zshrc.org @@
+alias grv='git remote --verbose'
+alias gtag='~/syscfg/script/gtag.sh'
+alias gst='~/syscfg/script/git/gst.bb'
+alias gsts='~/syscfg/script/git/gsts.bb'
+
+alias emacs_kill_buffer='~/syscfg/script/emacs_buffers.bb kill'
+alias emacs_list_buffers='~/syscfg/script/emacs_buffers.bb list'
+
+@@ script/git/gsts.bb (new file) @@ 85 lines folded
+
+@@ zsh/.zshrc @@ 1 lines folded
+
+@@ zsh/func/prompt_kody_setup @@ 2 lines folded
+
+@@ script/git/git_fixture.clj (new file) @@ 26 lines folded
+
+@@ script/git/gsts_test.clj (new file) @@ 58 lines folded
+
+@@ zsh/func/git_contents (deleted) @@ 11 lines folded
+
+@@ zsh/func/gsts (deleted) @@ 119 lines folded
+
+commit 10 of 11: e99066d
+zsh: prompt: don't run code from branch names
+
+If melbyd is down, we build the prompt from values that we print as
+shell code and then source. But we didn't quote them, so the shell also
+expanded what was inside. Git allows "$" and parentheses in the name of
+a branch, so checking out a branch from someone else was enough for
+their code to run every second. The name of a directory could do the
+same. To reproduce it, stop melbyd and run this in a Git repo:
+
+    git checkout -b 'x$(id>/tmp/oops)'
+
+Quote both values with zsh's "(qq)" flag. There's no test, because our
+tests only cover the Babashka scripts.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+I tested this with melbyc made to fail, on a branch named
+"x$(id>...)" and in a directory whose name had both kinds of quotes and
+a "$(id>ran)". Before the change, the branch ran its command. After it,
+both names show up in the prompt as they are.
+
+@@ doc/zsh/func.org @@
+~construct_prompt~, never ~precmd~, so the duration stays fixed across redraws
+until the next command finishes.
+
+If melbyd is down, ~get_melby_info~ prints its own values for ~set_globals~ to
+source. So they have to be quoted, as at [[(prompt-quote)]], because they include the
+names of the current directory and branch. Both can have almost any characters in
+them. Without the quotes, Zsh would run ~cmd~ if we were on a branch named
+~x$(cmd)~.
+
+#+name: func-prompt-kody-setup
+#+header: :tangle zsh/func/prompt_kody_setup
+#+begin_src zsh
+
+@@ doc/zsh/func.org @@
+                 MELBY_PATH_ALIASES_FILE="${HOME}/.zsh/path-aliases" \
+                 MELBY_DIR="${HOME}/.melby" \
+                 melbyc --config ~/.melby/melby.lua view --shell-pid "$$" 2>/dev/null; then
+                cat <<EOF
+global_prompt_path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
+global_prompt_git="$(~/syscfg/script/git/gsts.bb for_prompt)"
+MELBY_PS1=
+EOF
+                local path_short="%B%F{cyan}$(~/syscfg/script/simplify_path.sh ${PWD})%f%b"
+                local git_info="$(~/syscfg/script/git/gsts.bb for_prompt)"
+                print -r -- "global_prompt_path_short=${(qq)path_short}" # (ref:prompt-quote)
+                print -r -- "global_prompt_git=${(qq)git_info}"
+                print -r -- "MELBY_PS1="
+        fi
+}
+
+
+@@ zsh/func/prompt_kody_setup @@ 10 lines folded
+
+commit 11 of 11: 741a8f6
+plan: add an item for a better search interface
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+
+@@ doc/plan.org @@
+:ID:       bef2fe4b-33e3-4583-91c0-03ebb408ffa9
+:END:
+
+** TODO Design a better search interface
+:PROPERTIES:
+:ID:       290079e8-d2ec-44d5-a02c-4f98048d98c9
+:END:
+
+We search filenames, text, and processes with [[id:fd0afd0c-d608-4ad5-83ff-6a080a62bc66::func-f][~f~]] and its three helper functions.
+They are still in Zsh, unlike our other functions that don't need the interactive
+shell. Porting them to Babashka exactly as they are would carry over an interface
+that we don't like much.
+
+Write a design doc first, for a search interface that is cleaner, faster, and can
+do more.
+
+* Icebox
+:PROPERTIES:
+:ID:       9da63346-ea7c-4f0b-82fe-1a9f1e9ac52d

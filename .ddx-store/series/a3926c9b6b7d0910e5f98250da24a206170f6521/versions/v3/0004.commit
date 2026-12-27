@@ -1,0 +1,12 @@
+tree 8d30d1fffb61029b4775eea45c60119271cd273f
+parent d26caa5991a385a31968e30b282e0403ef409407
+author Linus Arver <linus@ucla.edu> 1798329163 +1100
+committer Linus Arver <linus@ucla.edu> 1798331136 +1100
+change-id vlqkkllywqnyyolvxluwrpxtopqwtpzz
+
+zsh: delete git_check_linearity()
+
+Nothing uses it. It is not in our shell history either.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

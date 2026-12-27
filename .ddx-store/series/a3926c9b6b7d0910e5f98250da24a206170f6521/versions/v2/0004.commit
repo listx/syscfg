@@ -1,0 +1,18 @@
+tree aa7736215a38661645682825d10765e7e2c6a5ea
+parent d26caa5991a385a31968e30b282e0403ef409407
+author Linus Arver <linus@ucla.edu> 1798329163 +1100
+committer Linus Arver <linus@ucla.edu> 1798329189 +1100
+change-id vlqkkllywqnyyolvxluwrpxtopqwtpzz
+
+git_check_linearity: port to Babashka
+
+This is the first of several commits that move our zsh functions into
+Babashka scripts. We want to use Babashka for more of our scripts, and
+zsh only for what has to run inside of the interactive shell.
+
+The function had the same loop three times, which are now one function
+with tests. The tests need real repositories, so add a small fixture
+that later tests can use too.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

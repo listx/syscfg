@@ -1,0 +1,12 @@
+tree 49af7ff878548d013b030d49b8587b4fc35988eb
+parent 0d0b1dbd13e2a06b0422a9c1644b285c9638c669
+author Linus Arver <linus@ucla.edu> 1798329414 +1100
+committer Linus Arver <linus@ucla.edu> 1798329415 +1100
+change-id yntvkpyqpoxqwnryqooyqzxozmmxqzrk
+
+gflat: port to Babashka
+
+There should be no functional change.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,586 @@
+From a8702a4b7fa7cf9bc422048d723a10e0b5af692a Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 10:57:50 +1100
+Subject: [PATCH] emacs_{list,kill}_buffer: port to Babashka
+
+Make both functions subcommands of one script, "emacs_buffers.bb".
+Buffer names with a quote or a backslash in them now work, because we
+quote them for Elisp instead of pasting them in as they are.
+
+Also fix the completion. It offered buffers for the first argument of
+emacs_kill_buffer(), but that one is the socket. Offer the sockets
+there, and the buffers of the chosen socket after it.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/script/emacs-buffers.org  | 179 ++++++++++++++++++++++++++++++++++
+ doc/script/index.org          |   1 +
+ doc/zsh/func.org              | 104 --------------------
+ doc/zsh/zshrc.org             |   2 +
+ script/emacs_buffers.bb       |  44 +++++++++
+ script/emacs_buffers_test.clj |  12 +++
+ zsh/.zshrc                    |   2 +
+ zsh/func/_emacs_buffers       |  26 +++++
+ zsh/func/_emacs_kill_buffer   |  14 ---
+ zsh/func/emacs_kill_buffer    |  33 -------
+ zsh/func/emacs_list_buffers   |  28 ------
+ 11 files changed, 266 insertions(+), 179 deletions(-)
+ create mode 100644 doc/script/emacs-buffers.org
+ create mode 100755 script/emacs_buffers.bb
+ create mode 100644 script/emacs_buffers_test.clj
+ create mode 100644 zsh/func/_emacs_buffers
+ delete mode 100644 zsh/func/_emacs_kill_buffer
+ delete mode 100644 zsh/func/emacs_kill_buffer
+ delete mode 100644 zsh/func/emacs_list_buffers
+
+diff --git a/doc/script/emacs-buffers.org b/doc/script/emacs-buffers.org
+new file mode 100644
+index 00000000..bfa4294b
+--- /dev/null
++++ b/doc/script/emacs-buffers.org
+@@ -0,0 +1,179 @@
++:PROPERTIES:
++:ID:       2017ebc5-5c52-46a3-bcf9-497510f310c4
++:END:
++#+title: Emacs buffers
++
++* Overview
++
++This script lists and kills the buffers of a running Emacs server. Killing one is
++how we revive ~emacsclient~ when it hangs. That happens when a buffer waits for
++input that will never come, because we can't reach the buffer from the client that
++hangs.
++
++We run it as ~emacs_list_buffers~ and ~emacs_kill_buffer~, which are
++[[id:9b76d360-8483-4449-b3a5-6c3678defc58::zshrc-aliases][Zsh aliases]] for its two subcommands. They also have the short names ~elb~ and
++~ekb~.
++
++#+name: emacs_buffers.bb
++#+header: :tangle script/emacs_buffers.bb
++#+header: :shebang #!/usr/bin/env bb
++#+begin_src clojure
++(ns emacs-buffers
++  (:require [babashka.process :refer [shell]]
++            [clojure.edn :as edn]
++            [clojure.string :as str]))
++<<list-elisp>>
++<<f:parse-buffers>>
++<<f:kill-elisp>>
++<<f:emacs-eval>>
++<<f:emacs-buffers-main>>
++#+end_src
++
++* Listing buffers
++
++#+name: list-elisp
++#+begin_src clojure
++(def list-elisp
++  "(mapconcat #'identity
++              (cl-sort (mapcar #'buffer-name (buffer-list))
++                       #'string-lessp :key #'downcase)
++              \"\\n\")")
++#+end_src
++
++~emacsclient~ prints the result as an Elisp string, with quotes around it and a
++backslash before every quote or backslash inside of it. Clojure's strings use the
++same escapes, so we can read it with Clojure's own reader.
++
++#+name: f:parse-buffers
++#+begin_src clojure
++(defn parse-buffers
++  "Return the buffer names in OUTPUT, which is what emacsclient printed."
++  [output]
++  (str/split-lines (edn/read-string output)))
++#+end_src
++
++#+name: t:parse-buffers
++#+begin_src clojure
++(deftest parse-buffers
++  (is (= ["*scratch*" "a \"quoted\" name" "back\\slash"]
++         (sut/parse-buffers
++          "\"*scratch*\na \\\"quoted\\\" name\\nback\\\\slash\"\n"))))
++#+end_src
++
++* Killing a buffer
++
++#+name: f:kill-elisp
++#+begin_src clojure
++(defn kill-elisp [buffer]
++  (format "(progn (switch-to-buffer %s)
++                  (or (kill-current-buffer) (with-editor-cancel t)))"
++          (pr-str buffer)))
++#+end_src
++
++~with-editor-cancel~ is dangerous, because it also silently deletes the file on
++disk! So we only call it if ~kill-current-buffer~ fails, which typically happens
++because Magit's ~with-editor-mode~ has made that function useless. We don't use
++~kill-this-buffer~, because it's only for the menu bar and signals an error here
++in Emacs 31.
++
++~pr-str~ goes the other way from [[f:parse-buffers][~parse-buffers~]] and turns the name into a string
++that Elisp can read, whatever characters it has.
++
++#+name: t:kill-elisp
++#+begin_src clojure
++(deftest kill-elisp
++  (is (str/includes? (sut/kill-elisp "a \"b\" \\c")
++                     "(switch-to-buffer \"a \\\"b\\\" \\\\c\")")))
++#+end_src
++
++* Running it
++
++#+name: f:emacs-eval
++#+begin_src clojure
++(defn emacs-eval [opts socket elisp]
++  (shell (merge {:continue true} opts)
++         "emacsclient" "--socket-name" socket "--eval" elisp))
++#+end_src
++
++#+name: f:emacs-buffers-main
++#+begin_src clojure
++(defn usage []
++  (binding [*out* *err*]
++    (println "usage: emacs_list_buffers [SOCKET]")
++    (println "       emacs_kill_buffer <SOCKET> <EMACS_BUFFER>"))
++  1)
++
++(defn -main [& [command socket buffer :as args]]
++  (case [command (count args)]
++    (["list" 1] ["list" 2])
++    (let [{:keys [exit out]} (emacs-eval {:out :string} (or socket "default")
++                                         list-elisp)]
++      (when (zero? exit)
++        (run! println (parse-buffers out)))
++      exit)
++    ["kill" 3] (:exit (emacs-eval {} socket (kill-elisp buffer)))
++    (usage)))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (System/exit (apply -main *command-line-args*)))
++#+end_src
++
++* Completion
++
++Zsh expands an alias before it looks for completions, so this is for the script
++and not for ~emacs_kill_buffer~. The socket is the script's second argument and the
++buffer is the third, after the subcommand.
++
++#+name: _emacs_buffers
++#+header: :tangle zsh/func/_emacs_buffers
++#+begin_src zsh
++#compdef emacs_buffers.bb
++
++_emacs_buffers() {
++	local context state state_descr line
++	local -a found
++	typeset -A opt_args
++
++	_arguments \
++		'1:command:(list kill)' \
++		'2:socket:->socket' \
++		'3:buffer:->buffer'
++
++	case $state in
++		(socket)
++			found=({${XDG_RUNTIME_DIR:-/nonexistent}/emacs,${TMPDIR:-/tmp}/emacs$UID}/*(N=:t)) # (ref:emacs-sockets)
++			compadd -a found
++			;;
++		(buffer)
++			[[ $words[2] == kill ]] || return
++			found=(${(f)"$(~/syscfg/script/emacs_buffers.bb list $words[3] 2>/dev/null)"})
++			compadd -a found
++			;;
++	esac
++}
++
++_emacs_buffers "$@"
++#+end_src
++
++Emacs puts its sockets in one of the two directories at [[(emacs-sockets)]]. It uses
++the second one if ~XDG_RUNTIME_DIR~ isn't set, as on macOS. The ~(N=:t)~ after them
++only keeps sockets, strips their directory, and allows for there to be none.
++
++We call the script by its path because aliases don't work inside of a completion
++function. ~compadd~ quotes the names for us, which matters because many buffers have
++a ~*~ or a space in their name.
++
++* Test file
++
++The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs these along with our other tests.
++
++#+name: emacs-buffers-test
++#+header: :tangle script/emacs_buffers_test.clj
++#+begin_src clojure
++(ns emacs-buffers-test
++  (:require [clojure.string :as str]
++            [clojure.test :refer [deftest is]]
++            [emacs-buffers :as sut]))
++<<t:parse-buffers>>
++<<t:kill-elisp>>
++#+end_src
+diff --git a/doc/script/index.org b/doc/script/index.org
+index f23d11b0..f32ec87e 100644
+--- a/doc/script/index.org
++++ b/doc/script/index.org
+@@ -3,10 +3,11 @@
+ :END:
+ #+title: System scripts
+ 
+ #+name: index
+ #+begin_src txt
++emacs-buffers.org
+ find-long-lines.org
+ git.org
+ prepare-commit-msg.org
+ utilities.org
+ terminal-themes.org
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index e8533da1..9885a66f 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -640,114 +640,10 @@ jl()
+ 	commits_to_show=$(((LINES - 4) / 2))
+ 	jj log --limit "${commits_to_show}" "${@}"
+ }
+ #+end_src
+ 
+-* Emacs
+-
+-** ~emacs_list_buffers~
+-
+-List the buffers of a running Emacs server.
+-
+-#+name: func-emacs-list-buffers
+-#+header: :tangle zsh/func/emacs_list_buffers
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-emacs_list_buffers()
+-{
+-	local buffers
+-	local socket="${1:-default}"
+-	elisp=$(cat << EOF
+-	(let*
+-		(
+-			(buffers (mapcar 'buffer-name (buffer-list)))
+-			(sorted-buffers (cl-sort buffers 'string-lessp :key 'downcase))
+-			(output (mapconcat (function identity) sorted-buffers "\n")))
+-		output
+-	)
+-EOF
+-	)
+-
+-	# Get list of all buffers.
+-	buffers="$(emacsclient --socket "${socket}" -e "${elisp}")"
+-	# Remove leading and trailing quotations.
+-	buffers="${buffers:1:-1}"
+-	# Change into an array.
+-	buffers=(${(f)"$(echo $buffers)"})
+-
+-	for buffer in "${buffers[@]}"; do
+-		echo "$buffer"
+-	done
+-}
+-#+end_src
+-
+-** ~emacs_kill_buffer~
+-
+-Kill a buffer in a running Emacs server. This revives ~emacsclient~ when it hangs on a buffer waiting for input.
+-
+-#+name: func-emacs-kill-buffer
+-#+header: :tangle zsh/func/emacs_kill_buffer
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-# Used to revive emacsclient whenever it starts hanging due to some buffer
+-# waiting on input (which will never come, because it is hanging).
+-emacs_kill_buffer()
+-{
+-	if (( $# != 2 )); then
+-		>&2 echo "usage: $0 <SOCKET> <EMACS_BUFFER>"
+-		return 1
+-	fi
+-
+-	local socket="${1}"
+-	local buffer
+-	local elisp
+-	buffer="${2}"
+-	elisp=$(cat << EOF
+-	(let*
+-		(
+-			(kill-me "${buffer}"))
+-		(switch-to-buffer kill-me)
+-
+-		; (with-editor-cancel) is dangerous because it also silently deletes the
+-		; file on disk! Only invoke it if (kill-current-buffer) fails (typically
+-		; due to the function having been made useless by magit's with-editor
+-		; mode). Don't use (kill-this-buffer), which is only for the menu bar
+-		; and signals an error here in Emacs 31.
+-		(or (kill-current-buffer) (with-editor-cancel t))
+-	)
+-EOF
+-	)
+-
+-	emacsclient --socket "${socket}" -e "${elisp}"
+-}
+-#+end_src
+-
+-** ~_emacs_kill_buffer~
+-
+-Completion for [[func-emacs-kill-buffer][~emacs_kill_buffer~]], offering the buffers from [[func-emacs-list-buffers][~emacs_list_buffers~]].
+-
+-#+name: func--emacs-kill-buffer
+-#+header: :tangle zsh/func/_emacs_kill_buffer
+-#+begin_src zsh
+-#compdef emacs_kill_buffer
+-
+-# Adapted from https://unix.stackexchange.com/questions/239528/dynamic-zsh-autocomplete-for-custom-commands.
+-_emacs_kill_buffer() {
+-	local state
+-
+-	_arguments '1: :->buffer'
+-	case $state in
+-		(buffer) _arguments '1:buffers:(${(f)"$(emacs_list_buffers)"})' ;;
+-        *) ;;
+-	esac
+-}
+-
+-_emacs_kill_buffer "$@"
+-#+end_src
+-
+ * Remote machines
+ 
+ ** ~s~
+ 
+ SSH to one of our known machines. On macOS, we run ~ssh~ under ~caffeinate -i~
+diff --git a/doc/zsh/zshrc.org b/doc/zsh/zshrc.org
+index 1dc765e7..32671bf9 100644
+--- a/doc/zsh/zshrc.org
++++ b/doc/zsh/zshrc.org
+@@ -286,10 +286,12 @@ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
+ alias gst='~/syscfg/script/git/gst.bb'
+ 
++alias emacs_kill_buffer='~/syscfg/script/emacs_buffers.bb kill'
++alias emacs_list_buffers='~/syscfg/script/emacs_buffers.bb list'
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+ 
+ # Find stuff.
+diff --git a/script/emacs_buffers.bb b/script/emacs_buffers.bb
+new file mode 100755
+index 00000000..5ebfd6a8
+--- /dev/null
++++ b/script/emacs_buffers.bb
+@@ -0,0 +1,44 @@
++#!/usr/bin/env bb
++(ns emacs-buffers
++  (:require [babashka.process :refer [shell]]
++            [clojure.edn :as edn]
++            [clojure.string :as str]))
++(def list-elisp
++  "(mapconcat #'identity
++              (cl-sort (mapcar #'buffer-name (buffer-list))
++                       #'string-lessp :key #'downcase)
++              \"\\n\")")
++
++(defn parse-buffers
++  "Return the buffer names in OUTPUT, which is what emacsclient printed."
++  [output]
++  (str/split-lines (edn/read-string output)))
++
++(defn kill-elisp [buffer]
++  (format "(progn (switch-to-buffer %s)
++                  (or (kill-current-buffer) (with-editor-cancel t)))"
++          (pr-str buffer)))
++
++(defn emacs-eval [opts socket elisp]
++  (shell (merge {:continue true} opts)
++         "emacsclient" "--socket-name" socket "--eval" elisp))
++
++(defn usage []
++  (binding [*out* *err*]
++    (println "usage: emacs_list_buffers [SOCKET]")
++    (println "       emacs_kill_buffer <SOCKET> <EMACS_BUFFER>"))
++  1)
++
++(defn -main [& [command socket buffer :as args]]
++  (case [command (count args)]
++    (["list" 1] ["list" 2])
++    (let [{:keys [exit out]} (emacs-eval {:out :string} (or socket "default")
++                                         list-elisp)]
++      (when (zero? exit)
++        (run! println (parse-buffers out)))
++      exit)
++    ["kill" 3] (:exit (emacs-eval {} socket (kill-elisp buffer)))
++    (usage)))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (System/exit (apply -main *command-line-args*)))
+diff --git a/script/emacs_buffers_test.clj b/script/emacs_buffers_test.clj
+new file mode 100644
+index 00000000..0aa49513
+--- /dev/null
++++ b/script/emacs_buffers_test.clj
+@@ -0,0 +1,12 @@
++(ns emacs-buffers-test
++  (:require [clojure.string :as str]
++            [clojure.test :refer [deftest is]]
++            [emacs-buffers :as sut]))
++(deftest parse-buffers
++  (is (= ["*scratch*" "a \"quoted\" name" "back\\slash"]
++         (sut/parse-buffers
++          "\"*scratch*\na \\\"quoted\\\" name\\nback\\\\slash\"\n"))))
++
++(deftest kill-elisp
++  (is (str/includes? (sut/kill-elisp "a \"b\" \\c")
++                     "(switch-to-buffer \"a \\\"b\\\" \\\\c\")")))
+diff --git a/zsh/.zshrc b/zsh/.zshrc
+index 62158cc2..0b274306 100644
+--- a/zsh/.zshrc
++++ b/zsh/.zshrc
+@@ -237,10 +237,12 @@ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
+ alias gst='~/syscfg/script/git/gst.bb'
+ 
++alias emacs_kill_buffer='~/syscfg/script/emacs_buffers.bb kill'
++alias emacs_list_buffers='~/syscfg/script/emacs_buffers.bb list'
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+ 
+ # Find stuff.
+diff --git a/zsh/func/_emacs_buffers b/zsh/func/_emacs_buffers
+new file mode 100644
+index 00000000..99130395
+--- /dev/null
++++ b/zsh/func/_emacs_buffers
+@@ -0,0 +1,26 @@
++#compdef emacs_buffers.bb
++
++_emacs_buffers() {
++	local context state state_descr line
++	local -a found
++	typeset -A opt_args
++
++	_arguments \
++		'1:command:(list kill)' \
++		'2:socket:->socket' \
++		'3:buffer:->buffer'
++
++	case $state in
++		(socket)
++			found=({${XDG_RUNTIME_DIR:-/nonexistent}/emacs,${TMPDIR:-/tmp}/emacs$UID}/*(N=:t)) #
++			compadd -a found
++			;;
++		(buffer)
++			[[ $words[2] == kill ]] || return
++			found=(${(f)"$(~/syscfg/script/emacs_buffers.bb list $words[3] 2>/dev/null)"})
++			compadd -a found
++			;;
++	esac
++}
++
++_emacs_buffers "$@"
+diff --git a/zsh/func/_emacs_kill_buffer b/zsh/func/_emacs_kill_buffer
+deleted file mode 100644
+index bb6babc9..00000000
+--- a/zsh/func/_emacs_kill_buffer
++++ /dev/null
+@@ -1,14 +0,0 @@
+-#compdef emacs_kill_buffer
+-
+-# Adapted from https://unix.stackexchange.com/questions/239528/dynamic-zsh-autocomplete-for-custom-commands.
+-_emacs_kill_buffer() {
+-	local state
+-
+-	_arguments '1: :->buffer'
+-	case $state in
+-		(buffer) _arguments '1:buffers:(${(f)"$(emacs_list_buffers)"})' ;;
+-        *) ;;
+-	esac
+-}
+-
+-_emacs_kill_buffer "$@"
+diff --git a/zsh/func/emacs_kill_buffer b/zsh/func/emacs_kill_buffer
+deleted file mode 100644
+index eb0e6ac4..00000000
+--- a/zsh/func/emacs_kill_buffer
++++ /dev/null
+@@ -1,33 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-# Used to revive emacsclient whenever it starts hanging due to some buffer
+-# waiting on input (which will never come, because it is hanging).
+-emacs_kill_buffer()
+-{
+-	if (( $# != 2 )); then
+-		>&2 echo "usage: $0 <SOCKET> <EMACS_BUFFER>"
+-		return 1
+-	fi
+-
+-	local socket="${1}"
+-	local buffer
+-	local elisp
+-	buffer="${2}"
+-	elisp=$(cat << EOF
+-	(let*
+-		(
+-			(kill-me "${buffer}"))
+-		(switch-to-buffer kill-me)
+-
+-		; (with-editor-cancel) is dangerous because it also silently deletes the
+-		; file on disk! Only invoke it if (kill-current-buffer) fails (typically
+-		; due to the function having been made useless by magit's with-editor
+-		; mode). Don't use (kill-this-buffer), which is only for the menu bar
+-		; and signals an error here in Emacs 31.
+-		(or (kill-current-buffer) (with-editor-cancel t))
+-	)
+-EOF
+-	)
+-
+-	emacsclient --socket "${socket}" -e "${elisp}"
+-}
+diff --git a/zsh/func/emacs_list_buffers b/zsh/func/emacs_list_buffers
+deleted file mode 100644
+index fddee85b..00000000
+--- a/zsh/func/emacs_list_buffers
++++ /dev/null
+@@ -1,28 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-emacs_list_buffers()
+-{
+-	local buffers
+-	local socket="${1:-default}"
+-	elisp=$(cat << EOF
+-	(let*
+-		(
+-			(buffers (mapcar 'buffer-name (buffer-list)))
+-			(sorted-buffers (cl-sort buffers 'string-lessp :key 'downcase))
+-			(output (mapconcat (function identity) sorted-buffers "\n")))
+-		output
+-	)
+-EOF
+-	)
+-
+-	# Get list of all buffers.
+-	buffers="$(emacsclient --socket "${socket}" -e "${elisp}")"
+-	# Remove leading and trailing quotations.
+-	buffers="${buffers:1:-1}"
+-	# Change into an array.
+-	buffers=(${(f)"$(echo $buffers)"})
+-
+-	for buffer in "${buffers[@]}"; do
+-		echo "$buffer"
+-	done
+-}
+-- 
+2.56.1
+

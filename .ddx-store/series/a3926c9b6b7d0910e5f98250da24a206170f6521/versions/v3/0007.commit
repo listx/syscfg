@@ -1,0 +1,17 @@
+tree 611e23058f4640fea38ea28009bf7beacd6683b1
+parent b8f057ecc5a2c7dcfea1d8d8e9eeded56b3ae345
+author Linus Arver <linus@ucla.edu> 1798329411 +1100
+committer Linus Arver <linus@ucla.edu> 1798331141 +1100
+change-id spyqpwyuturyvzrwvuospxorrszrouqx
+
+gst: port to Babashka
+
+This is the first of a few commits that move our zsh functions into
+Babashka scripts. We want to use Babashka for more of our scripts, and
+zsh only for what has to run inside of the interactive shell.
+
+This also fixes stash messages with a "%" or a backslash in them. The
+old function passed them to printf as part of its format.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,1 @@
+{"v":1,"id":"251134cf82eb9d0e9e3982c548ef1c15","author":"noreply@anthropic.com","time":1798331198,"type":"comment","reply_to":"583774bf3c6dcc2293f452c410220d6d","text":"Done in v3: nothing uses it, and it isn't in your shell history, so\n2cbad0b4c337 (patch 4) deletes it instead."}

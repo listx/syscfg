@@ -1,0 +1,741 @@
+From 5f25c40720526fe0702740549c36fa5f2c6874c2 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 10:52:43 +1100
+Subject: [PATCH] git_check_linearity: port to Babashka
+
+This is the first of several commits that move our zsh functions into
+Babashka scripts. We want to use Babashka for more of our scripts, and
+zsh only for what has to run inside of the interactive shell.
+
+The function had the same loop three times, which are now one function
+with tests. The tests need real repositories, so add a small fixture
+that later tests can use too.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/script/git.org                  | 233 ++++++++++++++++++++++++++++
+ doc/script/index.org                |   3 +-
+ doc/zsh/func.org                    | 120 --------------
+ doc/zsh/zshrc.org                   |   1 +
+ script/bb.edn                       |   2 +-
+ script/git/check_linearity.bb       |  67 ++++++++
+ script/git/check_linearity_test.clj |  27 ++++
+ script/git/git_fixture.clj          |  26 ++++
+ zsh/.zshrc                          |   1 +
+ zsh/func/git_check_linearity        | 111 -------------
+ 10 files changed, 358 insertions(+), 233 deletions(-)
+ create mode 100644 doc/script/git.org
+ create mode 100755 script/git/check_linearity.bb
+ create mode 100644 script/git/check_linearity_test.clj
+ create mode 100644 script/git/git_fixture.clj
+ delete mode 100644 zsh/func/git_check_linearity
+
+diff --git a/doc/script/git.org b/doc/script/git.org
+new file mode 100644
+index 00000000..21b64b62
+--- /dev/null
++++ b/doc/script/git.org
+@@ -0,0 +1,233 @@
++:PROPERTIES:
++:ID:       ac3d9a70-5c3a-47ee-a080-3ff16f0f7639
++:END:
++#+title: Git scripts
++
++* Overview
++
++These are Babashka scripts that wrap Git. We run them by their
++[[id:9b76d360-8483-4449-b3a5-6c3678defc58::zshrc-aliases][Zsh aliases]].
++
++* ~git_check_linearity~
++
++Check that every commit in a range has one parent and at most one child. The
++newest commit has no children if it's at the tip of a branch.
++
++#+name: check_linearity.bb
++#+header: :tangle script/git/check_linearity.bb
++#+header: :shebang #!/usr/bin/env bb
++#+begin_src clojure
++(ns check-linearity
++  (:require [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++<<f:linearity-git-lines>>
++<<f:has-commits>>
++<<f:branching-family>>
++<<f:find-violation>>
++<<f:report-violation>>
++<<f:check-linearity-main>>
++#+end_src
++
++** Finding a violation
++
++~git rev-list~ can print each commit's parents or children after the commit
++itself, all on one line. We call such a line a /family/. A family of more than
++two commits means that history branches there, whether we asked for parents or
++for children.
++
++#+name: f:branching-family
++#+begin_src clojure
++(defn branching-family
++  "Return the first of LINES that has a commit with 2 or more relatives."
++  [lines]
++  (->> lines
++       (map #(str/split % #" "))
++       (some #(when (> (count %) 2) %))))
++#+end_src
++
++#+name: f:find-violation
++#+begin_src clojure
++(defn find-violation
++  "Return the relation and family that make COMMITS in RANGE nonlinear, if any."
++  [dir range commits]
++  (let [ends (set [(first commits) (last commits)])
++        find-in (fn [relation lines]
++                  (when-let [family (branching-family lines)]
++                    {:relation relation :family family}))]
++    (or (find-in "parent" (git-lines dir "rev-list" "--parents" range))
++        (find-in "child" (git-lines dir "rev-list" "--children" range))
++        (find-in "child"
++                 (->> (git-lines dir "rev-list" "--all" "--children") ; (ref:linearity-all)
++                      (filter #(ends (first (str/split % #" ")))))))))
++#+end_src
++
++We have to look at the children of the oldest and the newest commit separately,
++at [[(linearity-all)]], because ~git rev-list --children~ only knows about children that
++are inside the range. The newest commit never has any of those. For the oldest
++commit, consider the following case:
++
++#+begin_src txt
++  B
++ /
++A-C
++#+end_src
++
++Here ~A~ is the oldest commit, and ~B~ and ~C~ are its children. If we ask for
++the range ~A^..B~, then ~C~ is outside of it, so Git only tells us about ~B~. With
++~--all~, Git looks at every branch and finds both.
++
++#+name: t:find-violation
++#+begin_src clojure
++(deftest find-violation
++  (with-repo
++    (fn [dir]
++      (let [commit #(do (git dir "commit" "--allow-empty" "-m" %)
++                        (git dir "rev-parse" "HEAD"))
++            violation (fn [start end]
++                        (let [range (str start "^.." end)]
++                          (sut/find-violation
++                           dir range (sut/git-lines dir "rev-list" range))))
++            _ (commit "root")
++            a (commit "a")
++            b (commit "b")]
++        (is (nil? (violation a b)))
++        (git dir "checkout" "-b" "side" a)
++        (let [c (commit "c")]
++          (testing "a child outside of the range"
++            (is (= {:relation "child" :family #{a b c}}
++                   (update (violation a b) :family set))))
++          (testing "a merge"
++            (git dir "merge" "--no-ff" "-m" "merge" b)
++            (let [merge (git dir "rev-parse" "HEAD")]
++              (is (= {:relation "parent" :family [merge c b]}
++                     (violation merge merge))))))))))
++#+end_src
++
++** Reporting
++
++We print the commit that has too many relatives, and then the relatives.
++
++#+name: f:report-violation
++#+begin_src clojure
++(defn report-violation [dir {:keys [relation family]}]
++  (let [[commit & relatives] family
++        describe #(first (git-lines dir "log" "--oneline" "--no-walk" %))]
++    (println (format "More than 1 %s detected for %s:" relation commit))
++    (println (describe commit))
++    (run! #(println (str "  " (describe %))) relatives)))
++#+end_src
++
++#+name: f:check-linearity-main
++#+begin_src clojure
++(defn -main [& args]
++  (let [[start end] args
++        range (str start "^.." (or end start))
++        fail (fn [message] (println message) 1)]
++    (cond
++      (or (not (<= 1 (count args) 2)) (some str/blank? args))
++      (fail "usage: git_check_linearity COMMIT_RANGE_START [COMMIT_RANGE_END]")
++
++      (not (has-commits?))
++      (fail "Not a git repo; aborting.")
++
++      :else
++      (if-let [commits (seq (git-lines "." "rev-list" range))]
++        (if-let [violation (find-violation "." range commits)]
++          (do (report-violation "." violation) 1)
++          0)
++        (fail "Invalid commit range; aborting.")))))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (System/exit (apply -main *command-line-args*)))
++#+end_src
++
++[[f:check-linearity-main][~-main~]] returns the exit status, which is 1 for a range that isn't linear.
++
++#+name: f:linearity-git-lines
++#+begin_src clojure
++(defn git-lines
++  "Return the lines that a Git command prints, or nil if it fails."
++  [dir & args]
++  (let [{:keys [exit out]} (apply shell {:out :string :continue true}
++                                  "git" "-C" (str dir) args)]
++    (when (zero? exit)
++      (remove str/blank? (str/split-lines out)))))
++#+end_src
++
++This lets Git print its own error for a bad range. We don't want its error when
++we aren't in a repository at all, because we print our own message then.
++
++#+name: f:has-commits
++#+begin_src clojure
++(defn has-commits?
++  "Whether we're in a Git repository that has at least one commit."
++  []
++  (-> (shell {:out :string :err :string :continue true}
++             "git" "rev-parse" "--verify" "--quiet" "HEAD")
++      :exit
++      zero?))
++#+end_src
++
++** Test file
++
++#+name: check-linearity-test
++#+header: :tangle script/git/check_linearity_test.clj
++#+begin_src clojure
++(ns check-linearity-test
++  (:require [check-linearity :as sut]
++            [clojure.test :refer [deftest is testing]]
++            [git-fixture :refer [git with-repo]]))
++<<t:find-violation>>
++#+end_src
++
++* Test setup
++
++The tests run against real repositories, which we make in a temporary directory
++and delete afterward. The [[id:4bd4d2d2-58a0-4a85-8879-e2e7d2268d89][~test~ task]] runs them along with our other tests.
++
++#+name: git-fixture
++#+header: :tangle script/git/git_fixture.clj
++#+begin_src clojure
++(ns git-fixture
++  (:require [babashka.fs :as fs]
++            [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++<<git-fixture-env>>
++<<f:fixture-git>>
++<<f:with-repo>>
++#+end_src
++
++CI has no Git identity, and our own configuration could change what Git does in
++a test. So we ignore the user's configuration here and give a made-up identity.
++
++#+name: git-fixture-env
++#+begin_src clojure
++(def env
++  {"GIT_CONFIG_GLOBAL" "/dev/null"
++   "GIT_CONFIG_SYSTEM" "/dev/null"
++   "GIT_AUTHOR_NAME" "Test"
++   "GIT_AUTHOR_EMAIL" "test@example.com"
++   "GIT_COMMITTER_NAME" "Test"
++   "GIT_COMMITTER_EMAIL" "test@example.com"})
++#+end_src
++
++#+name: f:fixture-git
++#+begin_src clojure
++(defn git
++  "Run Git in DIR and return what it prints."
++  [dir & args]
++  (-> (apply shell {:out :string :err :string :extra-env env}
++             "git" "-C" (str dir) args)
++      :out
++      str/trim-newline))
++#+end_src
++
++#+name: f:with-repo
++#+begin_src clojure
++(defn with-repo
++  "Call F with the directory of a new, empty repository."
++  [f]
++  (fs/with-temp-dir [dir {}]
++    (git dir "init" "--initial-branch=main")
++    (f (str dir))))
++#+end_src
+diff --git a/doc/script/index.org b/doc/script/index.org
+index 4a3d323a..f23d11b0 100644
+--- a/doc/script/index.org
++++ b/doc/script/index.org
+@@ -4,10 +4,11 @@
+ #+title: System scripts
+ 
+ #+name: index
+ #+begin_src txt
+ find-long-lines.org
++git.org
+ prepare-commit-msg.org
+ utilities.org
+ terminal-themes.org
+ #+end_src
+ 
+@@ -55,11 +56,11 @@ The ~test~ task runs all of our Clojure tests. It uses Cognitect's
+ [[https://github.com/cognitect-labs/test-runner][test runner]], which finds the tests on its own, similar to Python's
+ ~python -m unittest discover~. To run them, do ~bb test~ in ~script/~.
+ 
+ #+name: tasks
+ #+begin_src clojure
+-test {:extra-paths [".", "tmux"]
++test {:extra-paths [".", "git", "tmux"]
+       :extra-deps {io.github.cognitect-labs/test-runner
+                    {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
+       :task (exec 'cognitect.test-runner.api/test)
+       :exec-args {:dirs ["."]}
+       :org.babashka/cli {:coerce {:nses [:symbol]
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index af462d94..534498ea 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -684,130 +684,10 @@ gflat()
+ 
+ 	GIT_SEQUENCE_EDITOR="sed -i -e '2,\$s/^pick/f/'" git rebase -i "${arg}"
+ }
+ #+end_src
+ 
+-** ~git_check_linearity~
+-
+-Check that every commit in a range has one parent and at most one child.
+-
+-#+name: func-git-check-linearity
+-#+header: :tangle zsh/func/git_check_linearity
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-# Check if given range of commits all have just 1 parent and at most 1 child (0
+-# children if commit is at HEAD).
+-
+-git_check_linearity_usage()
+-{
+-	cat <<EOF
+-usage: git_check_linearity COMMIT_RANGE_START [COMMIT_RANGE_END]
+-EOF
+-}
+-
+-git_check_linearity()
+-{
+-	if ! git_contents; then
+-		echo "Not a git repo; aborting."
+-		return 1
+-	fi
+-
+-	case $# in
+-		1)
+-			if [[ -z ${1:-} ]]; then
+-				git_check_linearity_usage
+-				return 1
+-			fi
+-			typeset -r commit_range_start=$1
+-			typeset -r commit_range_end=$1
+-			;;
+-		2)
+-			if [[ -z ${1:-} ]] ||
+-				[[ -z ${2:-} ]]; then
+-				git_check_linearity_usage
+-				return 1
+-			fi
+-			typeset -r commit_range_start=$1
+-			typeset -r commit_range_end=$2
+-			;;
+-		*)
+-			git_check_linearity_usage
+-			return 1
+-			;;
+-	esac
+-
+-	typeset -r commit_range=$commit_range_start^..$commit_range_end
+-
+-	# Convert commit range into a list of commits, from newest to oldest.
+-	typeset -r commits=($(git rev-list $commit_range))
+-	if ! (( $#commits )); then
+-		echo "Invalid commit range; aborting."
+-		return 1
+-	fi
+-
+-	# Check that all commits in COMMIT_RANGE have only 1 parent, and at most 1
+-	# child (there will be no children if COMMIT_RANGE ends at a branch tip).
+-	# Just check if each line exceeds 81 characters (excluding newline). There
+-	# will be 81 characters if there is just 1 parent (current commit's 40-char
+-	# hash, space character, and 40-char hash of parent). We do the same thing
+-	# for checking the number of children.
+-	git rev-list --parents $commit_range \
+-		| while read -Ar hashes; do
+-		if (( $#hashes > 2 )); then
+-			echo "More than 1 parent detected for $hashes[1]:"
+-			echo "$(git log --oneline --no-walk $hashes[1])"
+-			for hash in ${hashes[@]:1}; do
+-				echo "  $(git log --oneline --no-walk $hash)"
+-			done
+-			return 1
+-		fi
+-	done
+-
+-	git rev-list --children $commit_range \
+-		| while read -Ar hashes; do
+-		if (( $#hashes > 2 )); then
+-			echo "More than 1 child detected for $hashes[1]:"
+-			echo "$(git log --oneline --no-walk $hashes[1])"
+-			for hash in ${hashes[@]:1}; do
+-				echo "  $(git log --oneline --no-walk $hash)"
+-			done
+-			return 1
+-		fi
+-	done
+-	# For children, we have to check the newest and oldest commit's children.
+-	# This is because the newest commit in the commit range is not covered by
+-	# `git rev-list --children $commit_range'. For the oldest commit, consider
+-	# the following case:
+-	#
+-	#     B
+-	#    /
+-	#   A-C
+-	#
+-	# where A is the oldest and B and C are child commits. If we specify a range
+-	# A^..B, then C is *not* shown by `git rev-list --children A^..B', because
+-	# the "..B" acts as a short-circuit, preventing C from being shown. For
+-	# these reasons, we have to use the trick with `--all' and `grep' below.
+-	git rev-list --all --children \
+-		| grep "^${commits[1]}\|^${commits[-1]}" \
+-		| while read -Ar hashes; do
+-		if (( $#hashes > 2 )); then
+-			echo "More than 1 child detected for $hashes[1]:"
+-			echo "$(git log --oneline --no-walk $hashes[1])"
+-			for hash in ${hashes[@]:1}; do
+-				echo "  $(git log --oneline --no-walk $hash)"
+-			done
+-			return 1
+-		fi
+-	done
+-
+-	return 0
+-}
+-
+-git_check_linearity $@
+-#+end_src
+-
+ ** ~git_copy_sha~
+ 
+ Copy the ~HEAD~ commit's SHA to the primary selection and the clipboard, with
+ ~wl-copy~ from ~wl-clipboard~.
+ 
+diff --git a/doc/zsh/zshrc.org b/doc/zsh/zshrc.org
+index c3941173..f33c57b6 100644
+--- a/doc/zsh/zshrc.org
++++ b/doc/zsh/zshrc.org
+@@ -284,10 +284,11 @@ alias gu='gau && gcu && gp' # Useful for saving work immediately in note-taking
+ alias gr='git rebase'
+ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
++alias git_check_linearity='~/syscfg/script/git/check_linearity.bb'
+ 
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+ 
+diff --git a/script/bb.edn b/script/bb.edn
+index 25ca9195..6be9ed3c 100644
+--- a/script/bb.edn
++++ b/script/bb.edn
+@@ -1,9 +1,9 @@
+ {:paths [
+     "git/hooks"]
+  :tasks {
+-    test {:extra-paths [".", "tmux"]
++    test {:extra-paths [".", "git", "tmux"]
+           :extra-deps {io.github.cognitect-labs/test-runner
+                        {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
+           :task (exec 'cognitect.test-runner.api/test)
+           :exec-args {:dirs ["."]}
+           :org.babashka/cli {:coerce {:nses [:symbol]
+diff --git a/script/git/check_linearity.bb b/script/git/check_linearity.bb
+new file mode 100755
+index 00000000..fd867a75
+--- /dev/null
++++ b/script/git/check_linearity.bb
+@@ -0,0 +1,67 @@
++#!/usr/bin/env bb
++(ns check-linearity
++  (:require [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++(defn git-lines
++  "Return the lines that a Git command prints, or nil if it fails."
++  [dir & args]
++  (let [{:keys [exit out]} (apply shell {:out :string :continue true}
++                                  "git" "-C" (str dir) args)]
++    (when (zero? exit)
++      (remove str/blank? (str/split-lines out)))))
++
++(defn has-commits?
++  "Whether we're in a Git repository that has at least one commit."
++  []
++  (-> (shell {:out :string :err :string :continue true}
++             "git" "rev-parse" "--verify" "--quiet" "HEAD")
++      :exit
++      zero?))
++
++(defn branching-family
++  "Return the first of LINES that has a commit with 2 or more relatives."
++  [lines]
++  (->> lines
++       (map #(str/split % #" "))
++       (some #(when (> (count %) 2) %))))
++
++(defn find-violation
++  "Return the relation and family that make COMMITS in RANGE nonlinear, if any."
++  [dir range commits]
++  (let [ends (set [(first commits) (last commits)])
++        find-in (fn [relation lines]
++                  (when-let [family (branching-family lines)]
++                    {:relation relation :family family}))]
++    (or (find-in "parent" (git-lines dir "rev-list" "--parents" range))
++        (find-in "child" (git-lines dir "rev-list" "--children" range))
++        (find-in "child"
++                 (->> (git-lines dir "rev-list" "--all" "--children") ;
++                      (filter #(ends (first (str/split % #" ")))))))))
++
++(defn report-violation [dir {:keys [relation family]}]
++  (let [[commit & relatives] family
++        describe #(first (git-lines dir "log" "--oneline" "--no-walk" %))]
++    (println (format "More than 1 %s detected for %s:" relation commit))
++    (println (describe commit))
++    (run! #(println (str "  " (describe %))) relatives)))
++
++(defn -main [& args]
++  (let [[start end] args
++        range (str start "^.." (or end start))
++        fail (fn [message] (println message) 1)]
++    (cond
++      (or (not (<= 1 (count args) 2)) (some str/blank? args))
++      (fail "usage: git_check_linearity COMMIT_RANGE_START [COMMIT_RANGE_END]")
++
++      (not (has-commits?))
++      (fail "Not a git repo; aborting.")
++
++      :else
++      (if-let [commits (seq (git-lines "." "rev-list" range))]
++        (if-let [violation (find-violation "." range commits)]
++          (do (report-violation "." violation) 1)
++          0)
++        (fail "Invalid commit range; aborting.")))))
++
++(when (= *file* (System/getProperty "babashka.file"))
++  (System/exit (apply -main *command-line-args*)))
+diff --git a/script/git/check_linearity_test.clj b/script/git/check_linearity_test.clj
+new file mode 100644
+index 00000000..5747cc22
+--- /dev/null
++++ b/script/git/check_linearity_test.clj
+@@ -0,0 +1,27 @@
++(ns check-linearity-test
++  (:require [check-linearity :as sut]
++            [clojure.test :refer [deftest is testing]]
++            [git-fixture :refer [git with-repo]]))
++(deftest find-violation
++  (with-repo
++    (fn [dir]
++      (let [commit #(do (git dir "commit" "--allow-empty" "-m" %)
++                        (git dir "rev-parse" "HEAD"))
++            violation (fn [start end]
++                        (let [range (str start "^.." end)]
++                          (sut/find-violation
++                           dir range (sut/git-lines dir "rev-list" range))))
++            _ (commit "root")
++            a (commit "a")
++            b (commit "b")]
++        (is (nil? (violation a b)))
++        (git dir "checkout" "-b" "side" a)
++        (let [c (commit "c")]
++          (testing "a child outside of the range"
++            (is (= {:relation "child" :family #{a b c}}
++                   (update (violation a b) :family set))))
++          (testing "a merge"
++            (git dir "merge" "--no-ff" "-m" "merge" b)
++            (let [merge (git dir "rev-parse" "HEAD")]
++              (is (= {:relation "parent" :family [merge c b]}
++                     (violation merge merge))))))))))
+diff --git a/script/git/git_fixture.clj b/script/git/git_fixture.clj
+new file mode 100644
+index 00000000..66fec228
+--- /dev/null
++++ b/script/git/git_fixture.clj
+@@ -0,0 +1,26 @@
++(ns git-fixture
++  (:require [babashka.fs :as fs]
++            [babashka.process :refer [shell]]
++            [clojure.string :as str]))
++(def env
++  {"GIT_CONFIG_GLOBAL" "/dev/null"
++   "GIT_CONFIG_SYSTEM" "/dev/null"
++   "GIT_AUTHOR_NAME" "Test"
++   "GIT_AUTHOR_EMAIL" "test@example.com"
++   "GIT_COMMITTER_NAME" "Test"
++   "GIT_COMMITTER_EMAIL" "test@example.com"})
++
++(defn git
++  "Run Git in DIR and return what it prints."
++  [dir & args]
++  (-> (apply shell {:out :string :err :string :extra-env env}
++             "git" "-C" (str dir) args)
++      :out
++      str/trim-newline))
++
++(defn with-repo
++  "Call F with the directory of a new, empty repository."
++  [f]
++  (fs/with-temp-dir [dir {}]
++    (git dir "init" "--initial-branch=main")
++    (f (str dir))))
+diff --git a/zsh/.zshrc b/zsh/.zshrc
+index 9ee1a03b..3c8a3f17 100644
+--- a/zsh/.zshrc
++++ b/zsh/.zshrc
+@@ -235,10 +235,11 @@ alias gu='gau && gcu && gp' # Useful for saving work immediately in note-taking
+ alias gr='git rebase'
+ alias grc='git rebase --continue'
+ alias gp='git push'
+ alias grv='git remote --verbose'
+ alias gtag='~/syscfg/script/gtag.sh'
++alias git_check_linearity='~/syscfg/script/git/check_linearity.bb'
+ 
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+ 
+diff --git a/zsh/func/git_check_linearity b/zsh/func/git_check_linearity
+deleted file mode 100644
+index 3d00c4ee..00000000
+--- a/zsh/func/git_check_linearity
++++ /dev/null
+@@ -1,111 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-# Check if given range of commits all have just 1 parent and at most 1 child (0
+-# children if commit is at HEAD).
+-
+-git_check_linearity_usage()
+-{
+-	cat <<EOF
+-usage: git_check_linearity COMMIT_RANGE_START [COMMIT_RANGE_END]
+-EOF
+-}
+-
+-git_check_linearity()
+-{
+-	if ! git_contents; then
+-		echo "Not a git repo; aborting."
+-		return 1
+-	fi
+-
+-	case $# in
+-		1)
+-			if [[ -z ${1:-} ]]; then
+-				git_check_linearity_usage
+-				return 1
+-			fi
+-			typeset -r commit_range_start=$1
+-			typeset -r commit_range_end=$1
+-			;;
+-		2)
+-			if [[ -z ${1:-} ]] ||
+-				[[ -z ${2:-} ]]; then
+-				git_check_linearity_usage
+-				return 1
+-			fi
+-			typeset -r commit_range_start=$1
+-			typeset -r commit_range_end=$2
+-			;;
+-		*)
+-			git_check_linearity_usage
+-			return 1
+-			;;
+-	esac
+-
+-	typeset -r commit_range=$commit_range_start^..$commit_range_end
+-
+-	# Convert commit range into a list of commits, from newest to oldest.
+-	typeset -r commits=($(git rev-list $commit_range))
+-	if ! (( $#commits )); then
+-		echo "Invalid commit range; aborting."
+-		return 1
+-	fi
+-
+-	# Check that all commits in COMMIT_RANGE have only 1 parent, and at most 1
+-	# child (there will be no children if COMMIT_RANGE ends at a branch tip).
+-	# Just check if each line exceeds 81 characters (excluding newline). There
+-	# will be 81 characters if there is just 1 parent (current commit's 40-char
+-	# hash, space character, and 40-char hash of parent). We do the same thing
+-	# for checking the number of children.
+-	git rev-list --parents $commit_range \
+-		| while read -Ar hashes; do
+-		if (( $#hashes > 2 )); then
+-			echo "More than 1 parent detected for $hashes[1]:"
+-			echo "$(git log --oneline --no-walk $hashes[1])"
+-			for hash in ${hashes[@]:1}; do
+-				echo "  $(git log --oneline --no-walk $hash)"
+-			done
+-			return 1
+-		fi
+-	done
+-
+-	git rev-list --children $commit_range \
+-		| while read -Ar hashes; do
+-		if (( $#hashes > 2 )); then
+-			echo "More than 1 child detected for $hashes[1]:"
+-			echo "$(git log --oneline --no-walk $hashes[1])"
+-			for hash in ${hashes[@]:1}; do
+-				echo "  $(git log --oneline --no-walk $hash)"
+-			done
+-			return 1
+-		fi
+-	done
+-	# For children, we have to check the newest and oldest commit's children.
+-	# This is because the newest commit in the commit range is not covered by
+-	# `git rev-list --children $commit_range'. For the oldest commit, consider
+-	# the following case:
+-	#
+-	#     B
+-	#    /
+-	#   A-C
+-	#
+-	# where A is the oldest and B and C are child commits. If we specify a range
+-	# A^..B, then C is *not* shown by `git rev-list --children A^..B', because
+-	# the "..B" acts as a short-circuit, preventing C from being shown. For
+-	# these reasons, we have to use the trick with `--all' and `grep' below.
+-	git rev-list --all --children \
+-		| grep "^${commits[1]}\|^${commits[-1]}" \
+-		| while read -Ar hashes; do
+-		if (( $#hashes > 2 )); then
+-			echo "More than 1 child detected for $hashes[1]:"
+-			echo "$(git log --oneline --no-walk $hashes[1])"
+-			for hash in ${hashes[@]:1}; do
+-				echo "  $(git log --oneline --no-walk $hash)"
+-			done
+-			return 1
+-		fi
+-	done
+-
+-	return 0
+-}
+-
+-git_check_linearity $@
+-- 
+2.56.1
+

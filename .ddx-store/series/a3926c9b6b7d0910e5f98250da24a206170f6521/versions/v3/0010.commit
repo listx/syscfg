@@ -1,0 +1,22 @@
+tree b1e42c3a564af1ce42db811b3d968e0ec9f3fb95
+parent 9dd6f0fda012e5add87e8a6019434dab5a79bf5f
+author Linus Arver <linus@ucla.edu> 1798330546 +1100
+committer Linus Arver <linus@ucla.edu> 1798331145 +1100
+change-id psosmqxyprtuunzwxoltlksymuqsroux
+
+zsh: prompt: don't run code from branch names
+
+If melbyd is down, we build the prompt from values that we print as
+shell code and then source. But we didn't quote them, so the shell also
+expanded what was inside. Git allows "$" and parentheses in the name of
+a branch, so checking out a branch from someone else was enough for
+their code to run every second. The name of a directory could do the
+same. To reproduce it, stop melbyd and run this in a Git repo:
+
+    git checkout -b 'x$(id>/tmp/oops)'
+
+Quote both values with zsh's "(qq)" flag. There's no test, because our
+tests only cover the Babashka scripts.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,13 @@
+tree 8e8663b9eeb815f568158c2e85c0afb3b276c13f
+parent 46df721994ea8c3de7d9c4784326cbbd5024ac82
+author Linus Arver <linus@ucla.edu> 1798329081 +1100
+committer Linus Arver <linus@ucla.edu> 1798329081 +1100
+change-id oqowlypvtulstoosywwuwurlqznvoqvu
+
+zsh: delete tmux_list_sessions()
+
+Nothing in our configuration calls it, and the completion for s() has
+its own fixed list of hosts.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

@@ -1,0 +1,18 @@
+tree 6b30a22a7fdc0709bfc41cd862ec0c5af3645a26
+parent 080e5ea3408763cfe7a22ddf9142ea3030b7e89f
+author Linus Arver <linus@ucla.edu> 1798329470 +1100
+committer Linus Arver <linus@ucla.edu> 1798329470 +1100
+change-id mrrnuxpxvtrtqyypunxxtkwylskwoqpl
+
+emacs_{list,kill}_buffer: port to Babashka
+
+Make both functions subcommands of one script, "emacs_buffers.bb".
+Buffer names with a quote or a backslash in them now work, because we
+quote them for Elisp instead of pasting them in as they are.
+
+Also fix the completion. It offered buffers for the first argument of
+emacs_kill_buffer(), but that one is the socket. Offer the sockets
+there, and the buffers of the chosen socket after it.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>

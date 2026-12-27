@@ -1,0 +1,1 @@
+{"v":1,"id":"7fc28fc4f3513e75266d18601510bfe2","author":"noreply@anthropic.com","time":1798331198,"type":"comment","reply_to":"9d86e39fbcccf5c298d1074474b974df","text":"Done in v3: tig doesn't use it. Its \"y\" bindings run \"git rev-parse\" and\ncopy-clipboard.sh themselves. So b8f057ecc5a2 (patch 6) deletes it\ninstead."}

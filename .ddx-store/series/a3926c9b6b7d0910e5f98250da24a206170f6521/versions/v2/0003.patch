@@ -1,0 +1,144 @@
+From d26caa5991a385a31968e30b282e0403ef409407 Mon Sep 17 00:00:00 2001
+From: Linus Arver <linus@ucla.edu>
+Date: Sun, 27 Dec 2026 10:51:22 +1100
+Subject: [PATCH] zsh: delete find_long_lines()
+
+We already have a "find_long_lines.bb", which is the one that we use
+for our Org files. Having two different tools with the same name is
+confusing, so drop the zsh function and its "fl" alias.
+
+Co-Authored-by: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Linus Arver <linus@ucla.edu>
+---
+ doc/zsh/func.org         | 39 ---------------------------------------
+ doc/zsh/zshrc.org        |  1 -
+ zsh/.zshrc               |  1 -
+ zsh/func/find_long_lines | 30 ------------------------------
+ 4 files changed, 71 deletions(-)
+ delete mode 100644 zsh/func/find_long_lines
+
+diff --git a/doc/zsh/func.org b/doc/zsh/func.org
+index cb14684c..af462d94 100644
+--- a/doc/zsh/func.org
++++ b/doc/zsh/func.org
+@@ -255,49 +255,10 @@ f_procs()
+ 	rg --color always --smart-case --pcre2 -i --no-line-number \
+ 		${args[@]} "${pattern}" =(ps aux)
+ }
+ #+end_src
+ 
+-** ~find_long_lines~
+-
+-Find files with lines that are too long (80 columns by default).
+-
+-#+name: func-find-long-lines
+-#+header: :tangle zsh/func/find_long_lines
+-#+begin_src zsh
+-#!/usr/bin/env zsh
+-
+-# Find files with lines that have 80+ columns.
+-# Usage: find_long_lines TABWIDTH [DIRECTORY] [COLUMNS]
+-
+-find_long_lines() {
+-	# Search current directory by default.
+-	tabwidth="${1}"
+-	dir="${2:-.}"
+-
+-	# Search lines longer than 80 columns by default.
+-	columns="${3:-80}"
+-	((columns++))
+-
+-	if (( $# < 1 )) || (( $# > 3 )); then
+-		echo "usage: $0 TABWIDTH [DIRECTORY] [COLUMNS]"
+-		return 1
+-	fi
+-
+-	if [[ ! -d "$dir" ]]; then
+-		echo "directory \`$dir' does not exist"
+-		return 1
+-	elif [[ -z $tabwidth ]]; then
+-		echo "second argument must contain a number"
+-		return 1
+-	fi
+-
+-	find "$dir" -type f -not -path "$dir/.git"\
+-		-exec sh -c "expand -t $tabwidth {} | grep -n \".\{${columns}\}\"" \; -print
+-}
+-#+end_src
+-
+ * Files and directories
+ 
+ ** ~univ_open~
+ 
+ Open a file with a suitable program, or list a directory if given one. The ~d~ [[id:9b76d360-8483-4449-b3a5-6c3678defc58::zshrc-aliases][alias]] calls this.
+diff --git a/doc/zsh/zshrc.org b/doc/zsh/zshrc.org
+index f1bc98d0..c3941173 100644
+--- a/doc/zsh/zshrc.org
++++ b/doc/zsh/zshrc.org
+@@ -290,11 +290,10 @@ alias gtag='~/syscfg/script/gtag.sh'
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+ 
+ # Find stuff.
+-alias fl='find_long_lines '
+ alias ff='f files'
+ alias ffa='f all_files'
+ alias fp='f procs'
+ alias ft='f text'
+ # Search all text files, including normally hidden/ignored ones.
+diff --git a/zsh/.zshrc b/zsh/.zshrc
+index 147cf155..9ee1a03b 100644
+--- a/zsh/.zshrc
++++ b/zsh/.zshrc
+@@ -241,11 +241,10 @@ alias gtag='~/syscfg/script/gtag.sh'
+ alias ekb='emacs_kill_buffer'
+ alias elb='emacs_list_buffers'
+ alias v='nvim -p'
+ 
+ # Find stuff.
+-alias fl='find_long_lines '
+ alias ff='f files'
+ alias ffa='f all_files'
+ alias fp='f procs'
+ alias ft='f text'
+ # Search all text files, including normally hidden/ignored ones.
+diff --git a/zsh/func/find_long_lines b/zsh/func/find_long_lines
+deleted file mode 100644
+index f2bff320..00000000
+--- a/zsh/func/find_long_lines
++++ /dev/null
+@@ -1,30 +0,0 @@
+-#!/usr/bin/env zsh
+-
+-# Find files with lines that have 80+ columns.
+-# Usage: find_long_lines TABWIDTH [DIRECTORY] [COLUMNS]
+-
+-find_long_lines() {
+-	# Search current directory by default.
+-	tabwidth="${1}"
+-	dir="${2:-.}"
+-
+-	# Search lines longer than 80 columns by default.
+-	columns="${3:-80}"
+-	((columns++))
+-
+-	if (( $# < 1 )) || (( $# > 3 )); then
+-		echo "usage: $0 TABWIDTH [DIRECTORY] [COLUMNS]"
+-		return 1
+-	fi
+-
+-	if [[ ! -d "$dir" ]]; then
+-		echo "directory \`$dir' does not exist"
+-		return 1
+-	elif [[ -z $tabwidth ]]; then
+-		echo "second argument must contain a number"
+-		return 1
+-	fi
+-
+-	find "$dir" -type f -not -path "$dir/.git"\
+-		-exec sh -c "expand -t $tabwidth {} | grep -n \".\{${columns}\}\"" \; -print
+-}
+-- 
+2.56.1
+

@@ -1,0 +1,1 @@
+{"v":1,"id":"583774bf3c6dcc2293f452c410220d6d","author":"linus@ucla.edu","time":1798330957,"type":"comment","anchor":{"kind":"code","version":2,"commit":"5f25c40720526fe0702740549c36fa5f2c6874c2","side":"new","path":"doc/script/git.org","blob":"21b64b6232a064902c285eebac45507a1626895b","lines":{"start":1,"count":233}},"text":"Just delete git_check_linearity if nothing uses it."}
