@@ -2,7 +2,6 @@
 ;;; $DOOMDIR/packages.el
 
 (package! auto-dim-other-buffers)
-(package! citeproc)
 (package! git-gutter)
 (package! jinx :built-in t)
 (package! org-appear)
@@ -14,4 +13,3 @@
 (package! protobuf-mode)
 (package! solaire-mode :disable t)
 (package! vim-empty-lines-mode)
-(package! ztree)
