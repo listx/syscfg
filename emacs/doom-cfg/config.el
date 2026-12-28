@@ -607,10 +607,6 @@ LINK-NAME."
                  'l/org-export-md-scrub-invalid-links))
 
 (after! org
-  (add-hook 'org-mode-hook
-            (lambda ()
-              (display-fill-column-indicator-mode 1)))
-
   (defun l/org-export-as-markdown-to-clipboard (include-parent-heading)
     "Like doom's +org/export-to-clipboard, but (1) always exports to markdown, (2)
   always processes only the current subtree around point, and (3) pipes to a
@@ -743,9 +739,6 @@ LINK-NAME."
   ; completed between 12AM and 4AM are recorded as 23:59 of the previous day.
   (setq org-extend-today-until 4
         org-use-effective-time t)
-  (add-hook 'org-mode-hook #'(lambda () (when (not (string-equal (file-name-extension (or (buffer-file-name) "")) "jjdescription")) (setq fill-column 80))))
-  (add-hook 'org-mode-hook 'turn-on-auto-fill)
-
   (use-package! org-appear
     :config
     ;; Hide emphasis markers (e.g., *foo*, /foo/, =foo=).
@@ -938,9 +931,6 @@ LINK-NAME."
          files)))
     (setq org-agenda-files reduced)))
 (l/reset-org-agenda-files)
-
-;; Disable spellcheck.
-(remove-hook 'org-mode-hook #'flyspell-mode)
 
 (setq org-log-done 'note)
 
@@ -1144,7 +1134,7 @@ details."
   (map! :leader
         :desc "JIRA ticket" "o j" #'l/browse-jira-ticket-at-point))
 
-(let ((dir (expand-file-name "~/prog/lilac-ng/emacs")))
+(let ((dir (expand-file-name "~/prog/ldoc/emacs")))
   (when (file-exists-p (expand-file-name "ldoc-mode.el" dir))
     (add-to-list 'load-path dir)
     (autoload 'ldoc-mode "ldoc-mode" nil t)
@@ -1162,11 +1152,6 @@ details."
   (add-hook '+lookup-definition-functions
             #'+lookup-xref-definitions-backend-fn nil t))
 (add-hook 'ldoc-mode-hook #'l/ldoc-lookup)
-
-(map! :after alchemist
-      :map alchemist-mode-map
-      :mnvi "C-k" nil
-      :mnvi "C-j" nil)
 
 (map! :after cider
       :map cider-repl-mode-map
@@ -1199,22 +1184,12 @@ details."
         c-basic-offset 8
         tab-width 8))
 
-(map! :after ccls
-      :map (c-mode-map c++-mode-map)
-      :mnvi "C-h" nil
-      :mnvi "C-l" nil
-      :mnvi "C-k" nil
-      :mnvi "C-j" nil)
-
 (defun l/set-tab-width-to-8 ()
   (interactive)
   (setq tab-width 8)
   (setq c-basic-offset 8)
   (setq sh-basic-offset 8))
 (add-hook 'makefile-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-automake-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-gmake-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-bsdmake-mode-hook #'l/set-tab-width-to-8)
 
 (defvar l/c-like-modes '(c-mode))
 (defvar l/banned-auto-format-dirs '("prog/git"))
@@ -1349,138 +1324,49 @@ details."
 (map! :leader
       :desc "quit/session" "Q" doom-leader-quit/session-map
       :desc "l/quit-buffer" "q" #'l/quit-buffer)
+
 (defun l/quit-buffer ()
-  "Tries to escape the current buffer by closing it (or moving to a
-non-auxiliary buffer if possible). Calls `l/gc-views' to handle any sort of
-window management issues."
+  "Close the current view, after finishing any with-editor session in it."
   (interactive)
-  (let* ((original-bufname (buffer-name))
-         (aux-buffer-rgx "^ *\*.+\*$")
-         (is-aux-buffer (l/buffer-looks-like original-bufname '("^ *\*.+\*$")))
-         (buffers (mapcar 'buffer-name (buffer-list)))
-         (primary-buffers-count
-           (length
-             (seq-filter
-               '(lambda (bufname) (not (string-match "^ *\*.+\*$" bufname)))
-               buffers)))
-         (primary-buffer-exists (> primary-buffers-count 0)))
+  (when (bound-and-true-p with-editor-mode)
+    (cond ((not (buffer-modified-p))
+           (with-editor-finish t))
+          ((y-or-n-p "Unsaved changes. Cancel the editing of this buffer?")
+           (with-editor-cancel t))
+          (t
+           (user-error "Not quitting"))))
+  (l/gc-views)
+  (balance-windows))
 
-    ; If we're on a magit-controlled buffer, do what magit expects and simulate
-    ; pressing C-c C-c (with-editor-finish).
-    (catch 'my-catch
-      (progn
-        (if (bound-and-true-p with-editor-mode)
-          (if (buffer-modified-p)
-            ; If there are any unsaved changes, either discard those changes or
-            ; do nothing.
-            (if
-              (y-or-n-p
-               (concat "l/quit-buffer: Invoke (with-editor-cancel) "
-                       "to cancel the editing of this buffer?"))
-              (with-editor-cancel t)
-              ; Use catch/throw to stop execution.
-              (throw 'my-catch
-                     (message "l/quit-buffer: Aborting (doing nothing).")))
-            (with-editor-finish t)))
-        ; Close the current view (or exit the editor entirely), but only if we
-        ; originally tried to close a non-"auxiliary" buffer. An "auxiliary"
-        ; buffer is any buffer that is created in support of another major
-        ; buffer. For example, if we open buffer "A", but then run `M-x
-        ; describe-function' so that we're on a "*Help*" buffer, do NOT close
-        ; the view (and exit emacs). In other words, such "auxiliary" buffers,
-        ; when we want to quit from them, we merely want to just switch over to
-        ; a primary (non-auxiliary) buffer.
-        ;
-        ; If we *only* have auxiliary buffers, then of course just quit.
-        (if (and is-aux-buffer primary-buffer-exists)
-          ; Cycle through previous buffers until we hit a primary
-          ; (non-auxiliary) buffer.
-          (progn
-            (catch 'buffer-cycle-detected
-              (while
-                (string-match "^ *\*.+\*$" (buffer-name))
-                ; Break loop if somehow our aux-buffer-rgx failed to account for
-                ; all hidden/aux buffers and we are just looping over and over
-                ; among the same list of actual auxiliary buffers.
-                (if (string= original-bufname (buffer-name))
-                  (throw 'buffer-cycle-detected
-                    (message
-                     (concat "l/quit-buffer: Buffer cycle detected among "
-                             "auxiliary buffers; invoking `l/gc-views'.")))
-                  (previous-buffer))))
-            ; If we've broken the loop (due to a cycle), run (l/gc-views) as
-            ; it is better than doing nothing.
-            (l/gc-views)
-            (balance-windows))
-          (l/gc-views)
-          (balance-windows))))))
-
-; Either close the current window, or if only one windw, use the ":q" Evil
-; command; this simulates the ":q" behavior of Vim when used with tabs to
-; garbage-collect the current "view".
 (defun l/gc-views ()
-  "Vimlike ':q' behavior: close current window if there are split windows;
-otherwise, close current tab."
+  "Close the current window, or else the current tab, or else the frame."
   (interactive)
-  (let ((one-tab (= 1 (length (tab-bar-tabs))))
-        (one-window (one-window-p)))
-    (cond
-      ; If current tab has split windows in it, close the current live
-      ; window.
-      ((not one-window) (delete-window) nil)
-      ; If there are multiple tabs, close the current one.
-      ((not one-tab) (tab-bar-close-tab) nil)
-      ; Closing the last tab deletes the frame, which kills the buffers of
-      ; its workspace. Settle any unsaved changes in them first.
-      ((not (l/settle-unsaved-workspace-buffers))
-       (message "l/gc-views: Aborting (doing nothing).")
-       nil)
-      ; If there is only one tab, just try to quit (calling tab-bar-close-tab
-      ; will not work, because if fails if there is only one tab).
-      (one-tab
-        (progn
-          ; When closing the last frame of a graphic client, close everything we
-          ; can. This is to catch graphical emacsclients that do not clean up
-          ; after themselves.
-          (if (display-graphic-p)
-            (progn
-              ; Minibuffers can create their own frames --- but they can linger
-              ; around as an invisible frame even after they are deleted. Delete
-              ; all other frames whenever we exit from a single visible daemon
-              ; frame, because there is no point in keeping them around. If
-              ; anything they can hinder detection of "is there a visible
-              ; frame?" logic from the shell.
-              (delete-other-frames)
-              ; While we're at it, also close all buffers, because it's annoying
-              ; to have things like Helm minibuffers and the like sitting
-              ; around.
-              (mapc
-                'kill-buffer
-                (seq-filter
-                  (lambda (bufname)
-                    (not (l/buffer-looks-like bufname
-                          '(
-                            ; Do not delete buffers that may be open which are for git
-                            ; rebasing and committing. This is in case these buffers
-                            ; are open in other clients which may still be working on
-                            ; these buffers.
-                            "^COMMIT_EDITMSG"
-                            "^git-rebase-todo"
-                            ; This catches buffers like 'addp-hunk-edit.diff' which is
-                            ; used during surgical edits of what to stage ('e' option
-                            ; to the 'git add -p' command).
-                            ".*hunk-edit.diff"
-                            ; Don't delete system buffers buffers.
-                            "^\*Messages\*"))))
-                  (mapcar 'buffer-name (buffer-list))))))
-          (cl-letf (((symbol-function 'save-some-buffers) #'ignore))
-            (evil-quit))) nil))))
+  (cond ((not (one-window-p))
+         (delete-window))
+        ((cdr (tab-bar-tabs))
+         (tab-bar-close-tab))
+        ((not (l/settle-unsaved-workspace-buffers))
+         (message "Not quitting"))
+        (t
+         (when (display-graphic-p)
+           (l/clean-up-graphic-client))
+         (cl-letf (((symbol-function 'save-some-buffers) #'ignore))
+           (evil-quit)))))
 
-(defun l/buffer-looks-like (bufname regexes)
-  "Return t if the buffer name looks like any of the given regexes."
-  (interactive)
-  (eval (cons 'or (mapcar
-                   (lambda (rgx) (string-match rgx bufname)) regexes))))
+(defvar l/buffers-to-keep
+  '("^COMMIT_EDITMSG" "^git-rebase-todo" "hunk-edit\\.diff" "^\\*Messages\\*")
+  "Regexps for names of buffers that `l/clean-up-graphic-client' keeps.")
+
+(defun l/clean-up-graphic-client ()
+  "Delete all other frames, and kill all buffers but `l/buffers-to-keep'."
+  (delete-other-frames)
+  (dolist (buffer (buffer-list))
+    ;; Killing one buffer can kill others, whose names are then nil.
+    (when-let* ((name (buffer-name buffer)))
+      (unless (seq-some (lambda (regexp) (string-match-p regexp name))
+                        l/buffers-to-keep)
+        (kill-buffer buffer)))))
+
 (defun l/settle-unsaved-workspace-buffers ()
   "Offer to save the modified buffers of the current workspace, and return
 non-nil if none of them is left with unsaved changes. Ask before discarding
@@ -1692,18 +1578,6 @@ Also add the number of windows in the window configuration."
   (flycheck-previous-error)
   (evil-scroll-line-to-center nil))
 
-(after! lsp-mode
-  ;; Disable some cosmetics because of an annoying "Error processing message
-  ;; (args-out-of-range ..." error that happens every time we eval a buffer.
-  ;; See
-  ;; https://github.com/emacs-lsp/lsp-mode/issues/3586#issuecomment-1166620517.
-  (setq lsp-enable-symbol-highlighting nil)
-  ;; Disable autoformatting of YAML files, because it can result in huge
-  ;; indentation (whitespace) changes with no semantic difference.
-  (setq lsp-yaml-format-enable nil)
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]bazel-.*\\'")
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.cache\\'"))
-
 (map! :after evil
       :leader
       :mnv "c," #'evilnc-comment-or-uncomment-lines)
@@ -1794,11 +1668,6 @@ Also add the number of windows in the window configuration."
        :foreground ,(doom-color 'base0)
        :box nil)
 
-    ; LSP-related faces.
-    `(lsp-lens-face      :foreground  ,(doom-lighten (doom-color 'grey) 0.3))
-    `(lsp-details-face   :foreground  ,(doom-lighten (doom-color 'grey) 0.3))
-    `(lsp-signature-face :foreground  ,(doom-lighten (doom-color 'grey) 0.3))
-
     `(mode-line
        :weight bold
        :background ,(doom-color 'base8)
@@ -1857,11 +1726,7 @@ Also add the number of windows in the window configuration."
 (use-package! doom-themes
   :config
   (advice-add 'doom-init-theme-h :after #'l/reset-faces)
-  (cond
-   ((string= "l" (daemonp))
-    (load-theme 'doom-one t))
-   (t
-    (load-theme 'doom-zenburn t))))
+  (load-theme 'doom-zenburn t))
 
 ;; Enable soft word-wrap almost everywhere (including elisp).
 (+global-word-wrap-mode +1)
@@ -1884,7 +1749,6 @@ Also add the number of windows in the window configuration."
 
 (use-package! vim-empty-lines-mode
   :config
-  (add-hook 'org-mode-hook 'vim-empty-lines-mode)
   (add-hook 'prog-mode-hook 'vim-empty-lines-mode)
   (add-hook 'text-mode-hook 'vim-empty-lines-mode))
 
@@ -1944,29 +1808,9 @@ Also add the number of windows in the window configuration."
         name
       (concat l/frame-title-project ":" name))))
 
-;; Broken. See README.org for discussion.
-;; (tty--set-output-buffer-size (* 128 1024))
-
 (use-package! jinx
   :hook (doom-first-buffer . global-jinx-mode)
   :config
   (setq jinx-languages "en_US en_AU")
   (push 'org-table (alist-get 'org-mode jinx-exclude-faces))
   (map! [remap ispell-word] #'jinx-correct))
-
-;; Here are some additional functions/macros that could help you configure Doom:
-;;
-;; - `load!' for loading external *.el files relative to this one
-;; - `use-package!' for configuring packages
-;; - `after!' for running code after a package has loaded
-;; - `add-load-path!' for adding directories to the `load-path', relative to
-;;   this file. Emacs searches the `load-path' when you load packages with
-;;   `require' or `use-package'.
-;; - `map!' for binding new keys
-;;
-;; To get information about any of these functions/macros, move the cursor over
-;; the highlighted symbol at press 'K' (non-evil users must press 'C-c c k').
-;; This will open documentation for it, including demos of how they are used.
-;;
-;; You can also try 'gd' (or 'C-c c d') to jump to their definition and see how
-;; they are implemented.

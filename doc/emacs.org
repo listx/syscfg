@@ -10,37 +10,6 @@
 We use [[https://github.com/doomemacs/doomemacs][Doom Emacs]] as a base configuration, and further customize
 it here in literate form.
 
-** About the top-level PROPERTY settings for this buffer
-
-  - These property settings take effect when the buffer is loaded. So that means
-    if you change these settings, you have to reload the buffer for them to take
-    effect.
-
-  - We set =:tangle no-export= by default for all source code blocks. This is
-    because the =literate= DOOM module by default tangles all emacs-lisp source
-    code blocks to =config.el=, which defeats the purpose of literate programming
-    (where the raw order of how things are defined do **not** dictate how the end
-    result looks like).
-
-  - We set =:noweb no-export= to enable Noweb's =<<LINK>>= syntax in all source
-    code blocks during **tangling** (=config.el= generation) and **evaluation**
-    (when running a code snippet from org-mode with ~C-c C-c~). However when we
-    export this org-mode file (e.g., publish it to HTML), we do **NOT** expand it
-    because we want to reveal the underlying noweb structure to the reader.
-    Anyway, turning on noweb for tangling and evaluating allows us to inject
-    source code anywhere and also define them freely.
-
-** Guiding principles
-
-  - **Modular output** :: We make sure that the output file(s) that are "tangled"
-    out of here stay nice and clean in a modular way. We do **NOT** want to have a
-    giant 2000 line file with everything in it with no modularity, because it
-    hurts readability for the case where we want to debug our configuration at the
-    raw Emacs lisp level.
-
-  - **Bird's eye view** :: We discuss the most important high-level topics first,
-    and leave the finer details at the end.
-
 * Makefile
 :PROPERTIES:
 :ID:       1a89ad75-4234-4fa9-93d0-27c62d220502
@@ -93,7 +62,6 @@ DOOM requires 3 configuration files in the =$DOOMDIR=:
        vertico
 
        :ui
-       deft
        doom
        hl-todo
        modeline
@@ -104,9 +72,7 @@ DOOM requires 3 configuration files in the =$DOOMDIR=:
        file-templates
        fold
        (format +onsave)
-       multiple-cursors
        parinfer
-       rotate-text
        word-wrap
 
        :emacs
@@ -126,7 +92,6 @@ DOOM requires 3 configuration files in the =$DOOMDIR=:
        editorconfig
        (eval +overlay)
        lookup
-       lsp
        magit
        terraform
 
@@ -134,33 +99,30 @@ DOOM requires 3 configuration files in the =$DOOMDIR=:
        (:if IS-MAC macos)
 
        :lang
-       (cc +lsp)
-       (clojure +lsp)
+       cc
+       clojure
        data
        dhall
-       (elixir +lsp)
+       elixir
        emacs-lisp
-       (go +lsp)
-       (haskell +lsp)
-       (javascript +lsp)
-       (json +lsp)
-       (latex +lsp)
-       (lua +lsp)
+       go
+       haskell
+       javascript
+       json
+       latex
+       lua
        markdown
        nix
        (org +roam2)
-       (python +lsp)
+       python
        rest
-       (rust +lsp)
-       (sh +lsp)
-       (web +lsp)
-       (yaml +lsp)
+       rust
+       sh
+       web
+       yaml
 
        :email
        notmuch
-
-       :app
-       everywhere
 
        :config
        (default +bindings +smartparens))
@@ -209,60 +171,17 @@ still type a ~,~ to access the leader key after typing ~, u~).
 
 * =$DOOMDIR/packages.el=
 
+To install a package, declare it here, run ~doom sync~, and restart Emacs. Doom's
+[[https://github.com/doomemacs/doomemacs/blob/master/docs/getting_started.org#package-management][documentation]] explains the other things that ~package!~ can do, such as pinning
+a package or taking it from another repo.
+
 #+name: packages.el
 #+header: :tangle emacs/doom-cfg/packages.el
 #+begin_src elisp
 ;; -*- no-byte-compile: t; -*-
 ;;; $DOOMDIR/packages.el
 
-;; To install a package with Doom you must declare them here and run 'doom sync'
-;; on the command line, then restart Emacs for the changes to take effect -- or
-;; use 'M-x doom/reload'.
-
-;; To install SOME-PACKAGE from MELPA, ELPA or emacsmirror:
-;(package! some-package)
-
-;; To install a package directly from a remote git repo, you must specify a
-;; `:recipe'. You'll find documentation on what `:recipe' accepts here:
-;; https://github.com/raxod502/straight.el#the-recipe-format
-;(package! another-package
-;  :recipe (:host github :repo "username/repo"))
-
-;; If the package you are trying to install does not contain a PACKAGENAME.el
-;; file, or is located in a subdirectory of the repo, you'll need to specify
-;; `:files' in the `:recipe':
-;(package! this-package
-;  :recipe (:host github :repo "username/repo"
-;           :files ("some-file.el" "src/lisp/*.el")))
-
-;; If you'd like to disable a package included with Doom, you can do so here
-;; with the `:disable' property:
-;(package! builtin-package :disable t)
-
-;; You can override the recipe of a built in package without having to specify
-;; all the properties for `:recipe'. These will inherit the rest of its recipe
-;; from Doom or MELPA/ELPA/Emacsmirror:
-;(package! builtin-package :recipe (:nonrecursive t))
-;(package! builtin-package-2 :recipe (:repo "myfork/package"))
-
-;; Specify a `:branch' to install a package from a particular branch or tag.
-;; This is required for some packages whose default branch isn't 'master' (which
-;; our package manager can't deal with; see raxod502/straight.el#279)
-;(package! builtin-package :recipe (:branch "develop"))
-
-;; Use `:pin' to specify a particular commit to install.
-;(package! builtin-package :pin "1a2b3c4d5e")
-
-
-;; Doom's packages are pinned to a specific commit and updated from release to
-;; release. The `unpin!' macro allows you to unpin single packages...
-;(unpin! pinned-package)
-;; ...or multiple packages
-;(unpin! pinned-package another-pinned-package)
-;; ...Or *all* packages (NOT RECOMMENDED; will likely break things)
-;(unpin! t)
 (package! auto-dim-other-buffers)
-(package! citeproc)
 (package! git-gutter)
 (package! jinx :built-in t)
 (package! org-appear)
@@ -274,7 +193,6 @@ still type a ~,~ to access the leader key after typing ~, u~).
 (package! protobuf-mode)
 (package! solaire-mode :disable t)
 (package! vim-empty-lines-mode)
-(package! ztree)
 #+end_src
 
 * =$DOOMDIR/config.el=
@@ -309,11 +227,9 @@ other configurations that are pulled in. And so we define it first here.
 <<org-roam>>
 <<jira-ticket>>
 <<ldoc>>
-<<elixir>>
 <<clojure>>
 <<cinch>>
 <<c-indentation>>
-<<c-keybindings>>
 <<makefile>>
 <<format-onsave>>
 <<shell>>
@@ -351,25 +267,7 @@ other configurations that are pulled in. And so we define it first here.
 <<misc-ui>>
 <<tty-cursor-blink>>
 <<tty-title>>
-<<known-emacs-bugs>>
 <<spelling>>
-
-;; Here are some additional functions/macros that could help you configure Doom:
-;;
-;; - `load!' for loading external *.el files relative to this one
-;; - `use-package!' for configuring packages
-;; - `after!' for running code after a package has loaded
-;; - `add-load-path!' for adding directories to the `load-path', relative to
-;;   this file. Emacs searches the `load-path' when you load packages with
-;;   `require' or `use-package'.
-;; - `map!' for binding new keys
-;;
-;; To get information about any of these functions/macros, move the cursor over
-;; the highlighted symbol at press 'K' (non-evil users must press 'C-c c k').
-;; This will open documentation for it, including demos of how they are used.
-;;
-;; You can also try 'gd' (or 'C-c c d') to jump to their definition and see how
-;; they are implemented.
 #+end_src
 
 * DOOM bug workarounds
@@ -957,16 +855,7 @@ so holding Space down got stuck. A count overrides the default of 10 lines, so
              (evil-next-line cnt))))
 #+end_src
 
-***** Alternate way to map a binding with modifiers
-
-We can map C-M-S-SPACE with the following binding. This may be useful if
-"C-M-S-SPC" doesn't work using the usual key binding notation in Emacs.
-
-#+begin_src elisp
-(map! :m (apply 'l/char-mods 32 '(C M S)) (cmd!! #'l/scroll-jump 20))
-#+end_src
-
-**** Intra-buffer navigation
+**** Inter-buffer navigation
 
 We remap H and L keys because they do almost-useless things (go to the top and
 bottom of the current window).
@@ -1043,10 +932,7 @@ summarizes the (surprisingly similar) 1:1 analogy:
 | windows  (smallest viewable unit) | panes  (smallest viewable unit) |
 
 Both Emacs and tmux support running multiple daemons and servers on the same
-machine, respectively. In practice we only need a single tmux server. On the
-Emacs side we do use multiple daemons, one for organizing notes and another for
-everything else; having multiple daemons allows us to easily have different
-colors for each daemon instance.
+machine, respectively. In practice we only need one of each.
 
 #+name: workspaces
 #+begin_src elisp
@@ -1108,150 +994,82 @@ level just after the leader key.
 
 *** Deletion
 
-If there are multiple windows, close the current window. Otherwise close the
-current tab if there are multiple tabs. Otherwise, try to exit emacs.
-
-We take care to tread around so-called "auxiliary" buffers, which are
-auto-generated buffers from various emacs modes/packages.
+Our ~, q~ works like Vim's ~:q~. If there are multiple windows, it closes the
+current window. Otherwise it closes the current tab, if there are multiple tabs.
+Otherwise it closes the frame, which exits the ~emacsclient~ that opened it.
 
 #+name: window-deletion
 #+begin_src elisp
 (map! :leader
       :desc "quit/session" "Q" doom-leader-quit/session-map
       :desc "l/quit-buffer" "q" #'l/quit-buffer)
+
 (defun l/quit-buffer ()
-  "Tries to escape the current buffer by closing it (or moving to a
-non-auxiliary buffer if possible). Calls `l/gc-views' to handle any sort of
-window management issues."
+  "Close the current view, after finishing any with-editor session in it."
   (interactive)
-  (let* ((original-bufname (buffer-name))
-         (aux-buffer-rgx "^ *\*.+\*$")
-         (is-aux-buffer (l/buffer-looks-like original-bufname '("^ *\*.+\*$")))
-         (buffers (mapcar 'buffer-name (buffer-list)))
-         (primary-buffers-count
-           (length
-             (seq-filter
-               '(lambda (bufname) (not (string-match "^ *\*.+\*$" bufname)))
-               buffers)))
-         (primary-buffer-exists (> primary-buffers-count 0)))
+  (when (bound-and-true-p with-editor-mode)
+    (cond ((not (buffer-modified-p))
+           (with-editor-finish t))
+          ((y-or-n-p "Unsaved changes. Cancel the editing of this buffer?")
+           (with-editor-cancel t))
+          (t
+           (user-error "Not quitting"))))
+  (l/gc-views)
+  (balance-windows))
 
-    ; If we're on a magit-controlled buffer, do what magit expects and simulate
-    ; pressing C-c C-c (with-editor-finish).
-    (catch 'my-catch
-      (progn
-        (if (bound-and-true-p with-editor-mode)
-          (if (buffer-modified-p)
-            ; If there are any unsaved changes, either discard those changes or
-            ; do nothing.
-            (if
-              (y-or-n-p
-               (concat "l/quit-buffer: Invoke (with-editor-cancel) "
-                       "to cancel the editing of this buffer?"))
-              (with-editor-cancel t)
-              ; Use catch/throw to stop execution.
-              (throw 'my-catch
-                     (message "l/quit-buffer: Aborting (doing nothing).")))
-            (with-editor-finish t)))
-        ; Close the current view (or exit the editor entirely), but only if we
-        ; originally tried to close a non-"auxiliary" buffer. An "auxiliary"
-        ; buffer is any buffer that is created in support of another major
-        ; buffer. For example, if we open buffer "A", but then run `M-x
-        ; describe-function' so that we're on a "*Help*" buffer, do NOT close
-        ; the view (and exit emacs). In other words, such "auxiliary" buffers,
-        ; when we want to quit from them, we merely want to just switch over to
-        ; a primary (non-auxiliary) buffer.
-        ;
-        ; If we *only* have auxiliary buffers, then of course just quit.
-        (if (and is-aux-buffer primary-buffer-exists)
-          ; Cycle through previous buffers until we hit a primary
-          ; (non-auxiliary) buffer.
-          (progn
-            (catch 'buffer-cycle-detected
-              (while
-                (string-match "^ *\*.+\*$" (buffer-name))
-                ; Break loop if somehow our aux-buffer-rgx failed to account for
-                ; all hidden/aux buffers and we are just looping over and over
-                ; among the same list of actual auxiliary buffers.
-                (if (string= original-bufname (buffer-name))
-                  (throw 'buffer-cycle-detected
-                    (message
-                     (concat "l/quit-buffer: Buffer cycle detected among "
-                             "auxiliary buffers; invoking `l/gc-views'.")))
-                  (previous-buffer))))
-            ; If we've broken the loop (due to a cycle), run (l/gc-views) as
-            ; it is better than doing nothing.
-            (l/gc-views)
-            (balance-windows))
-          (l/gc-views)
-          (balance-windows))))))
-
-; Either close the current window, or if only one windw, use the ":q" Evil
-; command; this simulates the ":q" behavior of Vim when used with tabs to
-; garbage-collect the current "view".
-(defun l/gc-views ()
-  "Vimlike ':q' behavior: close current window if there are split windows;
-otherwise, close current tab."
-  (interactive)
-  (let ((one-tab (= 1 (length (tab-bar-tabs))))
-        (one-window (one-window-p)))
-    (cond
-      ; If current tab has split windows in it, close the current live
-      ; window.
-      ((not one-window) (delete-window) nil)
-      ; If there are multiple tabs, close the current one.
-      ((not one-tab) (tab-bar-close-tab) nil)
-      ; Closing the last tab deletes the frame, which kills the buffers of
-      ; its workspace. Settle any unsaved changes in them first.
-      ((not (l/settle-unsaved-workspace-buffers))
-       (message "l/gc-views: Aborting (doing nothing).")
-       nil)
-      ; If there is only one tab, just try to quit (calling tab-bar-close-tab
-      ; will not work, because if fails if there is only one tab).
-      (one-tab
-        (progn
-          ; When closing the last frame of a graphic client, close everything we
-          ; can. This is to catch graphical emacsclients that do not clean up
-          ; after themselves.
-          (if (display-graphic-p)
-            (progn
-              ; Minibuffers can create their own frames --- but they can linger
-              ; around as an invisible frame even after they are deleted. Delete
-              ; all other frames whenever we exit from a single visible daemon
-              ; frame, because there is no point in keeping them around. If
-              ; anything they can hinder detection of "is there a visible
-              ; frame?" logic from the shell.
-              (delete-other-frames)
-              ; While we're at it, also close all buffers, because it's annoying
-              ; to have things like Helm minibuffers and the like sitting
-              ; around.
-              (mapc
-                'kill-buffer
-                (seq-filter
-                  (lambda (bufname)
-                    (not (l/buffer-looks-like bufname
-                          '(
-                            ; Do not delete buffers that may be open which are for git
-                            ; rebasing and committing. This is in case these buffers
-                            ; are open in other clients which may still be working on
-                            ; these buffers.
-                            "^COMMIT_EDITMSG"
-                            "^git-rebase-todo"
-                            ; This catches buffers like 'addp-hunk-edit.diff' which is
-                            ; used during surgical edits of what to stage ('e' option
-                            ; to the 'git add -p' command).
-                            ".*hunk-edit.diff"
-                            ; Don't delete system buffers buffers.
-                            "^\*Messages\*"))))
-                  (mapcar 'buffer-name (buffer-list))))))
-          (cl-letf (((symbol-function 'save-some-buffers) #'ignore))
-            (evil-quit))) nil))))
-
-(defun l/buffer-looks-like (bufname regexes)
-  "Return t if the buffer name looks like any of the given regexes."
-  (interactive)
-  (eval (cons 'or (mapcar
-                   (lambda (rgx) (string-match rgx bufname)) regexes))))
+<<l/gc-views>>
+<<window-deletion-graphic>>
 <<window-deletion-unsaved>>
+#+end_src
+
+Git and Magit wait for us to finish editing a commit message, so in such a
+buffer ~l/quit-buffer~ first does what ~C-c C-c~ would. If the message has
+unsaved changes, it's unclear whether we want to use it, so it offers to cancel
+the commit instead.
+
+#+name: l/gc-views
+#+begin_src elisp
+(defun l/gc-views ()
+  "Close the current window, or else the current tab, or else the frame."
+  (interactive)
+  (cond ((not (one-window-p))
+         (delete-window))
+        ((cdr (tab-bar-tabs))
+         (tab-bar-close-tab))
+        ((not (l/settle-unsaved-workspace-buffers))
+         (message "Not quitting"))
+        (t
+         (when (display-graphic-p)
+           (l/clean-up-graphic-client))
+         (cl-letf (((symbol-function 'save-some-buffers) #'ignore))
+           (evil-quit)))))
+#+end_src
+
+**** Graphical frames
+
+A graphical ~emacsclient~ doesn't clean up after itself. Minibuffers can create
+frames of their own, which stay around, invisible, after we close the last frame
+that we can see. So when we close a graphical frame, we delete all the others.
+
+We also kill all buffers, except for ~*Messages*~ and those that Git may be
+waiting for in another client: commit messages, rebase plans, and the hunks that
+~git add -p~ lets us edit.
+
+#+name: window-deletion-graphic
+#+begin_src elisp
+(defvar l/buffers-to-keep
+  '("^COMMIT_EDITMSG" "^git-rebase-todo" "hunk-edit\\.diff" "^\\*Messages\\*")
+  "Regexps for names of buffers that `l/clean-up-graphic-client' keeps.")
+
+(defun l/clean-up-graphic-client ()
+  "Delete all other frames, and kill all buffers but `l/buffers-to-keep'."
+  (delete-other-frames)
+  (dolist (buffer (buffer-list))
+    ;; Killing one buffer can kill others, whose names are then nil.
+    (when-let* ((name (buffer-name buffer)))
+      (unless (seq-some (lambda (regexp) (string-match-p regexp name))
+                        l/buffers-to-keep)
+        (kill-buffer buffer)))))
 #+end_src
 
 **** Unsaved buffers
@@ -1269,7 +1087,7 @@ questions itself, while the frame can still show them. It only asks about the
 buffers of the current workspace, because those are the ones about to be
 killed. A buffer we choose not to save then gets a second question, like Vim's
 "No write since last change": either we discard its changes, or we give up on
-quitting and keep the frame. [[window-deletion][~l/gc-views~]] then calls
+quitting and keep the frame. [[l/gc-views][~l/gc-views~]] then calls
 ~evil-quit~ with ~save-some-buffers~ turned off, because by then every buffer
 that will be killed has been saved or discarded, and the prompt could only hang
 again for buffers that aren't being killed at all.
@@ -1537,7 +1355,6 @@ script which knows what to do depending on the environment."
   (flycheck-previous-error)
   (evil-scroll-line-to-center nil))
 
-<<lsp>>
 <<comment>>
 #+end_src
 
@@ -1729,11 +1546,7 @@ generic ~+~ and ~-~ rules for lines like ~+++ b/foo~.
 (use-package! doom-themes
   :config
   (advice-add 'doom-init-theme-h :after #'l/reset-faces)
-  (cond
-   ((string= "l" (daemonp))
-    (load-theme 'doom-one t))
-   (t
-    (load-theme 'doom-zenburn t))))
+  (load-theme 'doom-zenburn t))
 #+end_src
 
 The colors loaded by doom-themes can be inspected with the =doom-themes--colors=
@@ -1843,11 +1656,6 @@ nix-shell -p dhall --run \
        :foreground ,(doom-color 'base0)
        :box nil)
 
-    ; LSP-related faces.
-    `(lsp-lens-face      :foreground  ,(doom-lighten (doom-color 'grey) 0.3))
-    `(lsp-details-face   :foreground  ,(doom-lighten (doom-color 'grey) 0.3))
-    `(lsp-signature-face :foreground  ,(doom-lighten (doom-color 'grey) 0.3))
-
     `(mode-line
        :weight bold
        :background ,(doom-color 'base8)
@@ -1902,23 +1710,6 @@ nix-shell -p dhall --run \
 ;; Disable rainbow-mode (because "#def" in "#define" gets interpreted as a hex
 ;; color.)
 (add-hook 'c-mode-hook (lambda () (rainbow-turn-off)))
-#+end_src
-
-* Language Server Protocol (LSP)
-
-#+name: lsp
-#+begin_src elisp
-(after! lsp-mode
-  ;; Disable some cosmetics because of an annoying "Error processing message
-  ;; (args-out-of-range ..." error that happens every time we eval a buffer.
-  ;; See
-  ;; https://github.com/emacs-lsp/lsp-mode/issues/3586#issuecomment-1166620517.
-  (setq lsp-enable-symbol-highlighting nil)
-  ;; Disable autoformatting of YAML files, because it can result in huge
-  ;; indentation (whitespace) changes with no semantic difference.
-  (setq lsp-yaml-format-enable nil)
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]bazel-.*\\'")
-  (add-to-list 'lsp-file-watch-ignored-directories "[/\\\\]\\.cache\\'"))
 #+end_src
 
 * Dired mode
@@ -2056,7 +1847,6 @@ keymap there, and we give it a label and put ~org-export-dispatch~ under ~e d~.
                  'l/org-export-md-scrub-invalid-links))
 
 (after! org
-  <<l/display-fill-column-indicator-mode>>
   <<l/org-export-as-markdown-to-clipboard>>
   ; Make calendars in agenda start on Monday.
   (setq calendar-week-start-day 1)
@@ -2099,7 +1889,6 @@ keymap there, and we give it a label and put ~org-export-dispatch~ under ~e d~.
   ; completed between 12AM and 4AM are recorded as 23:59 of the previous day.
   (setq org-extend-today-until 4
         org-use-effective-time t)
-  <<set-auto-fill-mode>>
   <<org-appear>>
   ;; Turn on dynamic headline numbering (org-num-mode) because it helps us
   ;; understand roughly where we are in the headline hierarchy.
@@ -2458,21 +2247,8 @@ change org-directory. It must be set before org loads!
     (setq org-agenda-files reduced)))
 (l/reset-org-agenda-files)
 
-;; Disable spellcheck.
-(remove-hook 'org-mode-hook #'flyspell-mode)
-
 <<org-mark-done-with-note>>
 <<org-mark-done-when-rescheduling>>
-#+end_src
-
-** Auto-fill mode
-
-Automatically insert newlines after 80 characters as we type.
-
-#+name: set-auto-fill-mode
-#+begin_src elisp
-(add-hook 'org-mode-hook #'(lambda () (when (not (string-equal (file-name-extension (or (buffer-file-name) "")) "jjdescription")) (setq fill-column 80))))
-(add-hook 'org-mode-hook 'turn-on-auto-fill)
 #+end_src
 
 ** Wrappers for common operations
@@ -2859,7 +2635,7 @@ repo has a major mode for ~.ldoc~ files, which looks much like our setup for
 
 #+name: ldoc
 #+begin_src elisp
-(let ((dir (expand-file-name "~/prog/lilac-ng/emacs")))
+(let ((dir (expand-file-name "~/prog/ldoc/emacs")))
   (when (file-exists-p (expand-file-name "ldoc-mode.el" dir))
     (add-to-list 'load-path dir)
     (autoload 'ldoc-mode "ldoc-mode" nil t)
@@ -2956,16 +2732,6 @@ changes, and the mode in the checkout knows the same syntax as the compiler next
 to it. Not every machine has that checkout, so we first check that the file is
 there.
 
-* Elixir
-
-#+name: elixir
-#+begin_src elisp
-(map! :after alchemist
-      :map alchemist-mode-map
-      :mnvi "C-k" nil
-      :mnvi "C-j" nil)
-#+end_src
-
 * C (C, C++, Objective-C, etc)
 
 ** Indentation
@@ -2983,21 +2749,10 @@ wide.
         tab-width 8))
 #+end_src
 
-** Keybindings
-
-#+name: c-keybindings
-#+begin_src elisp
-(map! :after ccls
-      :map (c-mode-map c++-mode-map)
-      :mnvi "C-h" nil
-      :mnvi "C-l" nil
-      :mnvi "C-k" nil
-      :mnvi "C-j" nil)
-#+end_src
-
 * Makefiles
 
-Set indentation to 8.
+Set indentation to 8. The modes for GNU, BSD, and Automake makefiles are all
+derived from ~makefile-mode~, so they run its hook too.
 
 #+name: makefile
 #+begin_src elisp
@@ -3007,9 +2762,6 @@ Set indentation to 8.
   (setq c-basic-offset 8)
   (setq sh-basic-offset 8))
 (add-hook 'makefile-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-automake-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-gmake-mode-hook #'l/set-tab-width-to-8)
-(add-hook 'makefile-bsdmake-mode-hook #'l/set-tab-width-to-8)
 #+end_src
 
 * Notmuch
@@ -3179,6 +2931,10 @@ See [[https://emacs.stackexchange.com/a/36279/13006][this post]] from 2017 which
 #+end_src
 
 * Text
+
+Break lines automatically as we type, and draw a vertical line at the
+~fill-column~, which Doom sets to 80. This also covers Org and Markdown, because
+their major modes are derived from ~text-mode~ and so run its hook.
 
 #+name: text
 #+begin_src elisp
@@ -3614,7 +3370,6 @@ for it in the daemon too.
 
 (use-package! vim-empty-lines-mode
   :config
-  (add-hook 'org-mode-hook 'vim-empty-lines-mode)
   (add-hook 'prog-mode-hook 'vim-empty-lines-mode)
   (add-hook 'text-mode-hook 'vim-empty-lines-mode))
 
@@ -3756,63 +3511,6 @@ mode-line escape, so we double any ~%~ in the buffer name.
       (concat l/frame-title-project ":" name))))
 #+end_src
 
-*** TTY buffers and flickering
-
-[[https://github.com/emacs-mirror/emacs/commit/cbac94b4aeecdf57e2a1f3e95e27ec76505ae964][Emacs 29.1 introduced]] =tty--set-output-buffer-size= which allows you to increase
-the default buffer size. By default this is system-dependent, but can be as low
-as 512 on some systems. It depends on the value of =BUFSIZ= in
-=/usr/include/stdio.h=. For example, it could look like
-
-#+begin_src c
-#define BUFSIZ 8192
-#+end_src
-
-Setting a higher buffer size will make the underlying I/O buffering system
-perform fewer "flushing" of the terminal display, resulting in less flickering.
-The original author of the patch that introduced =tty--set-output-buffer-size=
-setting suggested [[https://lists.gnu.org/archive/html/bug-gnu-emacs/2022-09/msg00904.html][64KB]]. Unfortunately, invoking this function results in the TTY
-being suspended and resumed (in order to pick up the new setting), and makes it
-unusable because it makes =emacsclient= get suspended as a background job,
-breaking the display completely in the process.
-
-#+name: known-emacs-bugs
-#+begin_src elisp
-;; Broken. See README.org for discussion.
-;; (tty--set-output-buffer-size (* 128 1024))
-#+end_src
-
-On a related note, there is [[https://www.reddit.com/r/emacs/comments/q2r3sc/comment/hglcbhq/?utm_source=share&utm_medium=web2x&context=3][an idea]] to use "DEC private mode 2026" to achieve
-even better buffering (essentially "double buffering"). However, this has not
-been upstreamed yet. For reference [[https://github.com/wez/wezterm/blob/6c7aa8159f8072ff3afdcb7dfa6852665f7ab58d/docs/escape-sequences.md?plain=1#L355][WezTerm supports mode 2026]]. See [[https://gist.github.com/Patryk27/c7b9dac8113f4ccdb2ef74e0083d9d41][this patch]]
-for how it would work in Emacs (using a different code than 2026 but the idea is
-the same).
-
-*** Org
-
-**** Enable display-fill-column-indicator-mode
-
-Use =display-fill-column-indicator-mode= which draws a vertical line down the
-buffer (at the =fill-column=, which is typically 80, instead).
-
-#+name: l/display-fill-column-indicator-mode
-#+begin_src elisp
-(add-hook 'org-mode-hook
-          (lambda ()
-            (display-fill-column-indicator-mode 1)))
-#+end_src
-
-** emacs-everywhere
-
-In karabiner we've made a hotkey to invoke =(emacs-everywhere)=. See
-https://github.com/tecosaur/emacs-everywhere.
-
-The way to use it is to copy the current contents of the text box (in a browser,
-for example), and then invoke =(emacs-everywhere)=. When we leave that text box
-we'll paste back whatever we have there back to the browser's text box.
-
-If we don't want to paste back to the original window, ~C-c C-k~ still copies
-the contents of the entire buffer to the clipboard (but doesn't paste).
-
 ** Spelling
 
 We check spelling with [[https://github.com/minad/jinx][jinx]], which goes through the enchant library, instead
@@ -3888,7 +3586,6 @@ set_elisp()
 	local buffer_filename
 	local maybe_fill_72=""
 	local maybe_goto_position=""
-	local maybe_open_new_tab=""
 	local position
 	local line
 	local column
@@ -3961,18 +3658,9 @@ set_elisp()
 		buffer_filename="/:${buffer_filename}"
 	fi
 
-	# If we're just trying to tell the daemon to open the file without
-	# allocating a tty (from inside an emacs vterm session), then create a new
-	# tab first. This prevents "overriding" the current window (destroying
-	# splits, etcs) from inside vterm which can be a bit jarring.
-	if inside_emacs_vterm; then
-		maybe_open_new_tab="(tab-new)"
-	fi
-
 	__elisp=$(
 		cat <<EOF
 	(progn
-		${maybe_open_new_tab}
 		; Open the file.
 		(find-file "${buffer_filename}")
 		${maybe_fill_72}
@@ -3991,29 +3679,9 @@ EOF
 	__elisp="$(echo -e "${__elisp}" | sed '/^\s\+\?;/d;s/;.\+//')"
 }
 
-# If we're invoking this script from within a vterm session already from inside
-# emacs (presumably emacsclient), then just make emacsclient open the file
-# without trying to allocate a tty.
-open_file_from_vterm()
-{
-	# If we're inside an emacsclient vterm session already, then we just need to
-	# tell the daemon to open the file.
-	emacsclient --eval "${__elisp}"
-	exit
-}
-
-inside_emacs_vterm()
-{
-	[[ -n "${EMACS_VTERM_PATH:-}" ]]
-}
-
 main()
 {
 	set_elisp "$@"
-
-	if inside_emacs_vterm; then
-		open_file_from_vterm
-	fi
 
 	# The (find-file ...) avoids showing "*scratch*" buffer on startup when
 	# invoking from emacsclient.
