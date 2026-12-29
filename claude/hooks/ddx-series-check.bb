@@ -65,7 +65,25 @@
              :when short]
          short)))
 
-(def missing (remove #(covered (subs (:id %) 0 7)) mine))
+(def series-merges
+  (some-> (if (.exists (io/file repo ".jj"))
+            (run "jj" "log" "--no-graph" "--ignore-working-copy"
+                 "-r" (str "(::visible_heads() ~ ::main) & merges()"
+                           " & description(regex:'(?m)^Ddx-series: ')")
+                 "-T" "parents.map(|p| p.commit_id()).join(\" \") ++ \"\\n\"")
+            (run "git" "log" "--merges" "--grep=^Ddx-series: " "--format=%P"
+                 "main..HEAD"))
+          str/split-lines))
+
+(def merged
+  (set (for [parents (remove str/blank? series-merges)
+             :let [[target tip] (str/split parents #" ")]
+             id (some-> (run "git" "rev-list" tip (str "^" target))
+                        str/split-lines)]
+         id)))
+
+(def missing
+  (remove #(or (covered (subs (:id %) 0 7)) (merged (:id %))) mine))
 (when (empty? missing) (done))
 
 (println
