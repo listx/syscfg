@@ -1138,32 +1138,52 @@ their project.
 #+begin_src clojure
 (defn get-window-type
   [manual-name
-   pane-current-command]
+   pane-current-command
+   claude-session?]
   (cond
     (or (str/starts-with? manual-name "ssh")
         (= pane-current-command "ssh")) :ssh
     (= pane-current-command "zsh") :zsh
     (= pane-current-command "emacsclient") :emacs
-    (= pane-current-command "claude") :claude
+    (or (= pane-current-command "claude")
+        (and claude-session?
+             (re-matches #"\d+\.\d+\.\d+" pane-current-command))) :claude
     (= pane-current-command "tig") :tig
     (= pane-current-command "ddx") :ddx
     :else :other-command))
 #+end_src
+
+Claude Code needs more than a look at the command name. Its installer makes
+~claude~ a symlink to a file that's named after the version, such as
+~\~/.local/share/claude/versions/2.1.358~. On macOS, tmux reports the name of
+the file that the symlink points to, so the command is ~2.1.358~ and not
+~claude~.
+
+Another program could be installed the same way, so a version number isn't
+enough to tell that it's Claude Code. This is why we also want
+~claude-session?~ to be true, which means that a Claude Code session has
+[[f:claude-session-name][registered itself]] for the pane. That isn't enough by itself either, because we
+may have suspended Claude Code and gone back to zsh in the same pane.
 
 ***** Test
 
 #+name: t:get-window-type
 #+begin_src clojure
 (deftest get-window-type
-  (is (= :other-command (sut/get-window-type "" "")))
-  (is (= :other-command (sut/get-window-type "" "some-command")))
-  (is (= :zsh (sut/get-window-type "" "zsh")))
-  (is (= :ssh (sut/get-window-type "ssh" "some-command")))
-  (is (= :ssh (sut/get-window-type "" "ssh")))
-  (is (= :emacs (sut/get-window-type "emacsclient" "emacsclient")))
-  (is (= :claude (sut/get-window-type "claude" "claude")))
-  (is (= :tig (sut/get-window-type "tig" "tig")))
-  (is (= :ddx (sut/get-window-type "" "ddx"))))
+  (is (= :other-command (sut/get-window-type "" "" false)))
+  (is (= :other-command (sut/get-window-type "" "some-command" false)))
+  (is (= :zsh (sut/get-window-type "" "zsh" false)))
+  (is (= :ssh (sut/get-window-type "ssh" "some-command" false)))
+  (is (= :ssh (sut/get-window-type "" "ssh" false)))
+  (is (= :emacs (sut/get-window-type "emacsclient" "emacsclient" false)))
+  (is (= :claude (sut/get-window-type "claude" "claude" false)))
+  (is (= :tig (sut/get-window-type "tig" "tig" false)))
+  (is (= :ddx (sut/get-window-type "" "ddx" false)))
+  (testing "a version number is only Claude Code if the pane has a session"
+    (is (= :claude (sut/get-window-type "" "2.1.358" true)))
+    (is (= :other-command (sut/get-window-type "" "2.1.358" false))))
+  (testing "a session doesn't hide what else runs in its pane"
+    (is (= :zsh (sut/get-window-type "" "zsh" true)))))
 #+end_src
 
 **** Colors for window types
@@ -1374,8 +1394,9 @@ the one that we saved.
 (defn window-options
   "Return the options that WINDOW should have."
   [window shorten claude-sessions]
-  (let [{:keys [manual-name command path]} window
-        window-type (get-window-type manual-name command)
+  (let [{:keys [manual-name command path pane-id]} window
+        claude-session? (some? (claude-session-name claude-sessions pane-id))
+        window-type (get-window-type manual-name command claude-session?)
         long-path (or (when (#{:tig :ddx} window-type) (find-repo-root path))
                       path)
         short-path (if (= long-path (window "@long_path"))
@@ -1440,6 +1461,13 @@ matters because tmux redraws the whole screen whenever we set an option.
                       "@name")))
           (finally
             (fs/delete-tree root)))))
+    (testing "Claude Code that runs under its version number"
+      (is (= {"@name" "c (ddx-e8)" "@color" "red"}
+             (select-keys
+              (sut/window-options (merge window {:command "2.1.358"})
+                                  identity
+                                  [{"name" "ddx-e8" "tmux" "k0-0:@1.%2"}])
+              ["@name" "@color"]))))
     (testing "only changed options are set"
       (is (empty? (sut/set-option-args (merge window options) options)))
       (is (= ["set" "-w" "-t" "@1" "@name" "/l" ";"]
