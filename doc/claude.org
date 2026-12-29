@@ -2584,6 +2584,7 @@ script below.
 <<ddx-check:candidates>>
 <<ddx-check:mine>>
 <<ddx-check:covered>>
+<<ddx-check:merged>>
 <<ddx-check:block>>
 #+end_src
 
@@ -2725,13 +2726,45 @@ those are hex digits.
          short)))
 #+end_src
 
+A commit is also covered if a series that contains it has been merged. We need
+this because ddx's data stays on the machine where the series was published,
+unless we push it. For example, suppose that we publish and merge a series on
+the Mac, push ~next~, and fetch it here during a session. The commits then look
+like new ones that Claude made, but ~ddx list~ doesn't know their series.
+
+The merge commit does tell us, because ~ddx merge~ ends its message with a
+~Ddx-series:~ line. The first parent of such a merge is the branch that we merged
+into, and the second is the tip of the series. So the commits of the series are
+those that we can reach from the second parent, but not from the first.
+
+#+name: ddx-check:merged
+#+begin_src clojure
+(def series-merges
+  (some-> (if (.exists (io/file repo ".jj"))
+            (run "jj" "log" "--no-graph" "--ignore-working-copy"
+                 "-r" (str "(::visible_heads() ~ ::main) & merges()"
+                           " & description(regex:'(?m)^Ddx-series: ')")
+                 "-T" "parents.map(|p| p.commit_id()).join(\" \") ++ \"\\n\"")
+            (run "git" "log" "--merges" "--grep=^Ddx-series: " "--format=%P"
+                 "main..HEAD"))
+          str/split-lines))
+
+(def merged
+  (set (for [parents (remove str/blank? series-merges)
+             :let [[target tip] (str/split parents #" ")]
+             id (some-> (run "git" "rev-list" tip (str "^" target))
+                        str/split-lines)]
+         id)))
+#+end_src
+
 If any of Claude's commits are left over, the hook prints a ~block~ decision.
 Claude Code shows its ~reason~ to Claude, which then has to publish them
 before it can finish.
 
 #+name: ddx-check:block
 #+begin_src clojure
-(def missing (remove #(covered (subs (:id %) 0 7)) mine))
+(def missing
+  (remove #(or (covered (subs (:id %) 0 7)) (merged (:id %))) mine))
 (when (empty? missing) (done))
 
 (println
